@@ -75,7 +75,23 @@ class PrivacyPage extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const Center(child: HnMascot(pose: HnMascotPose.privacy, size: 104)),
+                if (context.showMascots)
+                  const Center(child: HnMascot(pose: HnMascotPose.privacy, size: 104))
+                else
+                  Center(
+                    child: ExcludeSemantics(
+                      child: Container(
+                        width: 56,
+                        height: 56,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          color: theme.colorScheme.primaryContainer,
+                          borderRadius: BorderRadius.circular(18),
+                        ),
+                        child: Icon(Icons.verified_user_outlined, size: 28, color: theme.colorScheme.primary),
+                      ),
+                    ),
+                  ),
                 const SizedBox(height: AppSpacing.md),
                 Text(
                   l10n.settingsPrivacyIntro,

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:school_mobile/app/theme/app_theme.dart';
 import 'package:school_mobile/core/errors/failure.dart';
@@ -8,7 +9,13 @@ import 'package:school_mobile/core/network/network_info.dart';
 import 'package:school_mobile/core/widgets/app_offline_banner.dart';
 import 'package:school_mobile/core/widgets/app_skeleton.dart';
 import 'package:school_mobile/core/widgets/app_states.dart';
+import 'package:school_mobile/core/widgets/app_status_chip.dart';
+import 'package:school_mobile/core/widgets/hn_quick_tile_grid.dart';
+import 'package:school_mobile/core/widgets/hn_status_cards.dart';
+import 'package:school_mobile/core/widgets/lucian_inline_alert.dart';
+import 'package:school_mobile/core/widgets/lucian_segmented_meter.dart';
 import 'package:school_mobile/core/widgets/status_presentation.dart';
+import 'package:school_mobile/features/settings/presentation/widgets/facebook_menu_cards.dart';
 import 'package:school_mobile/l10n/gen/app_localizations.dart';
 
 class _FakeNetworkInfo implements NetworkInfo {
@@ -48,6 +55,122 @@ Widget _app(
 }
 
 void main() {
+  testWidgets('Phê duyệt ở 320dp và chữ 200% không chồng số chờ lên biểu tượng', (tester) async {
+    var taps = 0;
+    await tester.pumpWidget(
+      _app(
+        Center(
+          child: SizedBox(
+            width: 288,
+            child: HnQuickTileGrid(
+              items: [
+                HnQuickTileItem(label: 'Phê duyệt', icon: Icons.fact_check_rounded, badge: '125', onTap: () => taps++),
+                HnQuickTileItem(label: 'Báo cáo', icon: Icons.bar_chart_rounded, onTap: () {}),
+              ],
+            ),
+          ),
+        ),
+        scale: 2,
+      ),
+    );
+    final icon = tester.getRect(find.byIcon(Icons.fact_check_rounded));
+    expect(icon.overlaps(tester.getRect(find.text('125'))), isFalse);
+    expect(find.bySemanticsLabel('Phê duyệt, 125'), findsOneWidget);
+    await tester.tap(find.text('125'));
+    await tester.pumpAndSettle();
+    expect(taps, 1);
+    tester.semantics.performAction(find.semantics.byLabel('Phê duyệt, 125'), SemanticsAction.tap);
+    await tester.pumpAndSettle();
+    expect(taps, 2);
+  });
+
+  testWidgets('Thẻ tổng quan cho phép nhãn dài xuống dòng mà không ép tiêu đề ở chữ 200%', (tester) async {
+    await tester.pumpWidget(
+      _app(
+        const SingleChildScrollView(
+          child: SizedBox(
+            width: 288,
+            child: HnStatusHeroCard(
+              eyebrow: 'Trực cổng',
+              headline: 'Ca buổi sáng',
+              badge: AppStatusChip(label: 'Nhân viên hỗ trợ', tone: StatusTone.info, dense: true),
+            ),
+          ),
+        ),
+        scale: 2,
+      ),
+    );
+    expect(tester.takeException(), isNull);
+    expect(tester.getSize(find.text('TRỰC CỔNG')).width, greaterThan(100));
+    expect(
+      tester.getTopLeft(find.byType(AppStatusChip)).dy,
+      greaterThanOrEqualTo(tester.getBottomLeft(find.text('TRỰC CỔNG')).dy),
+    );
+  });
+
+  testWidgets('Chú thích biểu đồ đủ cao để chọn và bỏ chọn từng nhóm', (tester) async {
+    await tester.pumpWidget(
+      _app(
+        const SingleChildScrollView(
+          child: LucianSegmentedMeter(
+            title: 'Sĩ số',
+            summaryText: '12 bé',
+            segments: [
+              LucianMeterSegment(label: 'Có mặt', value: 11, valueText: '11', color: Colors.green),
+              LucianMeterSegment(label: 'Đi muộn', value: 1, valueText: '1', color: Colors.orange),
+            ],
+          ),
+        ),
+      ),
+    );
+    final target = find.ancestor(of: find.text('Đi muộn (1)'), matching: find.byType(InkWell));
+    expect(tester.getSize(target).height, greaterThanOrEqualTo(48));
+    await tester.tap(target);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('8%'), findsOneWidget);
+    await tester.tap(target);
+    await tester.pumpAndSettle();
+    expect(find.text('12 bé'), findsOneWidget);
+  });
+
+  testWidgets('Mục xem thêm trong Menu không tràn khi phóng chữ 200% ở 320dp', (tester) async {
+    var tapped = false;
+    await tester.pumpWidget(
+      _app(
+        Center(
+          child: SizedBox(
+            width: 288,
+            child: FacebookMoreButton(expanded: false, hiddenCount: 12, onTap: () => tapped = true),
+          ),
+        ),
+        scale: 2,
+      ),
+    );
+    expect(tester.takeException(), isNull);
+    await tester.tap(find.byType(FacebookMoreButton));
+    expect(tapped, isTrue);
+  });
+
+  testWidgets('Nút mở cảnh báo y tế có vùng chạm 48dp và mở được chi tiết', (tester) async {
+    await tester.pumpWidget(
+      _app(
+        const LucianInlineAlert(
+          title: 'Cảnh báo',
+          message: 'Dị ứng',
+          detailsLabel: 'Xem danh sách',
+          details: 'Chi tiết',
+          tone: LucianAlertTone.danger,
+        ),
+        reducedMotion: true,
+      ),
+    );
+    final control = find.ancestor(of: find.text('Xem danh sách'), matching: find.byType(InkWell));
+    expect(tester.getSize(control).height, greaterThanOrEqualTo(48));
+    await tester.tap(control);
+    await tester.pumpAndSettle();
+    expect(find.text('Thu gọn'), findsOneWidget);
+  });
+
   testWidgets('AppOfflineBanner hiện khi mất kết nối và ẩn khi có mạng', (tester) async {
     final net = _FakeNetworkInfo();
     addTearDown(net.dispose);
@@ -100,7 +223,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.text('Nghỉ có phép'), findsOneWidget);
+    expect(find.text('Vắng'), findsOneWidget);
     expect(find.text('Không xác định'), findsOneWidget);
     // 403 module disabled không hiển thị nút thử lại vô nghĩa; timeout mutation có nút thử lại.
     expect(find.text('Thử lại'), findsOneWidget);

@@ -19,18 +19,14 @@ class StatusPresentation {
   final StatusTone tone;
   final IconData icon;
 
-  /// Trạng thái điểm danh: present | late | absent | absent_permission | null.
+  /// Trạng thái điểm danh mầm non tối giản: chỉ Có mặt (Xanh) và Vắng (Đỏ) + Chưa điểm danh.
   static StatusPresentation attendance(BuildContext context, String? status) {
     final l10n = context.l10n;
     return switch (status) {
-      'present' => StatusPresentation(l10n.statusPresent, StatusTone.success, Icons.check_circle_outline),
-      'late' => StatusPresentation(l10n.statusLate, StatusTone.warning, Icons.schedule),
-      'absent' => StatusPresentation(l10n.statusAbsent, StatusTone.danger, Icons.cancel_outlined),
-      'absent_permission' => StatusPresentation(
-        l10n.statusAbsentPermission,
-        StatusTone.info,
-        Icons.event_busy_outlined,
-      ),
+      'present' || 'late' => StatusPresentation(l10n.statusPresent, StatusTone.success, Icons.check_circle_outline),
+      'absent' ||
+      'absent_permission' ||
+      'absent_no_permission' => StatusPresentation(l10n.statusAbsent, StatusTone.danger, Icons.cancel_outlined),
       null || '' => StatusPresentation(l10n.statusNotRecorded, StatusTone.neutral, Icons.radio_button_unchecked),
       _ => StatusPresentation(l10n.statusUnknown, StatusTone.neutral, Icons.help_outline),
     };

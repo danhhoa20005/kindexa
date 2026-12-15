@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/formatting/formatters.dart';
 import '../../../../core/localization/l10n.dart';
+import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_dialogs.dart';
@@ -90,17 +91,30 @@ class GuardRosterStudentCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final semantic = context.semantic;
+    final isDark = theme.brightness == Brightness.dark;
+    final hasArrived =
+        item.departed || item.isPresentToday || item.attendanceStatus == 'present' || item.attendanceStatus == 'late';
     final statusChip = item.departed
         ? AppStatusChip(label: l10n.statusConfirmed, tone: StatusTone.success, dense: true)
         : item.hasScheduledPickup
         ? AppStatusChip(label: l10n.statusScheduled, tone: StatusTone.info, dense: true)
-        : item.isAbsent
-        ? AppStatusChip(label: l10n.guardStatusAbsent, tone: StatusTone.neutral, dense: true)
-        : AppStatusChip(label: l10n.guardStatusWaitingPickup, tone: StatusTone.warning, dense: true);
+        : !hasArrived
+        ? AppStatusChip(label: l10n.guardStatusAbsent, tone: StatusTone.danger, dense: true)
+        : AppStatusChip(label: l10n.guardStatusWaitingPickup, tone: StatusTone.success, dense: true);
 
     void openDetail() => showGuardPickupDetailSheet(context, bloc: bloc, item: item, busy: busy);
 
     return AppCard(
+      color: hasArrived
+          ? Color.lerp(
+              scheme.surface,
+              semantic.successContainer,
+              item.departed ? (isDark ? 0.42 : 0.62) : (isDark ? 0.20 : 0.30),
+            )
+          : Color.lerp(scheme.surface, semantic.dangerContainer, isDark ? 0.30 : 0.44),
+      borderColor: hasArrived ? semantic.success : semantic.danger,
       onTap: openDetail,
       semanticLabel: l10n.guardRosterStudentSemantic(item.fullName),
       child: Column(

@@ -31,6 +31,7 @@ import '../widgets/principal_home_hero_widgets.dart';
 import '../widgets/principal_hr_drilldown_sheet.dart';
 import '../widgets/principal_kitchen_drilldown_sheet.dart';
 import '../widgets/principal_kpi_widgets.dart';
+import '../widgets/principal_sync_scope.dart';
 
 /// Tab 1 (`/principal/home`) — Bảng điều khiển Tổng quan Ban Giám hiệu (`PR01`).
 class PrincipalHomePage extends StatelessWidget {
@@ -40,9 +41,40 @@ class PrincipalHomePage extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocProvider(
       create: (_) => sl<PrincipalDashboardBloc>()..add(const PrincipalDashboardLoaded()),
-      child: const PrincipalHomeView(),
+      child: const _PrincipalHomeSyncedBody(),
     );
   }
+}
+
+class _PrincipalHomeSyncedBody extends StatefulWidget {
+  const _PrincipalHomeSyncedBody();
+
+  @override
+  State<_PrincipalHomeSyncedBody> createState() => _PrincipalHomeSyncedBodyState();
+}
+
+class _PrincipalHomeSyncedBodyState extends State<_PrincipalHomeSyncedBody> {
+  int _lastObservedRevision = 0;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final rev = PrincipalSyncScope.watchRevision(context);
+    if (rev != _lastObservedRevision) {
+      final hadInitial = _lastObservedRevision != 0 || rev > 0;
+      _lastObservedRevision = rev;
+      if (hadInitial) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) {
+            context.read<PrincipalDashboardBloc>().add(const PrincipalDashboardRefreshed());
+          }
+        });
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => const PrincipalHomeView();
 }
 
 /// Phần hiển thị chính tách khỏi DI để kiểm thử widget độc lập cho cả 2 chế độ `principal` & `vice_principal`.

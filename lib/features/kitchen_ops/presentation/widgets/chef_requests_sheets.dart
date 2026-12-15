@@ -5,9 +5,11 @@ import '../../../../core/formatting/formatters.dart';
 import '../../../../core/localization/l10n.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_dialogs.dart';
+import '../../../../core/widgets/app_states.dart';
 import '../../../../core/widgets/app_text_field.dart';
 import '../../domain/entities/kitchen_ops_resource_entities.dart';
 import '../bloc/chef_safety_inventory_bloc.dart';
+import 'chef_procurement_request_sheet.dart';
 
 export 'chef_procurement_request_sheet.dart';
 
@@ -37,6 +39,7 @@ class _CreateKitchenRequestBodyState extends State<_CreateKitchenRequestBody> {
   String _type = 'ingredient_purchase';
   String _priority = 'medium';
   String? _error;
+  bool _costInvalid = false;
 
   @override
   void dispose() {
@@ -55,8 +58,12 @@ class _CreateKitchenRequestBodyState extends State<_CreateKitchenRequestBody> {
     final itemName = _itemNameCtrl.text.trim();
     final qty = double.tryParse(_qtyCtrl.text.trim());
     final unit = _unitCtrl.text.trim();
-    if (code.isEmpty || title.isEmpty || itemName.isEmpty || qty == null || qty <= 0 || unit.isEmpty) {
-      setState(() => _error = context.l10n.kitchErrKitchenReqFields);
+    final cost = parseStrictNonNegativeVnd(_costCtrl.text);
+    if (code.isEmpty || title.isEmpty || itemName.isEmpty || qty == null || qty <= 0 || unit.isEmpty || cost == null) {
+      setState(() {
+        _costInvalid = cost == null;
+        _error = context.l10n.kitchErrKitchenReqFields;
+      });
       return;
     }
     widget.bloc.add(
@@ -65,14 +72,7 @@ class _CreateKitchenRequestBodyState extends State<_CreateKitchenRequestBody> {
         requestType: _type,
         title: title,
         priority: _priority,
-        items: [
-          KitchenRequestItem(
-            name: itemName,
-            quantity: qty,
-            unit: unit,
-            estimatedCost: int.tryParse(_costCtrl.text.trim()) ?? 0,
-          ),
-        ],
+        items: [KitchenRequestItem(name: itemName, quantity: qty, unit: unit, estimatedCost: cost)],
       ),
     );
     Navigator.of(context).pop();
@@ -96,7 +96,14 @@ class _CreateKitchenRequestBodyState extends State<_CreateKitchenRequestBody> {
           const SizedBox(height: AppSpacing.sm),
           AppTextField(label: l10n.kitchFieldRequestCode, controller: _codeCtrl),
           const SizedBox(height: AppSpacing.xs),
-          AppTextField(label: l10n.kitchFieldRequestTitle, controller: _titleCtrl),
+          AppTextField(
+            label: l10n.kitchFieldRequestTitle,
+            controller: _titleCtrl,
+            errorText: _error != null && _titleCtrl.text.trim().isEmpty ? l10n.commonRequiredField : null,
+            onChanged: (_) {
+              if (_error != null) setState(() => _error = null);
+            },
+          ),
           const SizedBox(height: AppSpacing.xs),
           Row(
             children: [
@@ -136,7 +143,14 @@ class _CreateKitchenRequestBodyState extends State<_CreateKitchenRequestBody> {
             ],
           ),
           const SizedBox(height: AppSpacing.xs),
-          AppTextField(label: l10n.kitchFieldItemNameReq, controller: _itemNameCtrl),
+          AppTextField(
+            label: l10n.kitchFieldItemNameReq,
+            controller: _itemNameCtrl,
+            errorText: _error != null && _itemNameCtrl.text.trim().isEmpty ? l10n.commonRequiredField : null,
+            onChanged: (_) {
+              if (_error != null) setState(() => _error = null);
+            },
+          ),
           const SizedBox(height: AppSpacing.xs),
           Row(
             children: [
@@ -157,14 +171,20 @@ class _CreateKitchenRequestBodyState extends State<_CreateKitchenRequestBody> {
                   label: l10n.kitchFieldEstCostVnd,
                   controller: _costCtrl,
                   keyboardType: TextInputType.number,
+                  errorText: _costInvalid ? l10n.kitchErrKitchenReqFields : null,
+                  onChanged: (_) {
+                    if (_error != null || _costInvalid) {
+                      setState(() {
+                        _error = null;
+                        _costInvalid = false;
+                      });
+                    }
+                  },
                 ),
               ),
             ],
           ),
-          if (_error != null) ...[
-            const SizedBox(height: AppSpacing.xs),
-            Text(_error!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
-          ],
+          if (_error != null) ...[const SizedBox(height: AppSpacing.xs), AppInlineErrorText(message: _error!)],
           const SizedBox(height: AppSpacing.md),
           AppButton(label: l10n.kitchBtnSendKitchenReq, icon: Icons.send_rounded, onPressed: _submit),
         ],

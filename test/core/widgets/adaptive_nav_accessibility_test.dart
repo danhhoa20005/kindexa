@@ -227,8 +227,9 @@ void main() {
       }
 
       expect(await renderTone('present'), HnHeroTone.mint);
+      expect(await renderTone('late'), HnHeroTone.mint);
       expect(await renderTone('absent'), HnHeroTone.danger);
-      expect(await renderTone('late'), HnHeroTone.warm);
+      expect(await renderTone('absent_permission'), HnHeroTone.danger);
       expect(await renderTone(null), HnHeroTone.info);
       expect(await renderTone(''), HnHeroTone.info);
       expect(await renderTone('unrecognized_code'), HnHeroTone.info);

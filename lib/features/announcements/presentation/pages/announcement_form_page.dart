@@ -167,7 +167,16 @@ class _AnnouncementFormViewState extends State<AnnouncementFormView> {
                               ),
                               const SizedBox(height: AppSpacing.xxs),
                               if (hasClass) ...[
-                                const Align(alignment: Alignment.centerLeft, child: ClassSwitcher()),
+                                Align(
+                                  alignment: Alignment.centerLeft,
+                                  child: IgnorePointer(
+                                    ignoring: submitting || isUnknownWrite,
+                                    child: Opacity(
+                                      opacity: (submitting || isUnknownWrite) ? 0.6 : 1.0,
+                                      child: const ClassSwitcher(),
+                                    ),
+                                  ),
+                                ),
                                 const SizedBox(height: AppSpacing.xs),
                                 Row(
                                   children: [

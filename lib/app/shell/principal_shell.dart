@@ -7,6 +7,7 @@ import '../../features/principal_ops/presentation/pages/principal_approvals_page
 import '../../features/principal_ops/presentation/pages/principal_home_page.dart';
 import '../../features/principal_ops/presentation/pages/principal_operations_page.dart';
 import '../../features/principal_ops/presentation/pages/principal_reports_page.dart';
+import '../../features/principal_ops/presentation/widgets/principal_sync_scope.dart';
 import '../../features/settings/presentation/pages/account_page.dart';
 import '../navigation/role_nav_registry.dart';
 import '../router/app_paths.dart';
@@ -24,10 +25,13 @@ StatefulShellRoute principalShellRoute() {
         user: session?.user,
         tenant: session?.tenant,
       );
-      return RoleShellScaffold(
-        shell: shell,
-        destinations: RoleNavRegistry.shellDestinations(context.l10n, visible),
-        visibleBranchIndices: [for (final d in visible) d.branchIndex],
+      return PrincipalSyncHost(
+        activeBranchIndex: shell.currentIndex,
+        child: RoleShellScaffold(
+          shell: shell,
+          destinations: RoleNavRegistry.shellDestinations(context.l10n, visible),
+          visibleBranchIndices: [for (final d in visible) d.branchIndex],
+        ),
       );
     },
     branches: [

@@ -19,8 +19,10 @@ class ProfileRequestFormBloc extends Bloc<ProfileRequestFormEvent, ProfileReques
   ProfileRequestFormBloc({
     required GetStudentDetail getStudentDetail,
     required CreateProfileChangeRequest createRequest,
+    GetProfileChangeRequests? getProfileRequests,
   }) : _getStudentDetail = getStudentDetail,
        _createRequest = createRequest,
+       _getProfileRequests = getProfileRequests,
        super(const ProfileRequestFormState()) {
     on<ProfileRequestFormStarted>(_onStarted, transformer: restartable());
     on<ProfileRequestFormReconcileRequested>(_onReconcile, transformer: restartable());
@@ -29,6 +31,7 @@ class ProfileRequestFormBloc extends Bloc<ProfileRequestFormEvent, ProfileReques
 
   final GetStudentDetail _getStudentDetail;
   final CreateProfileChangeRequest _createRequest;
+  final GetProfileChangeRequests? _getProfileRequests;
   Cancellation? _prefillCancellation;
   int _generation = 0;
 
@@ -68,43 +71,86 @@ class ProfileRequestFormBloc extends Bloc<ProfileRequestFormEvent, ProfileReques
   }
 
   Future<void> _onReconcile(ProfileRequestFormReconcileRequested event, Emitter<ProfileRequestFormState> emit) async {
+    final getRequests = _getProfileRequests;
+    if (getRequests == null) {
+      if (state.hasUnknownWrite) return;
+      return;
+    }
     _prefillCancellation?.cancel();
     final cancellation = Cancellation();
     _prefillCancellation = cancellation;
     final gen = ++_generation;
 
-    final result = await _getStudentDetail(event.studentId, cancellation: cancellation);
+    final result = await getRequests(studentId: event.studentId, cancellation: cancellation);
     if (emit.isDone ||
         isClosed ||
         cancellation.isCancelled ||
         _generation != gen ||
-        state.studentId != event.studentId) {
+        (state.studentId != null && state.studentId != event.studentId)) {
       return;
     }
     result.fold(
       (failure) {
         if (failure is CancelledFailure) return;
+        // SAFETY: Khi đối soát GET thất bại, bắt buộc giữ nguyên submitFailure unknown-write ban đầu.
+        if (state.hasUnknownWrite) return;
         emit(state.copyWith(submitStatus: SubmitStatus.failure, submitFailure: failure));
       },
-      (detail) => emit(
-        state.copyWith(
-          prefillStatus: LoadStatus.success,
-          baseline: detail,
-          clearPrefillFailure: true,
-          submitStatus: SubmitStatus.idle,
-          clearSubmitFailure: true,
-        ),
-      ),
+      (requests) {
+        final targetChanges =
+            state.pendingChanges ??
+            (event.input != null
+                ? buildProfileChangesDiff(
+                    input: event.input!,
+                    baseline: state.studentId == event.studentId ? state.baseline : null,
+                  )
+                : null);
+        final matched = _hasMatchingPendingRequest(
+          requests: requests,
+          studentId: event.studentId,
+          pendingChanges: targetChanges,
+        );
+        emit(
+          state.copyWith(
+            submitStatus: matched ? SubmitStatus.success : SubmitStatus.idle,
+            clearSubmitFailure: true,
+            clearPendingChanges: true,
+          ),
+        );
+      },
     );
   }
 
+  static bool _hasMatchingPendingRequest({
+    required List<ProfileChangeRequest> requests,
+    required String studentId,
+    required Map<String, Object?>? pendingChanges,
+  }) {
+    if (pendingChanges == null || pendingChanges.isEmpty) return false;
+    final expectedEntries = formatProfileChangeEntries(pendingChanges);
+    if (expectedEntries.isEmpty) return false;
+    for (final req in requests) {
+      if (req.status.trim().toLowerCase() != 'pending') continue;
+      if (req.studentId.isNotEmpty && req.studentId != studentId) continue;
+      if (req.changes.length != expectedEntries.length) continue;
+      final actualByField = <String, String>{for (final entry in req.changes) entry.field: entry.displayValue};
+      final allMatched = expectedEntries.every((entry) => actualByField[entry.field] == entry.displayValue);
+      if (allMatched) return true;
+    }
+    return false;
+  }
+
   Future<void> _onSubmitted(ProfileRequestFormSubmitted event, Emitter<ProfileRequestFormState> emit) async {
-    if (state.submitStatus == SubmitStatus.submitting || state.submitStatus == SubmitStatus.success) return;
+    if (state.submitStatus == SubmitStatus.submitting ||
+        state.submitStatus == SubmitStatus.success ||
+        state.hasUnknownWrite) {
+      return;
+    }
     final submittedStudentId = state.studentId;
     // SECURITY: Chặn event submit cũ của trẻ trước sau khi đã chuyển sang trẻ khác.
     if (submittedStudentId != null && submittedStudentId != event.studentId) return;
 
-    emit(state.copyWith(submitStatus: SubmitStatus.submitting, clearSubmitFailure: true));
+    emit(state.copyWith(submitStatus: SubmitStatus.submitting, clearSubmitFailure: true, clearPendingChanges: true));
 
     final fullName = event.input.fullName.trim();
     if (fullName.isNotEmpty && (fullName.length < 2 || fullName.length > ProfileChangeWhitelist.maxFullNameLength)) {
@@ -177,8 +223,19 @@ class ProfileRequestFormBloc extends Bloc<ProfileRequestFormEvent, ProfileReques
     if (emit.isDone || isClosed || _generation != gen || state.studentId != submittedStudentId) return;
 
     result.fold(
-      (failure) => emit(state.copyWith(submitStatus: SubmitStatus.failure, submitFailure: failure)),
-      (_) => emit(state.copyWith(submitStatus: SubmitStatus.success, clearSubmitFailure: true)),
+      (failure) {
+        final isUnknown = ProfileRequestFormState.isUnknownWriteFailure(failure);
+        emit(
+          state.copyWith(
+            submitStatus: SubmitStatus.failure,
+            submitFailure: failure,
+            pendingChanges: isUnknown ? changes : null,
+            clearPendingChanges: !isUnknown,
+          ),
+        );
+      },
+      (_) =>
+          emit(state.copyWith(submitStatus: SubmitStatus.success, clearSubmitFailure: true, clearPendingChanges: true)),
     );
   }
 

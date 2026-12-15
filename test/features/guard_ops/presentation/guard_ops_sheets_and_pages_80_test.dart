@@ -13,6 +13,7 @@ import 'package:school_mobile/core/network/api_endpoints.dart';
 import 'package:school_mobile/core/result/cancellation.dart';
 import 'package:school_mobile/core/result/result.dart';
 import 'package:school_mobile/core/widgets/app_dialogs.dart';
+import 'package:school_mobile/core/widgets/app_text_field.dart';
 import 'package:school_mobile/core/widgets/lucian_slide_confirm.dart';
 import 'package:school_mobile/core/widgets/privacy_mask_widgets.dart';
 import 'package:school_mobile/features/guard_ops/data/repositories/guard_ops_repository_impl.dart';
@@ -1642,7 +1643,11 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
-      await tester.enterText(find.widgetWithText(TextField, l10n.guardAcceptHandoverNoteField), 'Đã kiểm đủ tài sản');
+      // Khi phóng chữ, nhãn được đặt phía trên vùng nhập của AppTextField.
+      await tester.enterText(
+        find.widgetWithText(AppTextField, l10n.guardAcceptHandoverNoteField),
+        'Đã kiểm đủ tài sản',
+      );
       await tester.pump();
       await tester.ensureVisible(find.byType(LucianSlideConfirm));
       await tester.tap(find.byType(LucianSlideConfirm));

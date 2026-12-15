@@ -784,14 +784,13 @@ void main() {
       await tester.pumpAndSettle();
       final hostCtx = tester.element(find.byType(ChefInventorySafetyView));
 
-      // 1. showChefSafetyStepSheet (Bước 3): gạt tắt 1 tiêu chí -> bắt buộc nhập ghi chú tạm giữ
+      // 1. showChefSafetyStepSheet (Bước 3 — S-24): mọi công tắc mặc định tắt (false);
+      // nút Xác nhận đạt bị khóa cho tới khi bật đủ các công tắc; bấm Ghi nhận tạm giữ khi chưa nhập ghi chú bị chặn.
       unawaited(showChefSafetyStepSheet(hostCtx, bloc: invBloc, mealType: KitchenMealSlot.lunch, step: 3));
       await tester.pumpAndSettle();
       expect(find.byType(LucianMorphActionButton), findsOneWidget);
+      expect(tester.widget<LucianMorphActionButton>(find.byType(LucianMorphActionButton)).onPressed, isNull);
 
-      await tester.tap(find.byType(SwitchListTile).first);
-      await tester.pumpAndSettle();
-      // Khi không đạt chuyển sang nút danger; bấm khi chưa có ghi chú sẽ bị chặn
       await tester.tap(find.byIcon(Icons.pause_circle_outline_rounded));
       await tester.pumpAndSettle();
       verifyNever(() => invBloc.add(any(that: isA<ChefSafetyStepSubmitted>())));
@@ -804,6 +803,8 @@ void main() {
               as ChefSafetyStepSubmitted;
       expect(safetySubmitted.step, 3);
       expect(safetySubmitted.checks['sensoryPassed'], isFalse);
+      Navigator.of(hostCtx).pop();
+      await tester.pumpAndSettle();
 
       // 2. showCreateFoodSampleSheet: kiểm tra minWeight (>=100g) & nhiệt độ chuẩn (2-8°C)
       const safetyDay = KitchenSafetyDayReport(

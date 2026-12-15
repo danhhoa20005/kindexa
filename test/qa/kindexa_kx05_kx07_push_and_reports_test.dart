@@ -222,6 +222,14 @@ void main() {
       return (apiClient: apiClient, gateway: gateway, pushBloc: pushBloc, authRepo: authRepo);
     }
 
+    Future<void> waitForPushState(
+      PushNotificationBloc bloc,
+      bool Function(PushNotificationState state) predicate,
+    ) async {
+      if (predicate(bloc.state)) return;
+      await bloc.stream.firstWhere(predicate).timeout(const Duration(seconds: 3));
+    }
+
     test(
       'AT-13: Online logout gửi DELETE /push/devices/:id bằng JWT phiên A rồi mới gọi /auth/logout và xóa JWT',
       () async {
@@ -259,7 +267,7 @@ void main() {
               ),
             ),
           );
-        await Future<void>.delayed(const Duration(milliseconds: 40));
+        await waitForPushState(h.pushBloc, (s) => s.backendBindingStatus == PushBackendBindingStatus.linked);
         expect(h.pushBloc.state.backendBindingStatus, PushBackendBindingStatus.linked);
         expect(h.gateway.activeBindingId, 'bind-user-a');
 
@@ -267,25 +275,31 @@ void main() {
         h.pushBloc
           ..add(const PushNotificationPromptDismissed())
           ..add(const PushNotificationChannelToggled(chatEnabled: false, schoolEnabled: true));
-        await Future<void>.delayed(const Duration(milliseconds: 20));
+        await waitForPushState(h.pushBloc, (s) => s.promptDismissed && !s.chatPushEnabled);
         expect(h.pushBloc.state.promptDismissed, isTrue);
         expect(h.pushBloc.state.chatPushEnabled, isFalse);
 
         h.pushBloc.add(const PushNotificationMasterToggled(false));
-        await Future<void>.delayed(const Duration(milliseconds: 30));
+        await waitForPushState(
+          h.pushBloc,
+          (s) => !s.pushEnabled && s.backendBindingStatus == PushBackendBindingStatus.unlinked,
+        );
         expect(h.pushBloc.state.pushEnabled, isFalse);
         expect(h.gateway.activeBindingId, isNull);
 
         recordedCalls.clear();
         messaging.unregisterCalls = 0;
         h.pushBloc.add(const PushNotificationMasterToggled(true));
-        await Future<void>.delayed(const Duration(milliseconds: 40));
+        await waitForPushState(
+          h.pushBloc,
+          (s) => s.pushEnabled && s.backendBindingStatus == PushBackendBindingStatus.linked,
+        );
         expect(h.pushBloc.state.pushEnabled, isTrue);
         expect(h.pushBloc.state.backendBindingStatus, PushBackendBindingStatus.linked);
         expect(h.gateway.activeBindingId, 'bind-user-a');
 
         final outcome = await h.authRepo.logout();
-        await Future<void>.delayed(const Duration(milliseconds: 20));
+        await waitForPushState(h.pushBloc, (s) => s.backendBindingStatus == PushBackendBindingStatus.unlinked);
 
         expect(outcome.localSessionCleared, isTrue);
         expect(outcome.remoteRevocation, RemoteRevocationStatus.confirmed);
@@ -347,13 +361,13 @@ void main() {
             ),
           ),
         );
-      await Future<void>.delayed(const Duration(milliseconds: 40));
+      await waitForPushState(h.pushBloc, (s) => s.backendBindingStatus == PushBackendBindingStatus.linked);
       expect(h.pushBloc.state.backendBindingStatus, PushBackendBindingStatus.linked);
 
       // Ngắt mạng khi User A bấm đăng xuất.
       failNetwork = true;
       final outcome = await h.authRepo.logout();
-      await Future<void>.delayed(const Duration(milliseconds: 30));
+      await waitForPushState(h.pushBloc, (s) => s.backendBindingStatus == PushBackendBindingStatus.revocationPending);
 
       expect(outcome.localSessionCleared, isTrue);
       expect(outcome.remoteRevocation, RemoteRevocationStatus.unconfirmed);
@@ -377,7 +391,7 @@ void main() {
           ),
         ),
       );
-      await Future<void>.delayed(const Duration(milliseconds: 40));
+      await Future<void>.delayed(const Duration(milliseconds: 60));
       expect(recordedCalls.where((c) => c.method == 'DELETE' && c.path.contains('bind-user-a')), isEmpty);
       expect(
         recordedCalls.where((c) => c.authHeader == 'Bearer jwt-user-b' && c.path.contains('bind-user-a')),

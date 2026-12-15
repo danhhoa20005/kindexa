@@ -74,10 +74,7 @@ extension _NutritionServingHandlers on NutritionBloc {
       },
       (records) {
         final serving = records.where((r) => r.classroomId == classroomId).firstOrNull;
-        final isUnknownWrite =
-            !isDateSwitch &&
-            state.submitStatus == SubmitStatus.failure &&
-            (state.submitFailure is TimeoutFailure || state.submitFailure is NetworkFailure);
+        final clearUnknownWrite = state.hasUnknownWrite && dateKey == SchoolTime.todayKey(_clock());
         emit(
           state.copyWith(
             servingStatus: serving == null ? LoadStatus.empty : LoadStatus.success,
@@ -89,8 +86,8 @@ extension _NutritionServingHandlers on NutritionBloc {
             clearDailySummaryFailure: dailyFailure == null,
             clearServingFailure: true,
             servingDateKey: dateKey,
-            submitStatus: isUnknownWrite ? SubmitStatus.idle : null,
-            clearSubmitFailure: isUnknownWrite,
+            submitStatus: clearUnknownWrite ? SubmitStatus.idle : null,
+            clearSubmitFailure: clearUnknownWrite,
           ),
         );
       },
@@ -98,6 +95,7 @@ extension _NutritionServingHandlers on NutritionBloc {
   }
 
   Future<void> _onMealReceiptSubmitted(NutritionMealReceiptSubmitted event, Emitter<NutritionState> emit) async {
+    if (state.hasUnknownWrite || state.submitStatus == SubmitStatus.submitting) return;
     final classroomId = state.classroomId;
     final serving = state.mealServing;
     if (!state.isTeacher || classroomId == null || classroomId.isEmpty || serving == null) return;
@@ -277,9 +275,11 @@ extension _NutritionServingHandlers on NutritionBloc {
     required Failure? dailySummaryFailure,
     required Failure? servingFailure,
     required String activeDateKey,
+    Failure? preservedUnknownFailure,
   }) {
     if (failure is CancelledFailure) return;
     if (isRefresh && hasContent) {
+      final clearUnknown = state.hasUnknownWrite && preservedUnknownFailure == null;
       emit(
         state.copyWith(
           status: LoadStatus.success,
@@ -301,6 +301,8 @@ extension _NutritionServingHandlers on NutritionBloc {
           servingFailure: shouldFetchServing ? servingFailure : state.servingFailure,
           clearServingFailure: shouldFetchServing && servingFailure == null,
           servingDateKey: shouldFetchServing ? activeDateKey : state.servingDateKey,
+          submitStatus: clearUnknown ? SubmitStatus.idle : null,
+          clearSubmitFailure: clearUnknown,
         ),
       );
       return;
@@ -322,6 +324,8 @@ extension _NutritionServingHandlers on NutritionBloc {
         dailySummaryFailure: dailySummaryFailure,
         servingFailure: servingFailure,
         servingDateKey: shouldFetchServing ? activeDateKey : null,
+        submitStatus: preservedUnknownFailure != null ? SubmitStatus.failure : SubmitStatus.idle,
+        submitFailure: preservedUnknownFailure,
         failure: failure,
       ),
     );
@@ -346,6 +350,7 @@ extension _NutritionServingHandlers on NutritionBloc {
     required Failure? dailySummaryFailure,
     required Failure? servingFailure,
     required String activeDateKey,
+    Failure? preservedUnknownFailure,
   }) {
     final filtered = _filterMenus(allMenus, classroomId: classroomId, isTeacher: isTeacher);
     if (filtered.isEmpty) {
@@ -367,6 +372,8 @@ extension _NutritionServingHandlers on NutritionBloc {
           dailySummaryFailure: dailySummaryFailure,
           servingFailure: servingFailure,
           servingDateKey: shouldFetchServing ? activeDateKey : null,
+          submitStatus: preservedUnknownFailure != null ? SubmitStatus.failure : SubmitStatus.idle,
+          submitFailure: preservedUnknownFailure,
           lastUpdated: _clock(),
         ),
       );
@@ -392,6 +399,8 @@ extension _NutritionServingHandlers on NutritionBloc {
         dailySummaryFailure: dailySummaryFailure,
         servingFailure: servingFailure,
         servingDateKey: shouldFetchServing ? activeDateKey : null,
+        submitStatus: preservedUnknownFailure != null ? SubmitStatus.failure : SubmitStatus.idle,
+        submitFailure: preservedUnknownFailure,
         lastUpdated: _clock(),
       ),
     );

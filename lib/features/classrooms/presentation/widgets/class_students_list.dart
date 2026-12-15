@@ -9,6 +9,7 @@ import '../../../../core/bloc/load_status.dart';
 import '../../../../core/formatting/formatters.dart';
 import '../../../../core/localization/l10n.dart';
 import '../../../../core/session/tenant_modules.dart';
+import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_readable_text.dart';
@@ -62,11 +63,7 @@ class ClassStudentRosterRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final subtitleParts = [
-      if (student.studentCode.isNotEmpty) student.studentCode,
-      if (student.birthDate != null) Formatters.date(student.birthDate),
-    ];
-    final subtitle = subtitleParts.join(' · ');
+    final subtitle = student.birthDate != null ? Formatters.date(student.birthDate) : '';
     final textScale = MediaQuery.textScalerOf(context).scale(1);
     final compactChips = <Widget>[?attendanceChip, ...dietChips];
 
@@ -171,11 +168,9 @@ class ClassStudentsFilterBar extends StatelessWidget {
     final bloc = context.read<ClassStudentsBloc>();
     final items = [
       (AttendanceStatusFilter.all, l10n.classroomsFilterAll),
-      (AttendanceStatusFilter.present, l10n.statusPresent),
-      (AttendanceStatusFilter.late, l10n.statusLate),
       (AttendanceStatusFilter.absent, l10n.statusAbsent),
-      (AttendanceStatusFilter.absentPermission, l10n.statusAbsentPermission),
       (AttendanceStatusFilter.notRecorded, l10n.statusNotRecorded),
+      (AttendanceStatusFilter.present, l10n.statusPresent),
     ];
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
@@ -245,16 +240,25 @@ class ClassStudentsList extends StatelessWidget {
         final student = visible[index];
         final attendanceEnabled = isTenantModuleEnabled(context, TenantModules.attendance);
         final record = state.attendanceFor(student.id);
-        final presentation = StatusPresentation.attendance(context, record?.rawStatus);
+        final rawStatus = record?.rawStatus;
+        final isArrived = rawStatus == 'present' || rawStatus == 'late';
+        final theme = Theme.of(context);
+        final scheme = theme.colorScheme;
+        final semantic = context.semantic;
+        final isDark = theme.brightness == Brightness.dark;
+        final presentation = StatusPresentation.attendance(context, rawStatus);
         final dietChips = buildStudentDietChips(context, state.dietFlagFor(student.id));
-        final subtitleParts = [
-          if (student.studentCode.isNotEmpty) student.studentCode,
-          if (student.birthDate != null) Formatters.date(student.birthDate),
-        ];
+        final subtitle = student.birthDate != null ? Formatters.date(student.birthDate) : null;
         return StudentCard(
           name: student.fullName,
           photoUrl: student.avatarUrl,
-          subtitle: subtitleParts.isEmpty ? null : subtitleParts.join(' · '),
+          subtitle: subtitle,
+          color: !attendanceEnabled
+              ? null
+              : isArrived
+              ? Color.lerp(scheme.surface, semantic.successContainer, isDark ? 0.28 : 0.42)
+              : Color.lerp(scheme.surface, semantic.dangerContainer, isDark ? 0.24 : 0.36),
+          borderColor: !attendanceEnabled ? null : (isArrived ? semantic.success : semantic.danger),
           badges: [if (attendanceEnabled) presentation.chip(dense: true), ...dietChips],
           trailing: const Icon(Icons.chevron_right_rounded),
           onTap: () => context.push(ClassroomsPaths.studentDetail(student.id)),

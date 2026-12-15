@@ -26,18 +26,21 @@ class AccountingMonthSwitcher extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final isClosed = periodInfo?.isClosed ?? false;
     final (cBg, cFg) = AppStatusChip.toneColors(context, isClosed ? StatusTone.warning : StatusTone.primary);
+    final compact = MediaQuery.sizeOf(context).width < 360 || MediaQuery.textScalerOf(context).scale(1) >= 1.35;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         HnContextSelectorCard(
-          leading: Container(
-            width: 38,
-            height: 38,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(color: cBg, borderRadius: BorderRadius.circular(12)),
-            child: Icon(Icons.calendar_month_rounded, size: 20, color: cFg),
-          ),
+          leading: compact
+              ? const SizedBox.shrink()
+              : Container(
+                  width: 38,
+                  height: 38,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(color: cBg, borderRadius: BorderRadius.circular(12)),
+                  child: Icon(Icons.calendar_month_rounded, size: 20, color: cFg),
+                ),
           title: month.displayLabel,
           subtitle: l10n.acctPeriodBadge(month.periodKey),
           trailing: Row(
@@ -215,12 +218,31 @@ class MoneyRow extends StatelessWidget {
     );
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 3),
-      child: Row(
-        children: [
-          Expanded(child: Text(label, style: labelStyle)),
-          const SizedBox(width: AppSpacing.xs),
-          Text(value, style: amountStyle),
-        ],
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final stack =
+              MediaQuery.textScalerOf(context).scale(1) >= 1.35 ||
+              (constraints.hasBoundedWidth && constraints.maxWidth < 300);
+          if (stack) {
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(label, style: labelStyle),
+                const SizedBox(height: 2),
+                Text(value, style: amountStyle),
+              ],
+            );
+          }
+          return Row(
+            children: [
+              Expanded(child: Text(label, style: labelStyle)),
+              const SizedBox(width: AppSpacing.xs),
+              Flexible(
+                child: Text(value, style: amountStyle, textAlign: TextAlign.end),
+              ),
+            ],
+          );
+        },
       ),
     );
   }

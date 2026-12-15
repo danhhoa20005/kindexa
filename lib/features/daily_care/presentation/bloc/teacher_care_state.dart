@@ -47,6 +47,10 @@ final class TeacherCareState extends Equatable {
 
   bool get isDirty => draft != null && baseline != null && !draft!.sameContentAs(baseline!);
 
+  bool get hasUnknownWrite =>
+      submitStatus == SubmitStatus.failure &&
+      (submitFailure is TimeoutFailure || submitFailure is NetworkFailure || submitFailure is MalformedResponseFailure);
+
   /// Tra cứu nhanh cảnh báo dị ứng theo `studentId`.
   Map<String, StudentDietaryAlert> get dietaryAlertsByStudent => {
     for (final alert in dietaryAlerts?.alerts ?? const <StudentDietaryAlert>[]) alert.studentId: alert,

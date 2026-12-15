@@ -129,37 +129,39 @@ void main() {
           Navigator.of(tester.element(find.byType(Dialog))).pop();
           await tester.pumpAndSettle();
 
-          // 2. Các nút trạng thái (_StatusOption) khi enabled == true:
+          // 2. Chỉ có 2 nút trạng thái mầm non (Có mặt / Vắng) khi enabled == true (bỏ Đi muộn & Xin phép):
+          expect(find.bySemanticsLabel('Bé Gia Hân, ${l10n.statusLate}'), findsNothing);
+          expect(find.bySemanticsLabel('Bé Gia Hân, ${l10n.statusAbsentPermission}'), findsNothing);
           final presentLabel = 'Bé Gia Hân, ${l10n.statusPresent}';
-          final lateLabel = 'Bé Gia Hân, ${l10n.statusLate}';
-          final lateFinder = find.bySemanticsLabel(lateLabel);
+          final absentLabel = 'Bé Gia Hân, ${l10n.statusAbsent}';
+          final absentFinder = find.bySemanticsLabel(absentLabel);
           final presentSem = find.semantics.byLabel(presentLabel);
-          final lateSem = find.semantics.byLabel(lateLabel);
+          final absentSem = find.semantics.byLabel(absentLabel);
 
           final presentData = presentSem.evaluate().single.getSemanticsData();
-          final lateData = lateSem.evaluate().single.getSemanticsData();
+          final absentData = absentSem.evaluate().single.getSemanticsData();
           expect(presentData.hasAction(SemanticsAction.tap), isTrue);
           expect(presentData.flagsCollection.isSelected, Tristate.isTrue);
-          expect(lateData.hasAction(SemanticsAction.tap), isTrue);
-          expect(lateData.flagsCollection.isSelected, Tristate.isFalse);
+          expect(absentData.hasAction(SemanticsAction.tap), isTrue);
+          expect(absentData.flagsCollection.isSelected, Tristate.isFalse);
 
           // Kích hoạt SemanticsAction.tap → đúng 1 lần.
-          tester.semantics.performAction(lateSem, SemanticsAction.tap);
+          tester.semantics.performAction(absentSem, SemanticsAction.tap);
           await tester.pumpAndSettle();
-          expect(selectedStatuses, [AttendanceStatus.late]);
+          expect(selectedStatuses, [AttendanceStatus.absent]);
 
           // Chạm cảm ứng → đúng 1 lần (không gọi lặp).
-          await tester.tap(lateFinder);
+          await tester.tap(absentFinder);
           await tester.pumpAndSettle();
-          expect(selectedStatuses, [AttendanceStatus.late, AttendanceStatus.late]);
+          expect(selectedStatuses, [AttendanceStatus.absent, AttendanceStatus.absent]);
 
           // 3. Khi enabled == false → gỡ bỏ SemanticsAction.tap trên toàn bộ _StatusOption, 0 lần gọi thêm.
           updateState(() => enabled = false);
           await tester.pumpAndSettle();
           expect(presentSem.evaluate().single.getSemanticsData().hasAction(SemanticsAction.tap), isFalse);
-          expect(lateSem.evaluate().single.getSemanticsData().hasAction(SemanticsAction.tap), isFalse);
+          expect(absentSem.evaluate().single.getSemanticsData().hasAction(SemanticsAction.tap), isFalse);
 
-          await tester.tap(lateFinder, warnIfMissed: false);
+          await tester.tap(absentFinder, warnIfMissed: false);
           await tester.pumpAndSettle();
           expect(selectedStatuses.length, 2);
         } finally {

@@ -62,5 +62,5 @@ class DirectHandoverParams extends Equatable {
   List<Object?> get props => [studentId, pickupDate, pickerId, pickerKey, note, forceAbsentHandover];
 }
 
-/// Bộ lọc danh sách trả trẻ của giáo viên (HN-R06: tách riêng chưa điểm danh).
-enum PickupRosterFilter { waiting, unmarked, departed, absent }
+/// Bộ lọc danh sách trả trẻ của giáo viên (mặc định `all` hiển thị toàn bộ học sinh lớp).
+enum PickupRosterFilter { all, waiting, unmarked, departed, absent }

@@ -4,6 +4,7 @@ import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/constants/preschool_enums.dart';
 import '../../../../core/formatting/formatters.dart';
 import '../../../../core/localization/l10n.dart';
+import '../../../../core/utils/privacy_mask.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_dialogs.dart';
@@ -83,7 +84,11 @@ class _PickupReviewSheet extends StatelessWidget {
                   InfoRow(icon: Icons.child_care_outlined, label: l10n.pickupsReviewStudentLabel, value: childName),
                   InfoRow(icon: Icons.person_outline_rounded, label: l10n.pickupsPickerLabel, value: pickerDetail),
                   if (picker.phone.isNotEmpty)
-                    InfoRow(icon: Icons.phone_outlined, label: l10n.pickupsReviewPhoneLabel, value: picker.phone),
+                    InfoRow(
+                      icon: Icons.phone_outlined,
+                      label: l10n.pickupsReviewPhoneLabel,
+                      value: PrivacyMask.phone(picker.phone, revealed: false),
+                    ),
                   InfoRow(
                     icon: Icons.event_outlined,
                     label: l10n.pickupsDateLabel,

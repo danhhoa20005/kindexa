@@ -14,11 +14,11 @@ import '../../../../core/localization/l10n.dart';
 import '../../../../core/session/tenant_modules.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_button.dart';
+import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_inputs.dart';
 import '../../../../core/widgets/app_states.dart';
 import '../../../../core/widgets/async_content.dart';
 import '../../../../core/widgets/hn_management_layout.dart';
-import '../../../../core/widgets/hn_quick_tile_grid.dart';
 import '../../../../core/widgets/lucian_inline_alert.dart';
 import '../../../../core/widgets/status_presentation.dart';
 import '../bloc/class_selector_bloc.dart';
@@ -27,8 +27,7 @@ import '../widgets/class_students_list.dart';
 import '../widgets/class_switcher.dart';
 import '../widgets/teacher_student_form_sheet.dart';
 
-/// Tab `/teacher/class` (T02) — danh sách học sinh lớp chuẩn bố cục quản lý Kindexa:
-/// [HnPageHeading], [HnContextSelectorCard], [HnStatStrip] (#098), [LucianInlineAlert] (#072) và [HnGroupedCard].
+/// Tab `/teacher/class` (T02) — danh sách học sinh lớp tối giản viền Xanh lá (đã đến) / Đỏ (chưa đến).
 class ClassStudentsPage extends StatelessWidget {
   const ClassStudentsPage({super.key});
 
@@ -237,13 +236,6 @@ class _ClassStudentsViewState extends State<ClassStudentsView> {
             hint: l10n.classroomsSearchHint,
             onChanged: (q) => bloc.add(ClassStudentsSearchChanged(q)),
           ),
-          if (state.lastUpdated != null) ...[
-            const SizedBox(height: AppSpacing.xxs),
-            Align(
-              alignment: Alignment.centerRight,
-              child: LastUpdatedLabel(time: state.lastUpdated),
-            ),
-          ],
         ],
       ),
     );
@@ -280,12 +272,7 @@ class _ClassStudentsViewState extends State<ClassStudentsView> {
       );
     }
 
-    final semantic = context.semantic;
     final total = state.total > 0 ? state.total : state.students.length;
-    final present = state.countFor(AttendanceStatusFilter.present) + state.countFor(AttendanceStatusFilter.late);
-    final absent =
-        state.countFor(AttendanceStatusFilter.absent) + state.countFor(AttendanceStatusFilter.absentPermission);
-    final notRecorded = state.countFor(AttendanceStatusFilter.notRecorded);
 
     return RefreshIndicator(
       onRefresh: refresh,
@@ -295,23 +282,15 @@ class _ClassStudentsViewState extends State<ClassStudentsView> {
         padding: const EdgeInsets.only(bottom: AppSpacing.xl),
         children: [
           header,
-          Padding(
-            padding: EdgeInsets.symmetric(horizontal: gutter),
-            child: HnStatStrip(
-              items: [
-                HnStatItem(label: l10n.classroomsHeadcount, value: '$total'),
-                if (attendanceEnabled) ...[
-                  HnStatItem(label: l10n.statusPresent, value: '$present', accentColor: semantic.success),
-                  HnStatItem(
-                    label: notRecorded > 0 ? l10n.classroomsNotRecordedShort : l10n.statusAbsent,
-                    value: notRecorded > 0 ? '$notRecorded' : '$absent',
-                    accentColor: notRecorded > 0 ? semantic.warning : semantic.danger,
-                  ),
-                ],
-              ],
+          if (!attendanceEnabled) ...[
+            Padding(
+              padding: EdgeInsets.symmetric(horizontal: gutter),
+              child: HnStatStrip(
+                items: [HnStatItem(label: l10n.classroomsHeadcount, value: '$total')],
+              ),
             ),
-          ),
-          const SizedBox(height: AppSpacing.xs),
+            const SizedBox(height: AppSpacing.xs),
+          ],
           if (attendanceEnabled) ClassStudentsFilterBar(state: state),
           Padding(
             padding: EdgeInsets.fromLTRB(gutter, AppSpacing.xs, gutter, 0),
@@ -345,7 +324,16 @@ class _ClassStudentsViewState extends State<ClassStudentsView> {
             ),
           ),
           title: selected.name,
-          subtitle: selected.studentCount > 0 ? l10n.classroomsStudentCount(selected.studentCount) : null,
+          subtitle: () {
+            final studentsState = context.select<ClassStudentsBloc, (LoadStatus, String, int)>(
+              (b) => (b.state.status, b.state.search, b.state.total),
+            );
+            final (st, query, loadedTotal) = studentsState;
+            final activeCount = (st == LoadStatus.success && query.trim().isEmpty && loadedTotal > 0)
+                ? loadedTotal
+                : selected.studentCount;
+            return activeCount > 0 ? l10n.classroomsStudentCount(activeCount) : null;
+          }(),
           semanticLabel: state.hasMultiple ? l10n.classroomsSwitchClass : selected.name,
           onTap: state.hasMultiple ? () => showClassPicker(context) : null,
         );
@@ -385,16 +373,6 @@ class _ClassStudentsViewState extends State<ClassStudentsView> {
           ),
           const SizedBox(height: AppSpacing.xs),
         ],
-        if (!showDietaryError && !showAttendanceError) ...[
-          LucianInlineAlert(
-            tone: LucianAlertTone.warning,
-            icon: Icons.medical_information_outlined,
-            title: l10n.classroomsAllergyReminderTitle,
-            message: l10n.classroomsAllergyReminderMessage,
-            dismissible: true,
-          ),
-          const SizedBox(height: AppSpacing.xs),
-        ],
         if (visible.isEmpty)
           AppEmptyState(
             title: l10n.classroomsEmptyFilter,
@@ -412,22 +390,41 @@ class _ClassStudentsViewState extends State<ClassStudentsView> {
             ),
           )
         else
-          HnGroupedCard(
-            children: [
-              for (final student in visible)
-                ClassStudentRosterRow(
-                  student: student,
-                  attendanceChip: attendanceEnabled
-                      ? StatusPresentation.attendance(
-                          context,
-                          state.attendanceFor(student.id)?.rawStatus,
-                        ).chip(dense: true)
-                      : null,
-                  dietChips: buildStudentDietChips(context, state.dietFlagFor(student.id)),
-                  onTap: () => _openStudentDetail(context, student.id),
-                ),
-            ],
-          ),
+          for (var i = 0; i < visible.length; i++) ...[
+            if (i > 0) const SizedBox(height: AppSpacing.xs),
+            Builder(
+              builder: (ctx) {
+                final student = visible[i];
+                final rawStatus = state.attendanceFor(student.id)?.rawStatus;
+                final isArrived = rawStatus == 'present' || rawStatus == 'late';
+                final theme = Theme.of(ctx);
+                final scheme = theme.colorScheme;
+                final semantic = ctx.semantic;
+                final isDark = theme.brightness == Brightness.dark;
+                final Color? cardColor = !attendanceEnabled
+                    ? null
+                    : isArrived
+                    ? Color.lerp(scheme.surface, semantic.successContainer, isDark ? 0.28 : 0.42)
+                    : Color.lerp(scheme.surface, semantic.dangerContainer, isDark ? 0.24 : 0.36);
+                final Color? cardBorderColor = !attendanceEnabled
+                    ? null
+                    : (isArrived ? semantic.success : semantic.danger);
+                return AppCard(
+                  color: cardColor,
+                  borderColor: cardBorderColor,
+                  padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: 2),
+                  child: ClassStudentRosterRow(
+                    student: student,
+                    attendanceChip: attendanceEnabled
+                        ? StatusPresentation.attendance(ctx, rawStatus).chip(dense: true)
+                        : null,
+                    dietChips: buildStudentDietChips(ctx, state.dietFlagFor(student.id)),
+                    onTap: () => _openStudentDetail(ctx, student.id),
+                  ),
+                );
+              },
+            ),
+          ],
         if (showFooter) ...[
           const SizedBox(height: AppSpacing.xs),
           if (state.isLoadingMore)

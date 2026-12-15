@@ -52,9 +52,9 @@ class _AccountPageState extends State<AccountPage> {
   final ScrollController _scrollController = ScrollController();
   bool _searchOpen = false;
   String _query = '';
-  bool _prefsExpanded = true;
-  bool _accountSecurityExpanded = true;
-  bool _supportLegalExpanded = true;
+  bool _prefsExpanded = false;
+  bool _accountSecurityExpanded = false;
+  bool _supportLegalExpanded = false;
 
   @override
   void dispose() {
@@ -372,53 +372,71 @@ class _AccountPageState extends State<AccountPage> {
     }
     return showDialog<void>(
       context: context,
-      builder: (dialogCtx) => AlertDialog(
-        icon: Icon(Icons.support_agent_rounded, color: Theme.of(dialogCtx).colorScheme.primary),
-        title: Text(l.settingsSupport),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            if (tenant != null) ...[
-              Text(
-                l.settingsSupportSchool(tenant.name, tenant.code),
-                style: Theme.of(dialogCtx).textTheme.labelMedium?.copyWith(fontWeight: FontWeight.w700),
-              ),
-              const SizedBox(height: AppSpacing.xs),
-            ],
-            Text(l.settingsSupportMessage, style: Theme.of(dialogCtx).textTheme.bodyMedium),
-            const SizedBox(height: AppSpacing.md),
-            Row(
-              children: [
-                Expanded(
-                  child: SelectableText(
-                    supportUrl,
-                    style: Theme.of(dialogCtx).textTheme.bodySmall
-                        ?.copyWith(color: Theme.of(dialogCtx).colorScheme.primary, fontWeight: FontWeight.w600),
-                  ),
+      builder: (dialogCtx) {
+        final stackActions =
+            MediaQuery.textScalerOf(dialogCtx).scale(1) >= 1.35 || MediaQuery.sizeOf(dialogCtx).width < 360;
+        final openBtn = IconButton(
+          key: const ValueKey<String>('account.openSupportLink'),
+          tooltip: l.settingsOpenExternalLink,
+          constraints: const BoxConstraints(minWidth: AppSizes.minTouch, minHeight: AppSizes.minTouch),
+          onPressed: () async {
+            final opened = await const ExternalLinkLauncher().open(supportUrl);
+            if (!opened && dialogCtx.mounted) {
+              ScaffoldMessenger.maybeOf(dialogCtx)
+                ?..hideCurrentSnackBar()
+                ..showSnackBar(SnackBar(content: Text(l.settingsExternalLinkOpenFailed)));
+            }
+          },
+          icon: const Icon(Icons.open_in_new_rounded),
+        );
+        final urlText = SelectableText(
+          supportUrl,
+          style: Theme.of(dialogCtx).textTheme.bodySmall
+              ?.copyWith(color: Theme.of(dialogCtx).colorScheme.primary, fontWeight: FontWeight.w600),
+        );
+        return AlertDialog(
+          scrollable: true,
+          icon: Icon(Icons.support_agent_rounded, color: Theme.of(dialogCtx).colorScheme.primary),
+          title: Text(l.settingsSupport),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (tenant != null) ...[
+                Text(
+                  l.settingsSupportSchool(tenant.name, tenant.code),
+                  style: Theme.of(dialogCtx).textTheme.labelMedium?.copyWith(fontWeight: FontWeight.w700),
                 ),
-                const SizedBox(width: AppSpacing.xs),
-                IconButton(
-                  key: const ValueKey<String>('account.openSupportLink'),
-                  tooltip: l.settingsOpenExternalLink,
-                  constraints: const BoxConstraints(minWidth: AppSizes.minTouch, minHeight: AppSizes.minTouch),
-                  onPressed: () async {
-                    final opened = await const ExternalLinkLauncher().open(supportUrl);
-                    if (!opened && dialogCtx.mounted) {
-                      ScaffoldMessenger.maybeOf(dialogCtx)
-                        ?..hideCurrentSnackBar()
-                        ..showSnackBar(SnackBar(content: Text(l.settingsExternalLinkOpenFailed)));
-                    }
-                  },
-                  icon: const Icon(Icons.open_in_new_rounded),
-                ),
-                LucianCopyButton(text: supportUrl),
+                const SizedBox(height: AppSpacing.xs),
               ],
-            ),
-          ],
-        ),
-        actions: [TextButton(onPressed: () => Navigator.of(dialogCtx).pop(), child: Text(l.commonClose))],
-      ),
+              Text(l.settingsSupportMessage, style: Theme.of(dialogCtx).textTheme.bodyMedium),
+              const SizedBox(height: AppSpacing.md),
+              if (stackActions) ...[
+                urlText,
+                const SizedBox(height: AppSpacing.xs),
+                Wrap(
+                  alignment: WrapAlignment.end,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: AppSpacing.xs,
+                  children: [
+                    openBtn,
+                    LucianCopyButton(text: supportUrl),
+                  ],
+                ),
+              ] else
+                Row(
+                  children: [
+                    Expanded(child: urlText),
+                    const SizedBox(width: AppSpacing.xs),
+                    openBtn,
+                    LucianCopyButton(text: supportUrl),
+                  ],
+                ),
+            ],
+          ),
+          actions: [TextButton(onPressed: () => Navigator.of(dialogCtx).pop(), child: Text(l.commonClose))],
+        );
+      },
     );
   }
 

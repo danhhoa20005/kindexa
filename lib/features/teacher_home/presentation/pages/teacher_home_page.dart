@@ -11,7 +11,6 @@ import '../../../../core/bloc/load_status.dart';
 import '../../../../core/localization/l10n.dart';
 import '../../../../core/session/tenant_modules.dart';
 import '../../../../core/widgets/app_card.dart';
-import '../../../../core/widgets/async_content.dart';
 import '../../../../core/widgets/hn_motion.dart';
 import '../../../classrooms/domain/entities/classroom.dart';
 import '../../../classrooms/presentation/bloc/class_selector_bloc.dart';
@@ -164,7 +163,7 @@ class _DashboardBody extends StatelessWidget {
     final l10n = context.l10n;
     final bloc = context.read<TeacherHomeBloc>();
     final gutter = AppSpacing.screenGutter(MediaQuery.sizeOf(context).width);
-    final nutritionEnabled = isTenantModuleEnabled(context, TenantModules.nutrition);
+    final hasOpAlerts = state.operationalAlerts.failure != null || (state.operationalAlerts.data?.isNotEmpty ?? false);
 
     return RefreshIndicator(
       onRefresh: () async {
@@ -191,26 +190,14 @@ class _DashboardBody extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      // SAFETY (`T-03`): Cảnh báo dị ứng ghim cố định ngay dưới thẻ chọn lớp khi nutrition bật.
-                      if (nutritionEnabled) ...[
-                        HnStaggerReveal(
-                          index: 1,
-                          child: DietaryAlertsSection(
-                            slice: state.dietaryAlerts,
-                            onRetry: () => bloc.add(const TeacherHomeSectionRetried(TeacherHomeSection.dietaryAlerts)),
-                          ),
-                        ),
-                        const SizedBox(height: AppSpacing.sm),
-                      ],
                       HnStaggerReveal(
-                        index: 2,
+                        index: 1,
                         child: TeacherTodayBentoGrid(
                           state: state,
                           onRetryOverview: () =>
                               bloc.add(const TeacherHomeSectionRetried(TeacherHomeSection.classOverview)),
                         ),
                       ),
-                      const HnStaggerReveal(index: 3, child: TeacherQuickActionsSection()),
                       if (isTenantModuleEnabled(context, TenantModules.pickups)) ...[
                         AppSectionHeader(
                           title: l10n.teacherHomePickupTitle,
@@ -222,18 +209,7 @@ class _DashboardBody extends StatelessWidget {
                           onRetry: () => bloc.add(const TeacherHomeSectionRetried(TeacherHomeSection.pickup)),
                         ),
                       ],
-                      if (isTenantModuleEnabled(context, TenantModules.attendance)) ...[
-                        AppSectionHeader(
-                          title: l10n.ptUpTeacherPendingLeavesCrossCheckTitle,
-                          actionLabel: l10n.commonSeeAll,
-                          onAction: () => pushFromTeacherHome(context, TeacherHomePaths.leaveRequests),
-                        ),
-                        PendingLeavesSection(
-                          slice: state.pendingLeaves,
-                          onRetry: () => bloc.add(const TeacherHomeSectionRetried(TeacherHomeSection.pendingLeaves)),
-                        ),
-                      ],
-                      if (isTenantModuleEnabled(context, TenantModules.reports)) ...[
+                      if (isTenantModuleEnabled(context, TenantModules.reports) && hasOpAlerts) ...[
                         AppSectionHeader(title: l10n.teacherHomeTasksTitle),
                         OperationalAlertsSection(
                           slice: state.operationalAlerts,
@@ -241,10 +217,7 @@ class _DashboardBody extends StatelessWidget {
                               bloc.add(const TeacherHomeSectionRetried(TeacherHomeSection.operationalAlerts)),
                         ),
                       ],
-                      if (state.lastUpdated != null) ...[
-                        const SizedBox(height: AppSpacing.sm),
-                        LastUpdatedLabel(time: state.lastUpdated, now: now),
-                      ],
+                      const HnStaggerReveal(index: 2, child: TeacherQuickActionsSection()),
                     ],
                   ),
                 ),

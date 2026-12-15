@@ -81,7 +81,7 @@ abstract final class StudentMapper {
       notes: json.strOr('notes'),
       growthRecords: json.objList('growthRecords').map(_growth).toList(growable: false)
         ..sort((a, b) => (a.date ?? DateTime(0)).compareTo(b.date ?? DateTime(0))),
-      vaccinations: json.objList('vaccinations').map(_vaccination).toList(growable: false),
+      vaccinations: json.strictObjList('vaccinations').map(_vaccination).toList(growable: false),
       authorizedPickers: json
           .strictObjList('authorizedPickers')
           .map((item) => picker(item, baseOrigin: baseOrigin))
@@ -102,17 +102,22 @@ abstract final class StudentMapper {
     isPrimary: json.boolOr('isPrimary'),
   );
 
-  static AuthorizedPicker picker(JsonMap json, {Uri? baseOrigin}) => AuthorizedPicker(
-    id: json.id('_id') ?? json.strOr('pickerId'),
-    fullName: json.strOr('fullName'),
-    phone: json.strOr('phone'),
-    relationship: json.strOr('relationship'),
-    hasIdentityCard: json.boolOr('hasIdentityCard') || json.strOr('identityCard').trim().isNotEmpty,
-    photoUrl: resolveAvatarUrl(json.str('photoURL') ?? json.str('photoUrl'), baseOrigin: baseOrigin),
-    vehicleType: json.strOr('vehicleType'),
-    vehiclePlate: json.strOr('vehiclePlate'),
-    isActive: json.boolOr('isActive', true),
-  );
+  static AuthorizedPicker picker(JsonMap json, {Uri? baseOrigin}) {
+    if (json.containsKey('isActive') && json['isActive'] != null && json['isActive'] is! bool) {
+      throw const AppException(MalformedResponseFailure(message: 'Invalid picker isActive'));
+    }
+    return AuthorizedPicker(
+      id: json.id('_id') ?? json.strOr('pickerId'),
+      fullName: json.strOr('fullName'),
+      phone: json.strOr('phone'),
+      relationship: json.strOr('relationship'),
+      hasIdentityCard: json.boolOr('hasIdentityCard') || json.strOr('identityCard').trim().isNotEmpty,
+      photoUrl: resolveAvatarUrl(json.str('photoURL') ?? json.str('photoUrl'), baseOrigin: baseOrigin),
+      vehicleType: json.strOr('vehicleType'),
+      vehiclePlate: json.strOr('vehiclePlate'),
+      isActive: json.boolOr('isActive', true),
+    );
+  }
 
   static StudentTransferRecord transferRecord(JsonMap json) => StudentTransferRecord(
     id: json.id('_id') ?? json.strOr('id'),
@@ -201,11 +206,12 @@ abstract final class StudentMapper {
   static VaccinationRecord _vaccination(JsonMap json) {
     final dose = json.integer('doseNumber');
     final name = json.str('vaccineName') ?? json.strOr('name');
-    final rawStatus = json.strOr('status').trim().toLowerCase();
+    final rawStatus = json.str('status')?.trim().toLowerCase() ?? '';
     final status = switch (rawStatus) {
+      'completed' => 'completed',
       'scheduled' => 'scheduled',
       'missed' => 'missed',
-      _ => 'completed',
+      _ => throw const AppException(MalformedResponseFailure(message: 'Invalid vaccination status')),
     };
     return VaccinationRecord(
       id: json.id('_id'),

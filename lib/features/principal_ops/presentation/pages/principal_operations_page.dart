@@ -21,6 +21,7 @@ import '../widgets/ops_classroom_sheets.dart';
 import '../widgets/ops_module_drilldown_strip.dart';
 import '../widgets/ops_security_section.dart';
 import '../widgets/ops_student_sheets.dart';
+import '../widgets/principal_sync_scope.dart';
 
 /// Tab 3 (`/principal/operations`) — Điều hành trường: Lớp & HS, Phụ huynh & Hồ sơ, An ninh cổng.
 class PrincipalOperationsPage extends StatelessWidget {
@@ -69,6 +70,7 @@ class _PrincipalOperationsViewState extends State<PrincipalOperationsView> {
       listenWhen: (a, b) => a.actionTick != b.actionTick,
       listener: (context, state) {
         if (state.submitStatus == SubmitStatus.success && state.feedbackMessage != null) {
+          PrincipalSyncScope.notifyMutated(context);
           showLucianPopupToast(context, message: state.feedbackMessage!, tone: LucianToastTone.success);
         } else if (state.submitStatus == SubmitStatus.failure && state.submitFailure != null) {
           showLucianPopupToast(
@@ -85,6 +87,9 @@ class _PrincipalOperationsViewState extends State<PrincipalOperationsView> {
           floatingActionButton: state.status.hasContent && state.segment == PrincipalOpsSegment.classes
               ? FloatingActionButton.extended(
                   onPressed: busy ? null : () => showCreateClassroomSheet(context, bloc: bloc),
+                  isExtended:
+                      MediaQuery.sizeOf(context).width >= 360 && MediaQuery.textScalerOf(context).scale(1) < 1.5,
+                  tooltip: l10n.prinCreateClassBtn,
                   icon: const Icon(Icons.add_rounded),
                   label: Text(l10n.prinCreateClassBtn),
                 )

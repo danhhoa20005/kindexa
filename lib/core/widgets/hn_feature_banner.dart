@@ -37,18 +37,17 @@ class HnFeatureBanner extends StatelessWidget {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final isDark = theme.brightness == Brightness.dark;
-    final outline = theme.extension<TactileTheme>()?.outlineSubtle ?? scheme.outlineVariant;
+    final outline = Color.lerp(scheme.outlineVariant, accentColor, 0.24)!;
     final showMascot = MediaQuery.sizeOf(context).width >= 340 && MediaQuery.textScalerOf(context).scale(1) < 1.55;
 
     final startColor = isDark
         ? Color.alphaBlend(accentColor.withValues(alpha: 0.18), scheme.surfaceContainerLow)
-        : Color.alphaBlend(accentColor.withValues(alpha: 0.12), Colors.white);
+        : Color.alphaBlend(accentColor.withValues(alpha: 0.14), scheme.surface);
     final endColor = isDark
         ? Color.alphaBlend(accentColor.withValues(alpha: 0.08), scheme.surfaceContainer)
-        : Color.alphaBlend(AppPalette.sun.withValues(alpha: 0.10), const Color(0xFFFFFEF8));
-    final podTint = Color.alphaBlend(accentColor.withValues(alpha: 0.18), Colors.white);
+        : Color.alphaBlend(accentColor.withValues(alpha: 0.05), scheme.surface);
+    final podTint = scheme.surface;
 
-    final tactile = context.tactile;
     return Padding(
       padding: padding,
       child: DecoratedBox(
@@ -60,13 +59,13 @@ class HnFeatureBanner extends StatelessWidget {
           ),
           borderRadius: BorderRadius.circular(AppRadius.lg),
           border: Border.all(color: outline, width: AppSizes.borderWidth),
-          boxShadow: [BoxShadow(color: tactile.secondaryDepth, offset: const Offset(0, 3))],
+          boxShadow: [BoxShadow(color: outline, offset: const Offset(0, 3))],
         ),
         child: ClipRRect(
           borderRadius: BorderRadius.circular(AppRadius.lg - 1),
           child: AppPatternOverlay(
             patternAsset: patternAsset,
-            opacity: 0.18,
+            opacity: 0.10,
             scale: 3.4,
             child: Stack(
               children: [
@@ -86,7 +85,7 @@ class HnFeatureBanner extends StatelessWidget {
                   ),
                 ),
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm + 2, vertical: AppSpacing.xs + 2),
+                  padding: const EdgeInsets.all(AppSpacing.sm),
                   child: Row(
                     children: [
                       HnIconPod(

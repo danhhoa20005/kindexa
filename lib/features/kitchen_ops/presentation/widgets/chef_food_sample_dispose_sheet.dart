@@ -73,7 +73,8 @@ class _DisposeFoodSampleBodyState extends State<_DisposeFoodSampleBody> {
     final semantic = context.semantic;
     final remaining = widget.sample.remainingUntil24h(widget.now);
 
-    return Padding(
+    return SingleChildScrollView(
+      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
       padding: EdgeInsets.fromLTRB(
         AppSpacing.lg,
         AppSpacing.xs,

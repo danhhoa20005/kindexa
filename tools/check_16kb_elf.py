@@ -33,11 +33,34 @@ PN_XNUM = 0xFFFF
 MIN_ALIGN_BYTES = 16384  # 0x4000 (16 KB)
 
 DT_NULL = 0
+DT_NEEDED = 1
+DT_PLTGOT = 3
+DT_STRTAB = 5
+DT_RELA = 7
+DT_STRSZ = 10
+DT_REL = 17
+DT_JMPREL = 23
 DT_BIND_NOW = 24
+DT_INIT_ARRAY = 25
+DT_FINI_ARRAY = 26
 DT_FLAGS = 30
+DT_PREINIT_ARRAY = 32
+DT_RELR = 36
 DT_FLAGS_1 = 0x6FFFFFFB
 DF_BIND_NOW = 0x8
 DF_1_NOW = 0x1
+
+RELOC_OR_GOT_TAGS = {
+    DT_NEEDED,
+    DT_PLTGOT,
+    DT_RELA,
+    DT_REL,
+    DT_JMPREL,
+    DT_INIT_ARRAY,
+    DT_FINI_ARRAY,
+    DT_PREINIT_ARRAY,
+    DT_RELR,
+}
 
 ZIP_LOCAL_HEADER_MAGIC = b"PK\x03\x04"
 
@@ -109,6 +132,43 @@ def _detect_bind_now(data: bytes, endian: str, dyn_offset: int, dyn_filesz: int)
             return True
         if d_tag == DT_FLAGS_1 and (d_val & DF_1_NOW):
             return True
+    return False
+
+
+def _is_relocation_free_dart_aot_snapshot(
+    data: bytes,
+    endian: str,
+    lib_name: str,
+    phdrs: list[tuple[int, int, int, int, int]],
+    dyn_offset: int,
+    dyn_filesz: int,
+) -> bool:
+    """Detect Dart `gen_snapshot --snapshot_kind=app-aot-elf` (`libapp.so`), which emits no GOT/PLT/relocations."""
+    if lib_name != "libapp.so" or dyn_offset <= 0 or dyn_filesz < 16 or dyn_offset + dyn_filesz > len(data):
+        return False
+    strtab_vaddr: int | None = None
+    strtab_size: int = 0
+    pos = dyn_offset
+    end = dyn_offset + dyn_filesz
+    while pos + 16 <= end:
+        d_tag, d_val = struct.unpack_from(f"{endian}qQ", data, pos)
+        pos += 16
+        if d_tag == DT_NULL:
+            break
+        if d_tag in RELOC_OR_GOT_TAGS:
+            return False
+        if d_tag == DT_STRTAB:
+            strtab_vaddr = d_val
+        elif d_tag == DT_STRSZ:
+            strtab_size = d_val
+    if strtab_vaddr is None or strtab_size <= 0:
+        return False
+    for p_type, p_off, p_vaddr, p_filesz, _p_align in phdrs:
+        if p_type == PT_LOAD and p_vaddr <= strtab_vaddr < p_vaddr + p_filesz:
+            file_off = p_off + (strtab_vaddr - p_vaddr)
+            end_off = min(len(data), file_off + strtab_size)
+            strtab = data[file_off:end_off]
+            return b"_kDartSnapshot" in strtab or b"_kDartVmSnapshot" in strtab
     return False
 
 
@@ -230,6 +290,7 @@ def parse_elf(
         )
 
     aligns: list[int] = []
+    phdrs: list[tuple[int, int, int, int, int]] = []
     has_relro = False
     dyn_range: tuple[int, int] | None = None
     for i in range(e_phnum):
@@ -248,11 +309,12 @@ def parse_elf(
                 status="FAIL",
                 detail=f"Truncated program header #{i}",
             )
-        p_type, _p_flags, p_off, _p_vaddr, _p_paddr, p_filesz, _p_memsz, p_align = struct.unpack_from(
+        p_type, _p_flags, p_off, p_vaddr, _p_paddr, p_filesz, _p_memsz, p_align = struct.unpack_from(
             f"{endian}IIQQQQQQ",
             data,
             ph_offset,
         )
+        phdrs.append((p_type, p_off, p_vaddr, p_filesz, p_align))
         if p_type == PT_LOAD:
             aligns.append(p_align)
         elif p_type == PT_GNU_RELRO:
@@ -278,7 +340,16 @@ def parse_elf(
     min_align = min(aligns)
     aligned_ok = all(a >= MIN_ALIGN_BYTES and (a % MIN_ALIGN_BYTES == 0) for a in aligns)
     has_bind_now = _detect_bind_now(data, endian, dyn_range[0], dyn_range[1]) if dyn_range else False
-    relro_label = "FULL_RELRO" if (has_relro and has_bind_now) else ("PARTIAL_RELRO" if has_relro else "NO_RELRO")
+    is_dart_aot_no_got = (
+        not has_relro
+        and dyn_range is not None
+        and _is_relocation_free_dart_aot_snapshot(data, endian, lib_name, phdrs, dyn_range[0], dyn_range[1])
+    )
+    relro_label = (
+        "FULL_RELRO"
+        if (has_relro and has_bind_now)
+        else ("PARTIAL_RELRO" if has_relro else ("DART_AOT_NO_GOT" if is_dart_aot_no_got else "NO_RELRO"))
+    )
 
     zip_label = "RAW_SO"
     failures: list[str] = []
@@ -301,7 +372,7 @@ def parse_elf(
         else:
             zip_label = "AAB_BUNDLE"
 
-    if require_relro and not has_relro:
+    if require_relro and not has_relro and not is_dart_aot_no_got:
         failures.append("Missing PT_GNU_RELRO segment")
 
     if failures:

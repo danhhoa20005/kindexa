@@ -20,6 +20,7 @@ class ChefSafetyInventoryState extends Equatable {
     this.failure,
     this.submitStatus = SubmitStatus.idle,
     this.submitFailure,
+    this.unknownOutcome = false,
     this.feedbackMessage,
     this.lastUpdated,
   });
@@ -42,10 +43,12 @@ class ChefSafetyInventoryState extends Equatable {
   final Failure? failure;
   final SubmitStatus submitStatus;
   final Failure? submitFailure;
+  final bool unknownOutcome;
   final String? feedbackMessage;
   final DateTime? lastUpdated;
 
   bool get hasPartialLoadErrors => partialLoadErrors.isNotEmpty;
+  bool get hasUnknownWrite => unknownOutcome;
 
   ChefSafetyInventoryState copyWith({
     LoadStatus? status,
@@ -69,6 +72,8 @@ class ChefSafetyInventoryState extends Equatable {
     SubmitStatus? submitStatus,
     Failure? submitFailure,
     bool clearSubmitFailure = false,
+    bool? unknownOutcome,
+    bool clearUnknownOutcome = false,
     String? feedbackMessage,
     bool clearFeedback = false,
     DateTime? lastUpdated,
@@ -91,6 +96,7 @@ class ChefSafetyInventoryState extends Equatable {
     failure: clearFailure ? null : (failure ?? this.failure),
     submitStatus: submitStatus ?? this.submitStatus,
     submitFailure: clearSubmitFailure ? null : (submitFailure ?? this.submitFailure),
+    unknownOutcome: clearUnknownOutcome ? false : (unknownOutcome ?? this.unknownOutcome),
     feedbackMessage: clearFeedback ? null : (feedbackMessage ?? this.feedbackMessage),
     lastUpdated: lastUpdated ?? this.lastUpdated,
   );
@@ -115,6 +121,7 @@ class ChefSafetyInventoryState extends Equatable {
     failure,
     submitStatus,
     submitFailure,
+    unknownOutcome,
     feedbackMessage,
     lastUpdated,
   ];

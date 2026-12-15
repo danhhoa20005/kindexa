@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../localization/l10n.dart';
+import '../theme/app_tokens.dart';
 import 'lucian_bottom_sheet.dart';
 import 'lucian_confirm_dialog.dart';
 import 'lucian_unsaved_bar.dart';
@@ -126,19 +127,24 @@ class FormGuardScope extends StatelessWidget {
     );
 
     if (!showUnsavedBar) return guarded;
+    final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
+    final safeBottom = MediaQuery.paddingOf(context).bottom;
     return Stack(
       children: [
         guarded,
         Positioned(
           left: 0,
           right: 0,
-          top: MediaQuery.paddingOf(context).top + 56,
-          child: LucianUnsavedBar(
-            visible: isDirty,
-            label: title ?? l10n.commonDiscardTitle,
-            saveLabel: onSave != null ? l10n.commonSave : null,
-            onSave: onSave,
-            saving: saving,
+          bottom: (bottomInset > 0 ? bottomInset : safeBottom) + AppSpacing.sm,
+          child: Material(
+            type: MaterialType.transparency,
+            child: LucianUnsavedBar(
+              visible: isDirty,
+              label: title ?? l10n.commonDiscardTitle,
+              saveLabel: onSave != null ? l10n.commonSave : null,
+              onSave: onSave,
+              saving: saving,
+            ),
           ),
         ),
       ],

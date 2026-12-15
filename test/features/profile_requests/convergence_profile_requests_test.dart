@@ -44,11 +44,18 @@ void main() {
           cancellation: any(named: 'cancellation'),
         ),
       ).thenAnswer((_) async => const Result.failure(TimeoutFailure(isMutation: true)));
+      when(
+        () => profileRepo.getRequests(
+          studentId: 's1',
+          cancellation: any(named: 'cancellation'),
+        ),
+      ).thenAnswer((_) async => const Result.success([]));
 
       final childBloc = ChildSelectorBloc(GetMyChildren(studentRepo))..add(const ChildSelectorStarted());
       final formBloc = ProfileRequestFormBloc(
         getStudentDetail: GetStudentDetail(studentRepo),
         createRequest: CreateProfileChangeRequest(profileRepo),
+        getProfileRequests: GetProfileChangeRequests(profileRepo),
       );
 
       await tester.pumpWidget(

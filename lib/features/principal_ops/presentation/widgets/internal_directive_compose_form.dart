@@ -30,6 +30,7 @@ class InternalDirectiveComposeForm extends StatelessWidget {
     required this.onPickMeetingDate,
     required this.onPickMeetingTime,
     required this.onSubmit,
+    this.submitting = false,
   });
 
   final List<(String, String)> categories;
@@ -50,6 +51,7 @@ class InternalDirectiveComposeForm extends StatelessWidget {
   final VoidCallback onPickMeetingDate;
   final VoidCallback onPickMeetingTime;
   final VoidCallback onSubmit;
+  final bool submitting;
 
   @override
   Widget build(BuildContext context) {
@@ -152,7 +154,12 @@ class InternalDirectiveComposeForm extends StatelessWidget {
           Text(errorText!, style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.error)),
         ],
         const SizedBox(height: AppSpacing.md),
-        AppButton(label: l10n.prinContinueAndConfirmSend, icon: Icons.send_rounded, onPressed: onSubmit),
+        AppButton(
+          label: l10n.prinContinueAndConfirmSend,
+          icon: Icons.send_rounded,
+          loading: submitting,
+          onPressed: submitting ? null : onSubmit,
+        ),
       ],
     );
   }

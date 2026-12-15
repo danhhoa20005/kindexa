@@ -15,6 +15,8 @@ class StaffTasksRepositoryImpl implements StaffTasksRepository {
 
   final ApiClient _api;
 
+  static const int _maxPages = 10;
+
   @override
   Future<Result<List<PrincipalTask>>> listTasks({
     String? department,
@@ -22,17 +24,32 @@ class StaffTasksRepositoryImpl implements StaffTasksRepository {
     String? priority,
     Cancellation? cancellation,
   }) => guardResult(() async {
-    final body = await _api.get(
-      ApiEndpoints.principalTasks,
-      query: {
-        'limit': 50,
-        if (department != null && department.isNotEmpty) 'department': department,
-        if (status != null) 'status': status.apiValue,
-        if (priority != null && priority.isNotEmpty) 'priority': priority,
-      },
-      cancellation: cancellation,
-    );
-    return requireDataList(body).map(StaffTasksMapper.task).toList(growable: false);
+    final all = <PrincipalTask>[];
+    final seenIds = <String>{};
+    for (var page = 1; page <= _maxPages; page++) {
+      final body = await _api.get(
+        ApiEndpoints.principalTasks,
+        query: {
+          'limit': 50,
+          if (page > 1) 'page': page,
+          if (department != null && department.isNotEmpty) 'department': department,
+          if (status != null) 'status': status.apiValue,
+          if (priority != null && priority.isNotEmpty) 'priority': priority,
+        },
+        cancellation: cancellation,
+      );
+      final batch = requireDataList(body).map(StaffTasksMapper.task).toList(growable: false);
+      var added = 0;
+      for (final task in batch) {
+        if (task.id.isEmpty || seenIds.add(task.id)) {
+          all.add(task);
+          added++;
+        }
+      }
+      final hasMore = PageInfo.fromJson(requireMap(body).obj('pagination'), fallbackCount: batch.length).hasMore;
+      if (!hasMore || batch.isEmpty || added == 0) break;
+    }
+    return List.unmodifiable(all);
   });
 
   @override

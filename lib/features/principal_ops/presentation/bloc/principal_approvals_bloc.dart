@@ -74,7 +74,6 @@ class PrincipalApprovalsBloc extends Bloc<PrincipalApprovalsEvent, PrincipalAppr
     clearFailure: true,
     clearPartialFailure: true,
     clearSubmitFailure: true,
-    clearWriteRecoveryFailure: true,
   );
 
   Future<void> _onScopeChanged(ApprovalsScopeEvent event, Emitter<PrincipalApprovalsState> emit) async {
@@ -224,7 +223,11 @@ class PrincipalApprovalsBloc extends Bloc<PrincipalApprovalsEvent, PrincipalAppr
       (principalSeg != null && state.principalSegment != principalSeg) ||
       (vpSeg != null && state.vpSegment != vpSeg);
 
-  Future<void> _loadActive(Emitter<PrincipalApprovalsState> emit, {Failure? restoreRecoveryOnFailure}) async {
+  Future<void> _loadActive(
+    Emitter<PrincipalApprovalsState> emit, {
+    Failure? restoreRecoveryOnFailure,
+    bool clearRecoveryOnFullSuccess = true,
+  }) async {
     _loadCancel?.cancel();
     if (state.hasNoEnabledSegments) {
       _loadCancel = null;
@@ -236,7 +239,15 @@ class PrincipalApprovalsBloc extends Bloc<PrincipalApprovalsEvent, PrincipalAppr
     final gate = state.moduleGateConfigured;
     final modules = state.enabledModules;
     if (state.isVicePrincipal) {
-      await _loadVp(emit, c: c, gen: gen, gate: gate, modules: modules, restoreRecovery: restoreRecoveryOnFailure);
+      await _loadVp(
+        emit,
+        c: c,
+        gen: gen,
+        gate: gate,
+        modules: modules,
+        restoreRecovery: restoreRecoveryOnFailure,
+        clearRecoveryOnFullSuccess: clearRecoveryOnFullSuccess,
+      );
       return;
     }
     switch (state.principalSegment) {
@@ -282,6 +293,7 @@ class PrincipalApprovalsBloc extends Bloc<PrincipalApprovalsEvent, PrincipalAppr
             clearAccountingPeriod: !finOn,
           ),
           restoreRecoveryOnFailure: restoreRecoveryOnFailure,
+          clearRecoveryOnFullSuccess: clearRecoveryOnFullSuccess,
         );
       case PrincipalApprovalSegment.hr:
         final hrOn = state.isModuleEnabled(TenantModules.hr);
@@ -304,6 +316,7 @@ class PrincipalApprovalsBloc extends Bloc<PrincipalApprovalsEvent, PrincipalAppr
             timekeepingCorrections: tkOn ? (r1?.valueOrNull ?? state.timekeepingCorrections) : const [],
           ),
           restoreRecoveryOnFailure: restoreRecoveryOnFailure,
+          clearRecoveryOnFullSuccess: clearRecoveryOnFullSuccess,
         );
       case PrincipalApprovalSegment.kitchen:
         final nutriOn = state.isModuleEnabled(TenantModules.nutrition);
@@ -337,6 +350,7 @@ class PrincipalApprovalsBloc extends Bloc<PrincipalApprovalsEvent, PrincipalAppr
             procurementRequests: procOn ? (r2?.valueOrNull ?? state.procurementRequests) : const [],
           ),
           restoreRecoveryOnFailure: restoreRecoveryOnFailure,
+          clearRecoveryOnFullSuccess: clearRecoveryOnFullSuccess,
         );
     }
   }
@@ -348,6 +362,7 @@ class PrincipalApprovalsBloc extends Bloc<PrincipalApprovalsEvent, PrincipalAppr
     required bool gate,
     required Set<String> modules,
     Failure? restoreRecovery,
+    bool clearRecoveryOnFullSuccess = true,
   }) async {
     switch (state.vpSegment) {
       case VicePrincipalApprovalSegment.menus:
@@ -362,6 +377,7 @@ class PrincipalApprovalsBloc extends Bloc<PrincipalApprovalsEvent, PrincipalAppr
           [r],
           () => state.copyWith(menus: r.valueOrNull ?? state.menus),
           restoreRecoveryOnFailure: restoreRecovery,
+          clearRecoveryOnFullSuccess: clearRecoveryOnFullSuccess,
         );
       case VicePrincipalApprovalSegment.leaves:
         final hrOn = state.isModuleEnabled(TenantModules.hr);
@@ -384,6 +400,7 @@ class PrincipalApprovalsBloc extends Bloc<PrincipalApprovalsEvent, PrincipalAppr
             studentLeaves: attOn ? (r1?.valueOrNull ?? state.studentLeaves) : const [],
           ),
           restoreRecoveryOnFailure: restoreRecovery,
+          clearRecoveryOnFullSuccess: clearRecoveryOnFullSuccess,
         );
       case VicePrincipalApprovalSegment.parents:
         final fbOn = state.isModuleEnabled(TenantModules.feedback);
@@ -408,6 +425,7 @@ class PrincipalApprovalsBloc extends Bloc<PrincipalApprovalsEvent, PrincipalAppr
             profileChanges: profileOn ? (r1?.valueOrNull ?? state.profileChanges) : const [],
           ),
           restoreRecoveryOnFailure: restoreRecovery,
+          clearRecoveryOnFullSuccess: clearRecoveryOnFullSuccess,
         );
     }
   }
@@ -417,6 +435,7 @@ class PrincipalApprovalsBloc extends Bloc<PrincipalApprovalsEvent, PrincipalAppr
     List<Result<Object?>> results,
     PrincipalApprovalsState Function() onSuccess, {
     Failure? restoreRecoveryOnFailure,
+    bool clearRecoveryOnFullSuccess = true,
   }) {
     if (emit.isDone || results.isEmpty) return;
     final failures = results.map((r) => r.failureOrNull).whereType<Failure>().toList(growable: false);
@@ -426,7 +445,7 @@ class PrincipalApprovalsBloc extends Bloc<PrincipalApprovalsEvent, PrincipalAppr
         state.copyWith(
           status: LoadStatus.failure,
           failure: failures.firstOrNull,
-          writeRecoveryFailure: restoreRecoveryOnFailure,
+          writeRecoveryFailure: restoreRecoveryOnFailure ?? state.writeRecoveryFailure,
           clearPartialFailure: true,
         ),
       );
@@ -439,6 +458,7 @@ class PrincipalApprovalsBloc extends Bloc<PrincipalApprovalsEvent, PrincipalAppr
         clearFailure: true,
         partialFailure: partial,
         clearPartialFailure: partial == null,
+        clearWriteRecoveryFailure: partial == null && clearRecoveryOnFullSuccess,
         lastUpdated: DateTime.now(),
       ),
     );
@@ -449,7 +469,7 @@ class PrincipalApprovalsBloc extends Bloc<PrincipalApprovalsEvent, PrincipalAppr
     Emitter<PrincipalApprovalsState> emit, {
     bool principalOnly = false,
   }) async {
-    if (state.submitStatus == SubmitStatus.submitting) return;
+    if (state.submitStatus == SubmitStatus.submitting || state.writeRecoveryFailure != null) return;
     if (principalOnly && state.isVicePrincipal) {
       emit(
         state.copyWith(
@@ -472,7 +492,11 @@ class PrincipalApprovalsBloc extends Bloc<PrincipalApprovalsEvent, PrincipalAppr
         );
         await _loadActive(emit);
       case Err(:final failure):
-        final isRecovery = failure is TimeoutFailure || failure is NetworkFailure || failure is ConflictFailure;
+        final isRecovery =
+            failure is TimeoutFailure ||
+            failure is NetworkFailure ||
+            failure is MalformedResponseFailure ||
+            failure is ConflictFailure;
         emit(
           state.copyWith(
             submitStatus: SubmitStatus.failure,
@@ -483,7 +507,7 @@ class PrincipalApprovalsBloc extends Bloc<PrincipalApprovalsEvent, PrincipalAppr
           ),
         );
         if (failure is ForbiddenFailure || failure is ConflictFailure) {
-          await _loadActive(emit);
+          await _loadActive(emit, clearRecoveryOnFullSuccess: false);
         }
     }
   }
@@ -548,7 +572,6 @@ PrincipalApprovalsState _resolveScopedState(PrincipalApprovalsState current, App
     clearFailure: true,
     clearPartialFailure: true,
     clearSubmitFailure: true,
-    clearWriteRecoveryFailure: true,
   );
 
   if (isVp) {

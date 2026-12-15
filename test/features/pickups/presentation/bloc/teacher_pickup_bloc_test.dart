@@ -409,7 +409,12 @@ void main() {
       expect(state.absentCount, 1); // s2
       expect(state.waitingCount + state.unmarkedCount + state.departedCount + state.absentCount, state.totalCount);
       expect(state.countFor(PickupRosterFilter.waiting), state.waitingCount);
-      expect(state.visibleRoster.map((e) => e.studentId), ['s1', 's_late']);
+      // Mặc định filter = all hiển thị toàn bộ học sinh sắp xếp: Chờ đón -> Chưa ĐD -> Vắng (Đỏ) -> Đã đón về (Xanh).
+      expect(state.filter, PickupRosterFilter.all);
+      expect(state.visibleRoster.map((e) => e.studentId), ['s1', 's_late', 's_unmarked', 's2', 's3']);
+
+      final waitingState = state.copyWith(filter: PickupRosterFilter.waiting);
+      expect(waitingState.visibleRoster.map((e) => e.studentId), ['s1', 's_late']);
 
       final unmarkedState = state.copyWith(filter: PickupRosterFilter.unmarked);
       expect(unmarkedState.visibleRoster.map((e) => e.studentId), ['s_unmarked']);

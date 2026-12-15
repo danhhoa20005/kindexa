@@ -11,6 +11,19 @@ import '../../../../core/widgets/hn_card_grid.dart';
 import '../../../../core/widgets/hn_icon_pod.dart';
 import 'facebook_menu_catalog.dart';
 
+/// Dùng một cặp màu nền và chữ cho từng nhóm để icon và nhãn luôn đủ tương phản.
+ActivityTone _shortcutTone(BuildContext context, Color accent) {
+  final tones = context.activityColors;
+  return switch (accent) {
+    AppPalette.orange => tones.meal,
+    AppPalette.purple => tones.sleep,
+    AppPalette.beeDepth => tones.attendance,
+    AppPalette.macawBlue || AppPalette.actionStrong => tones.learning,
+    AppPalette.cardinalRed => tones.emotion,
+    _ => tones.care,
+  };
+}
+
 /// Tiêu đề nhóm công việc trên màn hình Menu: huy hiệu icon 2D theo mảng nghiệp vụ + tên nhóm + số lượng mục.
 class FacebookWorkSectionHeader extends StatelessWidget {
   const FacebookWorkSectionHeader({
@@ -32,11 +45,9 @@ class FacebookWorkSectionHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
-    final badgeBg = isDark ? const Color(0xFFEBF2ED) : const Color(0xFFF3F7F4);
-    final badgeBorder = isDark ? const Color(0xFFC9D8CE) : const Color(0xFFDFECE3);
-    final pillBg = isDark ? const Color(0xFF24363E) : const Color(0xFFEFF5F1);
-    final pillFg = isDark ? const Color(0xFFD2E5D9) : const Color(0xFF284B3C);
-
+    final tone = _shortcutTone(context, accentColor);
+    final badgeBg = isDark ? AppPalette.darkSurfaceSubtle : tone.container;
+    final badgeBorder = Color.lerp(badgeBg, tone.foreground, 0.15)!;
     return Padding(
       padding: const EdgeInsets.only(top: AppSpacing.md, bottom: AppSpacing.xs + 2),
       child: Semantics(
@@ -55,7 +66,7 @@ class FacebookWorkSectionHeader extends StatelessWidget {
                 ),
                 child: imageAsset != null
                     ? AppKitImage(asset: imageAsset!, size: 19, fallbackIcon: icon)
-                    : Icon(icon, size: 16, color: const Color(0xFF1D3B2F)),
+                    : Icon(icon, size: 16, color: isDark ? tone.foreground : AppPalette.ink),
               ),
             ),
             const SizedBox(width: AppSpacing.xs + 2),
@@ -68,10 +79,10 @@ class FacebookWorkSectionHeader extends StatelessWidget {
             ExcludeSemantics(
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs, vertical: 2),
-                decoration: BoxDecoration(color: pillBg, borderRadius: BorderRadius.circular(AppRadius.pill)),
+                decoration: BoxDecoration(color: tone.container, borderRadius: BorderRadius.circular(AppRadius.pill)),
                 child: Text(
                   '$count',
-                  style: theme.textTheme.labelSmall?.copyWith(fontWeight: FontWeight.w700, color: pillFg),
+                  style: theme.textTheme.labelSmall?.copyWith(fontWeight: FontWeight.w700, color: tone.foreground),
                 ),
               ),
             ),
@@ -170,9 +181,15 @@ class FacebookMoreButton extends StatelessWidget {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text(
-                      expanded ? context.l10n.commonCollapse : context.l10n.settingsMenuSeeMore(hiddenCount),
-                      style: theme.textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w800, color: tactile.linkText),
+                    Flexible(
+                      child: Text(
+                        expanded ? context.l10n.commonCollapse : context.l10n.settingsMenuSeeMore(hiddenCount),
+                        style: theme.textTheme.labelLarge?.copyWith(
+                          fontWeight: FontWeight.w800,
+                          color: tactile.linkText,
+                        ),
+                        textAlign: TextAlign.center,
+                      ),
                     ),
                     const SizedBox(width: AppSpacing.xxs),
                     Icon(
@@ -191,16 +208,12 @@ class FacebookMoreButton extends StatelessWidget {
   }
 }
 
-Widget _buildShortcutPod(BuildContext context, FacebookMenuShortcut item) {
-  final isDark = Theme.of(context).brightness == Brightness.dark;
-  const podTintBg = Color(0xFFF3F7F4);
-  const podTintFg = Color(0xFF1D3B2F);
-
+Widget _buildShortcutPod(ActivityTone tone, FacebookMenuShortcut item) {
   if (item.imageAsset != null) {
     return HnIconPod(
       asset: item.imageAsset!,
-      tintContainer: podTintBg,
-      tintForeground: podTintFg,
+      tintContainer: tone.container,
+      tintForeground: tone.foreground,
       size: 40,
       iconSize: 25,
       borderRadius: 11,
@@ -214,11 +227,11 @@ Widget _buildShortcutPod(BuildContext context, FacebookMenuShortcut item) {
       height: 40,
       alignment: Alignment.center,
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFFEBF2ED) : podTintBg,
+        color: tone.container,
         borderRadius: BorderRadius.circular(11),
-        border: Border.all(color: const Color(0xFFDFECE3)),
+        border: Border.all(color: Color.lerp(tone.container, tone.foreground, 0.18)!),
       ),
-      child: Icon(item.icon, size: 21, color: podTintFg),
+      child: Icon(item.icon, size: 21, color: tone.foreground),
     ),
   );
 }
@@ -232,22 +245,22 @@ class _FacebookShortcutCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final tactile = context.tactile;
-    final sub = item.effectiveSubtitle;
+    final tone = _shortcutTone(context, item.accentColor);
+    final border = Color.lerp(tone.container, tone.foreground, 0.16)!;
 
     return Semantics(
       button: true,
-      label: '${item.title}, $sub',
+      label: item.title,
       child: AppPressScale(
         onTap: item.onTap,
         pressedScale: 0.97,
         child: Container(
-          constraints: const BoxConstraints(minHeight: 92),
+          constraints: const BoxConstraints(minHeight: 78),
           decoration: BoxDecoration(
-            color: scheme.surface,
+            color: Color.lerp(scheme.surface, tone.container, 0.48),
             borderRadius: AppRadius.card,
-            border: Border.all(color: tactile.outlineSubtle, width: AppSizes.borderWidth),
-            boxShadow: [BoxShadow(color: tactile.secondaryDepth, offset: const Offset(0, 3))],
+            border: Border.all(color: border, width: AppSizes.borderWidth),
+            boxShadow: [BoxShadow(color: border, offset: const Offset(0, 3))],
           ),
           child: Material(
             color: Colors.transparent,
@@ -264,16 +277,21 @@ class _FacebookShortcutCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisAlignment: MainAxisAlignment.start,
                   children: [
-                    _buildShortcutPod(context, item),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        _buildShortcutPod(tone, item),
+                        Icon(Icons.chevron_right_rounded, size: AppSizes.iconSm, color: tone.foreground),
+                      ],
+                    ),
                     const SizedBox(height: AppSpacing.xs),
                     AppReadableText(
                       item.title,
-                      style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w800, height: 1.2),
-                    ),
-                    const SizedBox(height: 2),
-                    AppReadableText(
-                      sub,
-                      style: theme.textTheme.labelSmall?.copyWith(color: scheme.onSurfaceVariant, height: 1.25),
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        fontWeight: FontWeight.w800,
+                        height: 1.3,
+                        color: tone.foreground,
+                      ),
                     ),
                   ],
                 ),
@@ -295,22 +313,22 @@ class _FacebookShortcutHorizontalCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final tactile = context.tactile;
-    final sub = item.effectiveSubtitle;
+    final tone = _shortcutTone(context, item.accentColor);
+    final border = Color.lerp(tone.container, tone.foreground, 0.16)!;
 
     return Semantics(
       button: true,
-      label: '${item.title}, $sub',
+      label: item.title,
       child: AppPressScale(
         onTap: item.onTap,
         pressedScale: 0.98,
         child: Container(
-          constraints: const BoxConstraints(minHeight: 68),
+          constraints: const BoxConstraints(minHeight: 58),
           decoration: BoxDecoration(
-            color: scheme.surface,
+            color: Color.lerp(scheme.surface, tone.container, 0.48),
             borderRadius: AppRadius.card,
-            border: Border.all(color: tactile.outlineSubtle, width: AppSizes.borderWidth),
-            boxShadow: [BoxShadow(color: tactile.secondaryDepth, offset: const Offset(0, 3))],
+            border: Border.all(color: border, width: AppSizes.borderWidth),
+            boxShadow: [BoxShadow(color: border, offset: const Offset(0, 3))],
           ),
           child: Material(
             color: Colors.transparent,
@@ -322,26 +340,19 @@ class _FacebookShortcutHorizontalCard extends StatelessWidget {
                 item.onTap();
               },
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: AppSpacing.sm),
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: AppSpacing.xs + 2),
                 child: Row(
                   children: [
-                    _buildShortcutPod(context, item),
+                    _buildShortcutPod(tone, item),
                     const SizedBox(width: AppSpacing.sm + 2),
                     Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          AppReadableText(
-                            item.title,
-                            style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w800, height: 1.2),
-                          ),
-                          const SizedBox(height: 2),
-                          AppReadableText(
-                            sub,
-                            style: theme.textTheme.labelSmall?.copyWith(color: scheme.onSurfaceVariant, height: 1.25),
-                          ),
-                        ],
+                      child: AppReadableText(
+                        item.title,
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          fontWeight: FontWeight.w800,
+                          height: 1.3,
+                          color: tone.foreground,
+                        ),
                       ),
                     ),
                     const SizedBox(width: AppSpacing.xs),

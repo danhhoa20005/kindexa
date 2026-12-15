@@ -15,7 +15,7 @@ abstract final class KitchenInventoryMapper {
     code: json.strOr('code'),
     category: json.strOr('category', 'other'),
     unit: json.strOr('unit', 'kg'),
-    minStockAlert: json.doubleOr('minStockAlert'),
+    minStockAlert: json.strictNonNegativeDoubleOr('minStockAlert'),
     standardPrice: json.optionalNonNegativeMoney('standardPrice'),
     description: json.strOr('description'),
   );
@@ -30,7 +30,7 @@ abstract final class KitchenInventoryMapper {
       ingredientId: json.id('ingredientId') ?? '',
       ingredientName: json.strOr('ingredientName', populatedIngredient?.strOr('name') ?? ''),
       batchNumber: json.strOr('batchNumber'),
-      quantity: json.doubleOr('quantity'),
+      quantity: json.strictNonNegativeDoubleOr('quantity'),
       unit: json.strOr('unit', populatedIngredient?.strOr('unit') ?? ''),
       costPerUnit: json.optionalNonNegativeMoney('costPerUnit'),
       expiryDate: json.dateTime('expiryDate'),
@@ -56,8 +56,8 @@ abstract final class KitchenInventoryMapper {
               name: item.strOr('name'),
               code: item.strOr('code'),
               unit: item.strOr('unit'),
-              currentStock: item.doubleOr('currentStock'),
-              minStockAlert: item.doubleOr('minStockAlert'),
+              currentStock: item.strictNonNegativeDoubleOr('currentStock'),
+              minStockAlert: item.strictNonNegativeDoubleOr('minStockAlert'),
             ),
           )
           .toList(growable: false),
@@ -73,7 +73,7 @@ abstract final class KitchenInventoryMapper {
     ingredientId: json.id('ingredientId') ?? '',
     ingredientName: json.strOr('ingredientName'),
     batchNumber: json.strOr('batchNumber'),
-    quantity: json.doubleOr('quantity'),
+    quantity: json.strictNonNegativeDoubleOr('quantity'),
     unit: json.strOr('unit'),
     totalAmount: json.optionalNonNegativeMoney('totalAmount'),
     supplierName: json.strOr('supplierName'),
@@ -87,7 +87,7 @@ abstract final class KitchenInventoryMapper {
           (l) => KitchenLotAllocation(
             inventoryId: l.id('inventoryId') ?? '',
             batchNumber: l.strOr('batchNumber'),
-            quantity: l.doubleOr('quantity'),
+            quantity: l.strictNonNegativeDoubleOr('quantity'),
             unit: l.strOr('unit'),
           ),
         )
@@ -150,7 +150,7 @@ abstract final class KitchenInventoryMapper {
         .map(
           (i) => KitchenRequestItem(
             name: i.strOr('name'),
-            quantity: i.doubleOr('quantity'),
+            quantity: i.strictNonNegativeDoubleOr('quantity'),
             unit: i.strOr('unit'),
             estimatedCost: i.optionalNonNegativeMoney('estimatedCost'),
             notes: i.strOr('notes'),
@@ -196,7 +196,7 @@ abstract final class KitchenInventoryMapper {
           (i) => ProcurementRequestItem(
             itemId: i.id('itemId'),
             itemName: i.strOr('itemName'),
-            quantity: i.doubleOr('quantity'),
+            quantity: i.strictNonNegativeDoubleOr('quantity'),
             unit: i.strOr('unit', PureL10n.pKitchDefaultUnitPiece()),
             estimatedPrice: i.optionalNonNegativeMoney('estimatedPrice'),
             totalEstimated: i.optionalNonNegativeMoney('totalEstimated'),

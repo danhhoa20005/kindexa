@@ -82,12 +82,33 @@ mixin _PrincipalClassStudentRemoteMixin {
     Cancellation? cancellation,
   }) {
     return guardResult(() async {
-      final body = await _client.get(
-        ApiEndpoints.students,
-        query: {'classroomId': classroomId, 'search': search, 'status': 'all', 'limit': 60},
-        cancellation: cancellation,
-      );
-      return requireDataList(body).map(PrincipalOperationsMapper.studentFromJson).toList(growable: false);
+      const maxPages = 10;
+      final all = <PrincipalStudent>[];
+      final seenIds = <String>{};
+      for (var page = 1; page <= maxPages; page++) {
+        final body = await _client.get(
+          ApiEndpoints.students,
+          query: {
+            'classroomId': classroomId,
+            'search': search,
+            'status': 'all',
+            'limit': 60,
+            if (page > 1) 'page': page,
+          },
+          cancellation: cancellation,
+        );
+        final batch = requireDataList(body).map(PrincipalOperationsMapper.studentFromJson).toList(growable: false);
+        var added = 0;
+        for (final student in batch) {
+          if (student.id.isEmpty || seenIds.add(student.id)) {
+            all.add(student);
+            added++;
+          }
+        }
+        final hasMore = PageInfo.fromJson(requireMap(body).obj('pagination'), fallbackCount: batch.length).hasMore;
+        if (!hasMore || batch.isEmpty || added == 0) break;
+      }
+      return List.unmodifiable(all);
     });
   }
 

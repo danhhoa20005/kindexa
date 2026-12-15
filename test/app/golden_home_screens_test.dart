@@ -289,6 +289,8 @@ void main() {
         HoaNangKitAssets.bgLightCartoon,
         HoaNangKitAssets.bgDarkCartoon,
         HoaNangKitAssets.mascotGlass,
+        HoaNangKitAssets.mascotWave,
+        HoaNangKitAssets.mascotReading,
         HoaNangKitAssets.glassFullBody,
         HoaNangKitAssets.stickerHills,
         HoaNangKitAssets.patternFlower,

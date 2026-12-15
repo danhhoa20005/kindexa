@@ -26,9 +26,10 @@ class PersonalProfileBloc extends Bloc<PersonalProfileEvent, PersonalProfileStat
        super(const PersonalProfileState()) {
     on<PersonalProfileLoadEvent>(_onLoad, transformer: restartable());
     on<PersonalProfileSubmitted>(_onSubmit, transformer: droppable());
-    on<PersonalProfileSubmitCleared>(
-      (_, emit) => emit(state.copyWith(submitStatus: SubmitStatus.idle, clearSubmitFailure: true)),
-    );
+    on<PersonalProfileSubmitCleared>((_, emit) {
+      if (_hasUnknownWrite) return;
+      emit(state.copyWith(submitStatus: SubmitStatus.idle, clearSubmitFailure: true));
+    });
   }
 
   final GetPersonalProfile _getProfile;
@@ -36,6 +37,12 @@ class PersonalProfileBloc extends Bloc<PersonalProfileEvent, PersonalProfileStat
   final DateTime Function() _clock;
   Cancellation? _cancellation;
   int _generation = 0;
+
+  bool get _hasUnknownWrite =>
+      state.submitStatus == SubmitStatus.failure &&
+      (state.submitFailure is TimeoutFailure ||
+          state.submitFailure is NetworkFailure ||
+          state.submitFailure is MalformedResponseFailure);
 
   Future<void> _onLoad(PersonalProfileLoadEvent event, Emitter<PersonalProfileState> emit) async {
     _cancellation?.cancel();
@@ -51,12 +58,21 @@ class PersonalProfileBloc extends Bloc<PersonalProfileEvent, PersonalProfileStat
         if (failure is CancelledFailure) return;
         emit(state.copyWith(status: keepContent ? LoadStatus.success : LoadStatus.failure, failure: failure));
       },
-      (profile) =>
-          emit(state.copyWith(status: LoadStatus.success, profile: profile, clearFailure: true, lastUpdated: _clock())),
+      (profile) => emit(
+        state.copyWith(
+          status: LoadStatus.success,
+          profile: profile,
+          clearFailure: true,
+          submitStatus: _hasUnknownWrite ? SubmitStatus.idle : null,
+          clearSubmitFailure: _hasUnknownWrite,
+          lastUpdated: _clock(),
+        ),
+      ),
     );
   }
 
   Future<void> _onSubmit(PersonalProfileSubmitted event, Emitter<PersonalProfileState> emit) async {
+    if (_hasUnknownWrite) return;
     // Hủy mọi GET cũ đang bay để không thể ghi đè hồ sơ vừa được PUT xác nhận.
     _cancellation?.cancel();
     _generation++;

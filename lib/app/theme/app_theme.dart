@@ -6,15 +6,10 @@ import '../../core/widgets/lucian_push_transition.dart';
 import 'app_colors.dart';
 import 'app_tokens.dart';
 
-/// Ngữ cảnh vai trò người dùng. Hệ thống **Duolingo × Kindexa v7.0** giữ thống nhất bảng màu
-/// Snow/Night tương phản cao và tạo sắc thái nhận diện dịu giữa Phụ huynh và Nhân sự nhà trường.
+/// Màu nhấn theo ngữ cảnh của gia đình và nhà trường.
 enum RoleTheme { neutral, parent, teacher }
 
-/// Xây dựng [ThemeData] Material 3 chuẩn **Duolingo × Kindexa v7.0** (`design-system/tokens.json`).
-///
-/// Nền Snow (`#FFFFFF`) / Polar (`#F7F7F7`) tách lớp bằng viền Swan (`#E5E5E5`) dày `2dp`,
-/// nút tactile xanh Feather Green (`#357D00` Light / `#58CC02` Dark) đạt chuẩn WCAG 2.2 AA/AAA,
-/// Dark Mode Duolingo Night (`#131F24`) / Slate (`#1B2A32`) và bộ font `Nunito` (400–800).
+/// Chủ đề Material 3 dùng chung bảng màu Kindexa và chữ Nunito.
 abstract final class AppTheme {
   static const String brandFontFamily = 'Nunito';
   static final Map<(RoleTheme, Brightness), ThemeData> _themeCache = <(RoleTheme, Brightness), ThemeData>{};
@@ -32,6 +27,7 @@ abstract final class AppTheme {
     final focusRing = isDark ? AppPalette.darkFocusRing : AppPalette.focusRing;
     final typography = AppTypography.forColor(scheme.onSurface);
     final text = typography.toTextTheme();
+    final roleVisual = role == RoleTheme.teacher ? RoleVisualStyle.staff : RoleVisualStyle.family;
     const duoBorderWidth = AppSizes.borderWidth;
 
     return ThemeData(
@@ -41,11 +37,11 @@ abstract final class AppTheme {
       brightness: brightness,
       scaffoldBackgroundColor: background,
       textTheme: text,
-      extensions: [semantic, activity, tactile, typography],
+      extensions: [semantic, activity, tactile, typography, roleVisual],
       visualDensity: VisualDensity.standard,
       materialTapTargetSize: MaterialTapTargetSize.padded,
       appBarTheme: AppBarTheme(
-        backgroundColor: background,
+        backgroundColor: isDark ? background : scheme.surface,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         scrolledUnderElevation: 0,
@@ -195,9 +191,13 @@ abstract final class AppTheme {
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
         elevation: 0,
+        backgroundColor: scheme.surface,
+        contentTextStyle: text.bodyMedium?.copyWith(color: scheme.onSurface, fontWeight: FontWeight.w700),
+        actionTextColor: scheme.primary,
+        closeIconColor: scheme.onSurfaceVariant,
         shape: RoundedRectangleBorder(
-          borderRadius: AppRadius.buttonRadius,
-          side: BorderSide(color: tactile.outlineSubtle, width: duoBorderWidth),
+          borderRadius: AppRadius.card,
+          side: BorderSide(color: tactile.outlineInteractive, width: duoBorderWidth),
         ),
       ),
       dividerTheme: DividerThemeData(color: tactile.outlineSubtle, thickness: 2, space: 2),
@@ -230,7 +230,7 @@ abstract final class AppTheme {
       error: AppPalette.danger,
       onError: Colors.white,
       errorContainer: SemanticColors.light.dangerContainer,
-      onErrorContainer: AppPalette.danger,
+      onErrorContainer: SemanticColors.light.danger,
       surface: AppPalette.surface,
       onSurface: AppPalette.textPrimary,
       onSurfaceVariant: AppPalette.textSecondary,

@@ -114,13 +114,13 @@ class GuardSafetyBloc extends Bloc<GuardSafetyEvent, GuardSafetyState> {
         receivers: receiversRes.valueOrNull ?? state.receivers,
         lastUpdated: _clock(),
         clearFailure: true,
-        clearUnknownOutcome: true,
+        clearUnknownOutcome: incidentsRes.isSuccess && handoversRes.isSuccess,
       ),
     );
   }
 
   void _emitWriteFailure(Emitter<GuardSafetyState> emit, Failure failure) {
-    final isUnknown = failure is TimeoutFailure || failure is NetworkFailure;
+    final isUnknown = failure is TimeoutFailure || failure is NetworkFailure || failure is MalformedResponseFailure;
     emit(
       state.copyWith(
         submitStatus: SubmitStatus.failure,
@@ -131,6 +131,7 @@ class GuardSafetyBloc extends Bloc<GuardSafetyEvent, GuardSafetyState> {
   }
 
   Future<void> _onCreateIncident(GuardIncidentCreated event, Emitter<GuardSafetyState> emit) async {
+    if (state.unknownOutcome) return;
     final dateKey = state.dateKey.isNotEmpty ? state.dateKey : SchoolTime.todayKey(_clock());
     emit(state.copyWith(submitStatus: SubmitStatus.submitting, clearSubmitFailure: true, clearFeedback: true));
     final res = await _repo.createIncident(event.params);
@@ -150,6 +151,7 @@ class GuardSafetyBloc extends Bloc<GuardSafetyEvent, GuardSafetyState> {
   }
 
   Future<void> _onUpdateIncident(GuardIncidentStatusUpdated event, Emitter<GuardSafetyState> emit) async {
+    if (state.unknownOutcome) return;
     if (event.currentStatus == 'handed_over' || event.currentStatus == 'closed') {
       emit(
         state.copyWith(
@@ -183,6 +185,7 @@ class GuardSafetyBloc extends Bloc<GuardSafetyEvent, GuardSafetyState> {
   }
 
   Future<void> _onCreateHandover(GuardHandoverCreated event, Emitter<GuardSafetyState> emit) async {
+    if (state.unknownOutcome) return;
     final dateKey = state.dateKey.isNotEmpty ? state.dateKey : SchoolTime.todayKey(_clock());
     emit(state.copyWith(submitStatus: SubmitStatus.submitting, clearSubmitFailure: true, clearFeedback: true));
     final res = await _repo.createHandover(event.params);
@@ -202,6 +205,7 @@ class GuardSafetyBloc extends Bloc<GuardSafetyEvent, GuardSafetyState> {
   }
 
   Future<void> _onAcceptHandover(GuardHandoverAccepted event, Emitter<GuardSafetyState> emit) async {
+    if (state.unknownOutcome) return;
     final dateKey = state.dateKey.isNotEmpty ? state.dateKey : SchoolTime.todayKey(_clock());
     emit(state.copyWith(submitStatus: SubmitStatus.submitting, clearSubmitFailure: true, clearFeedback: true));
     final res = await _repo.acceptHandover(handoverId: event.handoverId, acceptanceNote: event.acceptanceNote);
@@ -221,6 +225,7 @@ class GuardSafetyBloc extends Bloc<GuardSafetyEvent, GuardSafetyState> {
   }
 
   Future<void> _onActivateEmergency(GuardEmergencyActivated event, Emitter<GuardSafetyState> emit) async {
+    if (state.unknownOutcome) return;
     final dateKey = state.dateKey.isNotEmpty ? state.dateKey : SchoolTime.todayKey(_clock());
     emit(state.copyWith(submitStatus: SubmitStatus.submitting, clearSubmitFailure: true, clearFeedback: true));
     final res = await _repo.activateEmergencyMode(event.params);

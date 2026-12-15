@@ -118,7 +118,7 @@ void main() {
         var attempt = 0;
         when(() => repo.sendMessage('c1', 'Tin thử')).thenAnswer((_) async {
           attempt++;
-          if (attempt == 1) return const Result.failure(NetworkFailure());
+          if (attempt == 1) return const Result.failure(ServerFailure(message: 'Bad gateway', statusCode: 502));
           return const Result.success(ChatMessage(id: 'm99', senderId: 'u1', body: 'Tin thử'));
         });
       },
@@ -132,7 +132,7 @@ void main() {
         verify(() => repo.sendMessage('c1', 'Tin thử')).called(1);
         final failedKey = b.state.items.last.key;
         expect(b.state.items.last.delivery, DeliveryState.failed);
-        expect(b.state.items.last.failure, const NetworkFailure());
+        expect(b.state.items.last.failure, const ServerFailure(message: 'Bad gateway', statusCode: 502));
 
         // Người dùng bấm gửi lại thủ công → thành công.
         b.add(ChatMessageRetried(failedKey));

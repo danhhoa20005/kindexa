@@ -88,7 +88,7 @@ abstract final class KitchenSafetyMapper {
     mealType: json.strOr('mealType'),
     dishName: json.strOr('dishName'),
     dishCategory: json.strOr('dishCategory', PureL10n.pKitchDefaultMainDish()),
-    sampleWeightGram: json.doubleOr('sampleWeightGram', 100),
+    sampleWeightGram: json.strictPositiveDoubleOr('sampleWeightGram', 100),
     sampleUnit: json.strOr('sampleUnit', 'g'),
     storageTemperature: json.doubleVal('storageTemperature'),
     storageFridge: json.strOr('storageFridge'),

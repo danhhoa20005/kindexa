@@ -1020,6 +1020,8 @@ void main() {
             any(that: isA<GuardVisitorCreated>().having((e) => e.params.identityLast4, 'identityLast4', '1234')),
           ),
         ).called(1);
+        Navigator.of(hostCtx).pop();
+        await tester.pumpAndSettle();
 
         // 2. Delivery sheet prefills from GuardExpectedOrder and requires driver + recipient before dispatching.
         unawaited(
@@ -1048,6 +1050,8 @@ void main() {
             any(that: isA<GuardDeliveryCreated>().having((e) => e.params.purchaseOrderId, 'purchaseOrderId', 'po-1')),
           ),
         ).called(1);
+        Navigator.of(hostCtx).pop();
+        await tester.pumpAndSettle();
 
         // 3. Confirm pickup sheet disables LucianMorphActionButton until identity + photo + vehicle checkboxes are all checked.
         unawaited(showGuardConfirmPickupSheet(hostCtx, bloc: gateBloc, record: _sampleScheduledPickup));
@@ -1076,11 +1080,15 @@ void main() {
           ),
         ).called(1);
 
-        // 4. Incident sheet displays mandatory on-site emergency alert & Emergency sheet keeps LucianSlideConfirm disabled until filled.
+        // 4. Incident sheet displays mandatory on-site emergency alert & explicit validation error on empty submit (S-07);
+        // Emergency sheet keeps LucianSlideConfirm disabled until filled.
         unawaited(showGuardCreateIncidentSheet(hostCtx, bloc: safetyBloc));
         await tester.pumpAndSettle();
         expect(find.byType(LucianInlineAlert), findsOneWidget);
-        expect(tester.widget<AppButton>(find.byType(AppButton).last).onPressed, isNull);
+        await tester.ensureVisible(find.byType(AppButton).last);
+        await tester.tap(find.byType(AppButton).last);
+        await tester.pumpAndSettle();
+        expect(find.text('Vui lòng nhập thông tin này'), findsWidgets);
         Navigator.of(hostCtx).pop();
         await tester.pumpAndSettle();
 

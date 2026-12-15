@@ -57,22 +57,73 @@ class _BulkTuitionFormState extends State<_BulkTuitionForm> {
   bool _deductPriorMeal = true;
   String? _error;
 
+  List<TextEditingController> get _controllers => [
+    _tuitionCtrl,
+    _mealCtrl,
+    _busCtrl,
+    _extraCtrl,
+    _discountCtrl,
+    _dueDateCtrl,
+    _noteCtrl,
+  ];
+
   @override
   void initState() {
     super.initState();
     if (widget.classrooms.isNotEmpty) _classroomId = widget.classrooms.first.id;
+    for (final ctrl in _controllers) {
+      ctrl.addListener(_onFormChanged);
+    }
+  }
+
+  void _onFormChanged() {
+    if (!mounted) return;
+    final bloc = context.read<AccountantTuitionBloc>();
+    if (bloc.state.bulkPreview != null && !bloc.state.isBulkPreviewValidFor(_tryBuildCurrentInput())) {
+      bloc.add(const AccountantTuitionBulkPreviewCleared());
+    }
+    setState(() {});
   }
 
   @override
   void dispose() {
-    _tuitionCtrl.dispose();
-    _mealCtrl.dispose();
-    _busCtrl.dispose();
-    _extraCtrl.dispose();
-    _discountCtrl.dispose();
-    _dueDateCtrl.dispose();
-    _noteCtrl.dispose();
+    for (final ctrl in _controllers) {
+      ctrl.removeListener(_onFormChanged);
+      ctrl.dispose();
+    }
     super.dispose();
+  }
+
+  /// Dựng bản chụp đầu vào hiện tại mà không sinh hiệu ứng phụ (`R1`).
+  BulkTuitionInput? _tryBuildCurrentInput() {
+    final tuition = AccountingStatusHelpers.parseVnd(_tuitionCtrl.text);
+    final meal = AccountingStatusHelpers.parseVnd(_mealCtrl.text);
+    final bus = AccountingStatusHelpers.parseVnd(_busCtrl.text);
+    final extra = AccountingStatusHelpers.parseVnd(_extraCtrl.text);
+    final discount = AccountingStatusHelpers.parseVnd(_discountCtrl.text);
+    if ([tuition, meal, bus, extra, discount].any((v) => v == null)) return null;
+    if (!_applyToAll && (_classroomId == null || _classroomId!.isEmpty)) return null;
+    if (SchoolTime.parseDateKey(_dueDateCtrl.text.trim()) == null) return null;
+    return BulkTuitionInput(
+      classroomId: _applyToAll ? null : _classroomId,
+      applyToAll: _applyToAll,
+      period: widget.month.periodKey,
+      tuitionBase: tuition!,
+      mealFee: meal!,
+      busFee: bus!,
+      extraFee: extra!,
+      discount: discount!,
+      dueDateKey: _dueDateCtrl.text.trim(),
+      note: _noteCtrl.text.trim(),
+      deductPriorMeal: _deductPriorMeal,
+    );
+  }
+
+  void _invalidateStalePreviewIfNeeded() {
+    final bloc = context.read<AccountantTuitionBloc>();
+    if (bloc.state.bulkPreview != null && !bloc.state.isBulkPreviewValidFor(_tryBuildCurrentInput())) {
+      bloc.add(const AccountantTuitionBulkPreviewCleared());
+    }
   }
 
   BulkTuitionInput? _buildInput() {
@@ -95,19 +146,7 @@ class _BulkTuitionFormState extends State<_BulkTuitionForm> {
       return null;
     }
     setState(() => _error = null);
-    return BulkTuitionInput(
-      classroomId: _applyToAll ? null : _classroomId,
-      applyToAll: _applyToAll,
-      period: widget.month.periodKey,
-      tuitionBase: tuition!,
-      mealFee: meal!,
-      busFee: bus!,
-      extraFee: extra!,
-      discount: discount!,
-      dueDateKey: _dueDateCtrl.text.trim(),
-      note: _noteCtrl.text.trim(),
-      deductPriorMeal: _deductPriorMeal,
-    );
+    return _tryBuildCurrentInput();
   }
 
   @override
@@ -117,7 +156,8 @@ class _BulkTuitionFormState extends State<_BulkTuitionForm> {
     final semantic = context.semantic;
     return BlocBuilder<AccountantTuitionBloc, AccountantTuitionState>(
       builder: (context, state) {
-        final preview = state.bulkPreview;
+        final currentInput = _tryBuildCurrentInput();
+        final preview = state.isBulkPreviewValidFor(currentInput) ? state.bulkPreview : null;
         return Padding(
           padding: EdgeInsets.fromLTRB(
             AppSpacing.lg,
@@ -138,12 +178,18 @@ class _BulkTuitionFormState extends State<_BulkTuitionForm> {
                     AppFilterChip(
                       label: l10n.acctScopeWholeSchool,
                       selected: _applyToAll,
-                      onSelected: (_) => setState(() => _applyToAll = true),
+                      onSelected: (_) {
+                        setState(() => _applyToAll = true);
+                        _invalidateStalePreviewIfNeeded();
+                      },
                     ),
                     AppFilterChip(
                       label: l10n.acctScopeByClass,
                       selected: !_applyToAll,
-                      onSelected: (_) => setState(() => _applyToAll = false),
+                      onSelected: (_) {
+                        setState(() => _applyToAll = false);
+                        _invalidateStalePreviewIfNeeded();
+                      },
                     ),
                   ],
                 ),
@@ -157,7 +203,10 @@ class _BulkTuitionFormState extends State<_BulkTuitionForm> {
                         AppFilterChip(
                           label: cls.name,
                           selected: _classroomId == cls.id,
-                          onSelected: (_) => setState(() => _classroomId = cls.id),
+                          onSelected: (_) {
+                            setState(() => _classroomId = cls.id);
+                            _invalidateStalePreviewIfNeeded();
+                          },
                         ),
                     ],
                   ),
@@ -195,7 +244,10 @@ class _BulkTuitionFormState extends State<_BulkTuitionForm> {
                   contentPadding: EdgeInsets.zero,
                   title: Text(l10n.acctDeductPriorMealSwitch),
                   value: _deductPriorMeal,
-                  onChanged: (v) => setState(() => _deductPriorMeal = v),
+                  onChanged: (v) {
+                    setState(() => _deductPriorMeal = v);
+                    _invalidateStalePreviewIfNeeded();
+                  },
                 ),
                 AppTextField(label: l10n.acctGeneralNoteField, controller: _noteCtrl),
                 if (_error != null) ...[const SizedBox(height: AppSpacing.xs), AppInlineErrorText(message: _error!)],
@@ -245,15 +297,15 @@ class _BulkTuitionFormState extends State<_BulkTuitionForm> {
                 if (preview != null) ...[
                   const SizedBox(height: AppSpacing.xs),
                   AppButton(
-                    label: preview.canCreate
-                        ? l10n.acctStep2ConfirmCreateBtn(preview.studentCount)
+                    label: preview.hasCreatableStudents
+                        ? l10n.acctStep2ConfirmCreateBtn(preview.creatableCount)
                         : l10n.acctCannotCreateDuplicate,
                     icon: Icons.check_circle_outline_rounded,
-                    onPressed: preview.canCreate
+                    onPressed: (preview.hasCreatableStudents && state.bulkPreviewInput != null)
                         ? () {
-                            final input = _buildInput();
-                            if (input == null) return;
-                            context.read<AccountantTuitionBloc>().add(AccountantTuitionBulkCreated(input));
+                            final approvedInput = state.bulkPreviewInput!;
+                            if (!state.isBulkPreviewValidFor(_tryBuildCurrentInput())) return;
+                            context.read<AccountantTuitionBloc>().add(AccountantTuitionBulkCreated(approvedInput));
                             Navigator.of(context).pop();
                           }
                         : null,

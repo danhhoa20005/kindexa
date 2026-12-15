@@ -6,11 +6,13 @@ import '../../../../core/localization/l10n.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_dialogs.dart';
 import '../../../../core/widgets/app_inputs.dart';
+import '../../../../core/widgets/app_states.dart';
 import '../../../../core/widgets/app_text_field.dart';
 import '../../../../l10n/gen/pure_l10n.dart';
 import '../../domain/entities/kitchen_inventory_entities.dart';
 import '../../domain/entities/kitchen_ops_resource_entities.dart';
 import '../bloc/chef_safety_inventory_bloc.dart';
+import 'chef_procurement_request_sheet.dart';
 
 export 'chef_inventory_export_sheet.dart';
 
@@ -48,6 +50,7 @@ class _ImportInventoryBodyState extends State<_ImportInventoryBody> {
   final _batchCtrl = TextEditingController();
   DateTime _expiryDate = SchoolTime.now().add(const Duration(days: 7));
   String? _error;
+  bool _costInvalid = false;
 
   @override
   void initState() {
@@ -71,12 +74,15 @@ class _ImportInventoryBodyState extends State<_ImportInventoryBody> {
   void _submit() {
     final ingId = _ingredientId;
     final qty = double.tryParse(_qtyCtrl.text.trim());
-    final cost = int.tryParse(_costCtrl.text.trim()) ?? 0;
+    final cost = parseStrictNonNegativeVnd(_costCtrl.text);
     final supName = _supplierNameCtrl.text.trim();
     final loc = _locationCtrl.text.trim();
 
-    if (ingId == null || qty == null || qty <= 0 || supName.isEmpty || loc.isEmpty) {
-      setState(() => _error = context.l10n.kitchErrImportInvalid);
+    if (ingId == null || qty == null || qty <= 0 || cost == null || supName.isEmpty || loc.isEmpty) {
+      setState(() {
+        _costInvalid = cost == null;
+        _error = context.l10n.kitchErrImportInvalid;
+      });
       return;
     }
     final ingredient = widget.ingredients.firstWhere((e) => e.id == ingId);
@@ -85,7 +91,7 @@ class _ImportInventoryBodyState extends State<_ImportInventoryBody> {
         ingredientId: ingId,
         quantity: qty,
         unit: ingredient.unit,
-        costPerUnit: cost < 0 ? 0 : cost,
+        costPerUnit: cost,
         expiryDateKey: SchoolTime.dateKey(_expiryDate),
         supplierId: _supplierId,
         supplierName: supName,
@@ -139,6 +145,15 @@ class _ImportInventoryBodyState extends State<_ImportInventoryBody> {
                   label: l10n.kitchFieldUnitPriceVnd,
                   controller: _costCtrl,
                   keyboardType: TextInputType.number,
+                  errorText: _costInvalid ? l10n.kitchErrImportInvalid : null,
+                  onChanged: (_) {
+                    if (_error != null || _costInvalid) {
+                      setState(() {
+                        _error = null;
+                        _costInvalid = false;
+                      });
+                    }
+                  },
                 ),
               ),
             ],
@@ -177,7 +192,8 @@ class _ImportInventoryBodyState extends State<_ImportInventoryBody> {
           const SizedBox(height: AppSpacing.xs),
           AppTextField(label: l10n.kitchFieldStorageLocReq, controller: _locationCtrl),
           const SizedBox(height: AppSpacing.xs),
-          AppTextField(label: l10n.kitchFieldBatchOptional, controller: _batchCtrl, errorText: _error),
+          AppTextField(label: l10n.kitchFieldBatchOptional, controller: _batchCtrl),
+          if (_error != null) ...[const SizedBox(height: AppSpacing.xs), AppInlineErrorText(message: _error!)],
           const SizedBox(height: AppSpacing.md),
           AppButton(label: l10n.kitchBtnConfirmImport, icon: Icons.move_to_inbox_rounded, onPressed: _submit),
         ],

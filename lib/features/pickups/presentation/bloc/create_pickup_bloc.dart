@@ -19,9 +19,11 @@ class CreatePickupBloc extends Bloc<CreatePickupEvent, CreatePickupState> {
   CreatePickupBloc({
     required GetStudentDetail getStudentDetail,
     required CreatePickup createPickup,
+    GetStudentPickups? getPickups,
     String Function()? today,
   }) : _getStudentDetail = getStudentDetail,
        _createPickup = createPickup,
+       _getPickups = getPickups,
        _today = today ?? SchoolTime.todayKey,
        super(const CreatePickupState()) {
     on<CreatePickupStarted>(_onStarted, transformer: restartable());
@@ -35,6 +37,7 @@ class CreatePickupBloc extends Bloc<CreatePickupEvent, CreatePickupState> {
 
   final GetStudentDetail _getStudentDetail;
   final CreatePickup _createPickup;
+  final GetStudentPickups? _getPickups;
   final String Function() _today;
   Cancellation? _cancellation;
   int _generation = 0;
@@ -51,6 +54,8 @@ class CreatePickupBloc extends Bloc<CreatePickupEvent, CreatePickupState> {
     final gen = ++_generation;
     final today = _today();
     final keepDraft = event.preserveDraft && state.studentId == event.studentId;
+    final reconcilingUnknownWrite = keepDraft && state.hasUnknownWrite;
+    final preservedSubmitFailure = reconcilingUnknownWrite ? state.submitFailure : null;
     final date = keepDraft && state.pickupDate.compareTo(today) >= 0
         ? state.pickupDate
         : ((event.initialDate != null && event.initialDate!.compareTo(today) >= 0) ? event.initialDate! : today);
@@ -69,9 +74,16 @@ class CreatePickupBloc extends Bloc<CreatePickupEvent, CreatePickupState> {
         note: preservedNote,
         pickers: keepDraft ? state.pickers : const [],
         loadStatus: keepDraft && state.pickers.isNotEmpty ? LoadStatus.refreshing : LoadStatus.loading,
+        submitStatus: reconcilingUnknownWrite ? SubmitStatus.failure : SubmitStatus.idle,
+        submitFailure: preservedSubmitFailure,
       ),
     );
-    final result = await _getStudentDetail(event.studentId, cancellation: cancellation);
+    final detailFuture = _getStudentDetail(event.studentId, cancellation: cancellation);
+    final pickupsFuture = (reconcilingUnknownWrite && _getPickups != null)
+        ? _getPickups(studentId: event.studentId, pickupDate: date, cancellation: cancellation)
+        : null;
+    final result = await detailFuture;
+    final pickupsResult = pickupsFuture == null ? null : await pickupsFuture;
     final scopeChanged = state.studentId != event.studentId || _generation != gen;
     if (emit.isDone || isClosed || cancellation.isCancelled || scopeChanged) return;
     result.fold(
@@ -90,6 +102,44 @@ class CreatePickupBloc extends Bloc<CreatePickupEvent, CreatePickupState> {
         final resolvedPicker = keepDraft && preservedPickerId != null && active.any((p) => p.id == preservedPickerId)
             ? preservedPickerId
             : defaultPicker;
+        if (reconcilingUnknownWrite) {
+          if (pickupsResult == null || !pickupsResult.isSuccess) {
+            if (pickupsResult?.failureOrNull is CancelledFailure) return;
+            emit(
+              state.copyWith(
+                loadStatus: active.isEmpty ? LoadStatus.empty : LoadStatus.success,
+                pickers: active,
+                selectedPickerId: () => resolvedPicker,
+                initialPickerId: () => defaultPicker,
+                loadFailure: () => null,
+                submitStatus: SubmitStatus.failure,
+                submitFailure: () => preservedSubmitFailure,
+              ),
+            );
+            return;
+          }
+          final matched = _findMatchingActivePickup(
+            records: pickupsResult.valueOrNull ?? const [],
+            studentId: event.studentId,
+            pickupDate: date,
+            pickerId: preservedPickerId,
+          );
+          if (matched != null) {
+            emit(
+              state.copyWith(
+                loadStatus: active.isEmpty ? LoadStatus.empty : LoadStatus.success,
+                pickers: active,
+                selectedPickerId: () => resolvedPicker,
+                initialPickerId: () => defaultPicker,
+                loadFailure: () => null,
+                submitStatus: SubmitStatus.success,
+                submitFailure: () => null,
+                createdRecord: () => matched,
+              ),
+            );
+            return;
+          }
+        }
         emit(
           state.copyWith(
             loadStatus: active.isEmpty ? LoadStatus.empty : LoadStatus.success,
@@ -105,31 +155,64 @@ class CreatePickupBloc extends Bloc<CreatePickupEvent, CreatePickupState> {
     );
   }
 
+  static PickupRecord? _findMatchingActivePickup({
+    required List<PickupRecord> records,
+    required String studentId,
+    required String pickupDate,
+    required String? pickerId,
+  }) {
+    final targetPickerId = pickerId?.trim() ?? '';
+    if (targetPickerId.isEmpty) return null;
+    for (final record in records) {
+      final sameStudent = record.studentId.isEmpty || record.studentId == studentId;
+      if (sameStudent &&
+          record.pickupDate == pickupDate &&
+          !record.isCancelled &&
+          record.picker.pickerId == targetPickerId) {
+        return record;
+      }
+    }
+    return null;
+  }
+
   void _onPickerSelected(CreatePickupPickerSelected event, Emitter<CreatePickupState> emit) {
-    if (state.submitStatus == SubmitStatus.submitting) return;
-    emit(state.copyWith(selectedPickerId: () => event.pickerId, submitStatus: SubmitStatus.idle));
+    if (state.submitStatus == SubmitStatus.submitting || state.hasUnknownWrite) return;
+    emit(
+      state.copyWith(
+        selectedPickerId: () => event.pickerId,
+        submitStatus: SubmitStatus.idle,
+        submitFailure: () => null,
+      ),
+    );
   }
 
   void _onDateChanged(CreatePickupDateChanged event, Emitter<CreatePickupState> emit) {
-    if (state.submitStatus == SubmitStatus.submitting) return;
+    if (state.submitStatus == SubmitStatus.submitting || state.hasUnknownWrite) return;
     if (event.dateKey.compareTo(_today()) < 0) return;
-    emit(state.copyWith(pickupDate: event.dateKey, submitStatus: SubmitStatus.idle));
+    emit(state.copyWith(pickupDate: event.dateKey, submitStatus: SubmitStatus.idle, submitFailure: () => null));
   }
 
   void _onTimeChanged(CreatePickupTimeChanged event, Emitter<CreatePickupState> emit) {
-    if (state.submitStatus == SubmitStatus.submitting) return;
-    emit(state.copyWith(expectedPickupTime: () => event.timeHm, submitStatus: SubmitStatus.idle));
+    if (state.submitStatus == SubmitStatus.submitting || state.hasUnknownWrite) return;
+    emit(
+      state.copyWith(
+        expectedPickupTime: () => event.timeHm,
+        submitStatus: SubmitStatus.idle,
+        submitFailure: () => null,
+      ),
+    );
   }
 
   void _onNoteChanged(CreatePickupNoteChanged event, Emitter<CreatePickupState> emit) {
-    if (state.submitStatus == SubmitStatus.submitting) return;
-    emit(state.copyWith(note: event.note, submitStatus: SubmitStatus.idle));
+    if (state.submitStatus == SubmitStatus.submitting || state.hasUnknownWrite) return;
+    emit(state.copyWith(note: event.note, submitStatus: SubmitStatus.idle, submitFailure: () => null));
   }
 
   Future<void> _onSubmitted(CreatePickupSubmitted event, Emitter<CreatePickupState> emit) async {
     final studentId = state.studentId;
     if (state.submitStatus == SubmitStatus.submitting ||
         state.submitStatus == SubmitStatus.success ||
+        state.hasUnknownWrite ||
         studentId == null) {
       return;
     }

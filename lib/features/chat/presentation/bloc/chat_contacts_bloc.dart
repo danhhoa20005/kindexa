@@ -53,7 +53,19 @@ class ChatContactsBloc extends Bloc<ChatContactsEvent, ChatContactsState> {
   }
 
   void _onStudentFilterChanged(ChatContactsStudentFilterChanged event, Emitter<ChatContactsState> emit) {
-    emit(state.copyWith(studentFilter: event.studentFilter, clearStudentFilter: event.studentFilter == null));
+    final clear = event.studentFilter == null && event.studentId == null;
+    emit(
+      state.copyWith(studentFilter: event.studentFilter, studentIdFilter: event.studentId, clearStudentFilter: clear),
+    );
+  }
+
+  static List<ChatContact> _mergeCatalog(List<ChatContact> base, List<ChatContact> incoming) {
+    final seen = <String>{for (final c in base) c.key};
+    final merged = <ChatContact>[...base];
+    for (final c in incoming) {
+      if (seen.add(c.key)) merged.add(c);
+    }
+    return List<ChatContact>.unmodifiable(merged);
   }
 
   Future<void> _fetch({required String query, required Emitter<ChatContactsState> emit}) async {
@@ -74,6 +86,7 @@ class ChatContactsBloc extends Bloc<ChatContactsEvent, ChatContactsState> {
         state.copyWith(
           status: contacts.isEmpty ? LoadStatus.empty : LoadStatus.success,
           contacts: contacts,
+          catalogContacts: trimmed.isEmpty ? contacts : _mergeCatalog(state.catalogContacts, contacts),
           lastUpdated: DateTime.now(),
         ),
       ),

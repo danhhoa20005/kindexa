@@ -4,7 +4,6 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../app/shell/session_scope.dart';
 import '../../../../app/theme/app_tokens.dart';
-import '../../../../core/assets/hoa_nang_kit_assets.dart';
 import '../../../../core/bloc/load_status.dart';
 import '../../../../core/localization/l10n.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -131,46 +130,48 @@ class PickupOverviewSection extends StatelessWidget {
       slice: slice,
       onRetry: onRetry,
       builder: (context, data) {
+        final theme = Theme.of(context);
+        final scheme = theme.colorScheme;
+        final isDark = theme.brightness == Brightness.dark;
+        final hasPendingPickup = data.waitingCount > 0 || data.unmarkedCount > 0;
         void openPickups() => pushFromTeacherHome(context, TeacherHomePaths.pickups);
-        return HnGroupedCard(
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            HnGroupedRow(
-              icon: Icons.verified_outlined,
-              imageAsset: HoaNangKitAssets.modulePickup,
-              tintContainer: semantic.successContainer,
-              tintForeground: semantic.success,
-              title: l10n.teacherHomePickupDeparted,
-              subtitle: l10n.teacherHomePickupPresentSummary(data.presentCount, data.totalStudents),
-              trailing: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 112),
-                child: AppStatusChip(
-                  label: l10n.teacherHomeStudentsCountChip(data.departedCount),
-                  tone: StatusTone.success,
+            AppCard(
+              color: hasPendingPickup
+                  ? Color.lerp(scheme.surface, semantic.dangerContainer, isDark ? 0.24 : 0.34)
+                  : Color.lerp(scheme.surface, semantic.successContainer, isDark ? 0.22 : 0.32),
+              borderColor: hasPendingPickup ? semantic.danger : semantic.success,
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: 2),
+              child: HnGroupedRow(
+                icon: Icons.hourglass_top_rounded,
+                tintContainer: hasPendingPickup ? semantic.dangerContainer : semantic.successContainer,
+                tintForeground: hasPendingPickup ? semantic.danger : semantic.success,
+                title: l10n.teacherHomePickupWaiting,
+                trailing: AppStatusChip(
+                  label: '${data.waitingCount}',
+                  tone: hasPendingPickup ? StatusTone.danger : StatusTone.success,
                   dense: true,
                 ),
+                showChevron: true,
+                onTap: openPickups,
               ),
-              showChevron: true,
-              onTap: openPickups,
             ),
-            HnGroupedRow(
-              icon: Icons.hourglass_top_rounded,
-              imageAsset: HoaNangKitAssets.moduleTimekeeping,
-              tintContainer: semantic.warningContainer,
-              tintForeground: semantic.warning,
-              title: l10n.teacherHomePickupWaiting,
-              subtitle: data.unmarkedCount > 0
-                  ? '${l10n.ptUpTeacherTagUnmarked(data.unmarkedCount)} · ${l10n.teacherHomePickupVerifyHint}'
-                  : l10n.teacherHomePickupVerifyHint,
-              trailing: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 112),
-                child: AppStatusChip(
-                  label: l10n.teacherHomeStudentsCountChip(data.waitingCount),
-                  tone: data.waitingCount > 0 ? StatusTone.warning : StatusTone.neutral,
-                  dense: true,
-                ),
+            const SizedBox(height: AppSpacing.xs),
+            AppCard(
+              color: Color.lerp(scheme.surface, semantic.successContainer, isDark ? 0.30 : 0.44),
+              borderColor: semantic.success,
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: 2),
+              child: HnGroupedRow(
+                icon: Icons.verified_outlined,
+                tintContainer: semantic.successContainer,
+                tintForeground: semantic.success,
+                title: l10n.teacherHomePickupDeparted,
+                trailing: AppStatusChip(label: '${data.departedCount}', tone: StatusTone.success, dense: true),
+                showChevron: true,
+                onTap: openPickups,
               ),
-              showChevron: true,
-              onTap: openPickups,
             ),
           ],
         );

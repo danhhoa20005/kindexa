@@ -17,9 +17,11 @@ class AccountantTuitionState extends Equatable {
     this.invoiceTotal = 0,
     this.loadingMoreInvoices = false,
     this.debtReport,
+    this.loadingMoreDebts = false,
     this.feeSchedules = const [],
     this.refundRequests = const [],
     this.bulkPreview,
+    this.bulkPreviewInput,
     this.bulkPreviewLoading = false,
     this.paymentsStatus = LoadStatus.initial,
     this.invoicePayments = const [],
@@ -52,9 +54,13 @@ class AccountantTuitionState extends Equatable {
   final int invoiceTotal;
   final bool loadingMoreInvoices;
   final DebtReportData? debtReport;
+  final bool loadingMoreDebts;
   final List<FeeScheduleEntry> feeSchedules;
   final List<TuitionRefundEntry> refundRequests;
   final BulkTuitionPreview? bulkPreview;
+
+  /// Bản chụp đầu vào đã dùng cho [bulkPreview] gần nhất; chỉ cho lập khi khớp 100% (`R1`).
+  final BulkTuitionInput? bulkPreviewInput;
   final bool bulkPreviewLoading;
   final LoadStatus paymentsStatus;
   final List<InvoicePaymentRecord> invoicePayments;
@@ -88,6 +94,11 @@ class AccountantTuitionState extends Equatable {
   bool get isPeriodClosed => !(periodInfo?.isOpen ?? false);
   bool get hasActiveFilters => classroomFilter != null || statusFilter != null || searchQuery.trim().isNotEmpty;
   bool get hasMoreInvoices => invoicePage < invoiceTotalPages;
+  bool get hasMoreDebts => debtReport?.hasMore ?? false;
+
+  /// Kiểm tra kết quả xem trước hiện tại có khớp chính xác với bản chụp đầu vào [candidate] hay không (`R1`).
+  bool isBulkPreviewValidFor(BulkTuitionInput? candidate) =>
+      bulkPreview != null && bulkPreviewInput != null && candidate != null && bulkPreviewInput == candidate;
 
   /// Danh sách hóa đơn đã thu ít nhất 1 phần để lập đề nghị hoàn phí.
   List<AccountantInvoice> get refundableInvoices =>
@@ -112,9 +123,11 @@ class AccountantTuitionState extends Equatable {
     bool? loadingMoreInvoices,
     DebtReportData? debtReport,
     bool clearDebtReport = false,
+    bool? loadingMoreDebts,
     List<FeeScheduleEntry>? feeSchedules,
     List<TuitionRefundEntry>? refundRequests,
     BulkTuitionPreview? bulkPreview,
+    BulkTuitionInput? bulkPreviewInput,
     bool clearBulkPreview = false,
     bool? bulkPreviewLoading,
     LoadStatus? paymentsStatus,
@@ -156,9 +169,11 @@ class AccountantTuitionState extends Equatable {
       invoiceTotal: invoiceTotal ?? this.invoiceTotal,
       loadingMoreInvoices: loadingMoreInvoices ?? this.loadingMoreInvoices,
       debtReport: clearDebtReport ? null : (debtReport ?? this.debtReport),
+      loadingMoreDebts: loadingMoreDebts ?? this.loadingMoreDebts,
       feeSchedules: feeSchedules ?? this.feeSchedules,
       refundRequests: refundRequests ?? this.refundRequests,
       bulkPreview: clearBulkPreview ? null : (bulkPreview ?? this.bulkPreview),
+      bulkPreviewInput: clearBulkPreview ? null : (bulkPreviewInput ?? this.bulkPreviewInput),
       bulkPreviewLoading: bulkPreviewLoading ?? this.bulkPreviewLoading,
       paymentsStatus: paymentsStatus ?? this.paymentsStatus,
       invoicePayments: invoicePayments ?? this.invoicePayments,
@@ -194,9 +209,11 @@ class AccountantTuitionState extends Equatable {
     invoiceTotal,
     loadingMoreInvoices,
     debtReport,
+    loadingMoreDebts,
     feeSchedules,
     refundRequests,
     bulkPreview,
+    bulkPreviewInput,
     bulkPreviewLoading,
     paymentsStatus,
     invoicePayments,

@@ -3,6 +3,16 @@ import '../../domain/entities/chat_entities.dart';
 
 /// Mapper DTO `/chat/*` — đối chiếu response thật (docs/02_API_CONTRACT.md, mục Chat).
 abstract final class ChatMapper {
+  static bool _resolveIsHomeroom(JsonMap json, JsonMap other) {
+    if (json['isHomeroom'] case final bool v) return v;
+    if (other['isHomeroom'] case final bool v) return v;
+    final roleTag = (json.str('teacherRole') ?? json.str('assignmentRole') ?? '').toLowerCase();
+    if (roleTag == 'support' || roleTag == 'assistant' || roleTag == 'co_teacher') return false;
+    final pos = (other.str('position') ?? other.obj('profile')?.str('position') ?? '').toLowerCase();
+    if (pos == 'assistant_teacher') return false;
+    return true;
+  }
+
   static Conversation conversation(JsonMap json) {
     final other = json.obj('otherUser') ?? const <String, Object?>{};
     final profile = other.obj('profile') ?? const <String, Object?>{};
@@ -19,6 +29,7 @@ abstract final class ChatMapper {
       lastMessageAt: json.dateTime('lastMessageAt'),
       unreadCount: json.intOr('unreadCount'),
       archived: json.boolOr('archived'),
+      isHomeroom: _resolveIsHomeroom(json, other),
     );
   }
 
@@ -28,6 +39,7 @@ abstract final class ChatMapper {
     studentId: json.id('studentId') ?? '',
     studentName: json.strOr('studentName'),
     className: json.strOr('className'),
+    isHomeroom: _resolveIsHomeroom(json, json),
   );
 
   static ChatMessage message(JsonMap json) {

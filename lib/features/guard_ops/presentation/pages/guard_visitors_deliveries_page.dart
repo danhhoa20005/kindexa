@@ -9,6 +9,7 @@ import '../../../../core/localization/l10n.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_dialogs.dart';
 import '../../../../core/widgets/app_inputs.dart';
+import '../../../../core/widgets/app_states.dart';
 import '../../../../core/widgets/async_content.dart';
 import '../../../../core/widgets/hn_management_layout.dart';
 import '../../../../core/widgets/hn_segmented_tabs.dart';
@@ -55,7 +56,7 @@ class GuardVisitorsDeliveriesView extends StatelessWidget {
       listener: (context, state) {
         if (state.submitStatus == SubmitStatus.success && state.feedbackMessage != null) {
           showLucianPopupToast(context, message: state.feedbackMessage!, tone: LucianToastTone.success);
-        } else if (state.submitStatus == SubmitStatus.failure && state.submitFailure != null) {
+        } else if (state.submitStatus == SubmitStatus.failure && state.submitFailure != null && !state.unknownOutcome) {
           showLucianPopupToast(
             context,
             message: failureMessage(l10n, state.submitFailure!),
@@ -102,6 +103,15 @@ class GuardVisitorsDeliveriesView extends StatelessWidget {
                           HnSegmentOption(value: GuardLogsSegment.deliveries, label: l10n.guardLogsDeliveriesTab),
                         ],
                       ),
+                      if (state.unknownOutcome) ...[
+                        const SizedBox(height: AppSpacing.xs),
+                        AppUnknownWriteState(
+                          title: l10n.guardUnknownOutcomeTitle,
+                          message: l10n.guardUnknownOutcomeFallback,
+                          reconcileLabel: l10n.guardReloadStatusBtn,
+                          onReconcile: () => context.read<GuardLogsBloc>().add(const GuardLogsRefreshed()),
+                        ),
+                      ],
                       if (state.partialFailure != null) ...[
                         const SizedBox(height: AppSpacing.xs),
                         LucianInlineAlert(

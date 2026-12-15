@@ -61,3 +61,14 @@ final class TeacherPickupOtpCountdownExpired extends TeacherPickupOtpEvent {
 final class TeacherPickupOtpReset extends TeacherPickupOtpEvent {
   const TeacherPickupOtpReset();
 }
+
+/// Khôi phục yêu cầu OTP 6 số đang còn hiệu lực trong phiên làm việc (`S-19`) khi mở lại sheet.
+final class TeacherPickupOtpChallengeRestored extends TeacherPickupOtpEvent {
+  const TeacherPickupOtpChallengeRestored({required this.student, required this.challenge});
+
+  final PickupStudentSearchItem student;
+  final PickupOtpChallenge challenge;
+
+  @override
+  List<Object?> get props => [student, challenge];
+}

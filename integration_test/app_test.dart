@@ -52,18 +52,15 @@ class _JourneyAdapter implements HttpClientAdapter {
     }
     if (p.endsWith('/auth/logout')) return _ok({'success': true});
     if (p.endsWith('/students')) {
+      // Dữ liệu hai con của phụ huynh phải được lọc theo lớp khi giáo viên xem danh sách.
+      final classroomId = options.queryParameters['classroomId'];
+      final students = [
+        {'_id': 's1', 'fullName': 'Bé Gia Hân', 'classroomId': 'c1', 'className': 'Lớp Mầm 1', 'status': 'enrolled'},
+        {'_id': 's2', 'fullName': 'Bé Minh Khôi', 'classroomId': 'c2', 'className': 'Lớp Chồi 1', 'status': 'enrolled'},
+      ].where((student) => classroomId == null || student['classroomId'] == classroomId).toList();
       return _ok({
-        'data': [
-          {'_id': 's1', 'fullName': 'Bé Gia Hân', 'classroomId': 'c1', 'className': 'Lớp Mầm 1', 'status': 'enrolled'},
-          {
-            '_id': 's2',
-            'fullName': 'Bé Minh Khôi',
-            'classroomId': 'c2',
-            'className': 'Lớp Chồi 1',
-            'status': 'enrolled',
-          },
-        ],
-        'pagination': {'page': 1, 'limit': 50, 'total': 2, 'totalPages': 1},
+        'data': students,
+        'pagination': {'page': 1, 'limit': 50, 'total': students.length, 'totalPages': 1},
       });
     }
     if (p.contains('/students/')) {
@@ -85,7 +82,7 @@ class _JourneyAdapter implements HttpClientAdapter {
           {
             '_id': 'c1',
             'name': 'Lớp Mầm 1',
-            'statistics': {'currentStudents': 2},
+            'statistics': {'currentStudents': 1},
           },
         ],
       });
@@ -94,8 +91,8 @@ class _JourneyAdapter implements HttpClientAdapter {
       return _ok({
         'data': {
           'className': 'Lớp Mầm 1',
-          'totalStudents': 2,
-          'present': 2,
+          'totalStudents': 1,
+          'present': 1,
           'absent': 0,
           'late': 0,
           'absentPermission': 0,
@@ -112,7 +109,7 @@ class _JourneyAdapter implements HttpClientAdapter {
         'data': {
           'classroom': {'_id': 'c1', 'name': 'Lớp Mầm 1'},
           'pickupDate': options.queryParameters['pickupDate']?.toString() ?? '2026-12-09',
-          'summary': {'totalStudents': 2, 'presentCount': 2, 'departedCount': 0, 'waitingCount': 2},
+          'summary': {'totalStudents': 1, 'presentCount': 1, 'departedCount': 0, 'waitingCount': 1},
           'roster': <Object?>[],
         },
       });
@@ -158,6 +155,17 @@ class _JourneyAdapter implements HttpClientAdapter {
 
   @override
   void close({bool force = false}) {}
+}
+
+Future<void> _signOut(WidgetTester tester) async {
+  final logout = find.text('Đăng xuất');
+  await tester.scrollUntilVisible(logout, 200);
+  // Trên iOS cần chờ khung hình sau khi cuộn để nút thoát nằm trên thanh tab.
+  await tester.pumpAndSettle();
+  await tester.tap(logout.hitTestable());
+  await tester.pumpAndSettle();
+  await tester.tap(logout.last.hitTestable());
+  await tester.pumpAndSettle();
 }
 
 void main() {
@@ -213,11 +221,7 @@ void main() {
     await tester.pumpAndSettle();
 
     // 3. Đăng xuất từ Menu.
-    await tester.scrollUntilVisible(find.text('Đăng xuất'), 200);
-    await tester.tap(find.text('Đăng xuất').first);
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Đăng xuất').last);
-    await tester.pumpAndSettle();
+    await _signOut(tester);
 
     // 4. Đăng nhập Giáo viên & kiểm chứng 5 vai trò vận hành còn lại.
     expect(find.text('Tên đăng nhập'), findsOneWidget);
@@ -231,6 +235,7 @@ void main() {
     await tester.tap(find.text('Lớp học'));
     await tester.pumpAndSettle();
     expect(find.textContaining('Gia Hân'), findsWidgets);
+    if (liveUrl.isEmpty) expect(find.textContaining('Minh Khôi'), findsNothing);
 
     for (final (staffRole, expectedTab) in const <(String, String)>[
       ('principal', 'Phê duyệt'),
@@ -241,11 +246,7 @@ void main() {
     ]) {
       await tester.tap(find.text('Menu').last);
       await tester.pumpAndSettle();
-      await tester.scrollUntilVisible(find.text('Đăng xuất'), 200);
-      await tester.tap(find.text('Đăng xuất').first);
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Đăng xuất').last);
-      await tester.pumpAndSettle();
+      await _signOut(tester);
 
       await tester.enterText(find.byType(TextField).at(0), staffRole);
       await tester.enterText(find.byType(TextField).at(1), qaPassword);
@@ -257,11 +258,7 @@ void main() {
     // 6. Kiểm chứng vai trò quản trị Web (`admin_web` / `admin`) bị chặn tại UnsupportedRolePage.
     await tester.tap(find.text('Menu').last);
     await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(find.text('Đăng xuất'), 200);
-    await tester.tap(find.text('Đăng xuất').first);
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Đăng xuất').last);
-    await tester.pumpAndSettle();
+    await _signOut(tester);
 
     await tester.enterText(find.byType(TextField).at(0), liveUrl.isEmpty ? 'admin' : 'admin_web');
     await tester.enterText(find.byType(TextField).at(1), qaPassword);

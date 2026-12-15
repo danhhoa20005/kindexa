@@ -9,6 +9,7 @@ final class ProfileRequestFormState extends Equatable {
     this.prefillFailure,
     this.submitStatus = SubmitStatus.idle,
     this.submitFailure,
+    this.pendingChanges,
   });
 
   final LoadStatus prefillStatus;
@@ -17,6 +18,12 @@ final class ProfileRequestFormState extends Equatable {
   final Failure? prefillFailure;
   final SubmitStatus submitStatus;
   final Failure? submitFailure;
+  final Map<String, Object?>? pendingChanges;
+
+  static bool isUnknownWriteFailure(Failure? failure) =>
+      failure is TimeoutFailure || failure is NetworkFailure || failure is MalformedResponseFailure;
+
+  bool get hasUnknownWrite => submitStatus == SubmitStatus.failure && isUnknownWriteFailure(submitFailure);
 
   ProfileRequestFormState copyWith({
     LoadStatus? prefillStatus,
@@ -28,6 +35,8 @@ final class ProfileRequestFormState extends Equatable {
     SubmitStatus? submitStatus,
     Failure? submitFailure,
     bool clearSubmitFailure = false,
+    Map<String, Object?>? pendingChanges,
+    bool clearPendingChanges = false,
   }) {
     return ProfileRequestFormState(
       prefillStatus: prefillStatus ?? this.prefillStatus,
@@ -36,9 +45,18 @@ final class ProfileRequestFormState extends Equatable {
       prefillFailure: clearPrefillFailure ? null : (prefillFailure ?? this.prefillFailure),
       submitStatus: submitStatus ?? this.submitStatus,
       submitFailure: clearSubmitFailure ? null : (submitFailure ?? this.submitFailure),
+      pendingChanges: clearPendingChanges ? null : (pendingChanges ?? this.pendingChanges),
     );
   }
 
   @override
-  List<Object?> get props => [prefillStatus, studentId, baseline, prefillFailure, submitStatus, submitFailure];
+  List<Object?> get props => [
+    prefillStatus,
+    studentId,
+    baseline,
+    prefillFailure,
+    submitStatus,
+    submitFailure,
+    pendingChanges,
+  ];
 }

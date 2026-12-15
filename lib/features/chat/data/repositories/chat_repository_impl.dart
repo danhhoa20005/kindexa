@@ -48,15 +48,36 @@ class ChatRepositoryImpl implements ChatRepository, ChatUnreadDetailsRepository,
   @override
   Future<Result<List<ChatContact>>> getContacts({String? search, Cancellation? cancellation}) {
     return guardResult(() async {
-      // NOTE: limit tối đa 50 theo backend; hỗ trợ tham số `search` phía server
-      // để giáo viên trường đông phụ huynh vẫn tìm được mọi liên hệ.
+      // NOTE (R7): Backend phân trang 50 liên hệ/trang; tự động tải tiếp các trang còn lại
+      // (giới hạn an toàn tối đa 10 trang = 500 liên hệ) và gộp không trùng theo cặp `(userId, studentId)`.
       final trimmed = search?.trim();
-      final body = await _client.get(
-        ApiEndpoints.chatContacts,
-        query: {'limit': 50, if (trimmed != null && trimmed.isNotEmpty) 'search': trimmed},
-        cancellation: cancellation,
-      );
-      return requireDataList(body).map(ChatMapper.contact).toList(growable: false);
+      const maxPages = 10;
+      final merged = <ChatContact>[];
+      final seenKeys = <String>{};
+      var page = 1;
+      while (page <= maxPages) {
+        final body = await _client.get(
+          ApiEndpoints.chatContacts,
+          query: {
+            if (page > 1) 'page': page,
+            'limit': 50,
+            if (trimmed != null && trimmed.isNotEmpty) 'search': trimmed,
+          },
+          cancellation: cancellation,
+        );
+        final batch = requireDataList(body).map(ChatMapper.contact).toList(growable: false);
+        var addedInBatch = 0;
+        for (final contact in batch) {
+          if (seenKeys.add(contact.key)) {
+            merged.add(contact);
+            addedInBatch++;
+          }
+        }
+        final info = PageInfo.fromJson(requireMap(body).obj('pagination'), fallbackCount: batch.length);
+        if (!info.hasMore || batch.isEmpty || addedInBatch == 0) break;
+        page++;
+      }
+      return List<ChatContact>.unmodifiable(merged);
     });
   }
 

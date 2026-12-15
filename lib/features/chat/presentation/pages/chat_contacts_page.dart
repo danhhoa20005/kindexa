@@ -7,11 +7,13 @@ import '../../../../app/router/app_paths.dart';
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/bloc/load_status.dart';
 import '../../../../core/localization/l10n.dart';
+import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_inputs.dart';
 import '../../../../core/widgets/app_states.dart';
 import '../../../../core/widgets/app_status_chip.dart';
 import '../../../../core/widgets/async_content.dart';
+import '../../../../l10n/gen/pure_l10n.dart';
 import '../../../auth/domain/entities/auth_entities.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
 import '../../domain/entities/chat_entities.dart';
@@ -78,7 +80,7 @@ class _ChatContactsViewState extends State<ChatContactsView> {
         builder: (context, state) {
           final bloc = context.read<ChatContactsBloc>();
           final teacherClasses = isTeacher ? state.availableClasses : const <String>[];
-          final parentStudents = !isTeacher ? state.availableStudentNames : const <String>[];
+          final parentStudentOptions = !isTeacher ? state.availableStudentOptions : const <ChatStudentFilterOption>[];
 
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -91,7 +93,7 @@ class _ChatContactsViewState extends State<ChatContactsView> {
                   onChanged: (q) => bloc.add(ChatContactsSearchChanged(q)),
                 ),
               ),
-              if (isTeacher && teacherClasses.isNotEmpty)
+              if (isTeacher && (teacherClasses.isNotEmpty || state.hasClassFilter))
                 SingleChildScrollView(
                   scrollDirection: Axis.horizontal,
                   padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.xxs),
@@ -117,7 +119,7 @@ class _ChatContactsViewState extends State<ChatContactsView> {
                     ],
                   ),
                 ),
-              if (!isTeacher && parentStudents.length > 1)
+              if (!isTeacher && (parentStudentOptions.length > 1 || state.hasStudentFilter))
                 SingleChildScrollView(
                   scrollDirection: Axis.horizontal,
                   padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.xxs),
@@ -127,17 +129,19 @@ class _ChatContactsViewState extends State<ChatContactsView> {
                         padding: const EdgeInsets.only(right: AppSpacing.xs),
                         child: AppFilterChip(
                           label: l10n.rdChatFilterAllChildren,
-                          selected: state.studentFilter == null,
+                          selected: !state.hasStudentFilter,
                           onSelected: (_) => bloc.add(const ChatContactsStudentFilterChanged(null)),
                         ),
                       ),
-                      for (final student in parentStudents)
+                      for (final option in parentStudentOptions)
                         Padding(
                           padding: const EdgeInsets.only(right: AppSpacing.xs),
                           child: AppFilterChip(
-                            label: student,
-                            selected: state.studentFilter == student,
-                            onSelected: (_) => bloc.add(ChatContactsStudentFilterChanged(student)),
+                            label: option.label,
+                            selected: state.isStudentOptionSelected(option),
+                            onSelected: (_) => bloc.add(
+                              ChatContactsStudentFilterChanged(option.studentName, studentId: option.studentId),
+                            ),
                           ),
                         ),
                     ],
@@ -156,6 +160,13 @@ class _ChatContactsViewState extends State<ChatContactsView> {
                     state: state,
                     isTeacher: isTeacher,
                     onSelect: (contact) => bloc.add(ChatContactOpened(contact)),
+                    onClearFilter: () {
+                      if (isTeacher) {
+                        bloc.add(const ChatContactsClassFilterChanged(null));
+                      } else {
+                        bloc.add(const ChatContactsStudentFilterChanged(null));
+                      }
+                    },
                   ),
                 ),
               ),
@@ -183,11 +194,17 @@ final class _ContactRowEntry extends _ContactListEntry {
 }
 
 class _ContactsList extends StatelessWidget {
-  const _ContactsList({required this.state, required this.isTeacher, required this.onSelect});
+  const _ContactsList({
+    required this.state,
+    required this.isTeacher,
+    required this.onSelect,
+    required this.onClearFilter,
+  });
 
   final ChatContactsState state;
   final bool isTeacher;
   final ValueChanged<ChatContact> onSelect;
+  final VoidCallback onClearFilter;
 
   List<_ContactListEntry> _buildEntries(List<ChatContact> visible) {
     if (!isTeacher) return [for (final c in visible) _ContactRowEntry(c)];
@@ -215,7 +232,20 @@ class _ContactsList extends StatelessWidget {
       return ListView(
         physics: const AlwaysScrollableScrollPhysics(),
         padding: AppSpacing.page,
-        children: [AppEmptyState(title: l10n.chatSearchEmptyTitle, icon: Icons.search_off_rounded)],
+        children: [
+          AppEmptyState(
+            title: l10n.chatSearchEmptyTitle,
+            icon: Icons.search_off_rounded,
+            action: state.hasActiveFilter
+                ? AppButton(
+                    label: isTeacher ? l10n.rdChatFilterAllClasses : l10n.rdChatFilterAllChildren,
+                    variant: AppButtonVariant.outlined,
+                    expand: false,
+                    onPressed: onClearFilter,
+                  )
+                : null,
+          ),
+        ],
       );
     }
 
@@ -295,7 +325,9 @@ class _ContactCard extends StatelessWidget {
                       ),
                     if (!isTeacher)
                       AppStatusChip(
-                        label: l10n.chatRoleHomeroomTeacher,
+                        label: contact.isHomeroom
+                            ? l10n.chatRoleHomeroomTeacher
+                            : PureL10n.pCoreRoleSupportTeacher(Localizations.maybeLocaleOf(context)?.languageCode),
                         tone: StatusTone.primary,
                         icon: Icons.school_outlined,
                         dense: true,

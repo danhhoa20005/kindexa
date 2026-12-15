@@ -199,7 +199,9 @@ class _PersonalProfileEditPageState extends State<PersonalProfileEditPage> {
         final saving = state.submitStatus == SubmitStatus.submitting;
         final isUnknownWrite =
             state.submitStatus == SubmitStatus.failure &&
-            (state.submitFailure is TimeoutFailure || state.submitFailure is NetworkFailure);
+            (state.submitFailure is TimeoutFailure ||
+                state.submitFailure is NetworkFailure ||
+                state.submitFailure is MalformedResponseFailure);
         final ethnicityOptions = PreschoolEnums.ethnicities.contains(_ethnicity)
             ? PreschoolEnums.ethnicities
             : [...PreschoolEnums.ethnicities, _ethnicity];
@@ -221,9 +223,7 @@ class _PersonalProfileEditPageState extends State<PersonalProfileEditPage> {
                         title: l10n.acctUnknownWriteTitle,
                         message: l10n.acctUnknownWriteFallback,
                         reconcileLabel: l10n.attendanceReloadStatus,
-                        onReconcile: () => context.read<PersonalProfileBloc>()
-                          ..add(const PersonalProfileSubmitCleared())
-                          ..add(const PersonalProfileRefreshed()),
+                        onReconcile: () => context.read<PersonalProfileBloc>().add(const PersonalProfileRefreshed()),
                       ),
                       const SizedBox(height: AppSpacing.md),
                     ],

@@ -29,6 +29,10 @@ final class StaffTasksState extends Equatable {
   final Failure? submitFailure;
   final String? feedbackMessage;
 
+  bool get hasUnknownWrite =>
+      submitStatus == SubmitStatus.failure &&
+      (submitFailure is TimeoutFailure || submitFailure is NetworkFailure || submitFailure is MalformedResponseFailure);
+
   StaffTasksState copyWith({
     LoadStatus? status,
     List<PrincipalTask>? tasks,

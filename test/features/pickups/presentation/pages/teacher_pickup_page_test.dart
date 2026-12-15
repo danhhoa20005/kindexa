@@ -7,6 +7,8 @@ import 'package:school_mobile/app/theme/app_theme.dart';
 import 'package:school_mobile/core/bloc/load_status.dart';
 import 'package:school_mobile/core/errors/failure.dart';
 import 'package:school_mobile/core/formatting/formatters.dart';
+import 'package:school_mobile/core/theme/app_colors.dart';
+import 'package:school_mobile/core/widgets/app_card.dart';
 import 'package:school_mobile/core/widgets/hn_tactile_button.dart';
 import 'package:school_mobile/features/classrooms/domain/entities/classroom.dart';
 import 'package:school_mobile/features/classrooms/presentation/bloc/class_selector_bloc.dart';
@@ -260,7 +262,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Chưa có ảnh đăng ký — đối chiếu giấy tờ tùy thân.'), findsOneWidget);
+    expect(find.text('Chưa có ảnh đăng ký — đối chiếu giấy tờ tùy thân.'), findsNothing);
     expect(find.text('Đã đối chiếu ảnh người đón'), findsNothing);
 
     await tester.scrollUntilVisible(
@@ -419,16 +421,19 @@ void main() {
 
       expect(find.text('Bàn giao trả trẻ'), findsOneWidget);
       expect(find.text('Lớp Mầm 1'), findsOneWidget);
-      expect(find.textContaining('chưa điểm danh hôm nay'), findsOneWidget);
       expect(find.textContaining('Chưa điểm danh'), findsWidgets);
-      // Bé chưa điểm danh không bị trộn vào danh sách Đang chờ.
-      expect(find.text('Bé Chưa Điểm Danh'), findsNothing);
+      // Mặc định hiện toàn bộ học sinh: bé đã đến viền xanh lá, bé chưa đến viền đỏ, vẫn tách lọc riêng khi bấm chip.
+      final listScroll = find.descendant(of: find.byType(ListView), matching: find.byType(Scrollable)).first;
+      await tester.scrollUntilVisible(find.text('Bé Gia Hân'), 120, scrollable: listScroll);
+      expect(find.text('Bé Gia Hân'), findsOneWidget);
+      await tester.scrollUntilVisible(find.text('Bé Chưa Điểm Danh'), 150, scrollable: listScroll);
+      expect(find.text('Bé Chưa Điểm Danh'), findsOneWidget);
       expect(tester.takeException(), isNull);
     },
   );
 
   testWidgets(
-    'T-09: đồng bộ nhãn HnStatStrip với chip lọc, bỏ nút OTP trùng trên AppBar, hiện đủ người đón dự kiến + quan hệ, tách riêng dòng Hoàn tác và khóa ngày tối đa ở hôm nay trên TeacherRosterList',
+    'T-09: giao diện tối giản bỏ HnStatStrip, viền Xanh lá cho bé đã đến / Đỏ cho bé chưa đến, hiện đủ người đón dự kiến + quan hệ',
     (tester) async {
       tester.view.physicalSize = const Size(430, 900);
       tester.view.devicePixelRatio = 1.0;
@@ -486,15 +491,29 @@ void main() {
       await tester.pumpWidget(buildApp());
       await tester.pumpAndSettle();
 
-      // AppBar không còn IconButton OTP trùng lặp (chỉ giữ nút chính ở bottom bar và từng dòng).
+      // AppBar không còn IconButton OTP trùng lặp, chỉ giữ nút lịch gọn trên AppBar.
       expect(find.descendant(of: find.byType(AppBar), matching: find.byIcon(Icons.pin_outlined)), findsNothing);
-      // Thanh chọn ngày gọn luôn hiển thị cả ở ngày hôm nay.
-      expect(find.byIcon(Icons.calendar_today_rounded), findsOneWidget);
+      expect(find.byIcon(Icons.calendar_month_outlined), findsOneWidget);
 
-      // HnStatStrip hiển thị số Chưa điểm danh (1) khớp chip lọc khi unmarkedCount > 0.
+      // Chip lọc Chưa điểm danh (1) hiển thị gọn trên dải chip duy nhất.
       expect(find.text('Chưa điểm danh (1)'), findsOneWidget);
-      // Hiển thị đầy đủ tên + quan hệ người dự kiến đón trên dòng chờ bàn giao.
-      expect(find.text('Dự kiến đón: Ông Nội Nguyễn Văn Long (Ông nội)'), findsOneWidget);
+      // Hiển thị gọn tên + quan hệ người dự kiến đón trên dòng chờ bàn giao (không lặp tiền tố rườm rà).
+      expect(find.text('Ông Nội Nguyễn Văn Long (Ông nội)'), findsOneWidget);
+
+      // Kiểm chứng viền thẻ: đã đến (Bé Gia Hân, Bé Bảo Ngọc) viền xanh lá; chưa đến (Bé Chưa Chấm) viền đỏ.
+      final sem = tester.element(find.byType(TeacherPickupView)).semantic;
+      final arrivedCard = tester.widget<AppCard>(
+        find.ancestor(of: find.text('Bé Gia Hân'), matching: find.byType(AppCard)),
+      );
+      final unmarkedCard = tester.widget<AppCard>(
+        find.ancestor(of: find.text('Bé Chưa Chấm'), matching: find.byType(AppCard)),
+      );
+      final departedCard = tester.widget<AppCard>(
+        find.ancestor(of: find.text('Bé Bảo Ngọc'), matching: find.byType(AppCard)),
+      );
+      expect(arrivedCard.borderColor, sem.success);
+      expect(unmarkedCard.borderColor, sem.danger);
+      expect(departedCard.borderColor, sem.success);
     },
   );
 
@@ -575,5 +594,85 @@ void main() {
     await tester.pumpAndSettle();
     final picker = tester.widget<CalendarDatePicker>(find.byType(CalendarDatePicker));
     expect(picker.lastDate, DateTime(todayDate.year, todayDate.month, todayDate.day));
+  });
+
+  testWidgets('Điện thoại 390x844: thẻ trẻ gọn 1 hàng hiện sẵn tên người đón và xác nhận bàn giao ngay không cần cuộn', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final today = SchoolTime.todayKey();
+    when(() => pickupBloc.state).thenReturn(
+      TeacherPickupState(
+        classroomId: 'c1',
+        status: LoadStatus.success,
+        classRoster: PickupClassRoster(
+          classroomId: 'c1',
+          classroomName: 'Lớp Mầm 1',
+          pickupDate: today,
+          summary: const PickupRosterSummary(totalStudents: 2, presentCount: 1, departedCount: 1, waitingCount: 1),
+          roster: const [
+            PickupRosterItem(
+              studentId: 's1',
+              fullName: 'Bé Minh Khôi',
+              attendanceStatus: 'present',
+              isPresentToday: true,
+              pickerOptions: [
+                PickupOption(key: 'pk-mom', pickerId: 'pk-mom', fullName: 'Chị Ngọc', relationship: 'mother'),
+                PickupOption(key: 'pk-dad', pickerId: 'pk-dad', fullName: 'Anh Hùng', relationship: 'father'),
+              ],
+            ),
+            PickupRosterItem(
+              studentId: 's2',
+              fullName: 'Bé Bảo Ngọc',
+              attendanceStatus: 'present',
+              isPresentToday: true,
+              departed: true,
+              confirmedPickupId: 'cp2',
+              departedPickerName: 'Mẹ Trang',
+            ),
+          ],
+        ),
+      ),
+    );
+
+    await tester.pumpWidget(buildApp());
+    await tester.pumpAndSettle();
+
+    // Thẻ chờ đón hiển thị sẵn người đón trong hồ sơ và nút Bàn giao nằm gọn ngang hàng (không bị đẩy xuống dòng 2).
+    expect(find.text('Chị Ngọc (Mẹ) · Anh Hùng (Bố)'), findsOneWidget);
+    final nameRect = tester.getRect(find.text('Bé Minh Khôi'));
+    final btnRect = tester.getRect(find.widgetWithText(HnTactileButton, 'Bàn giao'));
+    expect(btnRect.left, greaterThan(nameRect.left));
+
+    // Chạm Bàn giao -> ô tích đối chiếu danh tính hiện ngay trên màn hình đầu (0 cuộn), ẩn biển số xe khi không có xe.
+    await tester.tap(find.text('Bàn giao'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Đã đối chiếu biển số / phương tiện đón'), findsNothing);
+    final checkRect = tester.getRect(find.text('Đã đối chiếu danh tính người đón'));
+    expect(checkRect.bottom, lessThan(844));
+
+    await tester.tap(find.text('Đã đối chiếu danh tính người đón'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Xác nhận bàn giao'));
+    await tester.pumpAndSettle();
+
+    verify(
+      () => pickupBloc.add(
+        const TeacherPickupHandoverSubmitted(
+          TeacherHandoverRequest(
+            studentId: 's1',
+            studentName: 'Bé Minh Khôi',
+            identityVerified: true,
+            pickerId: 'pk-mom',
+            pickerKey: 'pk-mom',
+          ),
+        ),
+      ),
+    ).called(1);
   });
 }

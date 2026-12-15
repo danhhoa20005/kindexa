@@ -4,6 +4,7 @@
 import 'package:flutter/material.dart';
 
 import '../localization/l10n.dart';
+import '../theme/app_tokens.dart';
 import 'lucian_auth_motion.dart';
 
 /// Ô nhập liệu chuẩn Sunlit Meadow v4.0 tích hợp Lucian #403 & #434:
@@ -30,6 +31,8 @@ class AppTextField extends StatefulWidget {
     this.textCapitalization = TextCapitalization.none,
     this.focusNode,
     this.autofocus = false,
+    this.hasErrorOverride = false,
+    this.suffixOverride,
   });
 
   final String label;
@@ -50,6 +53,10 @@ class AppTextField extends StatefulWidget {
   final TextCapitalization textCapitalization;
   final FocusNode? focusNode;
   final bool autofocus;
+
+  /// Cho phép tô viền lỗi & hào quang đỏ mà không chèn dòng `errorText` bên dưới ô (`L-02`).
+  final bool hasErrorOverride;
+  final Widget? suffixOverride;
 
   @override
   State<AppTextField> createState() => _AppTextFieldState();
@@ -78,7 +85,8 @@ class _AppTextFieldState extends State<AppTextField> {
       _effectiveFocusNode.addListener(_onFocusChanged);
       _focused = _effectiveFocusNode.hasFocus;
     }
-    if (widget.errorText != null && widget.errorText != oldWidget.errorText) {
+    if ((widget.errorText != null && widget.errorText != oldWidget.errorText) ||
+        (widget.hasErrorOverride && !oldWidget.hasErrorOverride)) {
       _errorShake++;
     }
   }
@@ -100,10 +108,23 @@ class _AppTextFieldState extends State<AppTextField> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
-    final hasError = widget.errorText != null && widget.errorText!.isNotEmpty;
-    final iconColor = _focused ? theme.colorScheme.primary : theme.colorScheme.onSurfaceVariant;
+    final hasInlineError = widget.errorText != null && widget.errorText!.isNotEmpty;
+    final hasError = hasInlineError || widget.hasErrorOverride;
+    final iconColor = hasError
+        ? theme.colorScheme.error
+        : (_focused ? theme.colorScheme.primary : theme.colorScheme.onSurfaceVariant);
+    final borderOnlyError = widget.hasErrorOverride && !hasInlineError;
+    final errorOutline = borderOnlyError
+        ? OutlineInputBorder(
+            borderRadius: AppRadius.buttonRadius,
+            borderSide: BorderSide(color: theme.colorScheme.error, width: _focused ? 1.8 : 1.2),
+          )
+        : null;
 
-    return LucianErrorShake(
+    // Nhãn nổi của Material chỉ vẽ một dòng. Tách nhãn ra khi chữ lớn
+    // để người dùng đọc đủ nội dung và trình đọc màn hình vẫn nhận diện ô.
+    final largeText = MediaQuery.textScalerOf(context).scale(16) >= 22;
+    final field = LucianErrorShake(
       shakeTrigger: _errorShake,
       child: LucianFocusHalo(
         focused: _focused,
@@ -128,13 +149,15 @@ class _AppTextFieldState extends State<AppTextField> {
               ? TextAlignVertical.center
               : TextAlignVertical.top,
           decoration: InputDecoration(
-            labelText: widget.label,
+            labelText: largeText ? null : widget.label,
             hintText: widget.hint,
             errorText: widget.errorText,
             helperText: widget.helperText,
             alignLabelWithHint: !widget.obscure && widget.maxLines > 1,
             helperMaxLines: 3,
             errorMaxLines: 3,
+            enabledBorder: errorOutline,
+            focusedBorder: errorOutline,
             prefixIcon: widget.prefixIcon == null ? null : Icon(widget.prefixIcon, color: iconColor),
             suffixIcon: widget.obscure
                 ? IconButton(
@@ -142,10 +165,24 @@ class _AppTextFieldState extends State<AppTextField> {
                     icon: LucianBlinkingEye(revealed: !_hidden, color: iconColor),
                     onPressed: () => setState(() => _hidden = !_hidden),
                   )
-                : null,
+                : widget.suffixOverride,
           ),
         ),
       ),
+    );
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (largeText)
+          ExcludeSemantics(
+            child: Padding(
+              padding: const EdgeInsets.only(bottom: AppSpacing.xxs),
+              child: Text(widget.label, style: theme.textTheme.labelMedium?.copyWith(color: iconColor)),
+            ),
+          ),
+        Semantics(label: largeText ? widget.label : null, child: field),
+      ],
     );
   }
 }

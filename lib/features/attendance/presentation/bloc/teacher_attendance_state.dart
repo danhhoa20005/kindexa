@@ -67,20 +67,37 @@ final class TeacherAttendanceState extends Equatable {
   int get unmarkedCount => rows.where((r) => r.draftStatus == null).length;
   List<AttendanceChange> get pendingChanges => rows.map((r) => r.toChange()).whereType<AttendanceChange>().toList();
 
+  static bool isArrivedStatus(AttendanceStatus? s) => s == AttendanceStatus.present || s == AttendanceStatus.late;
+
+  static bool isAbsentStatus(AttendanceStatus? s) =>
+      s == AttendanceStatus.absent || s == AttendanceStatus.absentPermission;
+
+  static int _sortBucket(AttendanceStatus? s) {
+    if (isAbsentStatus(s)) return 0;
+    if (s == null) return 1;
+    return 2;
+  }
+
   List<AttendanceRow> get visibleRows {
     final q = searchQuery.trim().toLowerCase();
-    return [
-      for (final r in rows)
-        if (_matchesFilter(r, filter) && _matchesQuery(r, q)) r,
+    final indexed = <(int, AttendanceRow)>[
+      for (var i = 0; i < rows.length; i++)
+        if (_matchesFilter(rows[i], filter) && _matchesQuery(rows[i], q)) (i, rows[i]),
     ];
+    indexed.sort((a, b) {
+      final bucketCmp = _sortBucket(a.$2.draftStatus).compareTo(_sortBucket(b.$2.draftStatus));
+      if (bucketCmp != 0) return bucketCmp;
+      return a.$1.compareTo(b.$1);
+    });
+    return [for (final entry in indexed) entry.$2];
   }
 
   int countForFilter(TeacherAttendanceFilter target) => switch (target) {
     TeacherAttendanceFilter.all => rows.length,
     TeacherAttendanceFilter.unmarked => unmarkedCount,
-    TeacherAttendanceFilter.present => rows.where((r) => r.draftStatus == AttendanceStatus.present).length,
+    TeacherAttendanceFilter.present => rows.where((r) => isArrivedStatus(r.draftStatus)).length,
     TeacherAttendanceFilter.late => rows.where((r) => r.draftStatus == AttendanceStatus.late).length,
-    TeacherAttendanceFilter.absent => rows.where((r) => r.draftStatus == AttendanceStatus.absent).length,
+    TeacherAttendanceFilter.absent => rows.where((r) => isAbsentStatus(r.draftStatus)).length,
     TeacherAttendanceFilter.absentPermission =>
       rows.where((r) => r.draftStatus == AttendanceStatus.absentPermission).length,
   };
@@ -97,9 +114,9 @@ final class TeacherAttendanceState extends Equatable {
   static bool _matchesFilter(AttendanceRow r, TeacherAttendanceFilter f) => switch (f) {
     TeacherAttendanceFilter.all => true,
     TeacherAttendanceFilter.unmarked => r.draftStatus == null,
-    TeacherAttendanceFilter.present => r.draftStatus == AttendanceStatus.present,
+    TeacherAttendanceFilter.present => isArrivedStatus(r.draftStatus),
     TeacherAttendanceFilter.late => r.draftStatus == AttendanceStatus.late,
-    TeacherAttendanceFilter.absent => r.draftStatus == AttendanceStatus.absent,
+    TeacherAttendanceFilter.absent => isAbsentStatus(r.draftStatus),
     TeacherAttendanceFilter.absentPermission => r.draftStatus == AttendanceStatus.absentPermission,
   };
 

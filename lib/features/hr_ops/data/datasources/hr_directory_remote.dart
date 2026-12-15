@@ -75,12 +75,27 @@ mixin HrDirectoryRemote on HrOpsBaseRepository {
     String? status,
     Cancellation? cancellation,
   }) => guardResult(() async {
-    final body = await client.get(
-      ApiEndpoints.systemAccounts,
-      query: {'limit': 50, 'search': search, 'role': role, 'status': status},
-      cancellation: cancellation,
-    );
-    return requireDataList(body).map(HrDirectoryMapper.internalAccountFromJson).toList(growable: false);
+    const maxPages = 10;
+    final all = <InternalAccount>[];
+    final seenIds = <String>{};
+    for (var page = 1; page <= maxPages; page++) {
+      final body = await client.get(
+        ApiEndpoints.systemAccounts,
+        query: {'limit': 50, if (page > 1) 'page': page, 'search': search, 'role': role, 'status': status},
+        cancellation: cancellation,
+      );
+      final batch = requireDataList(body).map(HrDirectoryMapper.internalAccountFromJson).toList(growable: false);
+      var added = 0;
+      for (final account in batch) {
+        if (account.id.isEmpty || seenIds.add(account.id)) {
+          all.add(account);
+          added++;
+        }
+      }
+      final hasMore = PageInfo.fromJson(requireMap(body).obj('pagination'), fallbackCount: batch.length).hasMore;
+      if (!hasMore || batch.isEmpty || added == 0) break;
+    }
+    return List.unmodifiable(all);
   });
 
   Future<Result<StaffAccountSyncResult>> syncStaffAccounts() => guardResult(() async {

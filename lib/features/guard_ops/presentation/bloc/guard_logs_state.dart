@@ -13,6 +13,7 @@ class GuardLogsState extends Equatable {
     this.partialFailure,
     this.submitStatus = SubmitStatus.idle,
     this.submitFailure,
+    this.unknownOutcome = false,
     this.feedbackMessage,
     this.lastUpdated,
   });
@@ -27,6 +28,7 @@ class GuardLogsState extends Equatable {
   final Failure? partialFailure;
   final SubmitStatus submitStatus;
   final Failure? submitFailure;
+  final bool unknownOutcome;
   final String? feedbackMessage;
   final DateTime? lastUpdated;
 
@@ -48,6 +50,8 @@ class GuardLogsState extends Equatable {
     SubmitStatus? submitStatus,
     Failure? submitFailure,
     bool clearSubmitFailure = false,
+    bool? unknownOutcome,
+    bool clearUnknownOutcome = false,
     String? feedbackMessage,
     bool clearFeedback = false,
     DateTime? lastUpdated,
@@ -62,6 +66,7 @@ class GuardLogsState extends Equatable {
     partialFailure: clearPartialFailure ? null : (partialFailure ?? this.partialFailure),
     submitStatus: submitStatus ?? this.submitStatus,
     submitFailure: clearSubmitFailure ? null : (submitFailure ?? this.submitFailure),
+    unknownOutcome: clearUnknownOutcome ? false : (unknownOutcome ?? this.unknownOutcome),
     feedbackMessage: clearFeedback ? null : (feedbackMessage ?? this.feedbackMessage),
     lastUpdated: lastUpdated ?? this.lastUpdated,
   );
@@ -78,6 +83,7 @@ class GuardLogsState extends Equatable {
     partialFailure,
     submitStatus,
     submitFailure,
+    unknownOutcome,
     feedbackMessage,
     lastUpdated,
   ];

@@ -115,6 +115,7 @@ class AccountingTuitionDatasource {
     'dueDate': input.dueDateKey,
     'note': input.note.trim(),
     'deductPriorMeal': input.deductPriorMeal,
+    'skipExisting': true,
   };
 
   Future<BulkTuitionPreview> previewBulkTuition(BulkTuitionInput input) async {
@@ -123,8 +124,96 @@ class AccountingTuitionDatasource {
   }
 
   Future<String> createBulkTuition(BulkTuitionInput input) async {
-    final body = await _client.post(ApiEndpoints.financeTuitionBulk, body: _bulkBody(input));
-    return AppLocale.serverMessageOr(requireMap(body).str('message'), PureL10n.pAcctBulkCreatedFallback());
+    try {
+      final body = await _client.post(ApiEndpoints.financeTuitionBulk, body: _bulkBody(input));
+      return AppLocale.serverMessageOr(requireMap(body).str('message'), PureL10n.pAcctBulkCreatedFallback());
+    } on AppException catch (err) {
+      if (err.failure is! ConflictFailure) rethrow;
+      return _createMissingIndividualInvoicesOnLegacyBulkConflict(input, err);
+    }
+  }
+
+  /// Chỉ cho phép đối chiếu lập bù máy chủ cũ khi lỗi `409` có thông điệp phản hồi cụ thể từ server
+  /// (loại trừ `ConflictFailure` rỗng/mơ hồ hoặc mã lỗi khóa kỳ `PERIOD_*` — `R2`), sau đó xác nhận tiếp
+  /// bằng dữ liệu có cấu trúc (`hasConfirmedExisting && missingStudentIds.isNotEmpty`).
+  static bool _canInspectLegacyPartialInvoiceConflict(Failure failure) {
+    final code = (failure.code ?? '').trim().toUpperCase();
+    if (code.contains('PERIOD') || code.contains('LOCK')) return false;
+    final msg = (failure.message ?? '').trim();
+    return msg.isNotEmpty;
+  }
+
+  /// Tương thích ngược (`S-21`, gia cố `R2`): chỉ khi máy chủ cũ trả `409` có thông điệp rõ ràng, người dùng
+  /// giữ nguyên khấu trừ tiền ăn mặc định (`deductPriorMeal == true`, vì endpoint đơn lẻ `POST /finance/tuition`
+  /// luôn tự khấu trừ tiền ăn), VÀ dữ liệu đối chiếu xác nhận lớp vừa có học sinh đã lập vừa còn học sinh thiếu,
+  /// mới lập bù từng hóa đơn còn thiếu.
+  Future<String> _createMissingIndividualInvoicesOnLegacyBulkConflict(
+    BulkTuitionInput input,
+    AppException originalConflict,
+  ) async {
+    if (!input.deductPriorMeal || !_canInspectLegacyPartialInvoiceConflict(originalConflict.failure)) {
+      throw originalConflict;
+    }
+
+    final previewBody = await _client.post(ApiEndpoints.financeTuitionBulkPreview, body: _bulkBody(input));
+    final previewData = requireDataMap(previewBody);
+    final credits = previewData.objList('studentCredits');
+    if (credits.isEmpty) throw originalConflict;
+
+    final invoicesPage = await getInvoices(
+      periodKey: input.period,
+      classroomId: input.applyToAll ? null : input.classroomId,
+      limit: 300,
+    );
+    final existingStudentIds = <String>{
+      for (final inv in invoicesPage.items)
+        if (inv.status != 'cancelled' && inv.studentId.isNotEmpty) inv.studentId,
+    };
+    final hasConfirmedExisting = existingStudentIds.isNotEmpty || credits.any((c) => c.boolOr('hasExistingInvoice'));
+    if (!hasConfirmedExisting) throw originalConflict;
+
+    final missingStudentIds = <String>[];
+    for (final c in credits) {
+      if (c.boolOr('hasExistingInvoice')) continue;
+      final sid = c.id('studentId') ?? '';
+      if (sid.isNotEmpty && !existingStudentIds.contains(sid)) {
+        missingStudentIds.add(sid);
+      }
+    }
+    if (missingStudentIds.isEmpty) throw originalConflict;
+
+    var createdCount = 0;
+    for (final studentId in missingStudentIds) {
+      try {
+        await _client.post(
+          ApiEndpoints.financeTuition,
+          body: {
+            'studentId': studentId,
+            'period': input.period,
+            'tuitionBase': input.tuitionBase,
+            'mealFee': input.mealFee,
+            'busFee': input.busFee,
+            'extraFee': input.extraFee,
+            'discount': input.discount,
+            'dueDate': input.dueDateKey,
+            'note': input.note.trim(),
+          },
+        );
+        createdCount++;
+      } on AppException catch (e) {
+        if (e.failure is ConflictFailure) continue;
+        // Nếu đã tạo được một phần trước khi rớt mạng/lỗi, buộc tầng BLoC chuyển sang trạng thái chờ đối soát.
+        if (createdCount > 0 &&
+            e.failure is! TimeoutFailure &&
+            e.failure is! NetworkFailure &&
+            e.failure is! MalformedResponseFailure) {
+          throw AppException(TimeoutFailure(isMutation: true, message: e.failure.message));
+        }
+        rethrow;
+      }
+    }
+    if (createdCount == 0) throw originalConflict;
+    return PureL10n.pAcctBulkCreatedFallback();
   }
 
   Future<DebtReportData> getDebtReport({

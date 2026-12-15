@@ -11,6 +11,7 @@ import '../../../../core/widgets/app_inputs.dart';
 import '../../../../core/widgets/app_states.dart';
 import '../../../../core/widgets/app_status_chip.dart';
 import '../../../../core/widgets/async_content.dart';
+import '../../../../core/widgets/hn_card_grid.dart';
 import '../../../../core/widgets/status_presentation.dart';
 import '../../domain/entities/pickup_entities.dart';
 import '../bloc/teacher_pickup_bloc.dart';
@@ -91,46 +92,35 @@ class TeacherRosterList extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.sm),
         ],
-        Row(
+        HnCardGrid(
+          columns: 2,
+          compactColumns: 1,
+          compactWidth: 340,
+          compactTextScale: 1.35,
           children: [
-            Expanded(
-              child: StatTile(
-                label: l10n.pickupsSummaryTotal,
-                value: '${state.totalCount}',
-                icon: Icons.groups_outlined,
-                tone: StatusTone.primary,
-              ),
+            StatTile(
+              label: l10n.pickupsSummaryTotal,
+              value: '${state.totalCount}',
+              icon: Icons.groups_outlined,
+              tone: StatusTone.primary,
             ),
-            const SizedBox(width: AppSpacing.xs),
-            Expanded(
-              child: StatTile(
-                label: l10n.pickupsSummaryPresent,
-                value: '${state.presentCount}',
-                icon: Icons.how_to_reg_outlined,
-                tone: StatusTone.info,
-              ),
+            StatTile(
+              label: l10n.pickupsSummaryPresent,
+              value: '${state.presentCount}',
+              icon: Icons.how_to_reg_outlined,
+              tone: StatusTone.info,
             ),
-          ],
-        ),
-        const SizedBox(height: AppSpacing.xs),
-        Row(
-          children: [
-            Expanded(
-              child: StatTile(
-                label: l10n.pickupsSummaryWaiting,
-                value: '${state.waitingCount}',
-                icon: Icons.schedule_outlined,
-                tone: StatusTone.warning,
-              ),
+            StatTile(
+              label: l10n.pickupsSummaryWaiting,
+              value: '${state.waitingCount}',
+              icon: Icons.schedule_outlined,
+              tone: StatusTone.warning,
             ),
-            const SizedBox(width: AppSpacing.xs),
-            Expanded(
-              child: StatTile(
-                label: l10n.pickupsSummaryDeparted,
-                value: '${state.departedCount}',
-                icon: Icons.verified_outlined,
-                tone: StatusTone.success,
-              ),
+            StatTile(
+              label: l10n.pickupsSummaryDeparted,
+              value: '${state.departedCount}',
+              icon: Icons.verified_outlined,
+              tone: StatusTone.success,
             ),
           ],
         ),
@@ -139,6 +129,14 @@ class TeacherRosterList extends StatelessWidget {
           scrollDirection: Axis.horizontal,
           child: Row(
             children: [
+              AppFilterChip(
+                label: l10n.classroomsFilterAll,
+                count: state.totalCount,
+                selected: state.filter == PickupRosterFilter.all,
+                onSelected: (_) =>
+                    context.read<TeacherPickupBloc>().add(const TeacherPickupFilterChanged(PickupRosterFilter.all)),
+              ),
+              const SizedBox(width: AppSpacing.xs),
               AppFilterChip(
                 label: l10n.pickupsFilterWaiting,
                 count: state.waitingCount,

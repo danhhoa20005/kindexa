@@ -7,6 +7,7 @@ import '../../../../core/errors/failure.dart';
 import '../../../../core/result/cancellation.dart';
 import '../../domain/entities/pickup_entities.dart';
 import '../../domain/usecases/pickup_otp_usecases.dart';
+import 'pickup_otp_reconciliation_memory.dart';
 
 part 'teacher_pickup_otp_event.dart';
 part 'teacher_pickup_otp_state.dart';
@@ -37,6 +38,7 @@ class TeacherPickupOtpBloc extends Bloc<TeacherPickupOtpEvent, TeacherPickupOtpS
     on<TeacherPickupOtpVerified>(_onVerifyOtp, transformer: droppable());
     on<TeacherPickupOtpCountdownExpired>(_onCountdownExpired);
     on<TeacherPickupOtpReset>(_onReset);
+    on<TeacherPickupOtpChallengeRestored>(_onChallengeRestored);
   }
 
   final SearchPickupStudents _searchStudents;
@@ -119,8 +121,8 @@ class TeacherPickupOtpBloc extends Bloc<TeacherPickupOtpEvent, TeacherPickupOtpS
   }
 
   void _onSelected(TeacherPickupOtpStudentSelected event, Emitter<TeacherPickupOtpState> emit) {
-    // SAFETY (HN-R07): Không cho đổi học sinh khi đang gửi/xác minh OTP để tránh lệch đối tượng.
-    if (state.isBusy) return;
+    // SAFETY (HN-R07, R5): Không cho đổi học sinh khi đang gửi/xác minh hoặc đang chờ đối soát kết quả.
+    if (state.isBusy || state.unknownOutcome) return;
     emit(
       state.copyWith(
         selectedStudent: event.student,
@@ -136,7 +138,7 @@ class TeacherPickupOtpBloc extends Bloc<TeacherPickupOtpEvent, TeacherPickupOtpS
   }
 
   void _onStudentCleared(TeacherPickupOtpStudentCleared event, Emitter<TeacherPickupOtpState> emit) {
-    if (state.isBusy) return;
+    if (state.isBusy || state.unknownOutcome) return;
     emit(
       state.copyWith(
         clearSelectedStudent: true,
@@ -152,7 +154,7 @@ class TeacherPickupOtpBloc extends Bloc<TeacherPickupOtpEvent, TeacherPickupOtpS
   }
 
   void _onReset(TeacherPickupOtpReset event, Emitter<TeacherPickupOtpState> emit) {
-    if (state.isBusy) return;
+    if (state.isBusy || state.unknownOutcome) return;
     emit(
       state.copyWith(
         requestStatus: SubmitStatus.idle,
@@ -171,6 +173,26 @@ class TeacherPickupOtpBloc extends Bloc<TeacherPickupOtpEvent, TeacherPickupOtpS
     emit(state.copyWith(isExpired: true));
   }
 
+  void _onChallengeRestored(TeacherPickupOtpChallengeRestored event, Emitter<TeacherPickupOtpState> emit) {
+    final expiresAt = event.challenge.expiresAt;
+    // SAFETY (R4): Từ chối khôi phục khi thiếu `expiresAt` hoặc đã chạm/quá mốc hết hạn.
+    if (expiresAt == null || !_now().toUtc().isBefore(expiresAt.toUtc())) return;
+    final pendingUnknown = PickupOtpReconciliationMemory.isUnknown(event.challenge.challengeId, now: _now());
+    emit(
+      state.copyWith(
+        selectedStudent: event.student,
+        requestStatus: SubmitStatus.success,
+        challenge: event.challenge,
+        verifyStatus: pendingUnknown ? SubmitStatus.failure : SubmitStatus.idle,
+        clearVerified: true,
+        actionFailure: pendingUnknown ? const TimeoutFailure(isMutation: true) : null,
+        clearActionFailure: !pendingUnknown,
+        isExpired: false,
+        unknownOutcome: pendingUnknown,
+      ),
+    );
+  }
+
   Future<void> _onRequestOtp(TeacherPickupOtpRequested event, Emitter<TeacherPickupOtpState> emit) async {
     emit(
       state.copyWith(
@@ -187,7 +209,7 @@ class TeacherPickupOtpBloc extends Bloc<TeacherPickupOtpEvent, TeacherPickupOtpS
         state.copyWith(
           requestStatus: SubmitStatus.failure,
           actionFailure: failure,
-          unknownOutcome: failure is TimeoutFailure || failure is NetworkFailure,
+          unknownOutcome: failure is TimeoutFailure || failure is NetworkFailure || failure is MalformedResponseFailure,
         ),
       ),
       (challenge) {
@@ -207,11 +229,13 @@ class TeacherPickupOtpBloc extends Bloc<TeacherPickupOtpEvent, TeacherPickupOtpS
 
   Future<void> _onVerifyOtp(TeacherPickupOtpVerified event, Emitter<TeacherPickupOtpState> emit) async {
     final challenge = state.challenge;
-    if (challenge == null || state.verifyStatus == SubmitStatus.success) return;
+    // SAFETY (R5): Không gửi lặp yêu cầu xác minh OTP khi đang chờ đối soát kết quả chưa rõ.
+    if (challenge == null || state.verifyStatus == SubmitStatus.success || state.unknownOutcome) return;
     // SAFETY (HN-R07): Chặn xác minh ngay phía client nếu OTP đã hết hiệu lực.
     final expiredNow =
-        state.isExpired || (challenge.expiresAt != null && !_now().isBefore(challenge.expiresAt!.toLocal()));
+        state.isExpired || (challenge.expiresAt != null && !_now().toUtc().isBefore(challenge.expiresAt!.toUtc()));
     if (expiredNow) {
+      PickupOtpReconciliationMemory.clearChallenge(challenge.challengeId);
       emit(
         state.copyWith(
           isExpired: true,
@@ -227,22 +251,33 @@ class TeacherPickupOtpBloc extends Bloc<TeacherPickupOtpEvent, TeacherPickupOtpS
     final res = await _verifyOtp(challengeId: challenge.challengeId, otp: event.otp);
     if (emit.isDone) return;
     res.fold(
-      (failure) => emit(
-        state.copyWith(
-          verifyStatus: SubmitStatus.failure,
-          actionFailure: failure,
-          isExpired: failure is ConflictFailure || failure is RateLimitedFailure ? true : state.isExpired,
-          unknownOutcome: failure is TimeoutFailure || failure is NetworkFailure,
-        ),
-      ),
-      (record) => emit(
-        state.copyWith(
-          verifyStatus: SubmitStatus.success,
-          verifiedRecord: record,
-          unknownOutcome: false,
-          clearActionFailure: true,
-        ),
-      ),
+      (failure) {
+        final isUnknown = failure is TimeoutFailure || failure is NetworkFailure || failure is MalformedResponseFailure;
+        if (isUnknown) {
+          PickupOtpReconciliationMemory.markUnknown(challenge.challengeId, expiresAt: challenge.expiresAt);
+        } else if (failure is ConflictFailure || failure is RateLimitedFailure) {
+          PickupOtpReconciliationMemory.clearChallenge(challenge.challengeId);
+        }
+        emit(
+          state.copyWith(
+            verifyStatus: SubmitStatus.failure,
+            actionFailure: failure,
+            isExpired: failure is ConflictFailure || failure is RateLimitedFailure ? true : state.isExpired,
+            unknownOutcome: isUnknown,
+          ),
+        );
+      },
+      (record) {
+        PickupOtpReconciliationMemory.clearChallenge(challenge.challengeId);
+        emit(
+          state.copyWith(
+            verifyStatus: SubmitStatus.success,
+            verifiedRecord: record,
+            unknownOutcome: false,
+            clearActionFailure: true,
+          ),
+        );
+      },
     );
   }
 

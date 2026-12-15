@@ -152,5 +152,10 @@
   "pPushOtpMaskedNotice": "Pickup verification code ready — tap to view securely in the app.",
   "pCoreAverageShort": "AVG",
   "pCoreInsufficientTrendData": "Not enough data points to plot a trend line",
-  "pCoreSinglePointTrendNote": "1 actual data point (0 baseline)"
+  "pCoreSinglePointTrendNote": "1 actual data point (0 baseline)",
+  "pCoreSlideConfirmArmedPrompt": "Tap again to confirm",
+  "pCoreSlideConfirmDualHint": "Slide right or double-tap to confirm",
+  "pCoreLeavePastCutoffTitle": "Past 08:00 AM daily cutoff",
+  "pCoreLeavePastCutoffHint": "Same-day leave requests submitted after 08:00 AM are still accepted for review, but morning attendance and meal counts may already be finalized. Please also message the class teacher directly.",
+  "pCoreRoleSupportTeacher": "Class teacher"
 }

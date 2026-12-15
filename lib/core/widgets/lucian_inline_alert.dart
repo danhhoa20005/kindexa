@@ -12,9 +12,8 @@ import 'app_readable_text.dart';
 /// Mức độ ngữ nghĩa của cảnh báo nội tuyến [LucianInlineAlert] (#072).
 enum LucianAlertTone { info, warning, danger, success }
 
-/// Cảnh báo / thông báo lưu ý nội tuyến chuẩn **Lucian #072**:
-/// dải màu nhấn `3dp` bên trái, ô icon bo góc `28×28`, hỗ trợ mở rộng chi tiết (`400ms ease`),
-/// thanh tiến độ tùy chọn và trượt sang phải + thu gọn chiều cao khi đóng (`450ms ease`).
+/// Cảnh báo nội tuyến có biểu tượng và nhãn cùng tông. Chỉ dùng một lớp
+/// AnimatedSize bên ngoài để chế độ giảm chuyển động mở chi tiết ngay.
 class LucianInlineAlert extends StatefulWidget {
   const LucianInlineAlert({
     super.key,
@@ -71,12 +70,8 @@ class _LucianInlineAlertState extends State<LucianInlineAlert> {
       LucianAlertTone.info => Icons.info_outline_rounded,
     };
 
-    final isDark = theme.brightness == Brightness.dark;
-    final vibrantAccent = _vibrantBorderColor();
     final bg = _containerColor(context);
-    final border = vibrantAccent.withValues(alpha: isDark ? 0.78 : 0.90);
-    final lip = vibrantAccent.withValues(alpha: isDark ? 0.45 : 0.65);
-
+    final border = Color.lerp(bg, accent, 0.24)!;
     final body = _dismissed
         ? const SizedBox.shrink()
         : AnimatedSlide(
@@ -88,26 +83,13 @@ class _LucianInlineAlertState extends State<LucianInlineAlert> {
               child: Container(
                 decoration: BoxDecoration(
                   color: bg,
-                  borderRadius: BorderRadius.circular(18),
+                  borderRadius: AppRadius.card,
                   border: Border.all(color: border, width: AppSizes.borderWidth),
-                  boxShadow: [BoxShadow(color: lip, offset: const Offset(0, 3))],
                 ),
                 child: Stack(
                   children: [
-                    Positioned(
-                      left: 0,
-                      top: 14,
-                      bottom: 14,
-                      child: Container(
-                        width: 3.5,
-                        decoration: BoxDecoration(
-                          color: accent,
-                          borderRadius: const BorderRadius.horizontal(right: Radius.circular(3)),
-                        ),
-                      ),
-                    ),
                     Padding(
-                      padding: const EdgeInsets.fromLTRB(14, AppSpacing.sm, AppSpacing.sm, AppSpacing.sm),
+                      padding: const EdgeInsets.all(AppSpacing.sm),
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -124,7 +106,7 @@ class _LucianInlineAlertState extends State<LucianInlineAlert> {
                                   : Colors.white,
                             ),
                           ),
-                          const SizedBox(width: 11),
+                          const SizedBox(width: AppSpacing.sm),
                           Expanded(
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
@@ -134,16 +116,13 @@ class _LucianInlineAlertState extends State<LucianInlineAlert> {
                                   widget.title,
                                   style: theme.textTheme.bodyMedium?.copyWith(
                                     fontWeight: FontWeight.w800,
-                                    letterSpacing: -0.2,
+                                    color: accent,
                                   ),
                                 ),
                                 const SizedBox(height: 3),
                                 Text(
                                   widget.message,
-                                  style: theme.textTheme.bodySmall?.copyWith(
-                                    color: scheme.onSurfaceVariant,
-                                    height: 1.4,
-                                  ),
+                                  style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurface, height: 1.4),
                                 ),
                                 if (widget.progress != null) ...[
                                   const SizedBox(height: AppSpacing.xs),
@@ -158,12 +137,14 @@ class _LucianInlineAlertState extends State<LucianInlineAlert> {
                                   ),
                                 ],
                                 if (widget.details != null && widget.details!.isNotEmpty) ...[
-                                  const SizedBox(height: 6),
                                   InkWell(
                                     onTap: () => setState(() => _expanded = !_expanded),
                                     borderRadius: BorderRadius.circular(8),
-                                    child: Padding(
-                                      padding: const EdgeInsets.symmetric(vertical: AppSpacing.xxs),
+                                    child: ConstrainedBox(
+                                      constraints: const BoxConstraints(
+                                        minHeight: AppSizes.minTouch,
+                                        minWidth: AppSizes.minTouch,
+                                      ),
                                       child: Row(
                                         mainAxisSize: MainAxisSize.min,
                                         children: [
@@ -200,12 +181,8 @@ class _LucianInlineAlertState extends State<LucianInlineAlert> {
                                       ),
                                     ),
                                   ),
-                                  AnimatedCrossFade(
-                                    duration: reducedMotion ? Duration.zero : AppDurations.emphasis,
-                                    sizeCurve: _ease,
-                                    crossFadeState: _expanded ? CrossFadeState.showSecond : CrossFadeState.showFirst,
-                                    firstChild: const SizedBox.shrink(),
-                                    secondChild: Container(
+                                  if (_expanded)
+                                    Container(
                                       width: double.infinity,
                                       margin: const EdgeInsets.only(top: 6),
                                       padding: const EdgeInsets.all(10),
@@ -221,9 +198,12 @@ class _LucianInlineAlertState extends State<LucianInlineAlert> {
                                         ),
                                       ),
                                     ),
-                                  ),
                                 ],
-                                if (widget.action != null) ...[const SizedBox(height: AppSpacing.xs), widget.action!],
+                                if (widget.action != null) ...[
+                                  if (widget.details == null || widget.details!.isEmpty || _expanded)
+                                    const SizedBox(height: AppSpacing.xs),
+                                  widget.action!,
+                                ],
                               ],
                             ),
                           ),
@@ -271,11 +251,4 @@ class _LucianInlineAlertState extends State<LucianInlineAlert> {
       LucianAlertTone.info => sem.infoContainer,
     };
   }
-
-  Color _vibrantBorderColor() => switch (widget.tone) {
-    LucianAlertTone.danger => AppPalette.cardinalRed,
-    LucianAlertTone.warning => AppPalette.beeGold,
-    LucianAlertTone.success => AppPalette.featherGreen,
-    LucianAlertTone.info => AppPalette.macawBlue,
-  };
 }

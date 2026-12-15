@@ -17,5 +17,11 @@ void registerProfileRequestsModule(GetIt sl) {
     ..registerFactory(
       () => ProfileRequestsBloc(sl<GetProfileChangeRequests>(), getStudentDetail: sl<GetStudentDetail>()),
     )
-    ..registerFactory(() => ProfileRequestFormBloc(getStudentDetail: sl<GetStudentDetail>(), createRequest: sl()));
+    ..registerFactory(
+      () => ProfileRequestFormBloc(
+        getStudentDetail: sl<GetStudentDetail>(),
+        createRequest: sl<CreateProfileChangeRequest>(),
+        getProfileRequests: sl<GetProfileChangeRequests>(),
+      ),
+    );
 }

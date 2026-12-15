@@ -12,7 +12,7 @@ updates:
       - "ci"
 
   - package-ecosystem: "pub"
-    directory: "/"
+    directory: "/mobile"
     schedule:
       interval: "weekly"
     open-pull-requests-limit: 0
@@ -21,7 +21,7 @@ updates:
       - "mobile"
 
   - package-ecosystem: "pip"
-    directory: "/tools/asset_pipeline"
+    directory: "/mobile/tools/asset_pipeline"
     schedule:
       interval: "weekly"
     open-pull-requests-limit: 0
@@ -30,7 +30,7 @@ updates:
       - "asset-pipeline"
 
   - package-ecosystem: "npm"
-    directory: "/tools/asset_pipeline"
+    directory: "/mobile/tools/asset_pipeline"
     schedule:
       interval: "weekly"
     open-pull-requests-limit: 0

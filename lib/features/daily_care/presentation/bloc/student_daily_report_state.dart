@@ -21,6 +21,10 @@ final class StudentDailyReportState extends Equatable {
   final Failure? submitFailure;
   final String? submitMessage;
 
+  bool get hasUnknownWrite =>
+      submitStatus == SubmitStatus.failure &&
+      (submitFailure is TimeoutFailure || submitFailure is NetworkFailure || submitFailure is MalformedResponseFailure);
+
   StudentDailyReportState copyWith({
     LoadStatus? status,
     StudentDailyReport? Function()? existing,

@@ -163,6 +163,7 @@ class _GuardVisitorsTabState extends State<GuardVisitorsTab> {
           for (final visitor in filtered) ...[
             _VisitorCard(
               visitor: visitor,
+              currentDateKey: state.dateKey,
               busy: state.isSubmitting,
               onOpenDetail: () => showGuardVisitorDetailSheet(
                 context,
@@ -180,9 +181,16 @@ class _GuardVisitorsTabState extends State<GuardVisitorsTab> {
 }
 
 class _VisitorCard extends StatelessWidget {
-  const _VisitorCard({required this.visitor, required this.busy, required this.onOpenDetail, required this.onCheckout});
+  const _VisitorCard({
+    required this.visitor,
+    required this.currentDateKey,
+    required this.busy,
+    required this.onOpenDetail,
+    required this.onCheckout,
+  });
 
   final GuardVisitor visitor;
+  final String currentDateKey;
   final bool busy;
   final VoidCallback onOpenDetail;
   final VoidCallback onCheckout;
@@ -191,6 +199,15 @@ class _VisitorCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
+    final isOverduePriorDay =
+        visitor.isInside &&
+        visitor.visitDate.isNotEmpty &&
+        currentDateKey.isNotEmpty &&
+        visitor.visitDate != currentDateKey;
+    final checkInLabel = isOverduePriorDay
+        ? '${Formatters.dateKeyDisplay(visitor.visitDate)} ${Formatters.time(visitor.checkInAt)}'
+        : Formatters.time(visitor.checkInAt);
+
     return AppCard(
       onTap: onOpenDetail,
       semanticLabel: l10n.guardVisitorDetailSemantic(visitor.fullName),
@@ -204,8 +221,12 @@ class _VisitorCard extends StatelessWidget {
               style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
             ),
             trailing: AppStatusChip(
-              label: visitor.isInside ? l10n.guardVisitorStatusInside : l10n.guardVisitorStatusCheckedOut,
-              tone: visitor.isInside ? StatusTone.info : StatusTone.success,
+              label: visitor.isInside
+                  ? (isOverduePriorDay
+                        ? '${l10n.guardVisitorStatusInside} (${Formatters.dateKeyDisplay(visitor.visitDate)})'
+                        : l10n.guardVisitorStatusInside)
+                  : l10n.guardVisitorStatusCheckedOut,
+              tone: visitor.isInside ? (isOverduePriorDay ? StatusTone.warning : StatusTone.info) : StatusTone.success,
               dense: true,
             ),
           ),
@@ -214,7 +235,7 @@ class _VisitorCard extends StatelessWidget {
           const SizedBox(height: AppSpacing.xxs),
           Text(
             [
-              l10n.guardCheckInAt(Formatters.time(visitor.checkInAt)),
+              l10n.guardCheckInAt(checkInLabel),
               if (visitor.checkOutAt != null) l10n.guardCheckOutAt(Formatters.time(visitor.checkOutAt)),
               if (visitor.allowedArea.isNotEmpty) visitor.allowedArea,
               if (visitor.identityLast4.isNotEmpty) l10n.guardIdLast4Chip(visitor.identityLast4),

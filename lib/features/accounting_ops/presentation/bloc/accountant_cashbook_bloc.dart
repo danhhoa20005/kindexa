@@ -57,13 +57,13 @@ class AccountantCashbookBloc extends Bloc<AccountantCashbookEvent, AccountantCas
         clearFailure: true,
         clearPartialFailure: true,
         clearSubmitFailure: true,
-        clearWriteRecoveryFailure: true,
       ),
     );
     await _load(target, emit);
   }
 
   Future<void> _onMonthChanged(AccountantCashbookMonthChanged event, Emitter<AccountantCashbookState> emit) async {
+    if (state.writeRecoveryFailure != null) return;
     emit(
       state.copyWith(
         month: event.month,
@@ -78,7 +78,6 @@ class AccountantCashbookBloc extends Bloc<AccountantCashbookEvent, AccountantCas
         clearFailure: true,
         clearPartialFailure: true,
         clearSubmitFailure: true,
-        clearWriteRecoveryFailure: true,
       ),
     );
     await _load(event.month, emit);
@@ -155,7 +154,7 @@ class AccountantCashbookBloc extends Bloc<AccountantCashbookEvent, AccountantCas
         loadingMoreAudit: false,
         lastUpdated: DateTime.now(),
         clearFailure: true,
-        clearWriteRecoveryFailure: true,
+        clearWriteRecoveryFailure: cashRes.isSuccess,
         partialFailure: partial,
         clearPartialFailure: partial == null,
       ),
@@ -250,6 +249,7 @@ class AccountantCashbookBloc extends Bloc<AccountantCashbookEvent, AccountantCas
     AccountantReconciliationSaved event,
     Emitter<AccountantCashbookState> emit,
   ) async {
+    if (state.submitStatus == SubmitStatus.submitting || state.writeRecoveryFailure != null) return;
     emit(
       state.copyWith(
         submitStatus: SubmitStatus.submitting,
@@ -262,7 +262,8 @@ class AccountantCashbookBloc extends Bloc<AccountantCashbookEvent, AccountantCas
     if (emit.isDone) return;
     await res.fold(
       (f) async {
-        final isRecovery = f is TimeoutFailure || f is NetworkFailure || f is ConflictFailure;
+        final isRecovery =
+            f is TimeoutFailure || f is NetworkFailure || f is MalformedResponseFailure || f is ConflictFailure;
         emit(
           state.copyWith(
             submitStatus: SubmitStatus.failure,

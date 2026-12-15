@@ -16,7 +16,10 @@ import 'principal_approval_labels.dart';
 
 /// Kiểm tra lỗi thao tác phê duyệt có cần biểu ngữ đối soát bền vững hay không.
 bool isPrincipalWriteRecoveryFailure(Failure? failure) =>
-    failure is TimeoutFailure || failure is NetworkFailure || failure is ConflictFailure;
+    failure is TimeoutFailure ||
+    failure is NetworkFailure ||
+    failure is MalformedResponseFailure ||
+    failure is ConflictFailure;
 
 /// Biểu ngữ khôi phục bền vững ở đầu trang Phê duyệt khi gặp timeout, mất mạng hoặc xung đột 409.
 class PrincipalWriteRecoveryBanner extends StatelessWidget {

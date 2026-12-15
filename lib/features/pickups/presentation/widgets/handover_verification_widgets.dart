@@ -3,10 +3,10 @@ import 'package:flutter/material.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/localization/l10n.dart';
-import '../../../../core/widgets/status_presentation.dart';
+import '../../../../core/widgets/app_card.dart';
 import '../../domain/entities/pickup_entities.dart';
 
-/// Thanh tiêu đề bottom sheet xác minh bàn giao trẻ.
+/// Thanh tiêu đề bottom sheet xác minh bàn giao trẻ gọn rõ trên 1 hàng.
 class HandoverSheetHeader extends StatelessWidget {
   const HandoverSheetHeader({super.key, required this.item});
 
@@ -16,25 +16,21 @@ class HandoverSheetHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
-    final attendance = StatusPresentation.attendance(context, item.attendanceStatus);
     return Padding(
-      padding: const EdgeInsets.fromLTRB(AppSpacing.md, 0, AppSpacing.md, AppSpacing.xs),
+      padding: const EdgeInsets.fromLTRB(AppSpacing.md, 0, AppSpacing.xs, AppSpacing.xs),
       child: Row(
         children: [
+          AppAvatar(name: item.fullName, size: 38),
+          const SizedBox(width: AppSpacing.xs + 2),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(l10n.pickupsHandoverSheetTitle, style: theme.textTheme.titleMedium),
-                const SizedBox(height: AppSpacing.xxs),
-                Wrap(
-                  spacing: AppSpacing.xs,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: [
-                    Text(item.fullName, style: theme.textTheme.titleSmall),
-                    attendance.chip(dense: true),
-                  ],
+                Text(
+                  l10n.pickupsHandoverSheetTitle,
+                  style: theme.textTheme.labelMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                 ),
+                Text(item.fullName, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
               ],
             ),
           ),
@@ -96,26 +92,7 @@ class HandoverPickerPhotoCard extends StatelessWidget {
     final url = photoUrl?.trim();
 
     if (url == null || url.isEmpty) {
-      return Container(
-        padding: const EdgeInsets.all(AppSpacing.sm),
-        decoration: BoxDecoration(
-          color: scheme.surfaceContainerHighest.withValues(alpha: 0.5),
-          borderRadius: AppRadius.input,
-          border: Border.all(color: scheme.outlineVariant),
-        ),
-        child: Row(
-          children: [
-            Icon(Icons.badge_outlined, color: scheme.onSurfaceVariant, size: AppSizes.icon),
-            const SizedBox(width: AppSpacing.xs),
-            Expanded(
-              child: Text(
-                l10n.pickupsPickerNoPhoto,
-                style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
-              ),
-            ),
-          ],
-        ),
-      );
+      return const SizedBox.shrink();
     }
 
     final isSafeHttps = _isValidHttpsPhotoUrl(url);
@@ -212,21 +189,35 @@ class HandoverPickerOptionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final semantic = context.semantic;
     return Material(
-      color: selected ? scheme.primaryContainer.withValues(alpha: 0.4) : scheme.surface,
+      color: selected ? semantic.successContainer.withValues(alpha: 0.55) : scheme.surface,
       shape: RoundedRectangleBorder(
         borderRadius: AppRadius.input,
-        side: BorderSide(color: selected ? scheme.primary : scheme.outlineVariant),
+        side: BorderSide(color: selected ? semantic.success : scheme.outlineVariant, width: selected ? 2 : 1),
       ),
       clipBehavior: Clip.antiAlias,
       child: RadioListTile<String>(
         value: value,
-        title: Text(title),
-        subtitle: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [if (subtitle.isNotEmpty) Text(subtitle), if (extra != null) Text(extra!)],
-        ),
+        dense: true,
+        visualDensity: VisualDensity.compact,
+        contentPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs, vertical: 2),
+        title: Text(title, style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800)),
+        subtitle: (subtitle.isEmpty && extra == null)
+            ? null
+            : Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (subtitle.isNotEmpty) Text(subtitle, style: theme.textTheme.bodySmall),
+                  if (extra != null)
+                    Text(
+                      extra!,
+                      style: theme.textTheme.bodySmall?.copyWith(color: scheme.primary, fontWeight: FontWeight.w700),
+                    ),
+                ],
+              ),
       ),
     );
   }

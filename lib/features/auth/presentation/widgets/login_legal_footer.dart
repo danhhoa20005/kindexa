@@ -68,7 +68,7 @@ class LoginLegalFooter extends StatelessWidget {
     final theme = Theme.of(context);
     final linkStyle = TextButton.styleFrom(
       minimumSize: const Size(AppSizes.minTouch, AppSizes.minTouch),
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.xs),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs, vertical: AppSpacing.xs),
       foregroundColor: theme.colorScheme.onSurfaceVariant,
       textStyle: theme.textTheme.labelMedium?.copyWith(fontWeight: FontWeight.w700),
     );
@@ -76,7 +76,7 @@ class LoginLegalFooter extends StatelessWidget {
     return Wrap(
       alignment: WrapAlignment.center,
       crossAxisAlignment: WrapCrossAlignment.center,
-      spacing: AppSpacing.xs,
+      spacing: AppSpacing.xxs,
       runSpacing: AppSpacing.xxs,
       children: [
         TextButton(
@@ -101,7 +101,7 @@ class _SupportUrlRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.xs),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs, vertical: AppSpacing.xs),
       decoration: BoxDecoration(
         color: theme.colorScheme.surfaceContainerLow,
         borderRadius: AppRadius.input,

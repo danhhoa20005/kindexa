@@ -80,6 +80,7 @@ class ChefSafetyInventoryBloc extends Bloc<ChefSafetyInventoryEvent, ChefSafetyI
         (procFail is! ForbiddenFailure && procFail is! ModuleUnavailableFailure && procFail is! NotFoundFailure);
     final nextSafetyDay = data.safetyRes.valueOrNull;
     final keepSafetyDay = nextSafetyDay == null && state.safetyDay?.dateKey == dateKey;
+    final partialErrors = List<String>.unmodifiable(_collectInventoryPartialErrors(data));
 
     emit(
       state.copyWith(
@@ -98,9 +99,10 @@ class ChefSafetyInventoryBloc extends Bloc<ChefSafetyInventoryEvent, ChefSafetyI
         procurementAvailable: procurementAvailable,
         suppliers: data.supRes.valueOrNull ?? state.suppliers,
         equipments: data.eqRes.valueOrNull ?? state.equipments,
-        partialLoadErrors: List.unmodifiable(_collectInventoryPartialErrors(data)),
+        partialLoadErrors: partialErrors,
         lastUpdated: _clock(),
         clearFailure: true,
+        clearUnknownOutcome: partialErrors.isEmpty,
       ),
     );
   }
@@ -116,16 +118,29 @@ class ChefSafetyInventoryBloc extends Bloc<ChefSafetyInventoryEvent, ChefSafetyI
       emit(state.copyWith(submitStatus: SubmitStatus.failure, submitFailure: const ForbiddenFailure()));
       return;
     }
+    if (state.hasUnknownWrite) return;
     final dateKey = state.dateKey.isNotEmpty ? state.dateKey : SchoolTime.todayKey(_clock());
     emit(state.copyWith(submitStatus: SubmitStatus.submitting, clearSubmitFailure: true, clearFeedback: true));
     final res = await action();
     if (emit.isDone) return;
-    await res.fold((f) async => emit(state.copyWith(submitStatus: SubmitStatus.failure, submitFailure: f)), (_) async {
-      emit(state.copyWith(submitStatus: SubmitStatus.success, feedbackMessage: successMessage));
-      await _fetchAll(emit, dateKey);
-      if (emit.isDone) return;
-      emit(state.copyWith(submitStatus: SubmitStatus.idle));
-    });
+    await res.fold(
+      (f) async {
+        final isUnknown = f is TimeoutFailure || f is NetworkFailure || f is MalformedResponseFailure;
+        emit(
+          state.copyWith(
+            submitStatus: SubmitStatus.failure,
+            submitFailure: f,
+            unknownOutcome: isUnknown ? true : state.unknownOutcome,
+          ),
+        );
+      },
+      (_) async {
+        emit(state.copyWith(submitStatus: SubmitStatus.success, feedbackMessage: successMessage));
+        await _fetchAll(emit, dateKey);
+        if (emit.isDone) return;
+        emit(state.copyWith(submitStatus: SubmitStatus.idle));
+      },
+    );
   }
 
   Future<void> _onSafetySampleWrite(ChefSafetySampleWriteEvent event, Emitter<ChefSafetyInventoryState> emit) {
@@ -184,6 +199,7 @@ class ChefSafetyInventoryBloc extends Bloc<ChefSafetyInventoryEvent, ChefSafetyI
           description: event.description,
         ),
         PureL10n.pKitchMsgIngredientCreated(event.name),
+        chefOnly: true,
       ),
       ChefInventoryImported() => _runWrite(
         emit,
@@ -199,6 +215,7 @@ class ChefSafetyInventoryBloc extends Bloc<ChefSafetyInventoryEvent, ChefSafetyI
           batchNumber: event.batchNumber,
         ),
         PureL10n.pKitchMsgInventoryImported(),
+        chefOnly: true,
       ),
       ChefInventoryExported() => _runWrite(
         emit,
@@ -210,6 +227,7 @@ class ChefSafetyInventoryBloc extends Bloc<ChefSafetyInventoryEvent, ChefSafetyI
           reason: event.reason,
         ),
         PureL10n.pKitchMsgInventoryExported(),
+        chefOnly: true,
       ),
       ChefInventoryReturned() => _runWrite(
         emit,
@@ -220,11 +238,13 @@ class ChefSafetyInventoryBloc extends Bloc<ChefSafetyInventoryEvent, ChefSafetyI
           reason: event.reason,
         ),
         PureL10n.pKitchMsgInventoryReturned(),
+        chefOnly: true,
       ),
       ChefInventoryDisposed(:final lotId, :final reason) => _runWrite(
         emit,
         () => _repo.disposeInventoryLot(lotId: lotId, reason: reason),
         PureL10n.pKitchMsgLotDisposed(),
+        chefOnly: true,
       ),
     };
   }
@@ -242,6 +262,7 @@ class ChefSafetyInventoryBloc extends Bloc<ChefSafetyInventoryEvent, ChefSafetyI
           neededByDateKey: event.neededByDateKey,
         ),
         PureL10n.pKitchMsgKitchenRequestSent(),
+        chefOnly: true,
       ),
       ChefProcurementRequestCreated() => _runWrite(
         emit,
@@ -252,6 +273,7 @@ class ChefSafetyInventoryBloc extends Bloc<ChefSafetyInventoryEvent, ChefSafetyI
           urgency: event.urgency,
         ),
         PureL10n.pKitchMsgProcurementSent(),
+        chefOnly: true,
       ),
       ChefSupplierCreated() => _runWrite(
         emit,
@@ -265,6 +287,7 @@ class ChefSafetyInventoryBloc extends Bloc<ChefSafetyInventoryEvent, ChefSafetyI
           note: event.note,
         ),
         PureL10n.pKitchMsgSupplierCreated(event.name),
+        chefOnly: true,
       ),
       ChefEquipmentCreated() => _runWrite(
         emit,
@@ -277,6 +300,7 @@ class ChefSafetyInventoryBloc extends Bloc<ChefSafetyInventoryEvent, ChefSafetyI
           notes: event.notes,
         ),
         PureL10n.pKitchMsgEquipmentCreated(event.name),
+        chefOnly: true,
       ),
       ChefEquipmentMaintenanceLogged() => _runWrite(
         emit,
@@ -289,6 +313,7 @@ class ChefSafetyInventoryBloc extends Bloc<ChefSafetyInventoryEvent, ChefSafetyI
           newCondition: event.newCondition,
         ),
         PureL10n.pKitchMsgMaintenanceLogged(),
+        chefOnly: true,
       ),
     };
   }

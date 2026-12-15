@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/constants/preschool_enums.dart';
 import '../../../../core/localization/l10n.dart';
+import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_dialogs.dart';
 import '../../../../core/widgets/app_text_field.dart';
@@ -53,6 +54,7 @@ class _HandoverVerificationSheetState extends State<HandoverVerificationSheet> {
   bool _identityVerified = false;
   bool _photoCompared = false;
   bool _vehicleCompared = false;
+  bool _showNoteField = false;
   final _noteController = TextEditingController();
 
   @override
@@ -149,26 +151,27 @@ class _HandoverVerificationSheetState extends State<HandoverVerificationSheet> {
     final l10n = context.l10n;
     final locale = Localizations.localeOf(context).languageCode;
     final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final semantic = context.semantic;
     final scheduled = widget.item.scheduledPickup;
 
     return Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
       child: DraggableScrollableSheet(
         expand: false,
-        initialChildSize: 0.85,
+        initialChildSize: 0.86,
         minChildSize: 0.55,
         maxChildSize: 0.95,
         builder: (context, scrollController) => SafeArea(
           child: Column(
             children: [
               HandoverSheetHeader(item: widget.item),
-              const Divider(height: 1),
               Expanded(
                 child: ListView(
                   controller: scrollController,
-                  padding: AppSpacing.page,
+                  padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.xs, AppSpacing.md, AppSpacing.sm),
                   children: [
-                    if (widget.item.isAbsent) ...[const HandoverAbsentBanner(), const SizedBox(height: AppSpacing.sm)],
+                    if (widget.item.isAbsent) ...[const HandoverAbsentBanner(), const SizedBox(height: AppSpacing.xs)],
                     RadioGroup<String>(
                       groupValue: _selectedValue,
                       onChanged: _onSelectionChanged,
@@ -176,8 +179,11 @@ class _HandoverVerificationSheetState extends State<HandoverVerificationSheet> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           if (widget.item.hasActiveSchedule && scheduled != null) ...[
-                            Text(l10n.pickupsScheduledOptionLabel, style: theme.textTheme.labelLarge),
-                            const SizedBox(height: AppSpacing.xs),
+                            Text(
+                              l10n.pickupsScheduledOptionLabel,
+                              style: theme.textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w800),
+                            ),
+                            const SizedBox(height: AppSpacing.xxs),
                             HandoverPickerOptionCard(
                               value: _scheduledSelection,
                               selected: _usingScheduled,
@@ -201,81 +207,142 @@ class _HandoverVerificationSheetState extends State<HandoverVerificationSheet> {
                                     )
                                   : null,
                             ),
-                            const SizedBox(height: AppSpacing.md),
+                            const SizedBox(height: AppSpacing.sm),
                           ],
-                          Text(l10n.pickupsOtherPickersLabel, style: theme.textTheme.labelLarge),
-                          const SizedBox(height: AppSpacing.xs),
-                          if (widget.item.pickerOptions.isEmpty)
-                            Text(
-                              l10n.pickupsNoPickerOptions,
-                              style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-                            )
-                          else
-                            for (final opt in widget.item.pickerOptions)
-                              Padding(
-                                padding: const EdgeInsets.only(bottom: AppSpacing.xs),
-                                child: HandoverPickerOptionCard(
-                                  value: opt.key,
-                                  selected: _selectedValue == opt.key,
-                                  title: opt.fullName,
-                                  subtitle: [
-                                    if (opt.relationship.isNotEmpty)
-                                      PreschoolEnums.pickerRelationLabel(
-                                        formatPickerRelationLabel(opt.relationship, 'vi'),
-                                        locale,
-                                      ),
-                                    if (opt.phone.isNotEmpty) opt.phone,
-                                  ].join(' · '),
+                          if (widget.item.pickerOptions.isNotEmpty || !widget.item.hasActiveSchedule) ...[
+                            if (widget.item.hasActiveSchedule && widget.item.pickerOptions.isNotEmpty) ...[
+                              Text(
+                                l10n.pickupsOtherPickersLabel,
+                                style: theme.textTheme.labelMedium?.copyWith(
+                                  fontWeight: FontWeight.w800,
+                                  color: scheme.onSurfaceVariant,
                                 ),
                               ),
+                              const SizedBox(height: AppSpacing.xxs),
+                            ],
+                            if (widget.item.pickerOptions.isEmpty)
+                              Text(
+                                l10n.pickupsNoPickerOptions,
+                                style: theme.textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
+                              )
+                            else
+                              for (final opt in widget.item.pickerOptions)
+                                Padding(
+                                  padding: const EdgeInsets.only(bottom: AppSpacing.xxs + 2),
+                                  child: HandoverPickerOptionCard(
+                                    value: opt.key,
+                                    selected: _selectedValue == opt.key,
+                                    title: opt.fullName,
+                                    subtitle: [
+                                      if (opt.relationship.isNotEmpty)
+                                        PreschoolEnums.pickerRelationLabel(
+                                          formatPickerRelationLabel(opt.relationship, 'vi'),
+                                          locale,
+                                        ),
+                                      if (opt.phone.isNotEmpty) opt.phone,
+                                    ].join(' · '),
+                                  ),
+                                ),
+                          ],
                         ],
                       ),
                     ),
+                    if (_selectedValue != null && (_activePhotoUrl?.trim().isNotEmpty ?? false)) ...[
+                      const SizedBox(height: AppSpacing.xs),
+                      HandoverPickerPhotoCard(photoUrl: _activePhotoUrl),
+                    ],
                     const SizedBox(height: AppSpacing.xs),
+                    Material(
+                      color: _identityVerified ? semantic.successContainer.withValues(alpha: 0.55) : scheme.surface,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: AppRadius.input,
+                        side: BorderSide(
+                          color: _identityVerified ? semantic.success : scheme.outlineVariant,
+                          width: _identityVerified ? 2 : 1.5,
+                        ),
+                      ),
+                      clipBehavior: Clip.antiAlias,
+                      child: CheckboxListTile(
+                        dense: true,
+                        contentPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs, vertical: 2),
+                        controlAffinity: ListTileControlAffinity.leading,
+                        value: _identityVerified,
+                        onChanged: (v) => setState(() => _identityVerified = v ?? false),
+                        title: Text(
+                          l10n.pickupsVerifyIdentityLabel,
+                          style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800),
+                        ),
+                      ),
+                    ),
+                    if (_activeHasPhoto) ...[
+                      const SizedBox(height: AppSpacing.xxs + 2),
+                      Material(
+                        color: _photoCompared ? semantic.successContainer.withValues(alpha: 0.55) : scheme.surface,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: AppRadius.input,
+                          side: BorderSide(
+                            color: _photoCompared ? semantic.success : scheme.outlineVariant,
+                            width: _photoCompared ? 2 : 1.2,
+                          ),
+                        ),
+                        clipBehavior: Clip.antiAlias,
+                        child: CheckboxListTile(
+                          dense: true,
+                          contentPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
+                          controlAffinity: ListTileControlAffinity.leading,
+                          value: _photoCompared,
+                          onChanged: (v) => setState(() => _photoCompared = v ?? false),
+                          title: Text(l10n.pickupsPhotoComparedLabel, style: theme.textTheme.bodyMedium),
+                        ),
+                      ),
+                    ],
+                    if (_vehicleRequired) ...[
+                      const SizedBox(height: AppSpacing.xxs + 2),
+                      Material(
+                        color: _vehicleCompared ? semantic.successContainer.withValues(alpha: 0.55) : scheme.surface,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: AppRadius.input,
+                          side: BorderSide(
+                            color: _vehicleCompared ? semantic.success : scheme.outlineVariant,
+                            width: _vehicleCompared ? 2 : 1.2,
+                          ),
+                        ),
+                        clipBehavior: Clip.antiAlias,
+                        child: CheckboxListTile(
+                          dense: true,
+                          contentPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
+                          controlAffinity: ListTileControlAffinity.leading,
+                          value: _vehicleCompared,
+                          onChanged: (v) => setState(() => _vehicleCompared = v ?? false),
+                          title: Text(l10n.pickupsVehicleComparedLabel, style: theme.textTheme.bodyMedium),
+                        ),
+                      ),
+                    ],
+                    const SizedBox(height: AppSpacing.xs),
+                    if (_showNoteField || _noteController.text.isNotEmpty) ...[
+                      AppTextField(
+                        label: l10n.commonNote,
+                        hint: l10n.pickupsNoteHint,
+                        controller: _noteController,
+                        maxLines: 1,
+                        maxLength: kPickupNoteMaxLength,
+                        onChanged: (_) => setState(() {}),
+                      ),
+                      const SizedBox(height: AppSpacing.xs),
+                    ] else
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: TextButton.icon(
+                          onPressed: () => setState(() => _showNoteField = true),
+                          icon: const Icon(Icons.edit_note_rounded, size: 18),
+                          label: Text(l10n.commonNote),
+                        ),
+                      ),
                     AppButton(
                       label: l10n.rdPickupVerifyOtpBtn,
                       icon: Icons.pin_outlined,
                       variant: AppButtonVariant.tonal,
                       onPressed: _handleVerifyOtp,
-                    ),
-                    if (_selectedValue != null) ...[
-                      const SizedBox(height: AppSpacing.sm),
-                      HandoverPickerPhotoCard(photoUrl: _activePhotoUrl),
-                    ],
-                    const SizedBox(height: AppSpacing.sm),
-                    CheckboxListTile(
-                      contentPadding: EdgeInsets.zero,
-                      controlAffinity: ListTileControlAffinity.leading,
-                      value: _identityVerified,
-                      onChanged: (v) => setState(() => _identityVerified = v ?? false),
-                      title: Text(l10n.pickupsVerifyIdentityLabel, style: theme.textTheme.titleSmall),
-                      subtitle: Text(l10n.pickupsVerifyIdentityHelp),
-                    ),
-                    if (_activeHasPhoto)
-                      CheckboxListTile(
-                        contentPadding: EdgeInsets.zero,
-                        controlAffinity: ListTileControlAffinity.leading,
-                        value: _photoCompared,
-                        onChanged: (v) => setState(() => _photoCompared = v ?? false),
-                        title: Text(l10n.pickupsPhotoComparedLabel),
-                        subtitle: _photoRequired ? Text(l10n.pickupsRequiredByProfile) : null,
-                      ),
-                    CheckboxListTile(
-                      contentPadding: EdgeInsets.zero,
-                      controlAffinity: ListTileControlAffinity.leading,
-                      value: _vehicleCompared,
-                      onChanged: (v) => setState(() => _vehicleCompared = v ?? false),
-                      title: Text(l10n.pickupsVehicleComparedLabel),
-                      subtitle: _vehicleRequired ? Text(l10n.pickupsRequiredByProfile) : null,
-                    ),
-                    const SizedBox(height: AppSpacing.sm),
-                    AppTextField(
-                      label: l10n.commonNote,
-                      hint: l10n.pickupsNoteHint,
-                      controller: _noteController,
-                      maxLines: 2,
-                      maxLength: kPickupNoteMaxLength,
-                      onChanged: (_) => setState(() {}),
                     ),
                   ],
                 ),

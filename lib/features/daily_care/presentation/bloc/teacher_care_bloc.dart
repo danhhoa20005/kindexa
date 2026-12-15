@@ -129,7 +129,11 @@ class TeacherCareBloc extends Bloc<TeacherCareEvent, TeacherCareState> {
         ),
       ),
       (list) {
-        final wasUnknownWrite = state.submitFailure is TimeoutFailure || state.submitFailure is NetworkFailure;
+        final wasUnknownWrite =
+            state.hasUnknownWrite ||
+            state.submitFailure is TimeoutFailure ||
+            state.submitFailure is NetworkFailure ||
+            state.submitFailure is MalformedResponseFailure;
         final next = state.copyWith(
           status: LoadStatus.success,
           reports: list,
@@ -187,7 +191,11 @@ class TeacherCareBloc extends Bloc<TeacherCareEvent, TeacherCareState> {
     if (event.dateKey.compareTo(_today()) > 0) return;
     _scopeGeneration++;
     final stashed = state.copyWith(stashedDrafts: state.stashWithCurrent(), dateKey: event.dateKey);
-    emit(stashed.withDraftFor(event.dateKey, keepDirty: false).copyWith(submitStatus: SubmitStatus.idle));
+    emit(
+      stashed
+          .withDraftFor(event.dateKey, keepDirty: false)
+          .copyWith(submitStatus: state.hasUnknownWrite ? state.submitStatus : SubmitStatus.idle),
+    );
   }
 
   void _onFieldChanged(TeacherCareFieldChanged event, Emitter<TeacherCareState> emit) {
@@ -197,7 +205,7 @@ class TeacherCareBloc extends Bloc<TeacherCareEvent, TeacherCareState> {
     emit(
       state.copyWith(
         draft: () => draft.copyWith(content: draft.content.withField(event.field, event.value)),
-        submitStatus: SubmitStatus.idle,
+        submitStatus: state.hasUnknownWrite ? state.submitStatus : SubmitStatus.idle,
       ),
     );
   }
@@ -217,19 +225,24 @@ class TeacherCareBloc extends Bloc<TeacherCareEvent, TeacherCareState> {
     emit(
       state.copyWith(
         draft: () => draft.copyWith(notes: Map.unmodifiable(notes)),
-        submitStatus: SubmitStatus.idle,
+        submitStatus: state.hasUnknownWrite ? state.submitStatus : SubmitStatus.idle,
       ),
     );
   }
 
   void _onDiscarded(TeacherCareDraftDiscarded event, Emitter<TeacherCareState> emit) {
     if (state.submitStatus == SubmitStatus.submitting) return;
-    emit(state.copyWith(draft: () => state.baseline, submitStatus: SubmitStatus.idle));
+    emit(
+      state.copyWith(
+        draft: () => state.baseline,
+        submitStatus: state.hasUnknownWrite ? state.submitStatus : SubmitStatus.idle,
+      ),
+    );
   }
 
   Future<void> _onSubmitted(TeacherCareSubmitted event, Emitter<TeacherCareState> emit) async {
     final current = state.draft;
-    if (current == null || state.submitStatus == SubmitStatus.submitting) return;
+    if (current == null || state.submitStatus == SubmitStatus.submitting || state.hasUnknownWrite) return;
     final classroomId = current.classroomId;
     final dateKey = current.dateKey;
     final scopeGen = _scopeGeneration;

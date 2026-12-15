@@ -152,5 +152,10 @@
   "pPushOtpMaskedNotice": "Đã có mã xác nhận đón bé — chạm để mở an toàn trong ứng dụng.",
   "pCoreAverageShort": "TB",
   "pCoreInsufficientTrendData": "Chưa đủ điểm dữ liệu để vẽ đường biểu diễn",
-  "pCoreSinglePointTrendNote": "1 điểm dữ liệu thực tế (gốc 0)"
+  "pCoreSinglePointTrendNote": "1 điểm dữ liệu thực tế (gốc 0)",
+  "pCoreSlideConfirmArmedPrompt": "Chạm lần nữa để xác nhận",
+  "pCoreSlideConfirmDualHint": "Kéo sang phải hoặc chạm 2 lần liên tiếp để xác nhận",
+  "pCoreLeavePastCutoffTitle": "Đã qua giờ chốt 08:00 sáng",
+  "pCoreLeavePastCutoffHint": "Đơn xin nghỉ trong ngày gửi sau 08:00 vẫn được tiếp nhận chờ duyệt, nhưng cô giáo và nhà bếp có thể đã chốt điểm danh/suất ăn sáng nay. Phụ huynh nên nhắn thêm cho giáo viên lớp sau khi gửi.",
+  "pCoreRoleSupportTeacher": "Giáo viên phụ trách lớp"
 }

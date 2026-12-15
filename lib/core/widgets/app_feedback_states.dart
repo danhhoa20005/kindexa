@@ -135,11 +135,26 @@ class AppFilterEmptyState extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const AppKitImage(
-              asset: HoaNangKitAssets.stateNoResults,
-              size: 112,
-              fallbackIcon: Icons.filter_alt_off_outlined,
-            ),
+            if (context.showMascots)
+              const AppKitImage(
+                asset: HoaNangKitAssets.stateNoResults,
+                size: 112,
+                fallbackIcon: Icons.filter_alt_off_outlined,
+              )
+            else
+              ExcludeSemantics(
+                child: Container(
+                  width: 56,
+                  height: 56,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: theme.colorScheme.surfaceContainerHighest,
+                    borderRadius: BorderRadius.circular(18),
+                    border: Border.all(color: context.tactile.outlineSubtle, width: 1.5),
+                  ),
+                  child: Icon(Icons.filter_alt_off_rounded, size: 28, color: theme.colorScheme.onSurfaceVariant),
+                ),
+              ),
             const SizedBox(height: AppSpacing.md),
             Text(title, style: theme.textTheme.titleMedium, textAlign: TextAlign.center),
             if (message != null) ...[
@@ -258,11 +273,26 @@ class AppSuccessState extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const AppKitImage(
-                asset: HoaNangKitAssets.stateSuccess,
-                size: 112,
-                fallbackIcon: Icons.check_circle_outline_rounded,
-              ),
+              if (context.showMascots)
+                const AppKitImage(
+                  asset: HoaNangKitAssets.stateSuccess,
+                  size: 112,
+                  fallbackIcon: Icons.check_circle_outline_rounded,
+                )
+              else
+                ExcludeSemantics(
+                  child: Container(
+                    width: 56,
+                    height: 56,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: semantic.successContainer,
+                      borderRadius: BorderRadius.circular(18),
+                      border: Border.all(color: semantic.success.withValues(alpha: 0.35), width: 1.5),
+                    ),
+                    child: Icon(Icons.check_circle_rounded, size: 28, color: semantic.success),
+                  ),
+                ),
               const SizedBox(height: AppSpacing.md),
               Text(title, style: theme.textTheme.titleMedium, textAlign: TextAlign.center),
               if (detail != null) ...[

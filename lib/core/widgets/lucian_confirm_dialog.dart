@@ -256,52 +256,60 @@ class _LucianReasonDialogState extends State<LucianReasonDialog> {
     final semantic = context.semantic;
     final tactile = context.tactile;
     final canSubmit = !widget.required || _controller.text.trim().isNotEmpty;
+    final availableHeight = MediaQuery.sizeOf(context).height - MediaQuery.viewInsetsOf(context).bottom;
+    final compactVertical = availableHeight < 340;
 
     return AlertDialog(
+      scrollable: true,
       elevation: 0,
       backgroundColor: scheme.surface,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(20),
         side: BorderSide(color: tactile.outlineSubtle, width: AppSizes.borderWidth),
       ),
-      titlePadding: const EdgeInsets.fromLTRB(AppSpacing.xl, AppSpacing.xl, AppSpacing.xl, 0),
+      titlePadding: EdgeInsets.fromLTRB(
+        AppSpacing.xl,
+        compactVertical ? AppSpacing.md : AppSpacing.xl,
+        AppSpacing.xl,
+        0,
+      ),
       contentPadding: const EdgeInsets.fromLTRB(AppSpacing.xl, AppSpacing.sm, AppSpacing.xl, AppSpacing.lg),
       actionsPadding: const EdgeInsets.fromLTRB(AppSpacing.xl, 0, AppSpacing.xl, AppSpacing.lg),
       title: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
-          Container(
-            width: 56,
-            height: 56,
-            decoration: BoxDecoration(color: semantic.warningContainer, borderRadius: BorderRadius.circular(18)),
-            alignment: Alignment.center,
-            child: Icon(Icons.edit_note_rounded, size: 30, color: semantic.warning),
-          ),
-          const SizedBox(height: AppSpacing.md),
+          if (!compactVertical) ...[
+            Container(
+              width: 56,
+              height: 56,
+              decoration: BoxDecoration(color: semantic.warningContainer, borderRadius: BorderRadius.circular(18)),
+              alignment: Alignment.center,
+              child: Icon(Icons.edit_note_rounded, size: 30, color: semantic.warning),
+            ),
+            const SizedBox(height: AppSpacing.md),
+          ],
           AppReadableText(widget.title, style: theme.textTheme.titleMedium, preferSingleLine: true),
         ],
       ),
-      content: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            if (widget.message != null) ...[
-              Text(widget.message!, style: theme.textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant)),
-              const SizedBox(height: AppSpacing.sm),
-            ],
-            TextField(
-              controller: _controller,
-              autofocus: true,
-              maxLength: widget.maxLength,
-              maxLines: 3,
-              minLines: 1,
-              decoration: InputDecoration(labelText: widget.label),
-              onChanged: (_) => setState(() {}),
-            ),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (widget.message != null) ...[
+            Text(widget.message!, style: theme.textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant)),
+            const SizedBox(height: AppSpacing.sm),
           ],
-        ),
+          TextField(
+            controller: _controller,
+            autofocus: true,
+            maxLength: widget.maxLength,
+            maxLines: 3,
+            minLines: 1,
+            decoration: InputDecoration(labelText: widget.label),
+            onChanged: (_) => setState(() {}),
+          ),
+        ],
       ),
       actions: [
         Row(

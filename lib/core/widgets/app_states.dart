@@ -5,6 +5,7 @@ import '../assets/app_svg.dart';
 import '../assets/hoa_nang_kit_assets.dart';
 import '../errors/failure.dart';
 import '../localization/l10n.dart';
+import '../theme/app_colors.dart';
 import '../theme/app_tokens.dart';
 import 'app_button.dart';
 import 'lucian_state_motion.dart';
@@ -32,18 +33,29 @@ class AppEmptyState extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
+    final showMascot = context.showMascots;
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(AppSpacing.xl),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            LucianEmptyFloatMotion(
-              child: AppStateIllustration(
-                asset: illustrationAsset ?? AppAssets.illustrationEmptyChat,
-                fallbackIcon: icon,
+            if (showMascot)
+              LucianEmptyFloatMotion(
+                child: AppStateIllustration(
+                  asset: illustrationAsset ?? AppAssets.illustrationEmptyChat,
+                  fallbackIcon: icon,
+                ),
+              )
+            else
+              _CleanStateIconPod(
+                icon: icon,
+                foreground: scheme.primary,
+                background: scheme.primaryContainer.withValues(alpha: isDark ? 0.34 : 0.68),
+                borderColor: scheme.primary.withValues(alpha: 0.28),
               ),
-            ),
             const SizedBox(height: AppSpacing.md),
             Text(title, style: theme.textTheme.titleMedium, textAlign: TextAlign.center),
             if (message != null) ...[
@@ -124,6 +136,8 @@ class AppErrorState extends StatelessWidget {
     final isOffline = failure is NetworkFailure || failure is TimeoutFailure;
     final isNotFound = failure is NotFoundFailure;
     final isAuthBlocked = failure is ForbiddenFailure || failure is UnauthorizedFailure;
+    final showMascot = context.showMascots;
+    final semantic = context.semantic;
     final errorIllustration = isOffline
         ? AppAssets.illustrationOffline
         : isNotFound
@@ -139,6 +153,15 @@ class AppErrorState extends StatelessWidget {
             children: [
               if (isAuthBlocked)
                 LucianErrorPlugMotion(child: Icon(_icon, size: 40, color: theme.colorScheme.error))
+              else if (!showMascot)
+                LucianErrorPlugMotion(
+                  child: _CleanStateIconPod(
+                    icon: _icon,
+                    foreground: semantic.danger,
+                    background: semantic.dangerContainer,
+                    borderColor: semantic.danger.withValues(alpha: 0.34),
+                  ),
+                )
               else
                 LucianErrorPlugMotion(
                   child: AppStateIllustration(asset: errorIllustration, fallbackIcon: _icon),
@@ -196,6 +219,37 @@ class AppInlineErrorText extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _CleanStateIconPod extends StatelessWidget {
+  const _CleanStateIconPod({
+    required this.icon,
+    required this.foreground,
+    required this.background,
+    required this.borderColor,
+  });
+
+  final IconData icon;
+  final Color foreground;
+  final Color background;
+  final Color borderColor;
+
+  @override
+  Widget build(BuildContext context) {
+    return ExcludeSemantics(
+      child: Container(
+        width: 56,
+        height: 56,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: background,
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: borderColor, width: 1.5),
+        ),
+        child: Icon(icon, size: 28, color: foreground),
       ),
     );
   }

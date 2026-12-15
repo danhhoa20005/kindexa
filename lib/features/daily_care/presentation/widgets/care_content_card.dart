@@ -143,7 +143,9 @@ class _CareFieldRow extends StatelessWidget {
               height: 38,
               alignment: Alignment.center,
               decoration: BoxDecoration(color: tone.container, borderRadius: BorderRadius.circular(12)),
-              child: AppSvg(asset: careFieldSvgAsset(field), size: AppSizes.iconSm + 4, fallbackIcon: icon),
+              child: context.showMascots
+                  ? AppSvg(asset: careFieldSvgAsset(field), size: AppSizes.iconSm + 4, fallbackIcon: icon)
+                  : Icon(icon, size: 20, color: tone.foreground),
             ),
             const SizedBox(width: AppSpacing.sm),
             Expanded(

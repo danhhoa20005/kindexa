@@ -26,6 +26,7 @@ class StaffTasksBloc extends Bloc<StaffTasksEvent, StaffTasksState> {
   Cancellation? _staffCancel;
   int _loadGen = 0;
   int _staffGen = 0;
+  String? _staffDepartment;
 
   @override
   Future<void> close() {
@@ -45,7 +46,6 @@ class StaffTasksBloc extends Bloc<StaffTasksEvent, StaffTasksState> {
             statusFilter != state.statusFilter ||
             departmentFilter != state.departmentFilter ||
             priorityFilter != state.priorityFilter;
-        final keepSubmitting = state.submitStatus == SubmitStatus.submitting;
         emit(
           state.copyWith(
             status: LoadStatus.loading,
@@ -57,8 +57,6 @@ class StaffTasksBloc extends Bloc<StaffTasksEvent, StaffTasksState> {
             priorityFilter: priorityFilter,
             clearPriorityFilter: priorityFilter == null,
             clearFailure: true,
-            submitStatus: keepSubmitting ? SubmitStatus.submitting : SubmitStatus.idle,
-            clearSubmitFailure: !keepSubmitting,
           ),
         );
         await _fetch(
@@ -70,13 +68,10 @@ class StaffTasksBloc extends Bloc<StaffTasksEvent, StaffTasksState> {
           c: cancellation,
         );
       case StaffTasksRefreshed():
-        final keepSubmitting = state.submitStatus == SubmitStatus.submitting;
         emit(
           state.copyWith(
             status: state.status.hasContent ? LoadStatus.refreshing : LoadStatus.loading,
             clearFailure: true,
-            submitStatus: keepSubmitting ? SubmitStatus.submitting : SubmitStatus.idle,
-            clearSubmitFailure: !keepSubmitting,
           ),
         );
         await _fetch(
@@ -120,12 +115,15 @@ class StaffTasksBloc extends Bloc<StaffTasksEvent, StaffTasksState> {
         emit(state.copyWith(status: state.tasks.isEmpty ? LoadStatus.failure : LoadStatus.success, failure: f));
       },
       (items) {
+        final clearSubmit = state.submitStatus == SubmitStatus.failure;
         emit(
           state.copyWith(
             status: items.isEmpty ? LoadStatus.empty : LoadStatus.success,
             tasks: items,
             lastUpdated: DateTime.now(),
             clearFailure: true,
+            submitStatus: clearSubmit ? SubmitStatus.idle : null,
+            clearSubmitFailure: state.submitFailure != null,
           ),
         );
       },
@@ -136,17 +134,18 @@ class StaffTasksBloc extends Bloc<StaffTasksEvent, StaffTasksState> {
     _staffCancel?.cancel();
     final cancellation = _staffCancel = Cancellation();
     final staffGen = ++_staffGen;
-    emit(state.copyWith(clearStaffFailure: true));
-    final res = await _repo.listDepartmentStaff(department: event.department, cancellation: cancellation);
-    if (emit.isDone || cancellation.isCancelled || staffGen != _staffGen) return;
+    final requestedDept = _staffDepartment = event.department;
+    emit(state.copyWith(staffOptions: const [], clearStaffFailure: true));
+    final res = await _repo.listDepartmentStaff(department: requestedDept, cancellation: cancellation);
+    if (emit.isDone || cancellation.isCancelled || staffGen != _staffGen || _staffDepartment != requestedDept) return;
     res.fold((f) {
       if (f is CancelledFailure) return;
-      emit(state.copyWith(staffFailure: f));
+      emit(state.copyWith(staffOptions: const [], staffFailure: f));
     }, (staff) => emit(state.copyWith(staffOptions: staff, clearStaffFailure: true)));
   }
 
   Future<void> _onCreated(StaffTaskCreated event, Emitter<StaffTasksState> emit) async {
-    if (state.submitStatus == SubmitStatus.submitting) return;
+    if (state.submitStatus == SubmitStatus.submitting || state.hasUnknownWrite) return;
     emit(state.copyWith(submitStatus: SubmitStatus.submitting, clearSubmitFailure: true, clearFeedback: true));
     final res = await _repo.createTask(
       title: event.title,
@@ -176,7 +175,7 @@ class StaffTasksBloc extends Bloc<StaffTasksEvent, StaffTasksState> {
   }
 
   Future<void> _onStatusUpdated(StaffTaskStatusUpdated event, Emitter<StaffTasksState> emit) async {
-    if (state.submitStatus == SubmitStatus.submitting) return;
+    if (state.submitStatus == SubmitStatus.submitting || state.hasUnknownWrite) return;
     emit(state.copyWith(submitStatus: SubmitStatus.submitting, clearSubmitFailure: true, clearFeedback: true));
     final res = await _repo.updateTaskStatus(
       taskId: event.taskId,

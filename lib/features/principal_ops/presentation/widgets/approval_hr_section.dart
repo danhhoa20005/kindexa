@@ -142,11 +142,11 @@ class _CorrectionApprovalCard extends StatelessWidget {
         rejectLabel: l10n.commonReject,
         onApprove: (busy || isSelf) ? null : onApprove,
         onReject: (busy || isSelf) ? null : onReject,
-        metaChip: AppStatusChip(
-          label: isSelf ? l10n.prinSelfCreatedTag : 'v${item.version}',
-          tone: isSelf ? StatusTone.danger : StatusTone.neutral,
-          dense: true,
-        ),
+        metaChip: isSelf
+            ? AppStatusChip(label: l10n.prinSelfCreatedTag, tone: StatusTone.danger, dense: true)
+            : (item.version > 2
+                  ? AppStatusChip(label: 'v${item.version}', tone: StatusTone.neutral, dense: true)
+                  : null),
         footerNote: isSelf ? l10n.prinNoSelfApproveOwnSlip : null,
       ),
     );

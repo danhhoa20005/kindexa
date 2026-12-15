@@ -322,8 +322,7 @@ class _ProfileRequestFormViewState extends State<ProfileRequestFormView> {
                   _popRoute(true);
                 } else if (state.submitStatus == SubmitStatus.failure &&
                     state.submitFailure != null &&
-                    state.submitFailure is! TimeoutFailure &&
-                    state.submitFailure is! NetworkFailure) {
+                    !ProfileRequestFormState.isUnknownWriteFailure(state.submitFailure)) {
                   ScaffoldMessenger.of(context)
                       .showSnackBar(SnackBar(content: Text(_submitError(context, state.submitFailure!))));
                 }
@@ -340,17 +339,16 @@ class _ProfileRequestFormViewState extends State<ProfileRequestFormView> {
                     if (state.prefillStatus == LoadStatus.loading && state.baseline == null) {
                       return const Padding(padding: AppSpacing.page, child: AppSkeleton());
                     }
-                    final hasUnknownWrite =
-                        state.submitStatus == SubmitStatus.failure &&
-                        (state.submitFailure is TimeoutFailure || state.submitFailure is NetworkFailure);
+                    final hasUnknownWrite = state.hasUnknownWrite;
                     return ProfileRequestFormFields(
                       studentId: child.id,
                       prefillStatus: state.prefillStatus,
                       baseline: state.baseline,
                       busy: state.submitStatus == SubmitStatus.submitting,
                       hasUnknownWrite: hasUnknownWrite,
-                      onReconcileUnknownWrite: () =>
-                          context.read<ProfileRequestFormBloc>().add(ProfileRequestFormReconcileRequested(child.id)),
+                      onReconcileUnknownWrite: () => context.read<ProfileRequestFormBloc>().add(
+                        ProfileRequestFormReconcileRequested(child.id, input: _buildFormInput()),
+                      ),
                       fullNameController: _fullName,
                       birthDateIso: _birthDateIso,
                       gender: _gender,

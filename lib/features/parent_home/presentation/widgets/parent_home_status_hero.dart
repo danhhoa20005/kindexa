@@ -144,11 +144,10 @@ class ParentTodayStatusHero extends StatelessWidget {
           final String ci => l10n.parentHomeCheckIn(ci),
           null => data != null && data.note.isNotEmpty ? data.note : l10n.parentHomeAttendanceEmpty,
         };
-        // HN-024: Chỉ 'present' dùng màu xanh tích cực; null/rỗng/lạ fallback về thông tin trung tính.
+        // Mầm non tối giản: Đã đến lớp -> Xanh (mint); Vắng -> Đỏ (danger); Chưa điểm danh -> Trung tính (info).
         heroTone = switch (data?.status) {
-          'present' => HnHeroTone.mint,
-          'absent' => HnHeroTone.danger,
-          'late' || 'absent_permission' => HnHeroTone.warm,
+          'present' || 'late' => HnHeroTone.mint,
+          'absent' || 'absent_permission' || 'absent_no_permission' => HnHeroTone.danger,
           _ => HnHeroTone.info,
         };
       }
@@ -193,7 +192,7 @@ class ParentTodayStatusHero extends StatelessWidget {
           headline: headline,
           subtitle: subtitle,
           tone: heroTone,
-          mascotAsset: HoaNangKitAssets.mascotFace,
+          mascotAsset: heroTone == HnHeroTone.mint ? HoaNangKitAssets.mascotWave : null,
           onTap: onTap,
           footer: footerItems.isEmpty
               ? null

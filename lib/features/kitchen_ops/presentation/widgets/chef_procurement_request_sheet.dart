@@ -4,10 +4,28 @@ import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/localization/l10n.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_dialogs.dart';
+import '../../../../core/widgets/app_states.dart';
 import '../../../../core/widgets/app_text_field.dart';
 import '../../../../l10n/gen/pure_l10n.dart';
 import '../../domain/entities/kitchen_ops_resource_entities.dart';
 import '../bloc/chef_safety_inventory_bloc.dart';
+
+final RegExp _plainVndDigitsPattern = RegExp(r'^\d+$');
+final RegExp _groupedVndDigitsPattern = RegExp(r'^[1-9]\d{0,2}([.,\s]\d{3})+$');
+
+/// Phân tích số tiền nguyên không âm (`"0"`, `"45000"`, `"45.000"`, `"1,250,000"`).
+/// Trả về `null` nếu chuỗi rỗng, âm, chứa chữ cái hoặc sai nhóm hàng nghìn.
+int? parseStrictNonNegativeVnd(String raw) {
+  final trimmed = raw.trim();
+  if (trimmed.isEmpty) return null;
+  if (_plainVndDigitsPattern.hasMatch(trimmed)) {
+    return int.tryParse(trimmed);
+  }
+  if (_groupedVndDigitsPattern.hasMatch(trimmed)) {
+    return int.tryParse(trimmed.replaceAll(RegExp(r'[.,\s]'), ''));
+  }
+  return null;
+}
 
 /// Bottom sheet tạo đề xuất mua sắm tập trung (`POST /procurement/requests`).
 Future<void> showCreateProcurementRequestSheet(
@@ -41,6 +59,7 @@ class _CreateProcurementBodyState extends State<_CreateProcurementBody> {
   final _priceCtrl = TextEditingController(text: '0');
   final _reasonCtrl = TextEditingController();
   String? _error;
+  bool _priceInvalid = false;
 
   @override
   void dispose() {
@@ -55,10 +74,13 @@ class _CreateProcurementBodyState extends State<_CreateProcurementBody> {
   void _submit() {
     final name = _itemNameCtrl.text.trim();
     final qty = double.tryParse(_qtyCtrl.text.trim());
-    final price = int.tryParse(_priceCtrl.text.trim()) ?? 0;
+    final price = parseStrictNonNegativeVnd(_priceCtrl.text);
     final reason = _reasonCtrl.text.trim();
-    if (name.isEmpty || qty == null || qty <= 0 || reason.isEmpty) {
-      setState(() => _error = context.l10n.kitchErrProcurementFields);
+    if (name.isEmpty || qty == null || qty <= 0 || price == null || reason.isEmpty) {
+      setState(() {
+        _priceInvalid = price == null;
+        _error = context.l10n.kitchErrProcurementFields;
+      });
       return;
     }
     widget.bloc.add(
@@ -72,7 +94,7 @@ class _CreateProcurementBodyState extends State<_CreateProcurementBody> {
             itemName: name,
             quantity: qty,
             unit: _unitCtrl.text.trim().isEmpty ? PureL10n.pKitchDefaultUnitPiece() : _unitCtrl.text.trim(),
-            estimatedPrice: price < 0 ? 0 : price,
+            estimatedPrice: price,
           ),
         ],
       ),
@@ -154,7 +176,14 @@ class _CreateProcurementBodyState extends State<_CreateProcurementBody> {
             ],
           ),
           const SizedBox(height: AppSpacing.xs),
-          AppTextField(label: l10n.kitchFieldProcItemNameReq, controller: _itemNameCtrl),
+          AppTextField(
+            label: l10n.kitchFieldProcItemNameReq,
+            controller: _itemNameCtrl,
+            errorText: _error != null && _itemNameCtrl.text.trim().isEmpty ? l10n.commonRequiredField : null,
+            onChanged: (_) {
+              if (_error != null) setState(() => _error = null);
+            },
+          ),
           const SizedBox(height: AppSpacing.xs),
           Row(
             children: [
@@ -175,12 +204,30 @@ class _CreateProcurementBodyState extends State<_CreateProcurementBody> {
                   label: l10n.kitchFieldUnitPriceVnd,
                   controller: _priceCtrl,
                   keyboardType: TextInputType.number,
+                  errorText: _priceInvalid ? l10n.kitchErrProcurementFields : null,
+                  onChanged: (_) {
+                    if (_error != null || _priceInvalid) {
+                      setState(() {
+                        _error = null;
+                        _priceInvalid = false;
+                      });
+                    }
+                  },
                 ),
               ),
             ],
           ),
           const SizedBox(height: AppSpacing.xs),
-          AppTextField(label: l10n.kitchFieldProcReasonReq, controller: _reasonCtrl, maxLines: 2, errorText: _error),
+          AppTextField(
+            label: l10n.kitchFieldProcReasonReq,
+            controller: _reasonCtrl,
+            maxLines: 2,
+            errorText: _error != null && _reasonCtrl.text.trim().isEmpty ? l10n.commonRequiredField : null,
+            onChanged: (_) {
+              if (_error != null) setState(() => _error = null);
+            },
+          ),
+          if (_error != null) ...[const SizedBox(height: AppSpacing.xs), AppInlineErrorText(message: _error!)],
           const SizedBox(height: AppSpacing.md),
           AppButton(
             label: l10n.kitchBtnSendProcurement,

@@ -75,6 +75,10 @@ class HrPayrollCommsBloc extends Bloc<HrPayrollCommsEvent, HrPayrollCommsState> 
     payrollRes.fold(
       (f) {
         if (f is CancelledFailure) return;
+        if (state.payrollReport == null) {
+          emit(state.copyWith(status: LoadStatus.failure, failure: f, partialFailure: f, actionFailure: f));
+          return;
+        }
         emit(state.copyWith(status: LoadStatus.success, partialFailure: f, actionFailure: f));
       },
       (report) => emit(
@@ -82,6 +86,7 @@ class HrPayrollCommsBloc extends Bloc<HrPayrollCommsEvent, HrPayrollCommsState> 
           status: LoadStatus.success,
           payrollReport: report,
           clearPartialFailure: true,
+          clearFailure: true,
           lastUpdated: DateTime.now(),
         ),
       ),

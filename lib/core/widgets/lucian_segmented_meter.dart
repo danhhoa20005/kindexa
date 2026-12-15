@@ -79,7 +79,7 @@ class _LucianSegmentedMeterState extends State<LucianSegmentedMeter> {
     final activePct = active == null || total <= 0 ? 0 : ((active.value / total) * 100).round();
 
     return AppCard(
-      padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.sm + 4, AppSpacing.md, AppSpacing.sm + 2),
+      padding: const EdgeInsets.fromLTRB(AppSpacing.sm, AppSpacing.sm, AppSpacing.sm, AppSpacing.xxs),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -141,55 +141,54 @@ class _LucianSegmentedMeterState extends State<LucianSegmentedMeter> {
               ],
             ),
           ),
-          const SizedBox(height: 10),
-          SizedBox(
-            height: 26,
-            child: total <= 0
-                ? Center(
-                    child: Container(
-                      height: 11,
-                      decoration: BoxDecoration(
-                        color: scheme.surfaceContainerHighest,
-                        borderRadius: BorderRadius.circular(6),
+          ExcludeSemantics(
+            child: SizedBox(
+              height: AppSizes.minTouch,
+              child: total <= 0
+                  ? Center(
+                      child: Container(
+                        height: 11,
+                        decoration: BoxDecoration(
+                          color: scheme.surfaceContainerHighest,
+                          borderRadius: BorderRadius.circular(6),
+                        ),
                       ),
-                    ),
-                  )
-                : Row(
-                    children: [
-                      for (var i = 0; i < widget.segments.length; i++)
-                        if (widget.segments[i].value > 0)
-                          Expanded(
-                            flex: (widget.segments[i].value * 100).round().clamp(1, 100000),
-                            child: GestureDetector(
-                              onTap: () => _select(i),
-                              behavior: HitTestBehavior.opaque,
-                              child: Padding(
-                                padding: const EdgeInsets.symmetric(horizontal: 1.2),
-                                child: Center(
-                                  child: AnimatedOpacity(
-                                    duration: reducedMotion ? Duration.zero : AppDurations.navigation,
-                                    opacity: _activeIndex == null || _activeIndex == i ? 1.0 : 0.38,
-                                    child: AnimatedContainer(
-                                      duration: reducedMotion ? Duration.zero : AppDurations.springSlow,
-                                      curve: _swellCurve,
-                                      height: _activeIndex == i ? 20 : 11,
-                                      decoration: BoxDecoration(
-                                        color: _barColor(context, widget.segments[i]),
-                                        borderRadius: BorderRadius.circular(_activeIndex == i ? 6 : 5),
+                    )
+                  : Row(
+                      children: [
+                        for (var i = 0; i < widget.segments.length; i++)
+                          if (widget.segments[i].value > 0)
+                            Expanded(
+                              flex: (widget.segments[i].value * 100).round().clamp(1, 100000),
+                              child: GestureDetector(
+                                onTap: () => _select(i),
+                                behavior: HitTestBehavior.opaque,
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(horizontal: 1.2),
+                                  child: Center(
+                                    child: AnimatedOpacity(
+                                      duration: reducedMotion ? Duration.zero : AppDurations.navigation,
+                                      opacity: _activeIndex == null || _activeIndex == i ? 1.0 : 0.38,
+                                      child: AnimatedContainer(
+                                        duration: reducedMotion ? Duration.zero : AppDurations.springSlow,
+                                        curve: _swellCurve,
+                                        height: _activeIndex == i ? 20 : 11,
+                                        decoration: BoxDecoration(
+                                          color: _barColor(context, widget.segments[i]),
+                                          borderRadius: BorderRadius.circular(_activeIndex == i ? 6 : 5),
+                                        ),
                                       ),
                                     ),
                                   ),
                                 ),
                               ),
                             ),
-                          ),
-                    ],
-                  ),
+                      ],
+                    ),
+            ),
           ),
-          const SizedBox(height: AppSpacing.xs),
           Wrap(
             spacing: AppSpacing.xs,
-            runSpacing: AppSpacing.xxs,
             children: [
               for (var i = 0; i < widget.segments.length; i++)
                 _LegendChip(
@@ -239,7 +238,8 @@ class _LegendChip extends StatelessWidget {
         borderRadius: BorderRadius.circular(8),
         child: AnimatedContainer(
           duration: reducedMotion ? Duration.zero : AppDurations.settled,
-          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: AppSpacing.xxs),
+          constraints: const BoxConstraints(minWidth: AppSizes.minTouch, minHeight: AppSizes.minTouch),
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs, vertical: AppSpacing.xxs),
           decoration: BoxDecoration(
             color: active ? scheme.surfaceContainerHigh : Colors.transparent,
             borderRadius: BorderRadius.circular(8),

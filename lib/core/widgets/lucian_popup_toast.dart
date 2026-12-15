@@ -203,14 +203,13 @@ class _LucianToastDeckViewState extends State<_LucianToastDeckView> {
         }
 
         return Positioned(
-          top: AppSpacing.xs,
+          top: AppSizes.headerMinHeight + AppSpacing.xs,
           left: AppSpacing.md,
-          right: AppSpacing.xxs,
+          right: AppSpacing.xs,
           child: MediaQuery(
             data: media.copyWith(textScaler: safeScaler),
             child: SafeArea(
               bottom: false,
-              left: false,
               child: Align(
                 alignment: Alignment.topRight,
                 child: ConstrainedBox(

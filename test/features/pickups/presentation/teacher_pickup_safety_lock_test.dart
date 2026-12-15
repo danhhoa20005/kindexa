@@ -356,10 +356,6 @@ void main() {
 
       final handoverBtn = tester.widget<AppButton>(find.widgetWithText(AppButton, 'Bàn giao'));
       expect(handoverBtn.onPressed, isNull);
-      final quickOtpBtn = tester.widget<IconButton>(
-        find.ancestor(of: find.byTooltip('Xác minh mã OTP đón bé'), matching: find.byType(IconButton)),
-      );
-      expect(quickOtpBtn.onPressed, isNull);
       final bottomOtpBtn = tester.widget<LucianMorphActionButton>(find.byType(LucianMorphActionButton));
       expect(bottomOtpBtn.onPressed, isNull);
 
@@ -398,11 +394,9 @@ void main() {
 
       // Giữ nguyên nhãn ngày 08/12/2026, hiện banner chỉ đọc và ẩn/khóa hoàn toàn nút Bàn giao + OTP bottom bar
       expect(find.byTooltip('08/12/2026'), findsOneWidget);
-      await tester.scrollUntilVisible(
-        find.text('Đang xem lịch sử đón trả — chỉ bàn giao/hoàn tác trong ngày hôm nay.'),
-        -150,
-        scrollable: find.descendant(of: find.byType(ListView), matching: find.byType(Scrollable)).first,
-      );
+      final listScroll = find.descendant(of: find.byType(ListView), matching: find.byType(Scrollable)).first;
+      tester.state<ScrollableState>(listScroll).position.jumpTo(0);
+      await tester.pumpAndSettle();
       expect(find.textContaining('08/12'), findsWidgets);
       expect(find.text('Đang xem lịch sử đón trả — chỉ bàn giao/hoàn tác trong ngày hôm nay.'), findsOneWidget);
       expect(find.widgetWithText(AppButton, 'Bàn giao'), findsNothing);

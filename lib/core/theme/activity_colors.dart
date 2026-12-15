@@ -31,18 +31,18 @@ class ActivityColors extends ThemeExtension<ActivityColors> {
   });
 
   static const light = ActivityColors(
-    meal: ActivityTone(container: Color(0xFFFFECD2), foreground: Color(0xFF9C4100)),
-    sleep: ActivityTone(container: Color(0xFFF3E4FF), foreground: Color(0xFF6B21A8)),
-    care: ActivityTone(container: Color(0xFFD7FFB8), foreground: Color(0xFF225200)),
-    learning: ActivityTone(container: Color(0xFFDDF4FF), foreground: Color(0xFF005F91)),
-    attendance: ActivityTone(container: Color(0xFFFFF3B8), foreground: Color(0xFF7A4D00)),
-    emotion: ActivityTone(container: Color(0xFFFFE3EA), foreground: Color(0xFFA81C48)),
+    meal: ActivityTone(container: Color(0xFFFFE6CF), foreground: Color(0xFF8C451C)),
+    sleep: ActivityTone(container: Color(0xFFEFE7FF), foreground: Color(0xFF614498)),
+    care: ActivityTone(container: Color(0xFFD5F7E5), foreground: Color(0xFF10543F)),
+    learning: ActivityTone(container: Color(0xFFDEEFFF), foreground: Color(0xFF204F80)),
+    attendance: ActivityTone(container: Color(0xFFFFF1C5), foreground: Color(0xFF754C0D)),
+    emotion: ActivityTone(container: Color(0xFFFFE2EC), foreground: Color(0xFF963256)),
   );
 
   static const dark = ActivityColors(
     meal: ActivityTone(container: Color(0xFF3F2612), foreground: Color(0xFFFFB86B)),
     sleep: ActivityTone(container: Color(0xFF2F1D45), foreground: Color(0xFFE0B8FF)),
-    care: ActivityTone(container: Color(0xFF1C3A16), foreground: Color(0xFFA5ED6E)),
+    care: ActivityTone(container: Color(0xFF163C34), foreground: Color(0xFF96E7B9)),
     learning: ActivityTone(container: Color(0xFF122F42), foreground: Color(0xFF7CE0FF)),
     attendance: ActivityTone(container: Color(0xFF3B2D0E), foreground: Color(0xFFFFD94A)),
     emotion: ActivityTone(container: Color(0xFF421928), foreground: Color(0xFFFFA3BE)),

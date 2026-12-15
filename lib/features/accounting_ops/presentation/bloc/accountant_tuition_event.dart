@@ -49,13 +49,18 @@ final class AccountantTuitionSegmentChanged extends AccountantTuitionUiStateEven
 }
 
 final class AccountantTuitionRefreshed extends AccountantTuitionEvent {
-  const AccountantTuitionRefreshed({this.clearFilters = false, this.loadMoreInvoices = false});
+  const AccountantTuitionRefreshed({
+    this.clearFilters = false,
+    this.loadMoreInvoices = false,
+    this.loadMoreDebts = false,
+  });
 
   final bool clearFilters;
   final bool loadMoreInvoices;
+  final bool loadMoreDebts;
 
   @override
-  List<Object?> get props => [clearFilters, loadMoreInvoices];
+  List<Object?> get props => [clearFilters, loadMoreInvoices, if (loadMoreDebts) true];
 }
 
 final class AccountantTuitionClassroomChanged extends AccountantTuitionEvent {

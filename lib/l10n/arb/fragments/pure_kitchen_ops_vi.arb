@@ -225,5 +225,7 @@
   "pKitchPartialIngredients": "Danh mục nguyên liệu",
   "pKitchPartialRequests": "Đề xuất bếp",
   "pKitchPartialSuppliers": "Nhà cung cấp",
-  "pKitchPartialEquipments": "Thiết bị bếp"
+  "pKitchPartialEquipments": "Thiết bị bếp",
+  "pKitchNoPublishedMenuTitle": "Chưa có thực đơn tuần đã công bố",
+  "pKitchNoPublishedMenuHint": "Các bữa ăn ngày này chưa có thực đơn được Ban Giám hiệu phê duyệt và công bố. Vui lòng hoàn tất thực đơn tuần và đề nghị BGH duyệt trước khi ghi kiểm thực 3 bước hoặc lưu mẫu 24h."
 }

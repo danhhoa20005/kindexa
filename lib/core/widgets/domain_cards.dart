@@ -18,6 +18,8 @@ class StudentCard extends StatelessWidget {
     this.trailing,
     this.badges = const [],
     this.onTap,
+    this.color,
+    this.borderColor,
   });
 
   final String name;
@@ -26,12 +28,16 @@ class StudentCard extends StatelessWidget {
   final Widget? trailing;
   final List<Widget> badges;
   final VoidCallback? onTap;
+  final Color? color;
+  final Color? borderColor;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final textScale = MediaQuery.textScalerOf(context).scale(1);
     return AppCard(
+      color: color,
+      borderColor: borderColor,
       onTap: onTap,
       padding: const EdgeInsets.all(AppSpacing.sm),
       child: LayoutBuilder(

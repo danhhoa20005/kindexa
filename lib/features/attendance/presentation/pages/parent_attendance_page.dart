@@ -13,7 +13,6 @@ import '../../../../core/formatting/formatters.dart';
 import '../../../../core/localization/l10n.dart';
 import '../../../../core/session/tenant_modules.dart';
 import '../../../../core/theme/app_colors.dart';
-import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_states.dart';
 import '../../../../core/widgets/async_content.dart';
@@ -53,7 +52,6 @@ class ParentAttendanceView extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final gutter = AppSpacing.screenGutter(MediaQuery.sizeOf(context).width);
-    final hasChild = context.select<ChildSelectorBloc, bool>((b) => b.state.selected != null);
     return BlocListener<ChildSelectorBloc, ChildSelectorState>(
       listenWhen: (a, b) => a.selectedId != b.selectedId && b.selectedId == null,
       listener: (context, _) => context.read<ParentAttendanceBloc>().add(const ParentAttendanceCleared()),
@@ -115,19 +113,6 @@ class ParentAttendanceView extends StatelessWidget {
             },
           ),
         ),
-        bottomNavigationBar: hasChild
-            ? SafeArea(
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.xs, AppSpacing.md, AppSpacing.xs),
-                  child: AppButton(
-                    label: l10n.attendanceRequestLeave,
-                    icon: Icons.event_busy_outlined,
-                    variant: AppButtonVariant.tonal,
-                    onPressed: () => context.push(AttendancePaths.parentLeaveRequestNew),
-                  ),
-                ),
-              )
-            : null,
       ),
     );
   }
@@ -214,6 +199,7 @@ class _BodyState extends State<_Body> {
     final tally = state.tally;
     final total = tally.present + tally.late + tally.absent + tally.absentPermission;
     final attended = tally.present + tally.late;
+    final absentAll = tally.absent + tally.absentPermission;
     final rate = total == 0 ? 0 : ((attended / total) * 100).round();
 
     return ListView(
@@ -228,30 +214,13 @@ class _BodyState extends State<_Body> {
         ),
         LastUpdatedLabel(time: state.lastUpdated),
         const SizedBox(height: AppSpacing.xs),
-        Align(
-          alignment: Alignment.centerLeft,
-          child: AppButton(
-            label: l10n.ptUpAttViewLeaveList,
-            icon: Icons.list_alt_outlined,
-            variant: AppButtonVariant.outlined,
-            expand: false,
-            onPressed: () {
-              if (GoRouter.maybeOf(context) != null) {
-                context.push(LeaveRequestsPaths.parentList);
-              }
-            },
-          ),
-        ),
-        const SizedBox(height: AppSpacing.xs),
         HnStatStrip(
           items: [
-            HnStatItem(label: l10n.statusPresent, value: '${tally.present}', accentColor: sem.success),
-            HnStatItem(label: l10n.statusLate, value: '${tally.late}', accentColor: sem.warning),
-            HnStatItem(label: l10n.statusAbsentPermission, value: '${tally.absentPermission}', accentColor: sem.info),
+            HnStatItem(label: l10n.statusPresent, value: '$attended', accentColor: sem.success),
             HnStatItem(
               label: l10n.statusAbsent,
-              value: '${tally.absent}',
-              accentColor: tally.absent > 0 ? sem.danger : sem.neutral,
+              value: '$absentAll',
+              accentColor: absentAll > 0 ? sem.danger : sem.neutral,
             ),
           ],
         ),
@@ -262,27 +231,15 @@ class _BodyState extends State<_Body> {
           segments: [
             LucianMeterSegment(
               label: l10n.statusPresent,
-              value: tally.present.toDouble(),
-              valueText: l10n.attendanceDaysCount(tally.present),
+              value: attended.toDouble(),
+              valueText: l10n.attendanceDaysCount(attended),
               color: sem.success,
             ),
-            LucianMeterSegment(
-              label: l10n.statusLate,
-              value: tally.late.toDouble(),
-              valueText: l10n.attendanceDaysCount(tally.late),
-              color: sem.warning,
-            ),
-            LucianMeterSegment(
-              label: l10n.statusAbsentPermission,
-              value: tally.absentPermission.toDouble(),
-              valueText: l10n.attendanceDaysCount(tally.absentPermission),
-              color: sem.info,
-            ),
-            if (tally.absent > 0)
+            if (absentAll > 0)
               LucianMeterSegment(
                 label: l10n.statusAbsent,
-                value: tally.absent.toDouble(),
-                valueText: l10n.attendanceDaysCount(tally.absent),
+                value: absentAll.toDouble(),
+                valueText: l10n.attendanceDaysCount(absentAll),
                 color: sem.danger,
               ),
           ],

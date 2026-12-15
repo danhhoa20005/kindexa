@@ -5,6 +5,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:school_mobile/core/bloc/load_status.dart';
 import 'package:school_mobile/core/errors/failure.dart';
+import 'package:school_mobile/core/theme/app_colors.dart';
+import 'package:school_mobile/core/widgets/app_card.dart';
 import 'package:school_mobile/core/widgets/app_states.dart';
 import 'package:school_mobile/features/attendance/domain/entities/attendance_entities.dart';
 import 'package:school_mobile/features/attendance/presentation/bloc/attendance_row.dart';
@@ -80,7 +82,7 @@ void main() {
 
     expect(find.text('Chuyên cần'), findsOneWidget);
     expect(find.text('Bé Gia Hân'), findsOneWidget);
-    expect(find.text('Xin nghỉ phép'), findsOneWidget);
+    expect(find.text('Xin nghỉ phép'), findsNothing);
     await tester.scrollUntilVisible(find.text('Vui vẻ'), 200, scrollable: find.byType(Scrollable).first);
     expect(find.text('Vui vẻ'), findsOneWidget);
     expect(find.text('Cô Lan'), findsOneWidget);
@@ -136,11 +138,26 @@ void main() {
     );
 
     expect(find.text('Điểm danh lớp'), findsOneWidget);
-    expect(find.text('Bé Gia Hân'), findsOneWidget);
     expect(find.text('Đánh dấu Có mặt (1 bé chưa ghi)'), findsOneWidget);
     expect(find.text('Lưu điểm danh (1)'), findsOneWidget);
+    // Sắp xếp chuẩn: bé chưa đến viền Đỏ (Bé Minh Khôi) nằm trên bé đã đến viền Xanh lá (Bé Gia Hân).
+    expect(find.text('Bé Minh Khôi'), findsOneWidget);
+    final sem = tester.element(find.byType(TeacherAttendanceView)).semantic;
+    final unmarkedCard = tester.widget<AppCard>(
+      find.ancestor(of: find.text('Bé Minh Khôi'), matching: find.byType(AppCard)),
+    );
+    expect(unmarkedCard.borderColor, sem.danger);
+    final scrollable = find.byType(Scrollable).first;
+    await tester.scrollUntilVisible(find.text('Bé Gia Hân'), 180, scrollable: scrollable);
+    expect(find.text('Bé Gia Hân'), findsOneWidget);
+    final arrivedCard = tester.widget<AppCard>(
+      find.ancestor(of: find.text('Bé Gia Hân'), matching: find.byType(AppCard)),
+    );
+    expect(arrivedCard.borderColor, sem.success);
+    expect(tester.getTopLeft(find.text('Bé Minh Khôi')).dy, lessThan(tester.getTopLeft(find.text('Bé Gia Hân')).dy));
     expect(find.textContaining('hết thời gian chờ'), findsOneWidget);
 
+    await tester.scrollUntilVisible(find.text('Đánh dấu Có mặt (1 bé chưa ghi)'), -180, scrollable: scrollable);
     await tester.tap(find.text('Đánh dấu Có mặt (1 bé chưa ghi)'));
     await tester.pumpAndSettle();
     verify(() => teacherBloc.add(const TeacherAttendanceAllPresentMarked())).called(1);
@@ -368,7 +385,12 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Ngày sinh: 15/03/2023'), findsOneWidget);
+    // s2 (chưa chấm) xếp trên s1 (đã có mặt Xanh ở dưới), dòng thẻ tối giản không lặp nhãn "Chưa có ngày sinh":
+    expect(find.text('Bé Minh Khôi'), findsOneWidget);
+    expect(find.text('Chưa có ngày sinh'), findsNothing);
+    final scrollable = find.byType(Scrollable).first;
+    await tester.scrollUntilVisible(find.text('15/03/2023'), 200, scrollable: scrollable);
+    expect(find.text('15/03/2023'), findsOneWidget);
     expect(find.byType(Image), findsOneWidget);
     final initialErr = tester.takeException();
     expect(initialErr, isNull, reason: initialErr is FlutterError ? initialErr.toStringDeep() : '$initialErr');
@@ -380,7 +402,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Nhận diện học sinh'), findsOneWidget);
-    expect(find.text('Ngày sinh: 15/03/2023'), findsNWidgets(2));
+    expect(find.text('Ngày sinh: 15/03/2023'), findsOneWidget);
     expect(find.textContaining('HS01'), findsWidgets);
     final dialogErr = tester.takeException();
     expect(dialogErr, isNull, reason: dialogErr is FlutterError ? dialogErr.toStringDeep() : '$dialogErr');
@@ -388,8 +410,5 @@ void main() {
     await tester.tap(find.text('Đóng'));
     await tester.pumpAndSettle();
     expect(find.text('Nhận diện học sinh'), findsNothing);
-
-    await tester.scrollUntilVisible(find.text('Bé Minh Khôi'), 300, scrollable: find.byType(Scrollable).first);
-    expect(find.text('Chưa có ngày sinh'), findsOneWidget);
   });
 }

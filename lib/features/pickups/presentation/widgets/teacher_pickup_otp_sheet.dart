@@ -13,9 +13,73 @@ import '../../../../core/widgets/app_states.dart';
 import '../../../../core/widgets/app_status_chip.dart';
 import '../../../../core/widgets/app_text_field.dart';
 import '../../domain/entities/pickup_entities.dart';
+import '../bloc/pickup_otp_reconciliation_memory.dart';
 import '../bloc/teacher_pickup_otp_bloc.dart';
 import 'pickup_record_card.dart';
 import 'teacher_pickup_otp_verify_step.dart';
+
+/// Bộ nhớ tạm trong RAM theo phiên đăng nhập giữ yêu cầu OTP đón hộ còn hiệu lực 10 phút (`S-19`).
+///
+/// SECURITY: Chỉ lưu `challengeId`, 4 số cuối SĐT đã che và `expiresAt` trong RAM; không lưu mã OTP
+/// hay dữ liệu nhạy cảm xuống đĩa và tự xóa sạch khi xác minh xong, hết hạn, đặt lại hoặc đăng xuất.
+final class TeacherPickupOtpSessionMemory {
+  TeacherPickupOtpSessionMemory._();
+
+  static final Map<String, ({PickupStudentSearchItem student, PickupOtpChallenge challenge})> _byStudentId = {};
+
+  static bool _isValidUnexpired(PickupOtpChallenge challenge, DateTime current) {
+    final expiresAt = challenge.expiresAt;
+    if (expiresAt == null) return false;
+    return current.toUtc().isBefore(expiresAt.toUtc());
+  }
+
+  static ({PickupStudentSearchItem student, PickupOtpChallenge challenge})? readUnexpired(
+    String studentId, {
+    DateTime? now,
+  }) {
+    final entry = _byStudentId[studentId];
+    if (entry == null) return null;
+    final current = now ?? DateTime.now();
+    if (!_isValidUnexpired(entry.challenge, current)) {
+      _byStudentId.remove(studentId);
+      PickupOtpReconciliationMemory.clearChallenge(entry.challenge.challengeId);
+      return null;
+    }
+    return entry;
+  }
+
+  static ({PickupStudentSearchItem student, PickupOtpChallenge challenge})? latestUnexpired({DateTime? now}) {
+    final current = now ?? DateTime.now();
+    _byStudentId.removeWhere((_, e) {
+      final valid = _isValidUnexpired(e.challenge, current);
+      if (!valid) PickupOtpReconciliationMemory.clearChallenge(e.challenge.challengeId);
+      return !valid;
+    });
+    if (_byStudentId.isEmpty) return null;
+    return _byStudentId.values.last;
+  }
+
+  static void save(PickupStudentSearchItem student, PickupOtpChallenge challenge, {DateTime? now}) {
+    if (!_isValidUnexpired(challenge, now ?? DateTime.now())) {
+      _byStudentId.remove(student.id);
+      return;
+    }
+    _byStudentId[student.id] = (student: student, challenge: challenge);
+  }
+
+  static void remove(String? studentId) {
+    if (studentId == null) return;
+    final removed = _byStudentId.remove(studentId);
+    if (removed != null) {
+      PickupOtpReconciliationMemory.clearChallenge(removed.challenge.challengeId);
+    }
+  }
+
+  static void clear() {
+    _byStudentId.clear();
+    PickupOtpReconciliationMemory.clear();
+  }
+}
 
 /// Mở bottom sheet xác minh người đón hộ bằng OTP 6 số (Khoa `/pickups/pickup-otp`).
 Future<PickupRecord?> showTeacherPickupOtpSheet(
@@ -29,18 +93,28 @@ Future<PickupRecord?> showTeacherPickupOtpSheet(
       create: (_) {
         final bloc = sl<TeacherPickupOtpBloc>();
         if (preselected != null) {
-          bloc.add(
-            TeacherPickupOtpStudentSelected(
-              PickupStudentSearchItem(
-                id: preselected.studentId,
-                fullName: preselected.fullName,
-                studentCode: preselected.studentCode,
-                className: preselected.className,
+          final cached = TeacherPickupOtpSessionMemory.readUnexpired(preselected.studentId);
+          if (cached != null) {
+            bloc.add(TeacherPickupOtpChallengeRestored(student: cached.student, challenge: cached.challenge));
+          } else {
+            bloc.add(
+              TeacherPickupOtpStudentSelected(
+                PickupStudentSearchItem(
+                  id: preselected.studentId,
+                  fullName: preselected.fullName,
+                  studentCode: preselected.studentCode,
+                  className: preselected.className,
+                ),
               ),
-            ),
-          );
+            );
+          }
         } else {
-          bloc.add(const TeacherPickupOtpSearchChanged(''));
+          final latest = TeacherPickupOtpSessionMemory.latestUnexpired();
+          if (latest != null) {
+            bloc.add(TeacherPickupOtpChallengeRestored(student: latest.student, challenge: latest.challenge));
+          } else {
+            bloc.add(const TeacherPickupOtpSearchChanged(''));
+          }
         }
         return bloc;
       },
@@ -61,6 +135,7 @@ class TeacherPickupOtpSheet extends StatefulWidget {
 }
 
 class _TeacherPickupOtpSheetState extends State<TeacherPickupOtpSheet> {
+  final _scrollCtrl = ScrollController();
   final _search = TextEditingController();
   final _fullName = TextEditingController();
   final _phone = TextEditingController();
@@ -82,12 +157,15 @@ class _TeacherPickupOtpSheetState extends State<TeacherPickupOtpSheet> {
     });
   }
 
+  /// Khi đang ở bước chờ nhập OTP (`state.isWaitingOtp`), yêu cầu OTP đã được lưu trong
+  /// [TeacherPickupOtpSessionMemory] trong suốt 10 phút hiệu lực nên cho phép đóng bảng ngay
+  /// mà không bật hộp thoại hủy nháp gây hiểu nhầm (`S-19`).
   bool _hasUnsavedWork(TeacherPickupOtpState state) =>
-      state.isWaitingOtp ||
-      _fullName.text.trim().isNotEmpty ||
-      _phone.text.trim().isNotEmpty ||
-      _idLast4.text.trim().isNotEmpty ||
-      _vehiclePlate.text.trim().isNotEmpty;
+      !state.isWaitingOtp &&
+      (_fullName.text.trim().isNotEmpty ||
+          _phone.text.trim().isNotEmpty ||
+          _idLast4.text.trim().isNotEmpty ||
+          _vehiclePlate.text.trim().isNotEmpty);
 
   Future<void> _confirmClose(BuildContext context, TeacherPickupOtpState state) async {
     if (state.isBusy) return;
@@ -128,6 +206,7 @@ class _TeacherPickupOtpSheetState extends State<TeacherPickupOtpSheet> {
     for (final c in [_search, _fullName, _phone, _idLast4, _vehiclePlate, _otp]) {
       c.dispose();
     }
+    _scrollCtrl.dispose();
     super.dispose();
   }
 
@@ -138,13 +217,52 @@ class _TeacherPickupOtpSheetState extends State<TeacherPickupOtpSheet> {
       listeners: [
         BlocListener<TeacherPickupOtpBloc, TeacherPickupOtpState>(
           listenWhen: (a, b) => a.verifiedRecord != b.verifiedRecord && b.verifiedRecord != null,
-          listener: (context, state) => Navigator.of(context).pop(state.verifiedRecord),
+          listener: (context, state) {
+            TeacherPickupOtpSessionMemory.remove(state.selectedStudent?.id);
+            Navigator.of(context).pop(state.verifiedRecord);
+          },
+        ),
+        BlocListener<TeacherPickupOtpBloc, TeacherPickupOtpState>(
+          listenWhen: (a, b) => a.challenge != b.challenge || a.isExpired != b.isExpired,
+          listener: (context, state) {
+            final student = state.selectedStudent;
+            if (student == null) return;
+            if (state.challenge != null && !state.isExpired) {
+              TeacherPickupOtpSessionMemory.save(student, state.challenge!, now: widget.now?.call());
+            } else {
+              TeacherPickupOtpSessionMemory.remove(student.id);
+            }
+          },
+        ),
+        BlocListener<TeacherPickupOtpBloc, TeacherPickupOtpState>(
+          listenWhen: (a, b) => a.actionFailure != b.actionFailure && b.actionFailure != null,
+          listener: (_, _) {
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              if (!_scrollCtrl.hasClients) return;
+              _scrollCtrl.animateTo(
+                _scrollCtrl.position.maxScrollExtent,
+                duration: const Duration(milliseconds: 220),
+                curve: Curves.easeOut,
+              );
+            });
+          },
         ),
         // SAFETY (HN-R07): Xóa sạch form người đón & OTP mỗi khi đổi/bỏ chọn học sinh
         // để tránh gửi nhầm thông tin của học sinh trước sang học sinh mới.
         BlocListener<TeacherPickupOtpBloc, TeacherPickupOtpState>(
           listenWhen: (a, b) => a.selectedStudent?.id != b.selectedStudent?.id,
-          listener: (_, _) => _resetPickerForm(),
+          listener: (context, state) {
+            _resetPickerForm();
+            final next = state.selectedStudent;
+            if (next != null && state.challenge == null) {
+              final cached = TeacherPickupOtpSessionMemory.readUnexpired(next.id, now: widget.now?.call());
+              if (cached != null) {
+                context.read<TeacherPickupOtpBloc>().add(
+                  TeacherPickupOtpChallengeRestored(student: next, challenge: cached.challenge),
+                );
+              }
+            }
+          },
         ),
       ],
       child: BlocBuilder<TeacherPickupOtpBloc, TeacherPickupOtpState>(
@@ -158,8 +276,14 @@ class _TeacherPickupOtpSheetState extends State<TeacherPickupOtpSheet> {
               if (!didPop) _confirmClose(context, state);
             },
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.xs, AppSpacing.md, AppSpacing.md),
+              padding: EdgeInsets.fromLTRB(
+                AppSpacing.md,
+                AppSpacing.xs,
+                AppSpacing.md,
+                AppSpacing.md + MediaQuery.viewInsetsOf(context).bottom,
+              ),
               child: SingleChildScrollView(
+                controller: _scrollCtrl,
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -175,13 +299,7 @@ class _TeacherPickupOtpSheetState extends State<TeacherPickupOtpSheet> {
                         ),
                       ],
                     ),
-                    const SizedBox(height: AppSpacing.xxs),
-                    Text(
-                      l10n.pickupsOtpSubtitle,
-                      style: Theme.of(context).textTheme.bodySmall
-                          ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
-                    ),
-                    const SizedBox(height: AppSpacing.sm),
+                    const SizedBox(height: AppSpacing.xs),
                     if (state.isWaitingOtp)
                       TeacherPickupOtpVerifyStep(
                         challenge: state.challenge!,
@@ -283,44 +401,111 @@ class _TeacherPickupOtpSheetState extends State<TeacherPickupOtpSheet> {
             enabled: !requesting,
           ),
           const SizedBox(height: AppSpacing.xs),
-          DropdownButtonFormField<String>(
-            isExpanded: true,
-            initialValue: _relationship,
-            decoration: InputDecoration(labelText: l10n.pickupsOtpRelationship),
-            items: [
-              for (final r in PreschoolEnums.pickerRelations)
-                DropdownMenuItem(value: r, child: Text(PreschoolEnums.pickerRelationLabel(r, locale))),
-            ],
-            onChanged: requesting
-                ? null
-                : (v) => setState(() => _relationship = v ?? PreschoolEnums.defaultPickerRelation),
-          ),
-          const SizedBox(height: AppSpacing.xs),
-          AppTextField(
-            label: l10n.pickupsOtpIdLast4,
-            controller: _idLast4,
-            keyboardType: TextInputType.number,
-            maxLength: 4,
-            enabled: !requesting,
-          ),
-          const SizedBox(height: AppSpacing.xs),
-          DropdownButtonFormField<String>(
-            isExpanded: true,
-            initialValue: _vehicleType,
-            decoration: InputDecoration(labelText: l10n.profileReqPickerVehicleType),
-            items: [
-              for (final v in PreschoolEnums.vehicleTypes)
-                DropdownMenuItem(value: v, child: Text(PreschoolEnums.vehicleTypeLabel(v, locale))),
-            ],
-            onChanged: requesting ? null : (v) => setState(() => _vehicleType = v ?? PreschoolEnums.defaultVehicleType),
-          ),
-          const SizedBox(height: AppSpacing.xs),
-          AppTextField(
-            label: l10n.profileReqPickerVehiclePlate,
-            controller: _vehiclePlate,
-            textCapitalization: TextCapitalization.characters,
-            enabled: !requesting,
-          ),
+          if (stackHeader) ...[
+            DropdownButtonFormField<String>(
+              isExpanded: true,
+              initialValue: _relationship,
+              decoration: InputDecoration(labelText: l10n.pickupsOtpRelationship),
+              items: [
+                for (final r in PreschoolEnums.pickerRelations)
+                  DropdownMenuItem(value: r, child: Text(PreschoolEnums.pickerRelationLabel(r, locale))),
+              ],
+              onChanged: requesting
+                  ? null
+                  : (v) => setState(() => _relationship = v ?? PreschoolEnums.defaultPickerRelation),
+            ),
+            const SizedBox(height: AppSpacing.xs),
+            AppTextField(
+              label: l10n.pickupsOtpIdLast4,
+              controller: _idLast4,
+              keyboardType: TextInputType.number,
+              maxLength: 4,
+              enabled: !requesting,
+            ),
+            const SizedBox(height: AppSpacing.xs),
+            DropdownButtonFormField<String>(
+              isExpanded: true,
+              initialValue: _vehicleType,
+              decoration: InputDecoration(labelText: l10n.profileReqPickerVehicleType),
+              items: [
+                for (final v in PreschoolEnums.vehicleTypes)
+                  DropdownMenuItem(value: v, child: Text(PreschoolEnums.vehicleTypeLabel(v, locale))),
+              ],
+              onChanged: requesting
+                  ? null
+                  : (v) => setState(() => _vehicleType = v ?? PreschoolEnums.defaultVehicleType),
+            ),
+            const SizedBox(height: AppSpacing.xs),
+            AppTextField(
+              label: l10n.profileReqPickerVehiclePlate,
+              controller: _vehiclePlate,
+              textCapitalization: TextCapitalization.characters,
+              enabled: !requesting,
+            ),
+          ] else ...[
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  flex: 6,
+                  child: DropdownButtonFormField<String>(
+                    isExpanded: true,
+                    initialValue: _relationship,
+                    decoration: InputDecoration(labelText: l10n.pickupsOtpRelationship),
+                    items: [
+                      for (final r in PreschoolEnums.pickerRelations)
+                        DropdownMenuItem(value: r, child: Text(PreschoolEnums.pickerRelationLabel(r, locale))),
+                    ],
+                    onChanged: requesting
+                        ? null
+                        : (v) => setState(() => _relationship = v ?? PreschoolEnums.defaultPickerRelation),
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.xs),
+                Expanded(
+                  flex: 5,
+                  child: AppTextField(
+                    label: l10n.pickupsOtpIdLast4,
+                    controller: _idLast4,
+                    keyboardType: TextInputType.number,
+                    maxLength: 4,
+                    enabled: !requesting,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: AppSpacing.xs),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  flex: 5,
+                  child: DropdownButtonFormField<String>(
+                    isExpanded: true,
+                    initialValue: _vehicleType,
+                    decoration: InputDecoration(labelText: l10n.profileReqPickerVehicleType),
+                    items: [
+                      for (final v in PreschoolEnums.vehicleTypes)
+                        DropdownMenuItem(value: v, child: Text(PreschoolEnums.vehicleTypeLabel(v, locale))),
+                    ],
+                    onChanged: requesting
+                        ? null
+                        : (v) => setState(() => _vehicleType = v ?? PreschoolEnums.defaultVehicleType),
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.xs),
+                Expanded(
+                  flex: 6,
+                  child: AppTextField(
+                    label: l10n.profileReqPickerVehiclePlate,
+                    controller: _vehiclePlate,
+                    textCapitalization: TextCapitalization.characters,
+                    enabled: !requesting,
+                  ),
+                ),
+              ],
+            ),
+          ],
           const SizedBox(height: AppSpacing.md),
           if (state.unknownOutcome)
             AppButton(

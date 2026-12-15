@@ -58,14 +58,9 @@ class HnIconPod extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
-    // Nền sứ xanh sage cực dịu (Porcelain Sage) giảm bão hòa màu nền, tôn nét icon 2D Duotone tinh tế & chuyên nghiệp.
-    final bgColor = isDark
-        ? Color.alphaBlend(tintContainer.withValues(alpha: 0.16), const Color(0xFFEBF2ED))
-        : (elevated ? Colors.white : Color.alphaBlend(tintContainer.withValues(alpha: 0.20), const Color(0xFFF4F8F5)));
-    final borderColor = isDark
-        ? Color.alphaBlend(tintForeground.withValues(alpha: 0.24), const Color(0xFFC9D8CE))
-        : Color.alphaBlend(tintForeground.withValues(alpha: elevated ? 0.18 : 0.12), const Color(0xFFE1EBE4));
-
+    // Icon có nét mực tối cần nền sáng ngay cả khi thẻ chuyển sang chế độ tối.
+    final bgColor = isDark ? Color.lerp(AppPalette.surface, tintForeground, 0.28)! : tintContainer;
+    final borderColor = Color.lerp(bgColor, isDark ? AppPalette.ink : tintForeground, 0.16)!;
     return ExcludeSemantics(
       child: Container(
         width: size,
@@ -75,9 +70,7 @@ class HnIconPod extends StatelessWidget {
           color: bgColor,
           borderRadius: BorderRadius.circular(borderRadius),
           border: Border.all(color: borderColor, width: 1.0),
-          boxShadow: elevated
-              ? const [BoxShadow(color: Color(0x121D3B2F), blurRadius: 4, offset: Offset(0, 1.5))]
-              : null,
+          boxShadow: elevated ? [BoxShadow(color: borderColor, offset: const Offset(0, 2))] : null,
         ),
         child: asset.endsWith('.svg')
             ? AppSvg(asset: asset, size: iconSize, fallbackIcon: fallbackIcon)

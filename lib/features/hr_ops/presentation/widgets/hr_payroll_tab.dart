@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/bloc/load_status.dart';
 import '../../../../core/constants/preschool_enums.dart';
+import '../../../../core/errors/failure.dart';
 import '../../../../core/localization/l10n.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_tokens.dart';
@@ -39,6 +40,20 @@ class HrPayrollTab extends StatelessWidget {
     final report = state.payrollReport;
     final payrolls = report?.payrolls ?? const <HrPayrollEntry>[];
     final revealed = state.salaryRevealed;
+
+    if (state.status == LoadStatus.failure && report == null) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          HrMonthSelector(month: state.month, onChanged: (m) => bloc.add(HrPayrollMonthChanged(m))),
+          const SizedBox(height: AppSpacing.sm),
+          AppErrorState(
+            failure: state.failure ?? state.partialFailure ?? const UnknownFailure(),
+            onRetry: () => bloc.add(HrPayrollMonthChanged(state.month)),
+          ),
+        ],
+      );
+    }
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,

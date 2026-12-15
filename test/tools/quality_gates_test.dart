@@ -2,7 +2,26 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
+String _resolveDartExecutable() {
+  final exe = Platform.resolvedExecutable;
+  final lower = exe.toLowerCase();
+  if (lower.endsWith('/dart') || lower.endsWith(r'\dart.exe')) return exe;
+  final binName = Platform.isWindows ? 'dart.exe' : 'dart';
+  final sep = Platform.pathSeparator;
+  var dir = File(exe).parent;
+  for (var i = 0; i < 6; i++) {
+    final candidate = File('${dir.path}${sep}dart-sdk${sep}bin$sep$binName');
+    if (candidate.existsSync()) return candidate.path;
+    final parent = dir.parent;
+    if (parent.path == dir.path) break;
+    dir = parent;
+  }
+  return 'dart';
+}
+
 void main() {
+  final dartBin = _resolveDartExecutable();
+  final useShell = Platform.isWindows && dartBin == 'dart';
   late Directory tempDir;
 
   setUp(() {
@@ -19,9 +38,10 @@ void main() {
     file.writeAsStringSync(content);
   }
 
-  ProcessResult runArch() => Process.runSync('dart', ['run', 'tools/check_architecture.dart', '--root', tempDir.path]);
+  ProcessResult runArch() =>
+      Process.runSync(dartBin, ['run', 'tools/check_architecture.dart', '--root', tempDir.path], runInShell: useShell);
 
-  ProcessResult runMetrics({bool seed = false}) => Process.runSync('dart', [
+  ProcessResult runMetrics({bool seed = false}) => Process.runSync(dartBin, [
     'run',
     'tools/check_quality_metrics.dart',
     '--root',
@@ -29,7 +49,7 @@ void main() {
     '--baseline',
     '${tempDir.path}/tools/quality_baseline.json',
     if (seed) '--seed',
-  ]);
+  ], runInShell: useShell);
 
   group('check_architecture.dart — Falsifiability', () {
     test('đạt chuẩn với feature Clean Architecture + Full BLoC hợp lệ', () {

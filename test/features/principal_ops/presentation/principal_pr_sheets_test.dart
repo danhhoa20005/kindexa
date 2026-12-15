@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -779,9 +781,20 @@ void main() {
     testWidgets('PR15 directive sheet enforces confirmation dialog with scope and supports Sent history + receipts', (
       tester,
     ) async {
+      PrincipalDirectiveDraftMemory.clear();
       final dashBloc = _MockDashboardBloc();
       final histBloc = _MockDirectivesHistoryBloc();
-      when(() => dashBloc.state).thenReturn(const PrincipalDashboardState());
+      final dashStream = StreamController<PrincipalDashboardState>.broadcast();
+      addTearDown(dashStream.close);
+      var dashState = const PrincipalDashboardState();
+      when(() => dashBloc.state).thenAnswer((_) => dashState);
+      when(() => dashBloc.stream).thenAnswer((_) => dashStream.stream);
+      when(() => dashBloc.add(any())).thenAnswer((inv) {
+        if (inv.positionalArguments.first is InternalDirectiveSent) {
+          dashState = dashState.copyWith(submitStatus: SubmitStatus.success, actionTick: dashState.actionTick + 1);
+          dashStream.add(dashState);
+        }
+      });
       when(() => histBloc.state).thenReturn(
         const PrincipalDirectivesHistoryState(
           status: LoadStatus.success,

@@ -26375,7 +26375,7 @@ abstract class AppLocalizations {
   /// No description provided for @staffTasksCompleteResultLabel.
   ///
   /// In vi, this message translates to:
-  /// **'Kết quả thực hiện *'**
+  /// **'Ghi chú kết quả (không bắt buộc)'**
   String get staffTasksCompleteResultLabel;
 
   /// No description provided for @staffTasksCompleteConfirmAction.

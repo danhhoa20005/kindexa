@@ -639,7 +639,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text(l10n.acctPreviewResultHeader), findsOneWidget);
-      final createFinder = find.text(l10n.acctStep2ConfirmCreateBtn(24));
+      final createFinder = find.text(l10n.acctStep2ConfirmCreateBtn(22));
       await tester.ensureVisible(createFinder);
       await tester.tap(createFinder);
       await tester.pump();

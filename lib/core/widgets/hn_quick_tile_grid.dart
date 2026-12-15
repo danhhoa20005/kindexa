@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../assets/app_svg.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_tokens.dart';
 import 'app_card.dart';
@@ -29,9 +28,8 @@ class HnQuickTileItem {
   final String? badge;
 }
 
-/// Lưới tiện ích nhanh chuẩn Facebook + Kindexa (3 cột hoặc 2 cột đồng đều chiều cao qua [HnCardGrid]):
-/// thẻ trắng bo tròn 16dp nổi bóng mềm, ô icon pastel 42×42 ở trên, nhãn gọn ở dưới;
-/// tự chuyển 2 cột ở màn hẹp/chữ 200% mà không bao giờ lệch đáy giữa các thẻ cùng hàng.
+/// Lối tắt dùng chung cho các vai trò. Khi chữ lớn, mỗi tác vụ nằm trên
+/// một hàng để đủ chỗ cho cả tên chức năng và số lượng cần xử lý.
 class HnQuickTileGrid extends StatelessWidget {
   const HnQuickTileGrid({super.key, required this.items, this.columns = 3});
 
@@ -41,28 +39,30 @@ class HnQuickTileGrid extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (items.isEmpty) return const SizedBox.shrink();
+    final largeText = MediaQuery.textScalerOf(context).scale(1) >= 1.55;
+    final visibleColumns = columns.clamp(1, items.length);
     return HnCardGrid(
-      columns: columns,
-      compactColumns: 2,
+      columns: visibleColumns,
+      compactColumns: largeText ? 1 : visibleColumns.clamp(1, 2),
       compactWidth: 310,
       compactTextScale: 1.55,
-      spacing: 10,
-      runSpacing: 10,
-      children: [for (final item in items) _QuickTileCard(item: item)],
+      spacing: AppSpacing.gridGap,
+      runSpacing: AppSpacing.gridGap,
+      children: [for (final item in items) _QuickTileCard(item: item, horizontal: largeText)],
     );
   }
 }
 
 class _QuickTileCard extends StatelessWidget {
-  const _QuickTileCard({required this.item});
+  const _QuickTileCard({required this.item, required this.horizontal});
 
   final HnQuickTileItem item;
+  final bool horizontal;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final tactile = context.tactile;
     final isDark = theme.brightness == Brightness.dark;
     final bg = item.tintContainer ?? scheme.primaryContainer;
     final fg = item.tintForeground ?? scheme.onPrimaryContainer;
@@ -90,74 +90,59 @@ class _QuickTileCard extends StatelessWidget {
             child: Icon(item.icon, size: 22, color: fg),
           );
 
-    return Semantics(
-      button: true,
-      label: item.badge != null ? '${item.label}, ${item.badge}' : item.label,
-      child: AppPressScale(
-        onTap: item.onTap,
-        pressedScale: 0.96,
-        child: Container(
-          constraints: const BoxConstraints(minHeight: 88),
-          decoration: BoxDecoration(
-            color: scheme.surface,
-            borderRadius: AppRadius.card,
-            border: Border.all(color: tactile.outlineSubtle, width: AppSizes.borderWidth),
-            boxShadow: [BoxShadow(color: tactile.secondaryDepth, offset: const Offset(0, 3))],
-          ),
-          child: Material(
-            color: Colors.transparent,
-            borderRadius: AppRadius.card,
-            clipBehavior: Clip.antiAlias,
-            child: InkWell(
-              onTap: item.onTap,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs, vertical: 11),
-                child: Stack(
-                  clipBehavior: Clip.none,
-                  alignment: Alignment.center,
-                  children: [
-                    Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        iconWidget,
-                        const SizedBox(height: 6),
-                        AppReadableText(
-                          item.label,
-                          style: theme.textTheme.labelSmall?.copyWith(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w700,
-                            color: scheme.onSurface,
-                            height: 1.2,
-                          ),
-                          textAlign: TextAlign.center,
-                          preferSingleLine: true,
-                        ),
-                      ],
-                    ),
-                    if (item.badge != null && item.badge!.isNotEmpty)
-                      Positioned(
-                        top: -4,
-                        right: 0,
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                          decoration: BoxDecoration(color: scheme.error, borderRadius: BorderRadius.circular(999)),
-                          child: Text(
-                            item.badge!,
-                            style: theme.textTheme.labelSmall?.copyWith(
-                              color: scheme.onError,
-                              fontSize: 12,
-                              fontWeight: FontWeight.w800,
-                            ),
-                          ),
-                        ),
-                      ),
-                  ],
-                ),
+    final face = Color.lerp(scheme.surface, bg, isDark ? 0.65 : 0.52)!;
+    final count = item.badge;
+    final hasCount = count != null && count.isNotEmpty;
+    final label = AppReadableText(
+      item.label,
+      style: theme.textTheme.labelMedium?.copyWith(fontWeight: FontWeight.w800, color: fg),
+      textAlign: horizontal ? TextAlign.start : TextAlign.center,
+    );
+    // Để số đếm tham gia bố cục thật, kể cả khi tăng cỡ chữ hoặc có hàng trăm đơn.
+    final symbol = Wrap(
+      alignment: WrapAlignment.center,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      spacing: AppSpacing.xxs,
+      runSpacing: AppSpacing.xxs,
+      children: [
+        iconWidget,
+        if (hasCount)
+          DecoratedBox(
+            decoration: BoxDecoration(color: scheme.error, borderRadius: AppRadius.chip),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs, vertical: 2),
+              child: Text(
+                count,
+                style: theme.textTheme.labelSmall?.copyWith(color: scheme.onError, fontWeight: FontWeight.w800),
               ),
             ),
           ),
-        ),
+      ],
+    );
+
+    return AppCard(
+      onTap: item.onTap,
+      color: face,
+      borderColor: Color.lerp(face, fg, 0.23),
+      semanticLabel: hasCount ? '${item.label}, $count' : item.label,
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs, vertical: AppSpacing.sm),
+      child: ExcludeSemantics(
+        child: horizontal
+            ? Row(
+                children: [
+                  Expanded(child: symbol),
+                  const SizedBox(width: AppSpacing.sm),
+                  Expanded(flex: 2, child: label),
+                ],
+              )
+            : Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  symbol,
+                  const SizedBox(height: AppSpacing.xs),
+                  label,
+                ],
+              ),
       ),
     );
   }

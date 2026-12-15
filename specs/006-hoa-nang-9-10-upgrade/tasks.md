@@ -318,3 +318,7 @@ Final read-only Spec Kit reviews found the remaining items below in the mobile i
 ### Mobile convergence evidence — 2026-12-09
 
 All 29 new tasks T064–T092 are complete within the owner-approved mobile scope. Implementation `a64c010a11fb232f7ee09de1907b704997e713df` and tested PR merge `fa05583dfbdbf56ed0b4e9cab688ade824a6c3b9` have identical tree `49e8850d0e721aa6dc75bea698b0768bc37341ec`. Local full gate exited 0; canonical Quality CI run 48288541326 and Hardening CI run 48288541310 both completed successfully. [Current handoff](../../docs/quality/mobile-remediation-2026-12-09/README.md) and [structured verification](../../docs/quality/mobile-remediation-2026-12-09/verification.json) record exact coverage, commands, native build results and separate live/device/signing limitations. Historical backend tasks remain outside this execution scope.
+
+## Phase 17: Convergence
+
+- [ ] T093 HIGH: Tạo lại và duyệt trực quan 16 ảnh chuẩn giao diện pastel trong `test/app/goldens/linux/` trên Ubuntu 24.04 với Flutter 3.47.9. Chạy lại `TZ=UTC flutter test --tags=golden test/app/` với sai khác 0 px theo T078 và SC-004/006 (partial).

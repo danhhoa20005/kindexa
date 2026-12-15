@@ -143,11 +143,21 @@ class _LucianRollingBannerState extends State<LucianRollingBanner> {
   Widget build(BuildContext context) {
     if (widget.messages.isEmpty) return const SizedBox.shrink();
     final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
     final l10n = Localizations.of<AppLocalizations>(context, AppLocalizations);
     final tactile = context.tactile;
+    final semantic = context.semantic;
     final reducedMotion = MediaQuery.disableAnimationsOf(context);
     final current = widget.messages[_index.clamp(0, widget.messages.length - 1)];
     final resolvedTag = current.tag ?? l10n?.commonNewTag ?? PureL10n.pCoreNewTag();
+    final bgStart = isDark ? tactile.heroStart : semantic.successContainer;
+    final bgEnd = isDark ? tactile.heroEnd : Color.lerp(semantic.successContainer, Colors.white, 0.45)!;
+    final fg = isDark ? Colors.white : semantic.success;
+    final subFg = isDark ? Colors.white.withValues(alpha: 0.88) : AppPalette.textPrimary.withValues(alpha: 0.88);
+    final borderColor = isDark
+        ? Color.lerp(tactile.heroStart, semantic.success, 0.30)!
+        : Color.lerp(semantic.successContainer, semantic.success, 0.28)!;
+    final tagBg = isDark ? Colors.white.withValues(alpha: 0.20) : semantic.success.withValues(alpha: 0.14);
 
     final body = _closed
         ? const SizedBox.shrink()
@@ -161,139 +171,185 @@ class _LucianRollingBannerState extends State<LucianRollingBanner> {
                 color: Colors.transparent,
                 child: InkWell(
                   onTap: current.onTap ?? widget.onTapAll,
-                  child: Container(
-                    constraints: const BoxConstraints(minHeight: 56),
-                    padding: const EdgeInsets.fromLTRB(AppSpacing.sm, AppSpacing.xs, 6, AppSpacing.xs),
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                        colors: [tactile.heroStart, tactile.heroEnd],
-                      ),
-                    ),
-                    child: Row(
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
-                          decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: 0.22),
-                            borderRadius: BorderRadius.circular(7),
-                          ),
-                          child: Text(
-                            resolvedTag,
-                            style: theme.textTheme.labelSmall?.copyWith(
-                              color: Colors.white,
-                              fontWeight: FontWeight.w800,
-                              fontSize: 12,
-                              letterSpacing: 0.5,
-                            ),
+                  child: LayoutBuilder(
+                    builder: (context, constraints) {
+                      final fontScale = MediaQuery.textScalerOf(context).scale(1);
+                      final stacked =
+                          (constraints.hasBoundedWidth && constraints.maxWidth < 460) ||
+                          widget.messages.length > 3 ||
+                          fontScale > 1.15;
+
+                      final tagBadge = Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+                        decoration: BoxDecoration(color: tagBg, borderRadius: BorderRadius.circular(7)),
+                        child: Text(
+                          resolvedTag,
+                          style: theme.textTheme.labelSmall?.copyWith(
+                            color: fg,
+                            fontWeight: FontWeight.w800,
+                            fontSize: 12,
+                            letterSpacing: 0.5,
                           ),
                         ),
-                        const SizedBox(width: 9),
-                        Expanded(
-                          child: AnimatedSwitcher(
-                            duration: reducedMotion ? Duration.zero : AppDurations.springSlow,
-                            switchInCurve: _ease,
-                            switchOutCurve: _ease,
-                            transitionBuilder: (child, anim) => FadeTransition(
-                              opacity: anim,
-                              child: SlideTransition(
-                                position: Tween<Offset>(begin: const Offset(0, 0.35), end: Offset.zero).animate(anim),
-                                child: child,
-                              ),
-                            ),
-                            child: Align(
-                              key: ValueKey('msg-$_index-${current.title}'),
-                              alignment: Alignment.centerLeft,
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  AppReadableText(
-                                    current.title,
-                                    style: theme.textTheme.bodyMedium?.copyWith(
-                                      color: Colors.white,
-                                      fontWeight: FontWeight.w800,
-                                      height: 1.2,
-                                    ),
-                                    singleLineOnly: true,
-                                  ),
-                                  if (current.subtitle.isNotEmpty)
-                                    AppReadableText(
-                                      current.subtitle,
-                                      style: theme.textTheme.bodySmall?.copyWith(
-                                        color: Colors.white.withValues(alpha: 0.86),
-                                        height: 1.25,
-                                      ),
-                                      singleLineOnly: true,
-                                    ),
-                                ],
-                              ),
-                            ),
+                      );
+
+                      final messageContent = AnimatedSwitcher(
+                        duration: reducedMotion ? Duration.zero : AppDurations.springSlow,
+                        switchInCurve: _ease,
+                        switchOutCurve: _ease,
+                        transitionBuilder: (child, anim) => FadeTransition(
+                          opacity: anim,
+                          child: SlideTransition(
+                            position: Tween<Offset>(begin: const Offset(0, 0.35), end: Offset.zero).animate(anim),
+                            child: child,
                           ),
                         ),
-                        if (widget.messages.length > 1) ...[
-                          const SizedBox(width: 6),
-                          Row(
+                        child: Align(
+                          key: ValueKey('msg-$_index-${current.title}'),
+                          alignment: Alignment.centerLeft,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              for (var i = 0; i < widget.messages.length; i++)
-                                Container(
-                                  width: i == _index ? 14 : 7,
-                                  height: 3,
-                                  margin: const EdgeInsets.symmetric(horizontal: 1.5),
-                                  decoration: BoxDecoration(
-                                    color: Colors.white.withValues(alpha: i == _index ? 1.0 : 0.35),
-                                    borderRadius: BorderRadius.circular(2),
-                                  ),
+                              AppReadableText(
+                                current.title,
+                                style: theme.textTheme.bodyMedium?.copyWith(
+                                  color: fg,
+                                  fontWeight: FontWeight.w800,
+                                  height: 1.25,
+                                ),
+                              ),
+                              if (current.subtitle.isNotEmpty)
+                                AppReadableText(
+                                  current.subtitle,
+                                  style: theme.textTheme.bodySmall?.copyWith(color: subFg, height: 1.3),
                                 ),
                             ],
                           ),
-                          if (widget.autoRotate)
+                        ),
+                      );
+
+                      final controls = Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          if (widget.messages.length > 1) ...[
+                            if (widget.messages.length <= 4)
+                              Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  for (var i = 0; i < widget.messages.length; i++)
+                                    Container(
+                                      width: i == _index ? 14 : 7,
+                                      height: 3,
+                                      margin: const EdgeInsets.symmetric(horizontal: 1.5),
+                                      decoration: BoxDecoration(
+                                        color: fg.withValues(alpha: i == _index ? 1.0 : 0.30),
+                                        borderRadius: BorderRadius.circular(2),
+                                      ),
+                                    ),
+                                ],
+                              )
+                            else
+                              Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                                decoration: BoxDecoration(color: tagBg, borderRadius: BorderRadius.circular(999)),
+                                child: Text(
+                                  '${_index + 1}/${widget.messages.length}',
+                                  style: theme.textTheme.labelSmall?.copyWith(color: fg, fontWeight: FontWeight.w700),
+                                ),
+                              ),
+                            if (widget.autoRotate)
+                              IconButton(
+                                tooltip: _paused
+                                    ? (l10n?.commonBannerResume ?? PureL10n.pCoreBannerResume())
+                                    : (l10n?.commonBannerPause ?? PureL10n.pCoreBannerPause()),
+                                constraints: const BoxConstraints(
+                                  minWidth: AppSizes.minTouch,
+                                  minHeight: AppSizes.minTouch,
+                                ),
+                                padding: EdgeInsets.zero,
+                                onPressed: _togglePause,
+                                icon: Icon(
+                                  _paused ? Icons.play_arrow_rounded : Icons.pause_rounded,
+                                  color: fg,
+                                  size: 19,
+                                ),
+                              ),
                             IconButton(
-                              tooltip: _paused
-                                  ? (l10n?.commonBannerResume ?? PureL10n.pCoreBannerResume())
-                                  : (l10n?.commonBannerPause ?? PureL10n.pCoreBannerPause()),
+                              tooltip: l10n?.commonBannerNext ?? PureL10n.pCoreBannerNext(),
                               constraints: const BoxConstraints(
                                 minWidth: AppSizes.minTouch,
                                 minHeight: AppSizes.minTouch,
                               ),
                               padding: EdgeInsets.zero,
-                              onPressed: _togglePause,
-                              icon: Icon(
-                                _paused ? Icons.play_arrow_rounded : Icons.pause_rounded,
-                                color: Colors.white,
-                                size: 19,
+                              onPressed: _next,
+                              icon: Icon(Icons.chevron_right_rounded, color: fg, size: 20),
+                            ),
+                          ],
+                          if (widget.dismissible)
+                            IconButton(
+                              tooltip: l10n?.commonBannerClose ?? PureL10n.pCoreBannerClose(),
+                              constraints: const BoxConstraints(
+                                minWidth: AppSizes.minTouch,
+                                minHeight: AppSizes.minTouch,
                               ),
+                              padding: EdgeInsets.zero,
+                              onPressed: () {
+                                AppHaptics.selection();
+                                setState(() => _closed = true);
+                                _syncTimer();
+                              },
+                              icon: Icon(Icons.close_rounded, color: fg, size: 17),
                             ),
-                          IconButton(
-                            tooltip: l10n?.commonBannerNext ?? PureL10n.pCoreBannerNext(),
-                            constraints: const BoxConstraints(
-                              minWidth: AppSizes.minTouch,
-                              minHeight: AppSizes.minTouch,
-                            ),
-                            padding: EdgeInsets.zero,
-                            onPressed: _next,
-                            icon: const Icon(Icons.chevron_right_rounded, color: Colors.white, size: 20),
-                          ),
                         ],
-                        if (widget.dismissible)
-                          IconButton(
-                            tooltip: l10n?.commonBannerClose ?? PureL10n.pCoreBannerClose(),
-                            constraints: const BoxConstraints(
-                              minWidth: AppSizes.minTouch,
-                              minHeight: AppSizes.minTouch,
-                            ),
-                            padding: EdgeInsets.zero,
-                            onPressed: () {
-                              AppHaptics.selection();
-                              setState(() => _closed = true);
-                              _syncTimer();
-                            },
-                            icon: const Icon(Icons.close_rounded, color: Colors.white, size: 17),
+                      );
+
+                      return Container(
+                        constraints: const BoxConstraints(minHeight: 56),
+                        padding: EdgeInsets.fromLTRB(
+                          AppSpacing.sm,
+                          stacked ? AppSpacing.xxs : AppSpacing.xs,
+                          6,
+                          AppSpacing.sm,
+                        ),
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(16),
+                          border: Border.all(color: borderColor, width: AppSizes.borderWidth),
+                          gradient: LinearGradient(
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                            colors: [bgStart, bgEnd],
                           ),
-                      ],
-                    ),
+                        ),
+                        child: stacked
+                            ? Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Row(
+                                    children: [
+                                      Flexible(child: tagBadge),
+                                      const Spacer(),
+                                      controls,
+                                    ],
+                                  ),
+                                  Padding(
+                                    padding: const EdgeInsets.only(right: AppSpacing.xs),
+                                    child: messageContent,
+                                  ),
+                                ],
+                              )
+                            : Row(
+                                children: [
+                                  tagBadge,
+                                  const SizedBox(width: 9),
+                                  Expanded(child: messageContent),
+                                  const SizedBox(width: 6),
+                                  controls,
+                                ],
+                              ),
+                      );
+                    },
                   ),
                 ),
               ),

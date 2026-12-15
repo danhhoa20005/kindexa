@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 import '../../core/localization/l10n.dart';
 import '../../core/theme/app_tokens.dart';
 import '../../core/utils/app_haptics.dart';
+import '../../core/widgets/app_dialogs.dart';
 import '../../core/widgets/lucian_notched_nav_bar.dart';
 import '../../features/auth/domain/entities/auth_entities.dart';
 import '../../features/auth/presentation/bloc/auth_bloc.dart';
@@ -80,8 +81,19 @@ class _RoleShellScaffoldState extends State<RoleShellScaffold> {
   @override
   void didUpdateWidget(covariant RoleShellScaffold oldWidget) {
     super.didUpdateWidget(oldWidget);
+    final prevBranch = _lastBranchIndex;
     _recordBranchTransition(widget.shell.currentIndex);
+    if (widget.shell.currentIndex != prevBranch) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _clearTransientOverlays();
+      });
+    }
     _syncCurrentBranchIfHidden();
+  }
+
+  void _clearTransientOverlays() {
+    ScaffoldMessenger.maybeOf(context)?.clearSnackBars();
+    clearLucianPopupToasts();
   }
 
   int get _homeBranchIndex {
@@ -135,6 +147,7 @@ class _RoleShellScaffoldState extends State<RoleShellScaffold> {
     if (previousBranch != null) {
       _lastRootBackAt = null;
       _isPoppingBranchHistory = true;
+      _clearTransientOverlays();
       widget.shell.goBranch(previousBranch);
       return true;
     }
@@ -142,6 +155,7 @@ class _RoleShellScaffoldState extends State<RoleShellScaffold> {
     if (widget.shell.currentIndex != homeBranch) {
       _lastRootBackAt = null;
       _isPoppingBranchHistory = true;
+      _clearTransientOverlays();
       widget.shell.goBranch(homeBranch);
       return true;
     }
@@ -225,6 +239,9 @@ class _RoleShellScaffoldState extends State<RoleShellScaffold> {
 
   void _onSelect(int barIndex, {bool haptic = true}) {
     final branchIndex = _branchIndexFor(barIndex);
+    if (branchIndex != widget.shell.currentIndex) {
+      _clearTransientOverlays();
+    }
     if (haptic) AppHaptics.selection();
     widget.shell.goBranch(branchIndex, initialLocation: branchIndex == widget.shell.currentIndex);
   }

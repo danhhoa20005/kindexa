@@ -18,6 +18,7 @@ import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_skeleton.dart';
 import '../../../../core/widgets/app_status_chip.dart';
 import '../../../../core/widgets/async_content.dart';
+import '../../../../core/widgets/hn_card_grid.dart';
 import '../../../../core/widgets/hn_motion.dart';
 import '../../../../core/widgets/lucian_inline_alert.dart';
 import '../../../../core/widgets/status_presentation.dart';
@@ -177,24 +178,25 @@ class _HealthBody extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(
+              HnCardGrid(
+                columns: 2,
+                compactColumns: 1,
+                compactWidth: 340,
+                compactTextScale: 1.35,
+                spacing: AppSpacing.sm,
+                runSpacing: AppSpacing.sm,
                 children: [
-                  Expanded(
-                    child: StatTile(
-                      label: l10n.healthHeightLabel,
-                      value: heightText,
-                      icon: Icons.height_rounded,
-                      tone: StatusTone.primary,
-                    ),
+                  StatTile(
+                    label: l10n.healthHeightLabel,
+                    value: heightText,
+                    icon: Icons.height_rounded,
+                    tone: StatusTone.primary,
                   ),
-                  const SizedBox(width: AppSpacing.sm),
-                  Expanded(
-                    child: StatTile(
-                      label: l10n.healthWeightLabel,
-                      value: weightText,
-                      icon: Icons.monitor_weight_outlined,
-                      tone: StatusTone.info,
-                    ),
+                  StatTile(
+                    label: l10n.healthWeightLabel,
+                    value: weightText,
+                    icon: Icons.monitor_weight_outlined,
+                    tone: StatusTone.info,
                   ),
                 ],
               ),

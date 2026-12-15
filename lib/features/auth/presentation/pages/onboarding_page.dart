@@ -134,10 +134,8 @@ class _OnboardingPageState extends State<OnboardingPage> {
                   padding: const EdgeInsets.only(top: AppSpacing.xs, right: AppSpacing.sm),
                   child: TextButton(
                     style: TextButton.styleFrom(
-                      backgroundColor: (isDark ? Theme.of(context).colorScheme.scrim : AppPalette.scrimDark).withValues(
-                        alpha: isDark ? 0.36 : 0.22,
-                      ),
-                      foregroundColor: Colors.white,
+                      backgroundColor: Theme.of(context).colorScheme.surface,
+                      foregroundColor: Theme.of(context).colorScheme.onSurface,
                       minimumSize: const Size(AppSizes.minTouch, AppSizes.minTouch),
                       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
                       shape: const StadiumBorder(),
@@ -241,11 +239,10 @@ class _OnboardingArtworkSlide extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final size = MediaQuery.sizeOf(context);
-    final safeTop = MediaQuery.paddingOf(context).top;
     final compact = size.width < AppBreakpoints.compactMax;
     final titleSize = compact ? 34.0 : 38.0;
     // Cân giữa cụm tiêu đề nhãn dán trong vùng trời xanh thoáng phía trên tranh minh họa.
-    final headerTopPad = safeTop > 0 ? (slide.singleLineMixed ? 50.0 : 40.0) : (slide.singleLineMixed ? 58.0 : 48.0);
+    const headerTopPad = AppSizes.minTouch + AppSpacing.md;
     final sparkleColor = slide.sparkleKind == _SlideSparkleKind.flankPink ? const Color(0xFFFF6E9D) : AppPalette.sun;
 
     return Stack(
@@ -264,7 +261,7 @@ class _OnboardingArtworkSlide extends StatelessWidget {
         SafeArea(
           bottom: false,
           child: SingleChildScrollView(
-            padding: EdgeInsets.fromLTRB(AppSpacing.md, headerTopPad, AppSpacing.md, 136),
+            padding: const EdgeInsets.fromLTRB(AppSpacing.md, headerTopPad, AppSpacing.md, 136),
             child: Align(
               alignment: Alignment.topCenter,
               child: Column(

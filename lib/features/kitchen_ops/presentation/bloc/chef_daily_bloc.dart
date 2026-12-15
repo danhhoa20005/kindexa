@@ -28,8 +28,9 @@ typedef _AllergyLoadResult = ({
 /// Lỗi tải cảnh báo dị ứng của bất kỳ lớp nào đều được ghi nhận rõ, tuyệt đối
 /// không âm thầm bỏ qua hay suy diễn là "không có dị ứng".
 class ChefDailyBloc extends Bloc<ChefDailyEvent, ChefDailyState> {
-  ChefDailyBloc(this._repo, {DateTime Function()? clock})
+  ChefDailyBloc(this._repo, {DateTime Function()? clock, bool isKitchenHelper = false})
     : _clock = clock ?? DateTime.now,
+      _isKitchenHelper = isKitchenHelper,
       super(const ChefDailyState()) {
     on<ChefDailyLoaded>(_onLoaded, transformer: restartable());
     on<ChefDailyRefreshed>(_onRefreshed, transformer: droppable());
@@ -44,6 +45,7 @@ class ChefDailyBloc extends Bloc<ChefDailyEvent, ChefDailyState> {
 
   final KitchenOpsRepository _repo;
   final DateTime Function() _clock;
+  final bool _isKitchenHelper;
   int _loadEpoch = 0;
   Cancellation? _loadCancel;
   Cancellation? _allergyCancel;
@@ -215,7 +217,7 @@ class ChefDailyBloc extends Bloc<ChefDailyEvent, ChefDailyState> {
   }
 
   void _emitMutationFailure(Emitter<ChefDailyState> emit, Failure f) {
-    final isRecovery = f is TimeoutFailure || f is NetworkFailure;
+    final isRecovery = f is TimeoutFailure || f is NetworkFailure || f is MalformedResponseFailure;
     emit(
       state.copyWith(
         submitStatus: SubmitStatus.failure,
@@ -287,6 +289,10 @@ class ChefDailyBloc extends Bloc<ChefDailyEvent, ChefDailyState> {
   }
 
   Future<void> _onCloseReconciliation(ChefDailyReconciliationClosed event, Emitter<ChefDailyState> emit) async {
+    if (_isKitchenHelper) {
+      emit(state.copyWith(submitStatus: SubmitStatus.failure, submitFailure: const ForbiddenFailure()));
+      return;
+    }
     final dateKey = state.dateKey.isNotEmpty ? state.dateKey : SchoolTime.todayKey(_clock());
     emit(
       state.copyWith(

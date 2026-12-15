@@ -66,7 +66,8 @@ class _MenuCloneBodyState extends State<_MenuCloneBody> {
     final friday = _targetMonday.add(const Duration(days: 4));
     final week = isoWeekNumber(_targetMonday);
 
-    return Padding(
+    return SingleChildScrollView(
+      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
       padding: EdgeInsets.fromLTRB(
         AppSpacing.lg,
         AppSpacing.xs,
@@ -86,6 +87,7 @@ class _MenuCloneBodyState extends State<_MenuCloneBody> {
           const SizedBox(height: AppSpacing.md),
           DropdownButtonFormField<String>(
             initialValue: _targetClassId.isEmpty ? null : _targetClassId,
+            isExpanded: true,
             decoration: InputDecoration(labelText: l10n.kitchFieldTargetClass),
             items: [for (final cls in widget.classrooms) DropdownMenuItem(value: cls.id, child: Text(cls.name))],
             onChanged: (v) {
@@ -93,18 +95,56 @@ class _MenuCloneBodyState extends State<_MenuCloneBody> {
             },
           ),
           const SizedBox(height: AppSpacing.sm),
-          ListTile(
-            contentPadding: EdgeInsets.zero,
-            leading: const Icon(Icons.date_range_rounded),
-            title: Text(l10n.kitchWeekDateRange(week, Formatters.date(_targetMonday), Formatters.date(friday))),
-            subtitle: Text(l10n.kitchSchoolYearLabel(schoolYearForDate(_targetMonday))),
-            trailing: TextButton(
-              onPressed: () async {
-                final picked = await pickAppDate(context, initial: _targetMonday);
-                if (picked != null && mounted) setState(() => _targetMonday = snapToMonday(picked));
-              },
-              child: Text(l10n.kitchBtnPickWeek),
-            ),
+          Builder(
+            builder: (context) {
+              final compact =
+                  MediaQuery.sizeOf(context).width < 360 || MediaQuery.textScalerOf(context).scale(1) >= 1.35;
+              final pickBtn = TextButton(
+                onPressed: () async {
+                  final picked = await pickAppDate(context, initial: _targetMonday);
+                  if (picked != null && mounted) setState(() => _targetMonday = snapToMonday(picked));
+                },
+                child: Text(l10n.kitchBtnPickWeek),
+              );
+              final info = Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    l10n.kitchWeekDateRange(week, Formatters.date(_targetMonday), Formatters.date(friday)),
+                    style: theme.textTheme.bodyLarge,
+                  ),
+                  Text(
+                    l10n.kitchSchoolYearLabel(schoolYearForDate(_targetMonday)),
+                    style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                  ),
+                ],
+              );
+              if (compact) {
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Padding(padding: EdgeInsets.only(top: 2), child: Icon(Icons.date_range_rounded)),
+                        const SizedBox(width: AppSpacing.sm),
+                        Expanded(child: info),
+                      ],
+                    ),
+                    Align(alignment: Alignment.centerRight, child: pickBtn),
+                  ],
+                );
+              }
+              return Row(
+                children: [
+                  const Icon(Icons.date_range_rounded),
+                  const SizedBox(width: AppSpacing.sm),
+                  Expanded(child: info),
+                  const SizedBox(width: AppSpacing.xs),
+                  pickBtn,
+                ],
+              );
+            },
           ),
           const SizedBox(height: AppSpacing.md),
           AppButton(

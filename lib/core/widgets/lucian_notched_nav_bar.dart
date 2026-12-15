@@ -27,11 +27,8 @@ class LucianNotchedNavItem {
   final int badgeCount;
 }
 
-/// Thanh điều hướng đáy cao tối thiểu `54dp`, tăng số hàng khi chữ lớn không vừa:
-/// - Bề mặt Snow/Night phẳng, viền đỉnh `1.5dp` (`#E5E5E5` / `#37464F`) không bóng mờ.
-/// - Thanh chỉ báo trượt `3dp` màu **Macaw Blue** (`#1CB0F6` / `#49C0F8`) chạy mượt sát cạnh trên
-///   kiểu Facebook kết hợp icon sắc nét, vầng nền dịu nhẹ và badge **Cardinal Red** (`#FF4B4B`).
-/// - Hỗ trợ phím mũi tên Trái/Phải, TalkBack semantics, `320dp + 200%` và Reduced Motion.
+/// Nền tab trượt theo lựa chọn. Khi nhãn dài phải xuống nhiều hàng,
+/// đặt nền trực tiếp trên ô được chọn để không vẽ lệch hàng.
 class LucianNotchedNavBar extends StatefulWidget {
   const LucianNotchedNavBar({super.key, required this.items, required this.selectedIndex, required this.onSelected});
 
@@ -126,9 +123,19 @@ class _LucianNotchedNavBarState extends State<LucianNotchedNavBar> with SingleTi
     final count = widget.items.length;
     final safeSelectedIndex = _safeIndex(widget.selectedIndex, count);
 
-    final indicatorColor = isDark ? AppPalette.darkActionStrong : AppPalette.macawBlue;
-    final activeColor = isDark ? AppPalette.darkActionStrong : AppPalette.actionStrong;
-    final activePillBg = context.semantic.infoContainer;
+    final activeIconColor = theme.colorScheme.onPrimaryContainer;
+    final activeLabelColor = isDark ? theme.colorScheme.primary : theme.colorScheme.onPrimaryContainer;
+    final activePillBg = theme.colorScheme.primaryContainer;
+    final capsuleIndicator = BoxDecoration(
+      color: activePillBg,
+      borderRadius: BorderRadius.circular(999),
+      border: Border.all(color: Color.lerp(activePillBg, activeIconColor, isDark ? 0.26 : 0.16)!, width: 1.2),
+    );
+    final wrappedSlotIndicator = BoxDecoration(
+      color: activePillBg.withValues(alpha: isDark ? 0.72 : 0.82),
+      borderRadius: BorderRadius.circular(14),
+      border: Border.all(color: Color.lerp(activePillBg, activeIconColor, 0.18)!, width: 1.2),
+    );
     final idleColor = theme.colorScheme.onSurfaceVariant;
 
     return FocusableActionDetector(
@@ -142,8 +149,15 @@ class _LucianNotchedNavBarState extends State<LucianNotchedNavBar> with SingleTi
       },
       child: DecoratedBox(
         decoration: BoxDecoration(
-          color: isDark ? AppPalette.darkBackground : AppPalette.surface,
-          border: Border(top: BorderSide(color: context.tactile.outlineSubtle, width: 1.5)),
+          color: isDark ? AppPalette.darkSurface : AppPalette.surface,
+          border: Border(top: BorderSide(color: context.tactile.outlineSubtle, width: 1)),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: isDark ? 0.20 : 0.04),
+              blurRadius: 8,
+              offset: const Offset(0, -2),
+            ),
+          ],
         ),
         child: SafeArea(
           top: false,
@@ -152,11 +166,11 @@ class _LucianNotchedNavBarState extends State<LucianNotchedNavBar> with SingleTi
             child: LayoutBuilder(
               builder: (context, constraints) {
                 final width = constraints.maxWidth;
-                final hPad = width < 340 ? 2.0 : 4.0;
+                final hPad = width < 340 ? 2.0 : 6.0;
                 final availableWidth = width - hPad * 2;
                 final columns = _columnsFor(context, availableWidth);
                 final slotWidth = availableWidth / columns;
-                final indicatorWidth = math.min(slotWidth * 0.68, 52.0);
+                final capsuleWidth = math.min(math.max(slotWidth - 14.0, 36.0), 54.0);
                 final tabs = [
                   for (var i = 0; i < count; i++)
                     SizedBox(
@@ -165,8 +179,8 @@ class _LucianNotchedNavBarState extends State<LucianNotchedNavBar> with SingleTi
                         item: widget.items[i],
                         selected: i == safeSelectedIndex,
                         reducedMotion: reducedMotion,
-                        activeColor: activeColor,
-                        activePillBg: activePillBg,
+                        activeIconColor: activeIconColor,
+                        activeLabelColor: activeLabelColor,
                         idleColor: idleColor,
                         onTap: () => _select(i),
                       ),
@@ -175,21 +189,24 @@ class _LucianNotchedNavBarState extends State<LucianNotchedNavBar> with SingleTi
 
                 if (columns < count) {
                   return Padding(
-                    padding: EdgeInsets.symmetric(horizontal: hPad),
+                    padding: EdgeInsets.symmetric(horizontal: hPad, vertical: 2),
                     child: Wrap(
                       alignment: WrapAlignment.center,
                       children: [
                         for (var i = 0; i < count; i++)
-                          DecoratedBox(
-                            decoration: BoxDecoration(
-                              border: Border(
-                                top: BorderSide(
-                                  color: i == safeSelectedIndex ? indicatorColor : Colors.transparent,
-                                  width: 3,
-                                ),
-                              ),
+                          Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 2),
+                            child: Stack(
+                              children: [
+                                if (i == safeSelectedIndex)
+                                  Positioned.fill(
+                                    left: 2,
+                                    right: 2,
+                                    child: DecoratedBox(decoration: wrappedSlotIndicator),
+                                  ),
+                                tabs[i],
+                              ],
                             ),
-                            child: tabs[i],
                           ),
                       ],
                     ),
@@ -197,25 +214,20 @@ class _LucianNotchedNavBarState extends State<LucianNotchedNavBar> with SingleTi
                 }
 
                 return Stack(
-                  alignment: Alignment.center,
+                  alignment: Alignment.topCenter,
                   children: [
                     AnimatedBuilder(
                       animation: _controller,
                       builder: (context, _) {
                         final clampedPos = _pos.value.clamp(0.0, (count - 1).toDouble());
                         final centerX = hPad + slotWidth * (clampedPos + 0.5);
-                        final left = (centerX - indicatorWidth / 2).clamp(hPad, width - hPad - indicatorWidth);
-                        return Positioned(
-                          top: 0,
-                          left: left,
-                          width: indicatorWidth,
-                          height: 3,
-                          child: DecoratedBox(
-                            decoration: BoxDecoration(
-                              color: indicatorColor,
-                              borderRadius: const BorderRadius.vertical(bottom: Radius.circular(3)),
-                            ),
-                          ),
+                        final left = (centerX - capsuleWidth / 2).clamp(hPad, width - hPad - capsuleWidth);
+                        return PositionedDirectional(
+                          top: 6,
+                          height: 30,
+                          start: left,
+                          width: capsuleWidth,
+                          child: DecoratedBox(decoration: capsuleIndicator),
                         );
                       },
                     ),
@@ -235,15 +247,15 @@ class _LucianNotchedNavBarState extends State<LucianNotchedNavBar> with SingleTi
 }
 
 TextStyle _navLabelStyle(ThemeData theme, {required bool selected}) => (theme.textTheme.labelSmall ?? const TextStyle())
-    .copyWith(fontSize: 12, height: 1.18, fontWeight: selected ? FontWeight.w800 : FontWeight.w600);
+    .copyWith(fontSize: 12, height: 1.15, fontWeight: selected ? FontWeight.w800 : FontWeight.w600);
 
 class _NavTabSlot extends StatefulWidget {
   const _NavTabSlot({
     required this.item,
     required this.selected,
     required this.reducedMotion,
-    required this.activeColor,
-    required this.activePillBg,
+    required this.activeIconColor,
+    required this.activeLabelColor,
     required this.idleColor,
     required this.onTap,
   });
@@ -251,8 +263,8 @@ class _NavTabSlot extends StatefulWidget {
   final LucianNotchedNavItem item;
   final bool selected;
   final bool reducedMotion;
-  final Color activeColor;
-  final Color activePillBg;
+  final Color activeIconColor;
+  final Color activeLabelColor;
   final Color idleColor;
   final VoidCallback onTap;
 
@@ -290,78 +302,76 @@ class _NavTabSlotState extends State<_NavTabSlot> {
             onHighlightChanged: (v) {
               if (_pressed != v) setState(() => _pressed = v);
             },
-            splashColor: widget.activeColor.withValues(alpha: 0.10),
+            splashColor: widget.activeIconColor.withValues(alpha: 0.10),
             highlightColor: Colors.transparent,
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(14),
             child: AnimatedScale(
               duration: widget.reducedMotion ? AppDurations.reducedMotion : AppDurations.press,
               scale: _pressed ? 0.94 : 1.0,
               child: ConstrainedBox(
                 constraints: const BoxConstraints(minHeight: AppSizes.tabBarMinHeight),
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(2, 5, 2, AppSpacing.xxs),
+                  padding: const EdgeInsets.fromLTRB(2, 6, 2, 6),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
-                    mainAxisAlignment: MainAxisAlignment.center,
+                    mainAxisAlignment: MainAxisAlignment.start,
                     children: [
-                      Stack(
-                        clipBehavior: Clip.none,
-                        children: [
-                          AnimatedContainer(
-                            duration: duration,
-                            curve: Curves.easeOutCubic,
-                            width: widget.selected ? 42 : 34,
-                            height: 26,
-                            alignment: Alignment.center,
-                            decoration: BoxDecoration(
-                              color: widget.selected ? widget.activePillBg : Colors.transparent,
-                              borderRadius: BorderRadius.circular(9),
-                            ),
-                            child: Icon(
-                              widget.selected ? widget.item.selectedIcon : widget.item.icon,
-                              size: 22,
-                              color: widget.selected ? widget.activeColor : widget.idleColor,
-                            ),
-                          ),
-                          if (widget.item.badgeCount > 0)
-                            Positioned(
-                              right: -5,
-                              top: -4,
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 4.5, vertical: 1),
-                                constraints: const BoxConstraints(minWidth: 16, minHeight: 16),
-                                alignment: Alignment.center,
-                                decoration: BoxDecoration(
-                                  color: AppPalette.dangerAction,
-                                  borderRadius: BorderRadius.circular(999),
-                                  border: Border.all(
-                                    color: theme.brightness == Brightness.dark
-                                        ? AppPalette.darkBackground
-                                        : Colors.white,
-                                    width: 1.5,
-                                  ),
-                                ),
-                                child: Text(
-                                  badgeText,
-                                  style: theme.textTheme.labelSmall?.copyWith(
-                                    color: Colors.white,
-                                    fontSize: 10,
-                                    height: 1.05,
-                                    fontWeight: FontWeight.w800,
-                                  ),
-                                  textScaler: TextScaler.noScaling,
+                      SizedBox(
+                        height: 30,
+                        child: Center(
+                          child: Stack(
+                            clipBehavior: Clip.none,
+                            children: [
+                              SizedBox(
+                                width: AppSizes.avatarSm,
+                                height: 22,
+                                child: Icon(
+                                  widget.selected ? widget.item.selectedIcon : widget.item.icon,
+                                  size: 22,
+                                  color: widget.selected ? widget.activeIconColor : widget.idleColor,
                                 ),
                               ),
-                            ),
-                        ],
+                              if (widget.item.badgeCount > 0)
+                                Positioned(
+                                  right: -5,
+                                  top: -4,
+                                  child: Container(
+                                    padding: const EdgeInsets.symmetric(horizontal: 4.5, vertical: 1),
+                                    constraints: const BoxConstraints(minWidth: 16, minHeight: 16),
+                                    alignment: Alignment.center,
+                                    decoration: BoxDecoration(
+                                      color: AppPalette.dangerAction,
+                                      borderRadius: BorderRadius.circular(999),
+                                      border: Border.all(
+                                        color: theme.brightness == Brightness.dark
+                                            ? AppPalette.darkSurface
+                                            : Colors.white,
+                                        width: 1.5,
+                                      ),
+                                    ),
+                                    child: Text(
+                                      badgeText,
+                                      style: theme.textTheme.labelSmall?.copyWith(
+                                        color: Colors.white,
+                                        fontSize: 10,
+                                        height: 1.05,
+                                        fontWeight: FontWeight.w800,
+                                      ),
+                                      textScaler: TextScaler.noScaling,
+                                    ),
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ),
                       ),
-                      const SizedBox(height: 2),
+                      const SizedBox(height: 3),
                       AnimatedDefaultTextStyle(
                         duration: duration,
                         style: _navLabelStyle(
                           theme,
                           selected: widget.selected,
-                        ).copyWith(color: widget.selected ? widget.activeColor : widget.idleColor),
+                        ).copyWith(color: widget.selected ? widget.activeLabelColor : widget.idleColor),
                         child: AppReadableText(widget.item.label, textAlign: TextAlign.center),
                       ),
                     ],

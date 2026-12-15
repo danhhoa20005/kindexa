@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../app/theme/app_tokens.dart';
+import '../../../../core/bloc/load_status.dart';
 import '../../../../core/localization/l10n.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_dialogs.dart';
+import '../../../../core/widgets/app_states.dart';
 import '../../../../core/widgets/app_text_field.dart';
 import '../../../../core/widgets/lucian_inline_alert.dart';
 import '../../../../l10n/gen/pure_l10n.dart';
@@ -58,6 +61,9 @@ class _CreateIncidentSheetBodyState extends State<_CreateIncidentSheetBody> {
 
   String _category = 'unauthorized_person';
   String _severity = 'normal';
+  bool _submitted = false;
+  bool _awaitingSubmit = false;
+  String? _error;
 
   @override
   void dispose() {
@@ -67,10 +73,42 @@ class _CreateIncidentSheetBodyState extends State<_CreateIncidentSheetBody> {
     super.dispose();
   }
 
-  bool get _canSubmit => _locationCtrl.text.trim().isNotEmpty && _descCtrl.text.trim().isNotEmpty;
+  void _handleSubmit() {
+    if (_awaitingSubmit || (widget.bloc?.state.unknownOutcome ?? false)) return;
+    final l10n = context.l10n;
+    if (_locationCtrl.text.trim().isEmpty || _descCtrl.text.trim().isEmpty) {
+      setState(() {
+        _submitted = true;
+        _error = l10n.commonRequiredField;
+      });
+      return;
+    }
+    final params = CreateGuardIncidentParams(
+      category: _category,
+      severity: _severity,
+      location: _locationCtrl.text,
+      description: _descCtrl.text,
+      actionTaken: _actionCtrl.text,
+    );
+    if (widget.onSubmit != null) {
+      widget.onSubmit!(params);
+      Navigator.of(context).pop();
+      return;
+    }
+    setState(() {
+      _submitted = false;
+      _error = null;
+      _awaitingSubmit = true;
+    });
+    widget.bloc?.add(GuardIncidentCreated(params));
+  }
 
-  @override
-  Widget build(BuildContext context) {
+  Widget _buildForm(
+    BuildContext context, {
+    required bool busy,
+    bool unknownOutcome = false,
+    VoidCallback? onReconcile,
+  }) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     return SingleChildScrollView(
@@ -81,11 +119,20 @@ class _CreateIncidentSheetBodyState extends State<_CreateIncidentSheetBody> {
         AppSpacing.lg + MediaQuery.viewInsetsOf(context).bottom,
       ),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(l10n.guardReportIncidentSheetTitle, style: theme.textTheme.titleLarge),
           const SizedBox(height: AppSpacing.xs),
+          if (unknownOutcome && onReconcile != null) ...[
+            AppUnknownWriteState(
+              title: l10n.guardUnknownOutcomeTitle,
+              message: l10n.guardUnknownOutcomeFallback,
+              reconcileLabel: l10n.guardReloadStatusBtn,
+              onReconcile: onReconcile,
+            ),
+            const SizedBox(height: AppSpacing.sm),
+          ],
           LucianInlineAlert(
             tone: LucianAlertTone.danger,
             icon: Icons.local_hospital_outlined,
@@ -100,9 +147,11 @@ class _CreateIncidentSheetBodyState extends State<_CreateIncidentSheetBody> {
               for (final entry in guardIncidentCategories.entries)
                 DropdownMenuItem(value: entry.key, child: Text(entry.value)),
             ],
-            onChanged: (v) {
-              if (v != null) setState(() => _category = v);
-            },
+            onChanged: busy
+                ? null
+                : (v) {
+                    if (v != null) setState(() => _category = v);
+                  },
           ),
           const SizedBox(height: AppSpacing.xs),
           DropdownButtonFormField<String>(
@@ -113,56 +162,99 @@ class _CreateIncidentSheetBodyState extends State<_CreateIncidentSheetBody> {
               DropdownMenuItem(value: 'serious', child: Text(l10n.guardIncidentSeveritySeriousOpt)),
               DropdownMenuItem(value: 'emergency', child: Text(l10n.guardIncidentSeverityEmergencyOpt)),
             ],
-            onChanged: (v) {
-              if (v != null) setState(() => _severity = v);
-            },
+            onChanged: busy
+                ? null
+                : (v) {
+                    if (v != null) setState(() => _severity = v);
+                  },
           ),
           const SizedBox(height: AppSpacing.xs),
           AppTextField(
             label: l10n.guardIncidentLocationField,
             controller: _locationCtrl,
-            onChanged: (_) => setState(() {}),
+            enabled: !busy,
+            errorText: _submitted && _locationCtrl.text.trim().isEmpty ? l10n.commonRequiredField : null,
+            onChanged: (_) {
+              if (_submitted || _error != null) setState(() => _error = null);
+            },
           ),
           const SizedBox(height: AppSpacing.xs),
           AppTextField(
             label: l10n.guardIncidentDescField,
             controller: _descCtrl,
+            enabled: !busy,
             maxLines: 3,
             maxLength: 2000,
-            onChanged: (_) => setState(() {}),
+            errorText: _submitted && _descCtrl.text.trim().isEmpty ? l10n.commonRequiredField : null,
+            onChanged: (_) {
+              if (_submitted || _error != null) setState(() => _error = null);
+            },
           ),
           const SizedBox(height: AppSpacing.xs),
           AppTextField(
             label: l10n.guardIncidentActionTakenLabel,
             controller: _actionCtrl,
+            enabled: !busy,
             maxLines: 2,
             maxLength: 1000,
           ),
+          if (_error != null) ...[const SizedBox(height: AppSpacing.xs), AppInlineErrorText(message: _error!)],
           const SizedBox(height: AppSpacing.md),
           AppButton(
             label: l10n.guardIncidentSubmitBtn,
             icon: Icons.report_problem_outlined,
             variant: _severity == 'normal' ? AppButtonVariant.primary : AppButtonVariant.danger,
-            onPressed: !_canSubmit
-                ? null
-                : () {
-                    final params = CreateGuardIncidentParams(
-                      category: _category,
-                      severity: _severity,
-                      location: _locationCtrl.text,
-                      description: _descCtrl.text,
-                      actionTaken: _actionCtrl.text,
-                    );
-                    if (widget.onSubmit != null) {
-                      widget.onSubmit!(params);
-                    } else {
-                      widget.bloc?.add(GuardIncidentCreated(params));
-                    }
-                    Navigator.of(context).pop();
-                  },
+            loading: busy,
+            onPressed: (busy || unknownOutcome) ? null : _handleSubmit,
           ),
         ],
       ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final bloc = widget.bloc;
+    if (bloc == null) {
+      return _buildForm(context, busy: false);
+    }
+    final l10n = context.l10n;
+    return BlocConsumer<GuardSafetyBloc, GuardSafetyState>(
+      bloc: bloc,
+      listenWhen: (a, b) => _awaitingSubmit && a.submitStatus != b.submitStatus,
+      listener: (context, state) {
+        if (state.submitStatus == SubmitStatus.success) {
+          _awaitingSubmit = false;
+          Navigator.of(context).pop();
+        } else if (state.submitStatus == SubmitStatus.failure) {
+          if (state.unknownOutcome) {
+            setState(() {
+              _awaitingSubmit = false;
+              _error = null;
+            });
+            return;
+          }
+          final fail = state.submitFailure;
+          final msg = fail != null ? failureMessage(l10n, fail) : l10n.errorServer;
+          final codeSuffix = (fail?.code != null && fail!.code!.isNotEmpty) ? ' [${fail.code}]' : '';
+          setState(() {
+            _awaitingSubmit = false;
+            _error = '$msg$codeSuffix';
+          });
+        }
+      },
+      builder: (context, state) {
+        final busy = _awaitingSubmit && state.submitStatus == SubmitStatus.submitting;
+        return _buildForm(
+          context,
+          busy: busy,
+          unknownOutcome: state.unknownOutcome,
+          onReconcile: () {
+            bloc.add(const GuardSafetyRefreshed());
+            Navigator.of(context).pop();
+          },
+        );
+      },
     );
   }
 }

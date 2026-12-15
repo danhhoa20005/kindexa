@@ -38,14 +38,60 @@ class LucianUnsavedBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
+    final semantic = context.semantic;
     final reducedMotion = MediaQuery.disableAnimationsOf(context);
+    final textScale = MediaQuery.textScalerOf(context).scale(1);
     final bg = warned
         ? (isDark ? AppPalette.darkDangerAction : AppPalette.dangerAction)
-        : (isDark ? AppPalette.darkSurface : AppPalette.ink);
-    final fg = warned && isDark ? AppPalette.darkOnDangerAction : Colors.white;
+        : (isDark ? AppPalette.darkSurface : semantic.warningContainer);
+    final fg = warned
+        ? (isDark ? AppPalette.darkOnDangerAction : Colors.white)
+        : (isDark ? Colors.white : semantic.warning);
     final lip = warned
         ? (isDark ? AppPalette.darkDangerDepth : AppPalette.dangerDepth)
-        : (isDark ? AppPalette.darkOutlineSubtle : const Color(0xFF222222));
+        : (isDark ? AppPalette.darkOutlineSubtle : Color.lerp(bg, fg, 0.28)!);
+    final saveBg = warned ? Colors.white : (isDark ? AppPalette.darkBrandGreen : AppPalette.brandGreen);
+    final saveFg = warned ? AppPalette.textPrimary : (isDark ? AppPalette.darkOnBrand : AppPalette.onBrand);
+    final hasDiscard = onDiscard != null && discardLabel != null;
+    final hasSave = onSave != null && saveLabel != null;
+    final hasActions = hasDiscard || hasSave;
+
+    final actionButtons = <Widget>[
+      if (hasDiscard)
+        TextButton(
+          style: TextButton.styleFrom(
+            foregroundColor: fg,
+            backgroundColor: fg.withValues(alpha: 0.10),
+            minimumSize: const Size(AppSizes.minTouch, AppSizes.minTouch),
+            tapTargetSize: MaterialTapTargetSize.padded,
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+          ),
+          onPressed: saving ? null : onDiscard,
+          child: Text(
+            discardLabel!,
+            style: theme.textTheme.labelMedium?.copyWith(color: fg, fontWeight: FontWeight.w800),
+          ),
+        ),
+      if (hasSave)
+        FilledButton(
+          style: FilledButton.styleFrom(
+            backgroundColor: saveBg,
+            foregroundColor: saveFg,
+            minimumSize: const Size(56, AppSizes.minTouch),
+            tapTargetSize: MaterialTapTargetSize.padded,
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+          ),
+          onPressed: saving ? null : onSave,
+          child: saving
+              ? SizedBox.square(dimension: 14, child: CircularProgressIndicator(strokeWidth: 2, color: saveFg))
+              : Text(
+                  saveLabel!,
+                  style: theme.textTheme.labelMedium?.copyWith(color: saveFg, fontWeight: FontWeight.w800),
+                ),
+        ),
+    ];
 
     return ExcludeSemantics(
       excluding: !visible,
@@ -71,66 +117,65 @@ class LucianUnsavedBar extends StatelessWidget {
                     border: Border.all(color: lip, width: 1.5),
                     boxShadow: [BoxShadow(color: lip, offset: const Offset(0, 3))],
                   ),
-                  child: Row(
-                    children: [
-                      Icon(
-                        warned ? Icons.warning_amber_rounded : Icons.edit_notifications_outlined,
-                        color: fg,
-                        size: 18,
-                      ),
-                      const SizedBox(width: AppSpacing.xs),
-                      Expanded(
-                        child: AppReadableText(
-                          label,
-                          style: theme.textTheme.labelMedium?.copyWith(color: fg, fontWeight: FontWeight.w800),
-                          singleLineOnly: true,
-                        ),
-                      ),
-                      if (onDiscard != null && discardLabel != null) ...[
-                        const SizedBox(width: AppSpacing.xs),
-                        TextButton(
-                          style: TextButton.styleFrom(
-                            foregroundColor: fg,
-                            backgroundColor: Colors.white.withValues(alpha: 0.14),
-                            minimumSize: const Size(AppSizes.minTouch, AppSizes.minTouch),
-                            tapTargetSize: MaterialTapTargetSize.padded,
-                            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                          ),
-                          onPressed: saving ? null : onDiscard,
-                          child: Text(
-                            discardLabel!,
-                            style: theme.textTheme.labelMedium?.copyWith(color: fg, fontWeight: FontWeight.w800),
-                          ),
-                        ),
-                      ],
-                      if (onSave != null && saveLabel != null) ...[
-                        const SizedBox(width: AppSpacing.xs),
-                        FilledButton(
-                          style: FilledButton.styleFrom(
-                            backgroundColor: Colors.white,
-                            foregroundColor: AppPalette.textPrimary,
-                            minimumSize: const Size(56, AppSizes.minTouch),
-                            tapTargetSize: MaterialTapTargetSize.padded,
-                            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                          ),
-                          onPressed: saving ? null : onSave,
-                          child: saving
-                              ? const SizedBox.square(
-                                  dimension: 14,
-                                  child: CircularProgressIndicator(strokeWidth: 2, color: AppPalette.textPrimary),
-                                )
-                              : Text(
-                                  saveLabel!,
-                                  style: theme.textTheme.labelMedium?.copyWith(
-                                    color: AppPalette.textPrimary,
-                                    fontWeight: FontWeight.w800,
+                  child: LayoutBuilder(
+                    builder: (context, constraints) {
+                      final stackActions =
+                          hasActions &&
+                          (textScale >= 1.35 || (constraints.hasBoundedWidth && constraints.maxWidth < 340));
+                      if (stackActions) {
+                        return Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Row(
+                              children: [
+                                Icon(
+                                  warned ? Icons.warning_amber_rounded : Icons.edit_notifications_outlined,
+                                  color: fg,
+                                  size: 18,
+                                ),
+                                const SizedBox(width: AppSpacing.xs),
+                                Expanded(
+                                  child: AppReadableText(
+                                    label,
+                                    style: theme.textTheme.labelMedium?.copyWith(
+                                      color: fg,
+                                      fontWeight: FontWeight.w800,
+                                    ),
+                                    preferSingleLine: false,
                                   ),
                                 ),
-                        ),
-                      ],
-                    ],
+                              ],
+                            ),
+                            const SizedBox(height: AppSpacing.xs),
+                            Wrap(
+                              alignment: WrapAlignment.end,
+                              spacing: AppSpacing.xs,
+                              runSpacing: AppSpacing.xxs,
+                              children: actionButtons,
+                            ),
+                          ],
+                        );
+                      }
+                      return Row(
+                        children: [
+                          Icon(
+                            warned ? Icons.warning_amber_rounded : Icons.edit_notifications_outlined,
+                            color: fg,
+                            size: 18,
+                          ),
+                          const SizedBox(width: AppSpacing.xs),
+                          Expanded(
+                            child: AppReadableText(
+                              label,
+                              style: theme.textTheme.labelMedium?.copyWith(color: fg, fontWeight: FontWeight.w800),
+                              singleLineOnly: true,
+                            ),
+                          ),
+                          for (final btn in actionButtons) ...[const SizedBox(width: AppSpacing.xs), btn],
+                        ],
+                      );
+                    },
                   ),
                 ),
               ),

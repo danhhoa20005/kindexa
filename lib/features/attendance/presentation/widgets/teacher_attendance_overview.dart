@@ -2,11 +2,9 @@ import 'package:flutter/material.dart';
 
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/localization/l10n.dart';
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_inputs.dart';
 import '../../../../core/widgets/app_status_chip.dart';
-import '../../../../core/widgets/hn_management_layout.dart';
 import '../../domain/entities/attendance_entities.dart';
 import '../bloc/teacher_attendance_bloc.dart';
 
@@ -30,8 +28,6 @@ class TeacherAttendanceOverview extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final theme = Theme.of(context);
-    final semantic = context.semantic;
     var present = 0;
     var late = 0;
     var absent = 0;
@@ -51,79 +47,20 @@ class TeacherAttendanceOverview extends StatelessWidget {
       }
     }
     final total = state.rows.length;
+    final arrivedAll = present + late;
     final absentAll = absent + permission;
-    final recorded = total - state.unmarkedCount;
-    final progress = total == 0 ? 0.0 : (recorded / total).clamp(0.0, 1.0);
     final hasUndo = state.bulkUndoSnapshot != null && state.bulkUndoSnapshot!.isNotEmpty;
 
     final filterSpecs = <(TeacherAttendanceFilter, String, int?)>[
       (TeacherAttendanceFilter.all, l10n.classroomsFilterAll, total),
+      (TeacherAttendanceFilter.absent, l10n.statusAbsent, absentAll),
       (TeacherAttendanceFilter.unmarked, l10n.ptUpAttFilterUnmarked(state.unmarkedCount), null),
-      (TeacherAttendanceFilter.present, l10n.statusPresent, present),
-      (TeacherAttendanceFilter.late, l10n.statusLate, late),
-      (TeacherAttendanceFilter.absent, l10n.statusAbsent, absent),
-      (TeacherAttendanceFilter.absentPermission, l10n.statusAbsentPermission, permission),
+      (TeacherAttendanceFilter.present, l10n.statusPresent, arrivedAll),
     ];
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        HnStatStrip(
-          items: [
-            HnStatItem(label: l10n.attendanceHeadcount, value: '$total'),
-            HnStatItem(label: l10n.statusPresent, value: '${present + late}', accentColor: semantic.success),
-            HnStatItem(label: l10n.statusAbsent, value: '$absentAll', accentColor: semantic.danger),
-          ],
-        ),
-        const SizedBox(height: AppSpacing.xxs),
-        Row(
-          children: [
-            Expanded(
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(AppRadius.xs),
-                child: LinearProgressIndicator(
-                  value: progress,
-                  minHeight: 6,
-                  backgroundColor: theme.colorScheme.outlineVariant.withValues(alpha: 0.35),
-                  valueColor: AlwaysStoppedAnimation<Color>(semantic.success),
-                ),
-              ),
-            ),
-            const SizedBox(width: AppSpacing.xs),
-            Text(
-              l10n.attendanceProgressSummary(recorded, total),
-              style: theme.textTheme.labelSmall?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: AppSpacing.xs),
-        Wrap(
-          spacing: AppSpacing.xs,
-          runSpacing: AppSpacing.xs,
-          children: [
-            AppButton(
-              label: l10n.ptUpAttMarkUnmarkedPresent(state.unmarkedCount),
-              icon: Icons.done_all_rounded,
-              variant: AppButtonVariant.tonal,
-              expand: false,
-              onPressed: state.unmarkedCount > 0 && !state.isSubmitting ? onMarkAllPresent : null,
-            ),
-            if (hasUndo)
-              AppButton(
-                label: l10n.ptUpAttUndoBulkDraft,
-                icon: Icons.undo_rounded,
-                variant: AppButtonVariant.outlined,
-                expand: false,
-                onPressed: !state.isSubmitting ? onUndoBulkDraft : null,
-              ),
-          ],
-        ),
-        const SizedBox(height: AppSpacing.xs),
-        AppSearchBar(hint: l10n.ptUpAttSearchHint, onChanged: onSearchChanged),
-        const SizedBox(height: AppSpacing.xs),
         SingleChildScrollView(
           scrollDirection: Axis.horizontal,
           child: Row(
@@ -140,6 +77,33 @@ class TeacherAttendanceOverview extends StatelessWidget {
             ],
           ),
         ),
+        const SizedBox(height: AppSpacing.xxs),
+        AppSearchBar(hint: l10n.ptUpAttSearchHint, onChanged: onSearchChanged),
+        if (state.unmarkedCount > 0 || hasUndo) ...[
+          const SizedBox(height: AppSpacing.xxs),
+          Wrap(
+            spacing: AppSpacing.xs,
+            runSpacing: AppSpacing.xxs,
+            children: [
+              if (state.unmarkedCount > 0)
+                AppButton(
+                  label: l10n.ptUpAttMarkUnmarkedPresent(state.unmarkedCount),
+                  icon: Icons.done_all_rounded,
+                  variant: AppButtonVariant.tonal,
+                  expand: false,
+                  onPressed: !state.isSubmitting ? onMarkAllPresent : null,
+                ),
+              if (hasUndo)
+                AppButton(
+                  label: l10n.ptUpAttUndoBulkDraft,
+                  icon: Icons.undo_rounded,
+                  variant: AppButtonVariant.outlined,
+                  expand: false,
+                  onPressed: !state.isSubmitting ? onUndoBulkDraft : null,
+                ),
+            ],
+          ),
+        ],
       ],
     );
   }

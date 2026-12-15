@@ -14945,7 +14945,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get staffTasksCompleteDialogTitle => 'Report task completion';
 
   @override
-  String get staffTasksCompleteResultLabel => 'Completion summary *';
+  String get staffTasksCompleteResultLabel => 'Completion note (optional)';
 
   @override
   String get staffTasksCompleteConfirmAction => 'Confirm completion';

@@ -46,9 +46,25 @@ final class ClassStudentsState extends Equatable {
 
   ClassroomStudentDietFlag? dietFlagFor(String studentId) => dietaryFlagsByStudent[studentId];
 
+  static int _sortBucket(AttendanceStatus? s) {
+    if (s == AttendanceStatus.absent || s == AttendanceStatus.absentPermission) return 0;
+    if (s == null) return 1;
+    return 2;
+  }
+
   List<StudentSummary> get visibleStudents {
-    if (filter == AttendanceStatusFilter.all) return students;
-    return students.where((s) => _matches(s.id, filter)).toList(growable: false);
+    final base = filter == AttendanceStatusFilter.all
+        ? students
+        : students.where((s) => _matches(s.id, filter)).toList(growable: false);
+    if (attendanceByStudent.isEmpty || base.length <= 1) return base;
+    final indexed = <(int, StudentSummary)>[for (var i = 0; i < base.length; i++) (i, base[i])];
+    indexed.sort((a, b) {
+      final bucketA = _sortBucket(attendanceByStudent[a.$2.id]?.status);
+      final bucketB = _sortBucket(attendanceByStudent[b.$2.id]?.status);
+      if (bucketA != bucketB) return bucketA.compareTo(bucketB);
+      return a.$1.compareTo(b.$1);
+    });
+    return [for (final e in indexed) e.$2];
   }
 
   int countFor(AttendanceStatusFilter target) {
@@ -60,9 +76,9 @@ final class ClassStudentsState extends Equatable {
     final status = attendanceByStudent[studentId]?.status;
     return switch (target) {
       AttendanceStatusFilter.all => true,
-      AttendanceStatusFilter.present => status == AttendanceStatus.present,
+      AttendanceStatusFilter.present => status == AttendanceStatus.present || status == AttendanceStatus.late,
       AttendanceStatusFilter.late => status == AttendanceStatus.late,
-      AttendanceStatusFilter.absent => status == AttendanceStatus.absent,
+      AttendanceStatusFilter.absent => status == AttendanceStatus.absent || status == AttendanceStatus.absentPermission,
       AttendanceStatusFilter.absentPermission => status == AttendanceStatus.absentPermission,
       AttendanceStatusFilter.notRecorded => status == null,
     };

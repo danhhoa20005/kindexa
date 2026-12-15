@@ -11,7 +11,6 @@ import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/bloc/load_status.dart';
 import '../../../../core/localization/l10n.dart';
 import '../../../../core/session/tenant_modules.dart';
-import '../../../../core/widgets/async_content.dart';
 import '../../../../core/widgets/hn_motion.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
 import '../../../students/presentation/bloc/child_selector_bloc.dart';
@@ -175,6 +174,7 @@ class _DashboardBody extends StatelessWidget {
                     onSwitchTab: (path) => context.go(path),
                     clock: clock,
                   ),
+                  if (hasTuitionDue) padded(buildTuition(), top: AppSpacing.sm),
                   padded(
                     HnStaggerReveal(
                       index: 1,
@@ -199,7 +199,15 @@ class _DashboardBody extends StatelessWidget {
                       ),
                     ),
                   ),
-                  if (hasTuitionDue) padded(buildTuition(), top: AppSpacing.sm),
+                  if (isTenantModuleEnabled(context, TenantModules.nutrition))
+                    padded(
+                      MenuHomeSection(
+                        section: state.menu,
+                        onTap: () => context.push('/parent/menu'),
+                        onRetry: () => bloc.add(const ParentHomeSectionRetried(ParentHomeSection.menu)),
+                      ),
+                      top: AppSpacing.sm,
+                    ),
                   if (isAnyTenantModuleEnabled(context, TenantModules.announcementsAnyOf))
                     padded(
                       HnStaggerReveal(
@@ -211,26 +219,7 @@ class _DashboardBody extends StatelessWidget {
                         ),
                       ),
                     ),
-                  padded(
-                    HnStaggerReveal(
-                      index: 3,
-                      child: ParentHomeQuickAccess(
-                        onNavigate: (path) => context.push(path),
-                        onSwitchTab: (path) => context.go(path),
-                      ),
-                    ),
-                  ),
-                  if (isTenantModuleEnabled(context, TenantModules.nutrition))
-                    padded(
-                      MenuHomeSection(
-                        section: state.menu,
-                        onTap: () => context.push('/parent/menu'),
-                        onRetry: () => bloc.add(const ParentHomeSectionRetried(ParentHomeSection.menu)),
-                      ),
-                      top: AppSpacing.sm,
-                    ),
                   if (showFinance && !hasTuitionDue) padded(buildTuition(), top: AppSpacing.sm),
-                  if (state.lastUpdated != null) padded(LastUpdatedLabel(time: state.lastUpdated), top: AppSpacing.sm),
                 ],
               ),
             ),

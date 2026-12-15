@@ -11,7 +11,7 @@
 ## Kiến trúc & Công nghệ
 
 - **Toolchain đã xác minh:** Flutter `3.47.9` (stable, vá `GHSA-frr6-h895-5pxp`), Dart `3.13.7`, Android `compileSdk=36` / `targetSdk=36` / `minSdk=24` / NDK `28.2.13676358` (AGP `9.0.1`, Gradle `9.1.0`, hỗ trợ trang nhớ 16 KB ELF & edge-to-edge Android 15/16), Xcode `26.6` / iOS SDK `26.5` (`IPHONEOS_DEPLOYMENT_TARGET=15.0`, kèm `PrivacyInfo.xcprivacy`).
-- **Hệ thiết kế & Bản địa hóa:** Material Design 3, hệ token *Green & Sunshine*, font `Nunito` (5 trọng lượng, OFL), giao diện Sáng theo lựa chọn sản phẩm, Tiếng Việt (mặc định) & Tiếng Anh (`4,686` khóa `vi`/`en` đồng bộ qua ARB fragments + `PureL10n`, 0 chuỗi tiếng Việt hardcode người dùng).
+- **Hệ thiết kế & Bản địa hóa:** Material Design 3, hệ token *Green & Sunshine*, font `Nunito` (5 trọng lượng, OFL), **giao diện Sáng cố định ở runtime (`ThemeMode.light`) theo định hướng sản phẩm v0.3.x** (bảng màu Dark trong design tokens chỉ dùng cho kiểm thử tương thích component/golden, không mở công tắc Dark Mode trong Cài đặt), Tiếng Việt (mặc định) & Tiếng Anh (`4,686` khóa `vi`/`en` đồng bộ qua ARB fragments + `PureL10n`, 0 chuỗi tiếng Việt hardcode người dùng).
 - **Feature-first Clean Architecture:** `domain` (Dart thuần) · `data` (DTO / mapper / datasource / repository) · `presentation` (Full BLoC Event/State, pages, widgets).
 - **Quy mô hiện tại:** **28 features**, **83 BLoCs / 0 Cubits** (cấm `Cubit` bằng cổng tĩnh), **68 pages**.
 - **DI & Điều hướng:** `get_it`, `go_router` (`StatefulShellRoute.indexedStack`), phân quyền & ẩn tab phân hệ tắt tập trung qua `RoleNavRegistry` + `RouteGuard` + `UnreadBadgesBloc` cô lập theo `SessionScope`.
@@ -51,10 +51,16 @@
 
 ## Cài đặt & Chạy phát triển
 
+> **Yêu cầu phiên bản Flutter (`B-01`):** Kho mã nguồn ghim cứng `pubspec.lock` theo **Flutter `3.47.9` / Dart `3.13.7`** (đã khai báo trong `.fvmrc`).
+> - Nếu chạy `flutter pub get --enforce-lockfile` (chuẩn CI/reproducible build), cần dùng đúng **Flutter `3.47.9`** (`fvm use 3.47.9` hoặc `git -C "$(dirname "$(which flutter)")/.." checkout 3.47.9`).
+> - Nếu đang cài Flutter `stable` mới hơn trên máy cá nhân (ví dụ `3.50.x` kèm bản `intl` / SDK pin mới hơn), `--enforce-lockfile` sẽ từ chối cập nhật `pubspec.lock`; khi đó hãy chuyển về `3.47.9` qua FVM hoặc chạy `flutter pub get` cục bộ và không commit thay đổi `pubspec.lock` ngoài đợt nâng SDK.
+
 ```bash
 # Nếu đang ở thư mục gốc monorepo, mở thư mục mobile trước:
 # cd mobile
 
+# Khuyến nghị dùng FVM để khớp chính xác Flutter 3.47.9 trong .fvmrc:
+# fvm flutter pub get --enforce-lockfile
 flutter pub get --enforce-lockfile
 dart run tools/merge_arb.dart && flutter gen-l10n
 ```

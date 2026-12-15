@@ -91,7 +91,27 @@ class _ExportInventoryBodyState extends State<_ExportInventoryBody> {
     final available = selected == null ? 0.0 : _availableStockFor(selected);
     final availText = available == available.roundToDouble() ? '${available.round()}' : available.toStringAsFixed(2);
 
-    return Padding(
+    final stackFields = MediaQuery.sizeOf(context).width < 360 || MediaQuery.textScalerOf(context).scale(1) >= 1.35;
+    final qtyField = AppTextField(
+      label: unitLabel.isEmpty ? l10n.kitchFieldExportQty : l10n.kitchFieldExportQtyUnit(unitLabel),
+      controller: _qtyCtrl,
+      keyboardType: TextInputType.number,
+    );
+    final mealDropdown = DropdownButtonFormField<String>(
+      initialValue: _mealType,
+      isExpanded: true,
+      decoration: InputDecoration(labelText: l10n.kitchFieldMeal),
+      items: [
+        for (final s in KitchenMealSlot.values) DropdownMenuItem(value: s.apiValue, child: Text(s.label)),
+        DropdownMenuItem(value: 'general', child: Text(l10n.kitchMealGeneralAllDay)),
+      ],
+      onChanged: (v) {
+        if (v != null) setState(() => _mealType = v);
+      },
+    );
+
+    return SingleChildScrollView(
+      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
       padding: EdgeInsets.fromLTRB(
         AppSpacing.lg,
         AppSpacing.xs,
@@ -130,31 +150,18 @@ class _ExportInventoryBodyState extends State<_ExportInventoryBody> {
             ),
           ],
           const SizedBox(height: AppSpacing.xs),
-          Row(
-            children: [
-              Expanded(
-                child: AppTextField(
-                  label: unitLabel.isEmpty ? l10n.kitchFieldExportQty : l10n.kitchFieldExportQtyUnit(unitLabel),
-                  controller: _qtyCtrl,
-                  keyboardType: TextInputType.number,
-                ),
-              ),
-              const SizedBox(width: AppSpacing.xs),
-              Expanded(
-                child: DropdownButtonFormField<String>(
-                  initialValue: _mealType,
-                  decoration: InputDecoration(labelText: l10n.kitchFieldMeal),
-                  items: [
-                    for (final s in KitchenMealSlot.values) DropdownMenuItem(value: s.apiValue, child: Text(s.label)),
-                    DropdownMenuItem(value: 'general', child: Text(l10n.kitchMealGeneralAllDay)),
-                  ],
-                  onChanged: (v) {
-                    if (v != null) setState(() => _mealType = v);
-                  },
-                ),
-              ),
-            ],
-          ),
+          if (stackFields) ...[
+            qtyField,
+            const SizedBox(height: AppSpacing.xs),
+            mealDropdown,
+          ] else
+            Row(
+              children: [
+                Expanded(child: qtyField),
+                const SizedBox(width: AppSpacing.xs),
+                Expanded(child: mealDropdown),
+              ],
+            ),
           const SizedBox(height: AppSpacing.xs),
           AppTextField(label: l10n.kitchFieldExportReason, controller: _reasonCtrl, errorText: _error),
           const SizedBox(height: AppSpacing.md),

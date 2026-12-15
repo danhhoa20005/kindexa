@@ -16,7 +16,9 @@ part 'chef_menus_state.dart';
 
 /// BLoC quản lý Thực đơn tuần theo lớp, cảnh báo dị ứng và Danh mục món ăn (`/chef/menus`).
 class ChefMenusBloc extends Bloc<ChefMenusEvent, ChefMenusState> {
-  ChefMenusBloc(this._repo) : super(const ChefMenusState()) {
+  ChefMenusBloc(this._repo, {bool isKitchenHelper = false})
+    : _isKitchenHelper = isKitchenHelper,
+      super(const ChefMenusState()) {
     on<ChefMenusStarted>(_onStarted, transformer: restartable());
     on<ChefMenusRefreshed>(_onRefreshed, transformer: restartable());
     on<ChefMenusClassroomSelected>(_onClassroomSelected, transformer: restartable());
@@ -42,6 +44,7 @@ class ChefMenusBloc extends Bloc<ChefMenusEvent, ChefMenusState> {
   }
 
   final KitchenOpsRepository _repo;
+  final bool _isKitchenHelper;
   int _loadGen = 0;
   int _classroomGen = 0;
   int _dishesGen = 0;
@@ -228,6 +231,10 @@ class ChefMenusBloc extends Bloc<ChefMenusEvent, ChefMenusState> {
     String successMessage, {
     bool reloadDishes = false,
   }) async {
+    if (_isKitchenHelper) {
+      emit(state.copyWith(submitStatus: SubmitStatus.failure, submitFailure: const ForbiddenFailure()));
+      return;
+    }
     emit(state.copyWith(submitStatus: SubmitStatus.submitting, clearSubmitFailure: true, clearFeedback: true));
     final res = await action();
     if (emit.isDone) return;

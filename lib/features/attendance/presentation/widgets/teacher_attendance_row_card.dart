@@ -12,6 +12,7 @@ import '../../../../core/widgets/status_presentation.dart';
 import '../../../students/domain/entities/student.dart';
 import '../../domain/entities/attendance_entities.dart';
 import '../bloc/attendance_row.dart';
+import '../bloc/teacher_attendance_bloc.dart';
 
 /// Thẻ điểm danh cho một học sinh: chân dung khuôn mặt + ngày sinh dễ nhận diện,
 /// 4 nút trạng thái (chữ + icon), ghi chú và phản hồi lỗi riêng từng dòng.
@@ -33,33 +34,63 @@ class TeacherAttendanceRowCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = context.l10n;
     final theme = Theme.of(context);
-    final metaParts = [
-      if (row.student.studentCode.isNotEmpty) row.student.studentCode,
-      if (row.record?.checkInTime != null) '${l10n.attendanceCheckIn}: ${Formatters.time(row.record!.checkInTime)}',
-    ];
+    final scheme = theme.colorScheme;
+    final semantic = context.semantic;
+    final isDark = theme.brightness == Brightness.dark;
+    final isArrived = TeacherAttendanceState.isArrivedStatus(row.draftStatus);
+    final isAbsent = TeacherAttendanceState.isAbsentStatus(row.draftStatus);
+    final Color cardColor = isArrived
+        ? Color.lerp(scheme.surface, semantic.successContainer, isDark ? 0.38 : 0.56)!
+        : Color.lerp(
+            scheme.surface,
+            semantic.dangerContainer,
+            isAbsent ? (isDark ? 0.42 : 0.60) : (isDark ? 0.22 : 0.32),
+          )!;
+    final Color cardBorderColor = isArrived ? semantic.success : semantic.danger;
+    final metaParts = [if (row.record?.checkInTime != null) Formatters.time(row.record!.checkInTime)];
+    final stackButtons = MediaQuery.sizeOf(context).width < 340 || MediaQuery.textScalerOf(context).scale(1) >= 1.5;
+    final presentBtn = _StatusOption(
+      studentName: row.student.fullName,
+      status: AttendanceStatus.present,
+      selected: isArrived,
+      enabled: enabled,
+      onTap: () => onStatusSelected(AttendanceStatus.present),
+    );
+    final absentBtn = _StatusOption(
+      studentName: row.student.fullName,
+      status: AttendanceStatus.absent,
+      selected: isAbsent,
+      enabled: enabled,
+      onTap: () => onStatusSelected(AttendanceStatus.absent),
+    );
+
     return AppCard(
+      color: cardColor,
+      borderColor: cardBorderColor,
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.xs),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           _Header(row: row, metaText: metaParts.join(' · '), enabled: enabled, onEditNote: onEditNote),
           const SizedBox(height: AppSpacing.xxs),
-          Wrap(
-            spacing: AppSpacing.xs,
-            runSpacing: AppSpacing.xxs,
-            children: [
-              for (final status in AttendanceStatus.values)
-                _StatusOption(
-                  studentName: row.student.fullName,
-                  status: status,
-                  selected: row.draftStatus == status,
-                  enabled: enabled,
-                  onTap: () => onStatusSelected(status),
-                ),
-            ],
-          ),
+          if (stackButtons)
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                presentBtn,
+                const SizedBox(height: AppSpacing.xxs),
+                absentBtn,
+              ],
+            )
+          else
+            Row(
+              children: [
+                Expanded(child: presentBtn),
+                const SizedBox(width: AppSpacing.xs),
+                Expanded(child: absentBtn),
+              ],
+            ),
           if (row.draftNote.trim().isNotEmpty) ...[
             const SizedBox(height: AppSpacing.xxs),
             Row(
@@ -101,9 +132,10 @@ class _Header extends StatelessWidget {
     final theme = Theme.of(context);
     final student = row.student;
     final hasNote = row.draftNote.trim().isNotEmpty;
-    final birthDateText = student.birthDate != null
-        ? l10n.attendanceBirthDateLabel(Formatters.date(student.birthDate))
-        : l10n.attendanceBirthDateMissing;
+    final shortSub = [
+      if (metaText.isNotEmpty) metaText,
+      if (student.birthDate != null) Formatters.date(student.birthDate),
+    ].join(' · ');
     return Row(
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
@@ -117,50 +149,13 @@ class _Header extends StatelessWidget {
                 student.fullName,
                 style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800),
               ),
-              const SizedBox(height: 2),
-              Wrap(
-                spacing: AppSpacing.xs,
-                runSpacing: 2,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                children: [
-                  if (metaText.isNotEmpty)
-                    AppReadableText(
-                      metaText,
-                      style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-                    ),
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(
-                        Icons.cake_outlined,
-                        size: 13,
-                        color: student.birthDate != null
-                            ? theme.colorScheme.primary
-                            : theme.colorScheme.onSurfaceVariant,
-                      ),
-                      const SizedBox(width: 3),
-                      Flexible(
-                        child: AppReadableText(
-                          birthDateText,
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            color: student.birthDate != null
-                                ? theme.colorScheme.onSurface
-                                : theme.colorScheme.onSurfaceVariant,
-                            fontWeight: student.birthDate != null ? FontWeight.w600 : FontWeight.w400,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  if (row.isDirty)
-                    AppStatusChip(
-                      label: l10n.attendanceUnsavedTag,
-                      tone: StatusTone.warning,
-                      icon: Icons.edit_outlined,
-                      dense: true,
-                    ),
-                ],
-              ),
+              if (shortSub.isNotEmpty) ...[
+                const SizedBox(height: 1),
+                AppReadableText(
+                  shortSub,
+                  style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                ),
+              ],
             ],
           ),
         ),
@@ -269,7 +264,12 @@ Future<void> _showStudentIdentityDialog(BuildContext context, StudentSummary stu
             ),
             const SizedBox(height: AppSpacing.sm),
             Center(
-              child: AppAvatar(name: student.fullName, photoUrl: student.avatarUrl, size: 180, highlightFrame: true),
+              child: AppAvatar(
+                name: student.fullName,
+                photoUrl: student.avatarUrl,
+                size: (MediaQuery.sizeOf(dialogCtx).shortestSide * 0.45).clamp(88.0, 180.0),
+                highlightFrame: true,
+              ),
             ),
             if (!hasPhoto) ...[
               const SizedBox(height: AppSpacing.xs),

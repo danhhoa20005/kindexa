@@ -6,13 +6,18 @@ import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:school_mobile/app/router/app_paths.dart';
 import 'package:school_mobile/app/theme/app_theme.dart';
+import 'package:school_mobile/core/assets/app_kit_image.dart';
 import 'package:school_mobile/core/bloc/load_status.dart';
 import 'package:school_mobile/core/errors/failure.dart';
+import 'package:school_mobile/core/widgets/app_states.dart';
+import 'package:school_mobile/core/widgets/app_status_chip.dart';
 import 'package:school_mobile/core/widgets/hn_quick_tile_grid.dart';
 import 'package:school_mobile/features/auth/domain/entities/auth_entities.dart';
 import 'package:school_mobile/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:school_mobile/features/classrooms/domain/entities/classroom.dart';
 import 'package:school_mobile/features/classrooms/presentation/bloc/class_selector_bloc.dart';
+import 'package:school_mobile/features/daily_care/domain/entities/care_entities.dart';
+import 'package:school_mobile/features/daily_care/presentation/widgets/care_content_card.dart';
 import 'package:school_mobile/features/teacher_home/domain/entities/teacher_home_entities.dart';
 import 'package:school_mobile/features/teacher_home/presentation/bloc/teacher_home_bloc.dart';
 import 'package:school_mobile/features/teacher_home/presentation/pages/teacher_home_page.dart';
@@ -127,20 +132,23 @@ void main() {
       expect(find.textContaining('Cô Lan'), findsOneWidget);
       expect(find.text('Mầm 1'), findsOneWidget);
       expect(find.textContaining('Sĩ số: 20'), findsOneWidget);
-      expect(find.text('Trong đó 2 bé đi muộn'), findsOneWidget);
+      // Mầm non tối giản: bỏ hộp dị ứng trên Trang chủ GV (chuyển về Nhà bếp) và bỏ chip Đi muộn / Đơn xin nghỉ.
+      expect(find.byType(DietaryAlertsSection), findsNothing);
+      expect(find.text('Trong đó 2 bé đi muộn'), findsNothing);
+      expect(find.text('Vắng: 2'), findsOneWidget);
 
-      // T-03: Quick actions tối đa 6 nghiệp vụ lớp, không có Danh sách bé / Chấm công / Lịch làm việc.
+      // T-03: Quick actions tinh gọn 5 nghiệp vụ lớp, không có Đơn xin nghỉ / Danh sách bé / Lịch làm việc.
       final grid = tester.widget<HnQuickTileGrid>(find.byType(HnQuickTileGrid));
-      expect(grid.items.length, lessThanOrEqualTo(6));
+      expect(grid.items.length, lessThanOrEqualTo(5));
       expect(find.text('Sổ chăm sóc'), findsOneWidget);
       expect(find.text('Thông báo lớp'), findsOneWidget);
       expect(find.text('Danh sách bé'), findsNothing);
       expect(find.text('Lịch làm việc'), findsNothing);
 
-      // T-01: Checklist tổng hợp trung thực khi có mục chưa xong và mục chưa xác minh.
+      // T-01: Checklist tổng hợp trung thực, tối giản 1 dòng mỗi việc (bỏ mô tả phụ dài dòng).
       expect(find.text('Còn 2 việc • 1 mục chưa xác minh'), findsOneWidget);
       expect(find.text('Gửi sổ chăm sóc lớp'), findsOneWidget);
-      expect(find.text('Chưa gửi báo cáo chăm sóc chung hôm nay'), findsOneWidget);
+      expect(find.text('Chưa gửi báo cáo chăm sóc chung hôm nay'), findsNothing);
 
       await tester.scrollUntilVisible(find.text('Thử lại'), 250);
       await tester.ensureVisible(find.text('Thử lại'));
@@ -148,11 +156,7 @@ void main() {
       await tester.tap(find.text('Thử lại'));
       verify(() => homeBloc.add(const TeacherHomeSectionRetried(TeacherHomeSection.pickup))).called(1);
 
-      await tester.scrollUntilVisible(find.text('1 đơn đang chờ BGH xem xét — đối chiếu sĩ số lớp'), 250);
-      expect(find.text('1 đơn đang chờ BGH xem xét — đối chiếu sĩ số lớp'), findsOneWidget);
-      expect(find.textContaining('cần duyệt'), findsNothing);
-      expect(find.text('Duyệt'), findsNothing);
-      expect(find.text('Từ chối'), findsNothing);
+      expect(find.text('1 đơn đang chờ BGH xem xét — đối chiếu sĩ số lớp'), findsNothing);
 
       await tester.scrollUntilVisible(find.text('Còn 1 bé chưa điểm danh'), 250);
       expect(find.text('Còn 1 bé chưa điểm danh'), findsOneWidget);
@@ -281,20 +285,37 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.byType(DietaryAlertsSection), findsOneWidget);
-      expect(
-        tester.getTopLeft(find.byType(DietaryAlertsSection)).dy,
-        lessThan(tester.getTopLeft(find.byType(TeacherTodayBentoGrid)).dy),
-      );
-      expect(find.textContaining('Không làm mới được cảnh báo dị ứng'), findsOneWidget);
-      expect(find.text('Không có cảnh báo dị ứng trong lớp.'), findsNothing);
+      expect(find.byType(DietaryAlertsSection), findsNothing);
+      expect(find.byType(TeacherTodayBentoGrid), findsOneWidget);
 
       // T-03: Huy hiệu Đã đón về tách riêng trên thẻ sĩ số và tag Chưa ĐD 24 trên checklist đón trả.
       expect(find.text('Đã đón về: 1'), findsOneWidget);
       expect(find.text('Chưa ĐD 24'), findsOneWidget);
 
+      // Kiểm chứng trực tiếp widget DietaryAlertsSection độc lập vẫn giữ cảnh báo stale-error an toàn:
+      var retriedDietary = false;
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.build(RoleTheme.teacher, Brightness.light),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          locale: const Locale('vi'),
+          home: Scaffold(
+            body: DietaryAlertsSection(
+              slice: const SectionSlice(
+                status: LoadStatus.success,
+                data: DietaryAlertsOverview(classroomName: 'Mầm 1', count: 0),
+                failure: ServerFailure(),
+              ),
+              onRetry: () => retriedDietary = true,
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Không làm mới được cảnh báo dị ứng'), findsOneWidget);
       await tester.tap(find.text('Thử lại'));
-      verify(() => homeBloc.add(const TeacherHomeSectionRetried(TeacherHomeSection.dietaryAlerts))).called(1);
+      expect(retriedDietary, isTrue);
     },
   );
 
@@ -426,4 +447,92 @@ void main() {
       verify(() => homeBloc.add(const TeacherHomeRefreshed())).called(1);
     },
   );
+
+  testWidgets('RoleTheme.teacher loại bỏ linh vật trang trí và hiển thị vòng tiến độ sĩ số trực quan', (tester) async {
+    final authBloc = _MockAuthBloc();
+    final classBloc = _MockClassSelectorBloc();
+    final homeBloc = _MockTeacherHomeBloc();
+
+    when(() => authBloc.state).thenReturn(_buildAuth());
+    when(() => classBloc.state).thenReturn(
+      const ClassSelectorState(
+        status: LoadStatus.success,
+        classrooms: [Classroom(id: 'c1', name: 'Mầm 1', studentCount: 20)],
+        selectedId: 'c1',
+      ),
+    );
+    when(() => homeBloc.state).thenReturn(
+      const TeacherHomeState(
+        classroomId: 'c1',
+        classOverview: SectionSlice(
+          status: LoadStatus.success,
+          data: ClassOverview(
+            className: 'Mầm 1',
+            totalStudents: 20,
+            present: 18,
+            late: 0,
+            absent: 1,
+            absentPermission: 0,
+          ),
+        ),
+        todayCare: SectionSlice(status: LoadStatus.success, data: TodayCareOverview(hasSentClassReport: true)),
+        pickup: SectionSlice(
+          status: LoadStatus.success,
+          data: PickupOverview(
+            totalStudents: 20,
+            presentCount: 18,
+            waitingCount: 15,
+            departedCount: 3,
+            unmarkedCount: 1,
+          ),
+        ),
+      ),
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.build(RoleTheme.teacher, Brightness.light),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        locale: const Locale('vi'),
+        home: MultiBlocProvider(
+          providers: [
+            BlocProvider<AuthBloc>.value(value: authBloc),
+            BlocProvider<ClassSelectorBloc>.value(value: classBloc),
+            BlocProvider<TeacherHomeBloc>.value(value: homeBloc),
+          ],
+          child: Scaffold(
+            body: SingleChildScrollView(
+              child: Column(
+                children: [
+                  SizedBox(height: 760, child: TeacherHomeView(now: DateTime(2026, 11, 30, 8, 5))),
+                  const AppEmptyState(title: 'Danh sách trống', icon: Icons.person_search_outlined),
+                  const AppErrorState(failure: NetworkFailure()),
+                  const CareContentCard(
+                    title: 'Hôm nay',
+                    tone: StatusTone.primary,
+                    headerIcon: Icons.book_outlined,
+                    content: CareContent(
+                      activities: 'Vẽ tranh',
+                      meals: 'Ăn hết suất',
+                      sleep: 'Ngủ sâu 90 phút',
+                      health: 'Bình thường',
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    // Hiển thị tỷ lệ 95% đã điểm danh (19/20) trong vòng tiến độ trực quan.
+    expect(find.text('95%'), findsOneWidget);
+
+    // Không còn bất kỳ ảnh linh vật trang trí (mascot/*) nào trong thẻ việc làm, trạng thái rỗng/lỗi hay Sổ chăm sóc.
+    final renderedAssets = tester.widgetList<AppKitImage>(find.byType(AppKitImage)).map((w) => w.asset).toList();
+    expect(renderedAssets.where((a) => a.contains('/mascot/')), isEmpty);
+  });
 }

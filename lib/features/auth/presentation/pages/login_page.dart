@@ -15,37 +15,27 @@ import '../widgets/brand_mark.dart';
 import '../widgets/login_form.dart';
 import '../widgets/login_legal_footer.dart';
 
-/// Màn đăng nhập Kindexa chuẩn **Kindexa Mầm Non v6.0** (`Hoa_Nang_App_Asset_Kit`):
-/// nền đồng cỏ minh họa dịu (`light_soft` / `dark_soft`), logo 3D vòng tròn hoàn chỉnh tương tác,
-/// lockup `Kindexa` + 3 tia nắng + pill `Mầm Non` và thẻ đăng nhập trắng đặt cân đối
-/// ngay khoảng trời thoáng phía trên đồi xanh (giữ nguyên kỷ luật không tự đăng ký / không OAuth giả).
+/// Dùng chung một cây form để bàn phím và xoay màn hình không làm mất dữ liệu đang nhập.
 class LoginPage extends StatelessWidget {
   const LoginPage({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final l10n = context.l10n;
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
-    final tactile = context.tactile;
-    final lastSchoolCode = context.select<AuthBloc, String?>((b) => b.state.lastSchoolCode);
     final size = MediaQuery.sizeOf(context);
-    final keyboardOpen = MediaQuery.viewInsetsOf(context).bottom > 80;
-    final compact = size.width < AppBreakpoints.compactMax;
-    final horizontalPad = compact ? AppSpacing.md : AppSpacing.lg;
-    final mascotHaloSize = compact ? 100.0 : 114.0;
-    final bgAsset = isDark ? HoaNangBrandAssets.bgDarkSoft : HoaNangBrandAssets.bgLightSoft;
+    final keyboardOpen = MediaQuery.viewInsetsOf(context).bottom > 0;
+    final gutter = AppSpacing.screenGutter(size.width);
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: isDark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
       child: Scaffold(
-        backgroundColor: isDark ? AppPalette.darkBackground : AppPalette.background,
         body: Stack(
           fit: StackFit.expand,
           children: [
             ExcludeSemantics(
               child: Image.asset(
-                bgAsset,
+                isDark ? HoaNangBrandAssets.bgDarkSoft : HoaNangBrandAssets.bgLightSoft,
                 fit: BoxFit.cover,
                 gaplessPlayback: true,
                 errorBuilder: (_, _, _) => const SizedBox.shrink(),
@@ -54,134 +44,50 @@ class LoginPage extends StatelessWidget {
             SafeArea(
               child: LayoutBuilder(
                 builder: (context, constraints) {
-                  // Chừa khoảng thở đáy bằng chiều cao dải đồi cỏ + sách dưới nền để toàn khối đăng nhập
-                  // nằm cân tâm quang học trong vùng nền kem sáng, không chạm đồi cỏ phía dưới.
-                  final topPad = keyboardOpen ? AppSpacing.sm : (constraints.maxHeight * 0.03).clamp(16.0, 28.0);
-                  final bottomPad = keyboardOpen ? AppSpacing.md : (constraints.maxHeight * 0.09).clamp(36.0, 76.0);
+                  final wide = size.width > size.height && constraints.maxWidth >= AppBreakpoints.mediumMin;
+                  final inset = wide || keyboardOpen ? AppSpacing.xs : AppSpacing.lg;
+                  final bottomInset = wide || keyboardOpen ? inset : AppSpacing.sectionLarge;
+                  final maxWidth = wide ? 880.0 : 440.0;
+                  final available = (constraints.maxWidth - gutter * 2).clamp(0.0, maxWidth);
+                  final brandWidth = wide ? (available - AppSpacing.lg) * 0.44 : available;
+                  final formWidth = wide ? available - brandWidth - AppSpacing.lg : available;
+                  final cardPadding = formWidth < AppBreakpoints.compactMax ? AppSpacing.md : AppSpacing.lg;
                   return SingleChildScrollView(
                     keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-                    padding: EdgeInsets.fromLTRB(horizontalPad, topPad, horizontalPad, bottomPad),
+                    padding: EdgeInsets.fromLTRB(gutter, inset, gutter, bottomInset),
                     child: ConstrainedBox(
                       constraints: BoxConstraints(
-                        minHeight: (constraints.maxHeight - topPad - bottomPad).clamp(0.0, double.infinity),
+                        minHeight: (constraints.maxHeight - inset - bottomInset).clamp(0, double.infinity),
                       ),
                       child: Center(
-                        child: ConstrainedBox(
-                          constraints: const BoxConstraints(maxWidth: 440),
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              AnimatedSize(
-                                duration: MediaQuery.disableAnimationsOf(context)
-                                    ? const Duration(milliseconds: 1)
-                                    : AppDurations.standard,
-                                curve: Curves.easeOutCubic,
-                                child: keyboardOpen
-                                    ? const SizedBox(height: AppSpacing.xs)
-                                    : HnStaggerReveal(
-                                        index: 0,
-                                        slideY: 14,
-                                        child: Padding(
-                                          padding: const EdgeInsets.only(bottom: AppSpacing.sm + 2),
-                                          child: Center(
-                                            child: Container(
-                                              width: mascotHaloSize,
-                                              height: mascotHaloSize,
-                                              decoration: BoxDecoration(
-                                                color: isDark ? AppPalette.darkSurface : Colors.white,
-                                                shape: BoxShape.circle,
-                                                border: Border.all(
-                                                  color: isDark
-                                                      ? AppPalette.sproutLime.withValues(alpha: 0.45)
-                                                      : Colors.white,
-                                                  width: 4,
-                                                ),
-                                                boxShadow: [
-                                                  BoxShadow(
-                                                    color: AppPalette.sproutGreen.withValues(alpha: 0.24),
-                                                    blurRadius: 26,
-                                                    offset: const Offset(0, 6),
-                                                  ),
-                                                  BoxShadow(
-                                                    color: tactile.cardShadow,
-                                                    blurRadius: 16,
-                                                    offset: const Offset(0, 8),
-                                                    spreadRadius: -4,
-                                                  ),
-                                                ],
-                                              ),
-                                              alignment: Alignment.center,
-                                              child: BrandMark(
-                                                size: mascotHaloSize - 8,
-                                                variant: BrandMarkVariant.glass,
-                                                interactive: true,
-                                              ),
-                                            ),
-                                          ),
-                                        ),
-                                      ),
+                        child: Flex(
+                          direction: wide ? Axis.horizontal : Axis.vertical,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            SizedBox(
+                              width: brandWidth,
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  if (!keyboardOpen || wide)
+                                    HnStaggerReveal(index: 0, child: _LoginBrand(compact: wide || size.height < 720)),
+                                  if (wide) const _LoginHelp(),
+                                ],
                               ),
-                              HnStaggerReveal(
-                                index: 1,
-                                slideY: 12,
-                                child: Column(
-                                  children: [
-                                    const HoaNangLogoLockup(),
-                                    const SizedBox(height: AppSpacing.xs + 2),
-                                    Text(
-                                      l10n.authLoginSubtitle,
-                                      textAlign: TextAlign.center,
-                                      style: theme.textTheme.bodyMedium?.copyWith(
-                                        color: theme.colorScheme.onSurfaceVariant,
-                                        fontWeight: FontWeight.w600,
-                                      ),
-                                    ),
-                                  ],
+                            ),
+                            SizedBox(width: AppSpacing.lg, height: keyboardOpen ? 0 : AppSpacing.lg),
+                            SizedBox(
+                              width: formWidth,
+                              child: AppCard(
+                                padding: EdgeInsets.fromLTRB(cardPadding, cardPadding, cardPadding, AppSpacing.xs),
+                                child: const Column(
+                                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                                  children: [_SignedOutBanner(), LoginForm()],
                                 ),
                               ),
-                              const SizedBox(height: AppSpacing.lg + 4),
-                              HnStaggerReveal(
-                                index: 2,
-                                slideY: 18,
-                                child: AppCard(
-                                  padding: const EdgeInsets.fromLTRB(
-                                    AppSpacing.lg,
-                                    AppSpacing.lg,
-                                    AppSpacing.lg,
-                                    AppSpacing.sm + 2,
-                                  ),
-                                  child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                                    children: [
-                                      const _SignedOutBanner(),
-                                      LoginForm(initialSchoolCode: lastSchoolCode),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(height: AppSpacing.md + 2),
-                              HnStaggerReveal(
-                                index: 3,
-                                slideY: 10,
-                                child: Center(
-                                  child: ConstrainedBox(
-                                    constraints: const BoxConstraints(maxWidth: 292),
-                                    child: Text(
-                                      l10n.authNoRegistration,
-                                      textAlign: TextAlign.center,
-                                      style: theme.textTheme.bodySmall?.copyWith(
-                                        color: theme.colorScheme.onSurfaceVariant,
-                                        fontWeight: FontWeight.w600,
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(height: AppSpacing.xs),
-                              const HnStaggerReveal(index: 4, slideY: 8, child: LoginLegalFooter()),
-                            ],
-                          ),
+                            ),
+                            if (!wide) SizedBox(width: available, child: const _LoginHelp()),
+                          ],
                         ),
                       ),
                     ),
@@ -191,6 +97,71 @@ class LoginPage extends StatelessWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _LoginBrand extends StatelessWidget {
+  const _LoginBrand({required this.compact});
+
+  final bool compact;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final diameter = compact ? AppSizes.avatarLg : AppSizes.mascotAuth - AppSpacing.xl;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        DecoratedBox(
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: theme.colorScheme.surface,
+            boxShadow: [
+              BoxShadow(color: theme.colorScheme.primaryContainer, offset: const Offset(0, AppSizes.buttonDepth)),
+            ],
+          ),
+          child: Padding(
+            padding: const EdgeInsets.all(AppSpacing.xxs),
+            child: BrandMark(size: diameter, interactive: true),
+          ),
+        ),
+        const SizedBox(height: AppSpacing.sm),
+        const HoaNangLogoLockup(),
+        const SizedBox(height: AppSpacing.xs),
+        Text(
+          context.l10n.authLoginSubtitle,
+          textAlign: TextAlign.center,
+          style: theme.textTheme.bodyMedium?.copyWith(
+            color: theme.colorScheme.onSurfaceVariant,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _LoginHelp extends StatelessWidget {
+  const _LoginHelp();
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.only(top: AppSpacing.md),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            context.l10n.authNoRegistration,
+            textAlign: TextAlign.center,
+            style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+          ),
+          const SizedBox(height: AppSpacing.xxs),
+          const LoginLegalFooter(),
+        ],
       ),
     );
   }

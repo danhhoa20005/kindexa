@@ -25,7 +25,7 @@ extension _AccountantExpensesReconciliation on AccountantExpensesBloc {
     final markerAtStart = state.restoredPendingMarker;
     final recoveryAtStart = state.writeRecoveryFailure;
 
-    final results = await (
+    var results = await (
       _repo.getAccountingPeriod(month.monthKey, cancellation: c),
       _repo.getPayrollByMonth(month: month.month, year: month.year, cancellation: c),
       _repo.getExpenseOrders(cancellation: c),
@@ -35,8 +35,8 @@ extension _AccountantExpensesReconciliation on AccountantExpensesBloc {
     ).wait;
     if (emit.isDone || c.isCancelled) return;
 
-    final (periodRes, payrollRes, ordersRes, purchaseRes, opReqRes, opExpRes) = results;
-    final failures = [
+    var (periodRes, payrollRes, ordersRes, purchaseRes, opReqRes, opExpRes) = results;
+    var failures = [
       periodRes.failureOrNull,
       payrollRes.failureOrNull,
       ordersRes.failureOrNull,
@@ -46,12 +46,43 @@ extension _AccountantExpensesReconciliation on AccountantExpensesBloc {
     ].whereType<Failure>().toList(growable: false);
     if (failures.any((f) => f is CancelledFailure)) return;
 
-    final anyOk =
+    var anyOk =
         payrollRes.isSuccess ||
         ordersRes.isSuccess ||
         purchaseRes.isSuccess ||
         opReqRes.isSuccess ||
         opExpRes.isSuccess;
+
+    // S-01: Chịu tải cold-start khi 6 truy vấn GET song song gặp lỗi máy chủ/timeout tạm thời lần mở đầu tiên.
+    if (!anyOk && failures.isNotEmpty && failures.every((f) => f is ServerFailure || f is TimeoutFailure)) {
+      await Future<void>.delayed(const Duration(milliseconds: 280));
+      if (emit.isDone || c.isCancelled) return;
+      results = await (
+        _repo.getAccountingPeriod(month.monthKey, cancellation: c),
+        _repo.getPayrollByMonth(month: month.month, year: month.year, cancellation: c),
+        _repo.getExpenseOrders(cancellation: c),
+        _repo.getPurchaseExpenses(month.periodKey, cancellation: c),
+        _repo.getOperatingExpenseRequests(status: 'all', cancellation: c),
+        _repo.getOperatingExpenses(month.monthKey, cancellation: c),
+      ).wait;
+      if (emit.isDone || c.isCancelled) return;
+      (periodRes, payrollRes, ordersRes, purchaseRes, opReqRes, opExpRes) = results;
+      failures = [
+        periodRes.failureOrNull,
+        payrollRes.failureOrNull,
+        ordersRes.failureOrNull,
+        purchaseRes.failureOrNull,
+        opReqRes.failureOrNull,
+        opExpRes.failureOrNull,
+      ].whereType<Failure>().toList(growable: false);
+      if (failures.any((f) => f is CancelledFailure)) return;
+      anyOk =
+          payrollRes.isSuccess ||
+          ordersRes.isSuccess ||
+          purchaseRes.isSuccess ||
+          opReqRes.isSuccess ||
+          opExpRes.isSuccess;
+    }
     if (!anyOk) {
       emit(
         state.copyWith(

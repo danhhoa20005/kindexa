@@ -132,39 +132,40 @@ class TuitionInvoicesTab extends StatelessWidget {
             message: l10n.acctNoInvoicesInPeriodMsg,
             icon: Icons.receipt_long_outlined,
           )
-        else ...[
+        else
           for (final invoice in state.invoices) ...[
             _InvoiceCard(invoice: invoice, onTap: () => onOpenInvoiceActions(invoice)),
             const SizedBox(height: AppSpacing.sm),
           ],
-          if (state.hasMoreInvoices || state.loadingMoreInvoices)
-            AppCard(
-              padding: const EdgeInsets.all(AppSpacing.sm),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      l10n.acctShowingInvoicesPage(
-                        state.invoices.length,
-                        state.invoiceTotal,
-                        state.invoicePage,
-                        state.invoiceTotalPages,
-                      ),
-                      style: theme.textTheme.bodySmall?.copyWith(color: context.semantic.muted),
+        if (state.hasMoreInvoices || state.loadingMoreInvoices) ...[
+          if (state.invoices.isEmpty) const SizedBox(height: AppSpacing.sm),
+          AppCard(
+            padding: const EdgeInsets.all(AppSpacing.sm),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    l10n.acctShowingInvoicesPage(
+                      state.invoices.length,
+                      state.invoiceTotal,
+                      state.invoicePage,
+                      state.invoiceTotalPages,
                     ),
+                    style: theme.textTheme.bodySmall?.copyWith(color: context.semantic.muted),
                   ),
-                  const SizedBox(width: AppSpacing.xs),
-                  AppButton(
-                    label: l10n.acctLoadMore,
-                    icon: Icons.expand_more_rounded,
-                    variant: AppButtonVariant.outlined,
-                    expand: false,
-                    loading: state.loadingMoreInvoices,
-                    onPressed: state.loadingMoreInvoices ? null : onLoadMoreInvoices,
-                  ),
-                ],
-              ),
+                ),
+                const SizedBox(width: AppSpacing.xs),
+                AppButton(
+                  label: l10n.acctLoadMore,
+                  icon: Icons.expand_more_rounded,
+                  variant: AppButtonVariant.outlined,
+                  expand: false,
+                  loading: state.loadingMoreInvoices,
+                  onPressed: state.loadingMoreInvoices ? null : onLoadMoreInvoices,
+                ),
+              ],
             ),
+          ),
         ],
       ],
     );

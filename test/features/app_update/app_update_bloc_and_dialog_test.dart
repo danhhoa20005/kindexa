@@ -602,7 +602,14 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // 1. Bấm "Kiểm tra cập nhật" khi chưa có bản mới -> hiện SnackBar xác nhận đã mới nhất.
+      // 1. Mở khối "Hỗ trợ & pháp lý" (mặc định đóng gọn) rồi bấm "Kiểm tra cập nhật" -> hiện SnackBar xác nhận đã mới nhất.
+      final legalHeader = find.text('Hỗ trợ & pháp lý');
+      await tester.scrollUntilVisible(legalHeader, 200);
+      await tester.ensureVisible(legalHeader);
+      await tester.pumpAndSettle();
+      await tester.tap(legalHeader);
+      await tester.pumpAndSettle();
+
       final checkRow = find.text('Kiểm tra cập nhật');
       await tester.scrollUntilVisible(checkRow, 200);
       await tester.ensureVisible(checkRow);

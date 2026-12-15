@@ -225,5 +225,7 @@
   "pKitchPartialIngredients": "Ingredient catalog",
   "pKitchPartialRequests": "Kitchen requests",
   "pKitchPartialSuppliers": "Suppliers",
-  "pKitchPartialEquipments": "Kitchen equipment"
+  "pKitchPartialEquipments": "Kitchen equipment",
+  "pKitchNoPublishedMenuTitle": "No published weekly menu yet",
+  "pKitchNoPublishedMenuHint": "No Principal-approved and published menu is available for this date. Please submit the weekly menu and ask the Principal to approve & publish it before recording 3-step inspections or 24h food samples."
 }

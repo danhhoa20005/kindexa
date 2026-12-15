@@ -186,10 +186,13 @@ class _AssignHomeroomSheet extends StatelessWidget {
           if (candidates.isEmpty)
             Text(l10n.prinNoEligibleTeachers, style: theme.textTheme.bodyMedium)
           else
-            for (final c in candidates)
+            for (final c in <String, TeacherCandidate>{
+              for (final item in candidates)
+                if (item.id.isNotEmpty) item.id: item,
+            }.values)
               ListTile(
                 contentPadding: EdgeInsets.zero,
-                title: Text(c.fullName),
+                title: Text(c.employeeCode.isNotEmpty ? '${c.fullName} (${c.employeeCode})' : c.fullName),
                 subtitle: Text('${c.employeeCode.isNotEmpty ? '${c.employeeCode} · ' : ''}${c.campus}'),
                 trailing: classroom.homeroomTeacherId == c.id
                     ? AppStatusChip(label: l10n.prinCurrentChip, tone: StatusTone.success, dense: true)

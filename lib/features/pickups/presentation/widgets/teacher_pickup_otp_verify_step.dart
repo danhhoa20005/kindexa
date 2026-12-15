@@ -159,7 +159,7 @@ class _TeacherPickupOtpVerifyStepState extends State<TeacherPickupOtpVerifyStep>
         LucianOtpInput(
           label: l10n.pickupsOtpCodeLabel,
           controller: widget.otpController,
-          enabled: !widget.verifying && !expired,
+          enabled: !widget.verifying && !expired && !widget.unknownOutcome,
           verifying: widget.verifying,
           hasError: expired,
         ),
@@ -177,7 +177,7 @@ class _TeacherPickupOtpVerifyStepState extends State<TeacherPickupOtpVerifyStep>
           ),
         const SizedBox(height: AppSpacing.xs),
         TextButton(
-          onPressed: widget.verifying
+          onPressed: (widget.verifying || widget.unknownOutcome)
               ? null
               : () {
                   widget.otpController.clear();

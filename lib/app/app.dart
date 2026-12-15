@@ -14,6 +14,7 @@ import '../core/platform/native_privacy_shield.dart';
 import '../core/storage/preferences_storage.dart';
 import '../core/theme/app_text_scale.dart';
 import '../core/widgets/app_card.dart';
+import '../core/widgets/app_dialogs.dart';
 import '../core/widgets/app_offline_banner.dart';
 import '../core/widgets/app_readable_text.dart';
 import '../features/app_update/presentation/bloc/app_update_bloc.dart';
@@ -24,6 +25,8 @@ import '../features/auth/presentation/widgets/brand_mark.dart';
 import '../features/chat/presentation/bloc/chat_draft_memory.dart';
 import '../features/notifications/domain/usecases/push_payload_parser.dart';
 import '../features/notifications/presentation/bloc/push_notification_bloc.dart';
+import '../features/pickups/presentation/widgets/teacher_pickup_otp_sheet.dart';
+import '../features/principal_ops/presentation/widgets/internal_directive_sheet.dart';
 import '../features/settings/presentation/bloc/settings_bloc.dart';
 import '../l10n/gen/app_localizations.dart';
 import 'di/injector.dart';
@@ -46,13 +49,16 @@ import 'theme/app_tokens.dart';
 bool shouldObscureAppForLifecycle(AppLifecycleState state) =>
     state == AppLifecycleState.hidden || state == AppLifecycleState.paused;
 
-/// Xóa sạch bộ đệm ảnh, avatar và bản nháp tin nhắn trong RAM khi đăng xuất hoặc đổi tài khoản/trường (`HN-010`).
+/// Xóa sạch bộ đệm ảnh, avatar, toast nổi và bản nháp tin nhắn trong RAM khi đăng xuất hoặc đổi tài khoản/trường (`HN-010`, `S-12`).
 void purgeSessionImageCaches() {
   PaintingBinding.instance.imageCache
     ..clear()
     ..clearLiveImages();
   AppAvatar.clearMemoryCache();
   ChatDraftMemory.clearAll();
+  PrincipalDirectiveDraftMemory.clear();
+  TeacherPickupOtpSessionMemory.clear();
+  clearLucianPopupToasts();
 }
 
 typedef _SessionIdentity = ({String tenantId, String userId, UserRole role, String position});
@@ -108,6 +114,7 @@ class _SchoolAppState extends State<SchoolApp> {
   late final AppLifecycleListener _lifecycle;
   final ValueNotifier<int> _resumeTick = ValueNotifier<int>(0);
   final ValueNotifier<bool> _lifecyclePaused = ValueNotifier<bool>(false);
+  final GlobalKey<ScaffoldMessengerState> _scaffoldMessengerKey = GlobalKey<ScaffoldMessengerState>();
   DateTime? _lastRevalidateAt;
   bool _obscureForPrivacy = false;
   bool _updateDialogOpen = false;
@@ -246,6 +253,7 @@ class _SchoolAppState extends State<SchoolApp> {
     unawaited(_privacyShield.setProtected(authed));
     if (shouldPurgeCaches) {
       purgeSessionImageCaches();
+      _scaffoldMessengerKey.currentState?.clearSnackBars();
       // SECURITY (NEW-003 / AUD-12): Hủy tải APK & xóa pendingInstallRequest ở tầng native ngay khi kết thúc phiên.
       updateBloc?.add(const AppUpdateInstallCancelled());
       if (hadActiveIdentity) {
@@ -376,6 +384,7 @@ class _SchoolAppState extends State<SchoolApp> {
       _ => RoleTheme.neutral,
     };
     return MaterialApp.router(
+      scaffoldMessengerKey: _scaffoldMessengerKey,
       onGenerateTitle: (ctx) => AppLocalizations.of(ctx).appName,
       debugShowCheckedModeBanner: false,
       theme: AppTheme.build(roleTheme, Brightness.light),

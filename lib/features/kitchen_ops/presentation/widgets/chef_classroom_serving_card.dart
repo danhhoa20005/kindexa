@@ -194,51 +194,58 @@ class _ChefClassroomServingCardState extends State<ChefClassroomServingCard> {
           ],
           if (hasAllergy) ...[
             const SizedBox(height: AppSpacing.xs),
-            InkWell(
-              borderRadius: AppRadius.row,
-              onTap: () => setState(() => _showAllergyTrays = !_showAllergyTrays),
-              child: Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(AppSpacing.xs),
-                decoration: BoxDecoration(color: semantic.dangerContainer, borderRadius: AppRadius.row),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Icon(Icons.no_meals_rounded, size: 16, color: semantic.danger),
-                        const SizedBox(width: AppSpacing.xs),
-                        Expanded(
-                          child: Text(
-                            allergies!.blockedAllergens.isEmpty
-                                ? l10n.kitchSeparateTraysNote(allergies.count)
-                                : l10n.kitchExcludeAllergensLine(
-                                    allergies.blockedAllergens.map(KitchenAllergenCatalog.label).join(', '),
-                                  ),
-                            style: theme.textTheme.labelMedium?.copyWith(color: semantic.danger),
+            Semantics(
+              button: true,
+              toggled: _showAllergyTrays,
+              child: InkWell(
+                borderRadius: AppRadius.row,
+                onTap: () => setState(() => _showAllergyTrays = !_showAllergyTrays),
+                child: Container(
+                  width: double.infinity,
+                  constraints: const BoxConstraints(minHeight: AppSizes.minTouch),
+                  padding: const EdgeInsets.all(AppSpacing.xs),
+                  decoration: BoxDecoration(color: semantic.dangerContainer, borderRadius: AppRadius.row),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Icon(Icons.no_meals_rounded, size: 16, color: semantic.danger),
+                          const SizedBox(width: AppSpacing.xs),
+                          Expanded(
+                            child: Text(
+                              allergies!.blockedAllergens.isEmpty
+                                  ? l10n.kitchSeparateTraysNote(allergies.count)
+                                  : l10n.kitchExcludeAllergensLine(
+                                      allergies.blockedAllergens.map(KitchenAllergenCatalog.label).join(', '),
+                                    ),
+                              style: theme.textTheme.labelMedium?.copyWith(color: semantic.danger),
+                            ),
                           ),
-                        ),
-                        Icon(
-                          _showAllergyTrays ? Icons.expand_less_rounded : Icons.expand_more_rounded,
-                          size: 18,
-                          color: semantic.danger,
-                        ),
+                          Icon(
+                            _showAllergyTrays ? Icons.expand_less_rounded : Icons.expand_more_rounded,
+                            size: 18,
+                            color: semantic.danger,
+                          ),
+                        ],
+                      ),
+                      if (_showAllergyTrays) ...[
+                        const SizedBox(height: AppSpacing.xxs),
+                        for (final student in allergies.alerts)
+                          Padding(
+                            padding: const EdgeInsets.only(top: AppSpacing.xxs),
+                            child: Text(
+                              '• ${student.studentName}: '
+                              '${student.allergies.map(_formatAllergyDetail).join(', ')}'
+                              '${student.medicalNote.isNotEmpty ? l10n.kitchMedicalNoteInline(student.medicalNote) : ''}',
+                              style: theme.textTheme.bodySmall?.copyWith(color: semantic.danger),
+                            ),
+                          ),
                       ],
-                    ),
-                    if (_showAllergyTrays) ...[
-                      const SizedBox(height: AppSpacing.xxs),
-                      for (final student in allergies.alerts)
-                        Padding(
-                          padding: const EdgeInsets.only(top: AppSpacing.xxs),
-                          child: Text(
-                            '• ${student.studentName}: '
-                            '${student.allergies.map(_formatAllergyDetail).join(', ')}'
-                            '${student.medicalNote.isNotEmpty ? l10n.kitchMedicalNoteInline(student.medicalNote) : ''}',
-                            style: theme.textTheme.bodySmall?.copyWith(color: semantic.danger),
-                          ),
-                        ),
                     ],
-                  ],
+                  ),
                 ),
               ),
             ),

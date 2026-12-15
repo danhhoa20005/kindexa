@@ -127,28 +127,44 @@ abstract final class TuitionOpsMapper {
     note: json.strOr('note'),
   );
 
-  static BulkTuitionPreview bulkPreviewFromJson(JsonMap json) => BulkTuitionPreview(
-    period: json.strOr('period'),
-    perStudent: json.requireNonNegativeMoney('perStudent'),
-    studentCount: json.intOr('studentCount'),
-    existingCount: json.intOr('existingCount'),
-    totalAmount: json.requireNonNegativeMoney('totalAmount'),
-    mealCreditPeriod: json.strOr('mealCreditPeriod'),
-    mealCreditStudents: json.intOr('mealCreditStudents'),
-    totalMealCreditDeduction: json.optionalNonNegativeMoney('totalMealCreditDeduction'),
-    canCreate: json.boolOr('canCreate'),
-    byClass: json
-        .objList('byClass')
-        .map(
-          (c) => BulkPreviewClassStat(
-            classroomId: c.id('classroomId') ?? '',
-            name: c.strOr('name'),
-            studentCount: c.intOr('studentCount'),
-            existingCount: c.intOr('existingCount'),
-          ),
-        )
-        .toList(growable: false),
-  );
+  static BulkTuitionPreview bulkPreviewFromJson(JsonMap json) {
+    final studentCount = json.intOr('studentCount');
+    final existingCount = json.intOr('existingCount');
+    final creatableCount = (studentCount - existingCount).clamp(0, studentCount);
+    final explicitCanCreate = json.containsKey('canCreate') && json['canCreate'] is bool
+        ? json.boolOr('canCreate')
+        : null;
+    // Tương thích máy chủ cũ (`S-21`, chưa trả `creatableCount` và đặt `canCreate=false` khi lớp đã có 1 phần hóa đơn),
+    // đồng thời tôn trọng tuyệt đối từ chối rõ ràng của máy chủ khi `existingCount == 0` hoặc có `creatableCount` (`R3`).
+    final isLegacyPartialExisting = !json.containsKey('creatableCount') && existingCount > 0 && creatableCount > 0;
+    final canCreate = switch (explicitCanCreate) {
+      true => creatableCount > 0,
+      false => isLegacyPartialExisting,
+      null => creatableCount > 0,
+    };
+    return BulkTuitionPreview(
+      period: json.strOr('period'),
+      perStudent: json.requireNonNegativeMoney('perStudent'),
+      studentCount: studentCount,
+      existingCount: existingCount,
+      totalAmount: json.requireNonNegativeMoney('totalAmount'),
+      mealCreditPeriod: json.strOr('mealCreditPeriod'),
+      mealCreditStudents: json.intOr('mealCreditStudents'),
+      totalMealCreditDeduction: json.optionalNonNegativeMoney('totalMealCreditDeduction'),
+      canCreate: canCreate,
+      byClass: json
+          .objList('byClass')
+          .map(
+            (c) => BulkPreviewClassStat(
+              classroomId: c.id('classroomId') ?? '',
+              name: c.strOr('name'),
+              studentCount: c.intOr('studentCount'),
+              existingCount: c.intOr('existingCount'),
+            ),
+          )
+          .toList(growable: false),
+    );
+  }
 
   static TuitionRefundEntry refundFromJson(JsonMap json) {
     final inv = json.obj('invoice');

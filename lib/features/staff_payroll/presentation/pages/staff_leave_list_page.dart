@@ -55,6 +55,8 @@ class StaffLeaveListView extends StatelessWidget {
         appBar: AppBar(title: Text(l10n.staffLeaveTitle)),
         floatingActionButton: canCreate
             ? FloatingActionButton.extended(
+                tooltip: l10n.staffLeaveNewButton,
+                isExtended: MediaQuery.sizeOf(context).width >= 360 && MediaQuery.textScalerOf(context).scale(1) < 1.5,
                 onPressed: () => _openCreate(context),
                 icon: const Icon(Icons.add),
                 label: Text(l10n.staffLeaveNewButton),

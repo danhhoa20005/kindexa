@@ -329,7 +329,9 @@ class _PersonalCareSlotCard extends StatelessWidget {
     return AppCard(
       onTap: onTap,
       semanticLabel: '$title: $value',
-      padding: const EdgeInsets.all(AppSpacing.sm + 2),
+      color: Color.lerp(scheme.surface, tone.container, 0.56),
+      borderColor: Color.lerp(tone.container, tone.foreground, 0.16),
+      padding: const EdgeInsets.all(AppSpacing.sm),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
@@ -349,11 +351,11 @@ class _PersonalCareSlotCard extends StatelessWidget {
               Expanded(
                 child: AppReadableText(
                   title,
-                  style: theme.textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w800),
+                  style: theme.textTheme.bodyMedium?.copyWith(color: tone.foreground, fontWeight: FontWeight.w800),
                   preferSingleLine: true,
                 ),
               ),
-              Icon(Icons.chevron_right_rounded, size: 18, color: scheme.onSurfaceVariant),
+              Icon(Icons.chevron_right_rounded, size: AppSizes.iconMetadata, color: tone.foreground),
             ],
           ),
           const SizedBox(height: 6),

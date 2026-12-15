@@ -107,12 +107,27 @@ mixin HrStaffingRemote on HrOpsBaseRepository {
     String? classroomId,
     Cancellation? cancellation,
   }) => guardResult(() async {
-    final body = await client.get(
-      ApiEndpoints.students,
-      query: {'search': search, 'classroomId': classroomId, 'limit': 50},
-      cancellation: cancellation,
-    );
-    return requireDataList(body).map(HrStaffingMapper.studentFromJson).toList(growable: false);
+    const maxPages = 10;
+    final all = <HrStudentItem>[];
+    final seenIds = <String>{};
+    for (var page = 1; page <= maxPages; page++) {
+      final body = await client.get(
+        ApiEndpoints.students,
+        query: {'search': search, 'classroomId': classroomId, 'limit': 50, if (page > 1) 'page': page},
+        cancellation: cancellation,
+      );
+      final batch = requireDataList(body).map(HrStaffingMapper.studentFromJson).toList(growable: false);
+      var added = 0;
+      for (final student in batch) {
+        if (student.id.isEmpty || seenIds.add(student.id)) {
+          all.add(student);
+          added++;
+        }
+      }
+      final hasMore = PageInfo.fromJson(requireMap(body).obj('pagination'), fallbackCount: batch.length).hasMore;
+      if (!hasMore || batch.isEmpty || added == 0) break;
+    }
+    return List.unmodifiable(all);
   });
 
   Future<Result<List<StudentTransferRecord>>> getStudentTransferHistory(

@@ -105,7 +105,7 @@ class HnManagementTopBar extends StatelessWidget {
 
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: theme.scaffoldBackgroundColor,
+        color: scheme.surface,
         border: Border(bottom: BorderSide(color: tactile.outlineSubtle, width: 1.5)),
       ),
       child: SafeArea(

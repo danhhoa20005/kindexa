@@ -143,7 +143,34 @@ void main() {
         ..createSync(recursive: true)
         ..writeAsStringSync('void main() {}\n');
 
-      final okRes = Process.runSync('dart', ['run', 'tools/check_architecture.dart', '--root', tempDir.path]);
+      final exe = Platform.resolvedExecutable;
+      final lower = exe.toLowerCase();
+      String dartBin = 'dart';
+      if (lower.endsWith('/dart') || lower.endsWith(r'\dart.exe')) {
+        dartBin = exe;
+      } else {
+        final binName = Platform.isWindows ? 'dart.exe' : 'dart';
+        final sep = Platform.pathSeparator;
+        var dir = File(exe).parent;
+        for (var i = 0; i < 6; i++) {
+          final candidate = File('${dir.path}${sep}dart-sdk${sep}bin$sep$binName');
+          if (candidate.existsSync()) {
+            dartBin = candidate.path;
+            break;
+          }
+          final parent = dir.parent;
+          if (parent.path == dir.path) break;
+          dir = parent;
+        }
+      }
+      final useShell = Platform.isWindows && dartBin == 'dart';
+
+      final okRes = Process.runSync(dartBin, [
+        'run',
+        'tools/check_architecture.dart',
+        '--root',
+        tempDir.path,
+      ], runInShell: useShell);
       expect(okRes.exitCode, 0, reason: '${okRes.stdout}\n${okRes.stderr}');
 
       File('${tempDir.path}/lib/features/leak/data/leak_source.dart')
@@ -153,7 +180,12 @@ void main() {
           "void bad() { developer.log('raw pii'); }\n",
         );
 
-      final failRes = Process.runSync('dart', ['run', 'tools/check_architecture.dart', '--root', tempDir.path]);
+      final failRes = Process.runSync(dartBin, [
+        'run',
+        'tools/check_architecture.dart',
+        '--root',
+        tempDir.path,
+      ], runInShell: useShell);
       expect(failRes.exitCode, 1);
       expect(failRes.stderr.toString(), contains('RAW_DEV_LOG'));
     });

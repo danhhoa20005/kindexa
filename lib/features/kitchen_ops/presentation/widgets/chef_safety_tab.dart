@@ -13,6 +13,7 @@ import '../../../../core/widgets/app_status_chip.dart';
 import '../../../../core/widgets/hn_management_layout.dart';
 import '../../../../core/widgets/lucian_checklist_card.dart';
 import '../../../../core/widgets/lucian_inline_alert.dart';
+import '../../../../l10n/gen/pure_l10n.dart';
 import '../../domain/entities/kitchen_safety_entities.dart';
 import '../bloc/chef_safety_inventory_bloc.dart';
 import 'chef_food_sample_sheets.dart';
@@ -42,6 +43,8 @@ class ChefSafetyTab extends StatelessWidget {
 
     final readyMeals = KitchenMealSlot.values.where((slot) => safetyDay?.inspectionFor(slot)?.stage == 'ready').length;
     final lockedSamples = state.foodSamples.where((s) => s.isActiveForAction && !s.canDisposeNormal(clockNow)).length;
+    final locale = Localizations.maybeLocaleOf(context)?.languageCode;
+    final hasNoPublishedMenu = safetyDay != null && safetyDay.expectedByMeal.values.every((dishes) => dishes.isEmpty);
 
     return SingleChildScrollView(
       physics: const AlwaysScrollableScrollPhysics(),
@@ -82,6 +85,14 @@ class ChefSafetyTab extends StatelessWidget {
                 expand: false,
                 onPressed: () => bloc.add(const ChefSafetyInventoryRefreshed()),
               ),
+            ),
+          ],
+          if (hasNoPublishedMenu) ...[
+            const SizedBox(height: AppSpacing.sm),
+            LucianInlineAlert(
+              tone: LucianAlertTone.info,
+              title: PureL10n.pKitchNoPublishedMenuTitle(locale),
+              message: PureL10n.pKitchNoPublishedMenuHint(locale),
             ),
           ],
           const SizedBox(height: AppSpacing.sm),

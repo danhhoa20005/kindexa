@@ -87,7 +87,8 @@ class _LucianRollingMetricState extends State<LucianRollingMetric> with SingleTi
         final chars = widget.value.split('');
         if (!_controller.isAnimating || chars.length > 8) return child!;
         final fontSize = resolvedStyle?.fontSize ?? 18.0;
-        final lineH = fontSize * (resolvedStyle?.height ?? 1.3);
+        final scaledFontSize = MediaQuery.textScalerOf(context).scale(fontSize);
+        final lineH = scaledFontSize * (resolvedStyle?.height ?? 1.3);
         final prevChars = _prev.split('');
 
         return Semantics(

@@ -41,14 +41,18 @@ class ChefHomePage extends StatelessWidget {
   Widget build(BuildContext context) {
     final isKitchenHelper = _readIsKitchenHelper(context);
     return BlocProvider(
-      create: (_) => sl<ChefDailyBloc>()..add(const ChefDailyLoaded()),
+      create: (_) =>
+          (isKitchenHelper ? sl<ChefDailyBloc>(param1: true) : sl<ChefDailyBloc>())..add(const ChefDailyLoaded()),
       child: ChefHomeView(isKitchenHelper: isKitchenHelper),
     );
   }
 
   static bool _readIsKitchenHelper(BuildContext context) {
     try {
-      return context.select<AuthBloc, bool>((b) => b.state.session?.user.isKitchenHelper ?? false);
+      return context.select<AuthBloc, bool>((b) {
+        final user = b.state.session?.user;
+        return user?.role == UserRole.chef && user?.position == 'kitchen_helper';
+      });
     } on ProviderNotFoundException {
       return false;
     }

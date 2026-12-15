@@ -5,6 +5,8 @@ import '../../../../core/constants/preschool_enums.dart';
 import '../../../../core/errors/failure.dart';
 import '../../../../core/formatting/formatters.dart';
 import '../../../../core/localization/l10n.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/utils/privacy_mask.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_status_chip.dart';
@@ -103,8 +105,17 @@ class PickupRecordCard extends StatelessWidget {
       if (record.expectedPickupTime.isNotEmpty) record.expectedPickupTime,
     ].join(' · ');
     final studentName = record.studentName.trim();
+    final scheme = theme.colorScheme;
+    final semantic = context.semantic;
+    final isDark = theme.brightness == Brightness.dark;
+    final Color? cardColor = record.isConfirmed
+        ? Color.lerp(scheme.surface, semantic.successContainer, isDark ? 0.42 : 0.60)
+        : null;
+    final Color? cardBorderColor = record.isConfirmed ? semantic.success.withValues(alpha: isDark ? 0.65 : 0.50) : null;
 
     return AppCard(
+      color: cardColor,
+      borderColor: cardBorderColor,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -152,7 +163,11 @@ class PickupRecordCard extends StatelessWidget {
           const SizedBox(height: AppSpacing.xs),
           InfoRow(icon: Icons.event_outlined, label: l10n.pickupsDateLabel, value: dateTimeLabel),
           if (record.picker.phone.isNotEmpty)
-            InfoRow(icon: Icons.phone_outlined, label: l10n.pickupsPickerLabel, value: record.picker.phone),
+            InfoRow(
+              icon: Icons.phone_outlined,
+              label: l10n.pickupsPickerLabel,
+              value: PrivacyMask.phone(record.picker.phone, revealed: false),
+            ),
           if (record.note.trim().isNotEmpty)
             InfoRow(icon: Icons.notes_outlined, label: l10n.commonNote, value: record.note.trim()),
           if (record.isConfirmed && record.confirmationNote.trim().isNotEmpty) ...[

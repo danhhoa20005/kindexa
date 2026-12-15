@@ -41,8 +41,14 @@ void main() {
           {'_id': 'g1', 'measuredAt': '2026-10-05T00:00:00.000Z', 'heightCm': 97, 'weightKg': 14.8},
         ],
         'vaccinations': [
-          {'_id': 'v1', 'vaccineName': 'Cúm mùa', 'doseNumber': 2, 'vaccinatedDate': '2026-09-01T00:00:00.000Z'},
-          {'_id': 'v2', 'name': 'Sởi', 'note': 'Đã tiêm'},
+          {
+            '_id': 'v1',
+            'vaccineName': 'Cúm mùa',
+            'doseNumber': 2,
+            'vaccinatedDate': '2026-09-01T00:00:00.000Z',
+            'status': 'completed',
+          },
+          {'_id': 'v2', 'name': 'Sởi', 'note': 'Đã tiêm', 'status': 'completed'},
         ],
         'authorizedPickers': [
           {

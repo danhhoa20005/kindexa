@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/formatting/formatters.dart';
 import '../../../../core/localization/l10n.dart';
@@ -23,6 +24,7 @@ class TuitionDebtsSchedulesTab extends StatelessWidget {
     required this.onAddOrEditSchedule,
     required this.onDeleteSchedule,
     required this.onCollectDebt,
+    this.onLoadMoreDebts,
   });
 
   final AccountantTuitionState state;
@@ -30,6 +32,7 @@ class TuitionDebtsSchedulesTab extends StatelessWidget {
   final ValueChanged<FeeScheduleEntry?> onAddOrEditSchedule;
   final ValueChanged<FeeScheduleEntry> onDeleteSchedule;
   final ValueChanged<AccountantInvoice> onCollectDebt;
+  final VoidCallback? onLoadMoreDebts;
 
   @override
   Widget build(BuildContext context) {
@@ -100,7 +103,7 @@ class TuitionDebtsSchedulesTab extends StatelessWidget {
             message: l10n.acctNoDebtPeriodMsg,
             icon: Icons.check_circle_outline_rounded,
           )
-        else
+        else ...[
           HnGroupedCard(
             children: [
               for (final item in debts.items)
@@ -124,6 +127,25 @@ class TuitionDebtsSchedulesTab extends StatelessWidget {
                 ),
             ],
           ),
+          if (debts.hasMore || state.loadingMoreDebts) ...[
+            const SizedBox(height: AppSpacing.sm),
+            Align(
+              child: AppButton(
+                label: l10n.acctLoadMore,
+                icon: Icons.expand_more_rounded,
+                variant: AppButtonVariant.outlined,
+                expand: false,
+                loading: state.loadingMoreDebts,
+                onPressed: state.loadingMoreDebts
+                    ? null
+                    : (onLoadMoreDebts ??
+                          () => context.read<AccountantTuitionBloc>().add(
+                            const AccountantTuitionRefreshed(loadMoreDebts: true),
+                          )),
+              ),
+            ),
+          ],
+        ],
         AppSectionHeader(
           title: l10n.acctFeeSchedulesCount(state.feeSchedules.length),
           actionLabel: isClosed ? null : l10n.acctAddFeeScheduleAction,

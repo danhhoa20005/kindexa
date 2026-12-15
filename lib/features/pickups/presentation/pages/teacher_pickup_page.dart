@@ -4,34 +4,28 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../app/di/injector.dart';
 import '../../../../app/shell/selection_scope.dart';
 import '../../../../app/theme/app_tokens.dart';
-import '../../../../core/assets/app_kit_image.dart';
-import '../../../../core/assets/hoa_nang_kit_assets.dart';
 import '../../../../core/bloc/load_status.dart';
 import '../../../../core/formatting/formatters.dart';
 import '../../../../core/localization/app_locale.dart';
 import '../../../../core/localization/l10n.dart';
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_dialogs.dart';
 import '../../../../core/widgets/app_inputs.dart';
 import '../../../../core/widgets/app_states.dart';
 import '../../../../core/widgets/app_status_chip.dart';
 import '../../../../core/widgets/async_content.dart';
-import '../../../../core/widgets/hn_management_layout.dart';
 import '../../../../core/widgets/lucian_inline_alert.dart';
 import '../../../../core/widgets/lucian_morph_action_button.dart';
 import '../../../classrooms/domain/entities/classroom.dart';
-import '../../../classrooms/presentation/bloc/class_selector_bloc.dart';
-import '../../../classrooms/presentation/widgets/class_switcher.dart';
 import '../../domain/entities/pickup_entities.dart';
+import '../bloc/pickup_otp_reconciliation_memory.dart';
 import '../bloc/teacher_pickup_bloc.dart';
 import '../widgets/handover_verification_sheet.dart';
 import '../widgets/pickup_record_card.dart';
 import '../widgets/teacher_pickup_otp_sheet.dart';
 import '../widgets/teacher_roster_tile.dart';
 
-/// Màn bàn giao trả trẻ giáo viên (`/teacher/pickups`, T06) chuẩn bố cục quản lý Kindexa:
-/// [HnPageHeading] + [HnContextSelectorCard] + [LucianInlineAlert] (#072) + [HnStatStrip] (#098)
-/// + danh sách bàn giao an toàn + [LucianMorphActionButton] (#438).
+/// Màn bàn giao trả trẻ giáo viên (`/teacher/pickups`, T06) tối giản trên điện thoại:
+/// viền Xanh lá (đã đến) / Đỏ (chưa đến), danh sách bàn giao an toàn + [LucianMorphActionButton] (#438).
 ///
 /// SECURITY: TUYỆT ĐỐI KHÔNG optimistic update; chỉ đổi trạng thái trẻ sau khi server xác nhận.
 class TeacherPickupPage extends StatelessWidget {
@@ -220,6 +214,27 @@ class _TeacherPickupViewState extends State<TeacherPickupView> with WidgetsBindi
           listener: (ctx, s) => _snack(ctx, pickupFailureMessage(ctx.l10n, s.failure!), error: true),
         ),
         BlocListener<TeacherPickupBloc, TeacherPickupState>(
+          listenWhen: (a, b) =>
+              (b.status == LoadStatus.success || b.status == LoadStatus.empty) &&
+              b.failure == null &&
+              b.classRoster != null &&
+              (a.status.isBusy || a.lastUpdated != b.lastUpdated || a.classRoster != b.classRoster),
+          listener: (_, s) {
+            if (s.isReadOnlyDate(_todayKey())) return;
+            PickupOtpReconciliationMemory.clear();
+            for (final item in s.roster) {
+              final hasActiveOrCompletedPickup =
+                  item.hasActiveSchedule ||
+                  item.departed ||
+                  item.confirmedPickup != null ||
+                  (item.confirmedPickupId?.isNotEmpty ?? false);
+              if (hasActiveOrCompletedPickup) {
+                TeacherPickupOtpSessionMemory.remove(item.studentId);
+              }
+            }
+          },
+        ),
+        BlocListener<TeacherPickupBloc, TeacherPickupState>(
           listenWhen: (a, b) => a.actionStatus != b.actionStatus,
           listener: _onActionChanged,
         ),
@@ -267,7 +282,6 @@ class _TeacherPickupViewState extends State<TeacherPickupView> with WidgetsBindi
             bloc.add(TeacherPickupClassChanged(room.id));
           },
           builder: (context, room) {
-            final multi = context.select<ClassSelectorBloc, bool>((b) => b.state.hasMultiple);
             return BlocBuilder<TeacherPickupBloc, TeacherPickupState>(
               builder: (context, state) {
                 final synced = state.classroomId == null || state.classroomId == room.id;
@@ -321,7 +335,7 @@ class _TeacherPickupViewState extends State<TeacherPickupView> with WidgetsBindi
                         emptyTitle: l10n.pickupsRosterEmpty,
                         emptyIcon: Icons.directions_walk_outlined,
                         lastUpdated: state.lastUpdated,
-                        builder: (_) => _buildRosterBody(context, room: room, multi: multi, state: state, busy: busy),
+                        builder: (_) => _buildRosterBody(context, room: room, state: state, busy: busy),
                       ),
                     ),
                     if (state.status.hasContent && isToday)
@@ -350,12 +364,10 @@ class _TeacherPickupViewState extends State<TeacherPickupView> with WidgetsBindi
   Widget _buildRosterBody(
     BuildContext ctx, {
     required Classroom room,
-    required bool multi,
     required TeacherPickupState state,
     required bool busy,
   }) {
     final l10n = ctx.l10n;
-    final sem = ctx.semantic;
     final gutter = AppSpacing.screenGutter(MediaQuery.sizeOf(ctx).width);
     final items = state.visibleRoster;
     final todayKey = _todayKey();
@@ -363,9 +375,6 @@ class _TeacherPickupViewState extends State<TeacherPickupView> with WidgetsBindi
     final isToday = !state.isReadOnlyDate(todayKey);
     final isStaleDefaultToday = state.selectedDate.isEmpty && state.isStaleRosterDate(todayKey);
     final canMutate = (state.classroomId == null || state.classroomId == room.id) && state.canMutate(todayKey);
-    final activeDate = SchoolTime.parseDateKey(activeDateKey) ?? SchoolTime.now(_nowInstant());
-    final todayDate = SchoolTime.parseDateKey(todayKey) ?? SchoolTime.now(_nowInstant());
-    final scheduledCount = state.roster.where((i) => !i.departed && i.hasActiveSchedule).length;
     Widget chip(PickupRosterFilter f, String label, int count) => Padding(
       padding: const EdgeInsets.only(right: AppSpacing.xs),
       child: AppFilterChip(
@@ -378,36 +387,11 @@ class _TeacherPickupViewState extends State<TeacherPickupView> with WidgetsBindi
 
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
-      padding: EdgeInsets.fromLTRB(gutter, AppSpacing.sm, gutter, AppSpacing.lg),
+      padding: EdgeInsets.fromLTRB(gutter, AppSpacing.xs, gutter, AppSpacing.lg),
       children: [
-        if (state.lastUpdated != null)
-          Padding(
-            padding: const EdgeInsets.only(bottom: AppSpacing.xs),
-            child: Align(
-              alignment: Alignment.centerRight,
-              child: LastUpdatedLabel(time: state.lastUpdated),
-            ),
-          ),
-        HnContextSelectorCard(
-          leading: const ExcludeSemantics(
-            child: AppKitImage(asset: HoaNangKitAssets.moduleSchool, size: 34, fallbackIcon: Icons.groups_rounded),
-          ),
-          title: room.name,
-          subtitle: room.studentCount > 0 ? l10n.classroomsStudentCount(room.studentCount) : null,
-          semanticLabel: multi ? l10n.classroomsSwitchClass : room.name,
-          onTap: multi ? () => showClassPicker(ctx) : null,
-        ),
-        const SizedBox(height: AppSpacing.xs),
-        AppDateSelector(
-          date: activeDate.isAfter(todayDate) ? todayDate : activeDate,
-          first: DateTime(todayDate.year - 1),
-          last: todayDate,
-          onChanged: (picked) =>
-              ctx.read<TeacherPickupBloc>().add(TeacherPickupDateChanged(SchoolTime.dateKey(picked))),
-        ),
-        const SizedBox(height: AppSpacing.xs),
         if (!isToday) ...[
           AppNoticeBanner(
+            title: Formatters.dateKeyDisplay(activeDateKey),
             message: l10n.rdPickupPastDateReadOnly,
             tone: isStaleDefaultToday ? StatusTone.warning : StatusTone.info,
             icon: Icons.history_rounded,
@@ -417,30 +401,20 @@ class _TeacherPickupViewState extends State<TeacherPickupView> with WidgetsBindi
                 : null,
           ),
           const SizedBox(height: AppSpacing.xs),
-          if (state.hasPendingWrite) ...[_buildSafetyAlert(ctx, state), const SizedBox(height: AppSpacing.xs)],
-        ] else ...[
-          _buildSafetyAlert(ctx, state),
-          const SizedBox(height: AppSpacing.xs),
         ],
-        HnStatStrip(
-          items: [
-            HnStatItem(label: l10n.pickupsFilterWaiting, value: '${state.waitingCount}', accentColor: sem.warning),
-            if (state.unmarkedCount > 0)
-              HnStatItem(label: l10n.pickupsFilterUnmarked, value: '${state.unmarkedCount}', accentColor: sem.neutral),
-            HnStatItem(label: l10n.pickupsFilterDeparted, value: '${state.departedCount}', accentColor: sem.success),
-            if (state.unmarkedCount == 0)
-              HnStatItem(label: l10n.pickupsStatSubstitute, value: '$scheduledCount', accentColor: sem.info),
-          ],
-        ),
-        const SizedBox(height: AppSpacing.xs),
+        if (state.hasPendingWrite) ...[_buildSafetyAlert(ctx), const SizedBox(height: AppSpacing.xs)],
         SingleChildScrollView(
           scrollDirection: Axis.horizontal,
           child: Row(
             children: [
+              const ClassSwitcher(maxWidth: 160),
+              chip(PickupRosterFilter.all, l10n.classroomsFilterAll, state.totalCount),
               chip(PickupRosterFilter.waiting, l10n.pickupsFilterWaiting, state.waitingCount),
-              chip(PickupRosterFilter.unmarked, l10n.pickupsFilterUnmarked, state.unmarkedCount),
               chip(PickupRosterFilter.departed, l10n.pickupsFilterDeparted, state.departedCount),
-              chip(PickupRosterFilter.absent, l10n.pickupsFilterAbsent, state.absentCount),
+              if (state.unmarkedCount > 0)
+                chip(PickupRosterFilter.unmarked, l10n.pickupsFilterUnmarked, state.unmarkedCount),
+              if (state.absentCount > 0 || state.filter == PickupRosterFilter.absent)
+                chip(PickupRosterFilter.absent, l10n.pickupsFilterAbsent, state.absentCount),
             ],
           ),
         ),
@@ -454,46 +428,92 @@ class _TeacherPickupViewState extends State<TeacherPickupView> with WidgetsBindi
         if (items.isEmpty)
           AppEmptyState(title: l10n.pickupsRosterEmpty, icon: Icons.person_search_outlined)
         else
-          for (final item in items) ...[
-            TeacherRosterTile(
-              item: item,
-              busy: busy,
-              locked: !canMutate,
-              readOnly: !isToday,
-              allowUndo: isToday && item.canUndo,
-              onHandover: () => _startHandover(item),
-              onUndo: () => _startUndo(item),
-              onVerifyOtp: isToday ? () => _openOtpForStudent(item) : null,
-            ),
-            const SizedBox(height: AppSpacing.xs),
-          ],
+          ..._buildGroupedRosterTiles(
+            ctx,
+            items: items,
+            state: state,
+            busy: busy,
+            canMutate: canMutate,
+            isToday: isToday,
+          ),
       ],
     );
   }
 
-  Widget _buildSafetyAlert(BuildContext ctx, TeacherPickupState state) {
+  int _groupKeyFor(PickupRosterItem item) {
+    if (item.departed) return 2;
+    if (item.isPresent) return 0;
+    return 1;
+  }
+
+  List<Widget> _buildGroupedRosterTiles(
+    BuildContext ctx, {
+    required List<PickupRosterItem> items,
+    required TeacherPickupState state,
+    required bool busy,
+    required bool canMutate,
+    required bool isToday,
+  }) {
     final l10n = ctx.l10n;
-    final unmarked = state.unmarkedCount > 0 && state.filter != PickupRosterFilter.unmarked;
-    final locked = state.hasPendingWrite;
+    final theme = Theme.of(ctx);
+    final distinctGroups = {for (final i in items) _groupKeyFor(i)};
+    final showGroupLabels =
+        state.filter == PickupRosterFilter.all && state.searchQuery.trim().isEmpty && distinctGroups.length > 1;
+    final out = <Widget>[];
+    int? lastGroup;
+    for (final item in items) {
+      final group = _groupKeyFor(item);
+      if (showGroupLabels && group != lastGroup) {
+        final groupCount = items.where((e) => _groupKeyFor(e) == group).length;
+        final groupTitle = switch (group) {
+          0 => '${l10n.pickupsFilterWaiting} ($groupCount)',
+          2 => '${l10n.pickupsFilterDeparted} ($groupCount)',
+          _ => '${l10n.statusAbsent} / ${l10n.pickupsFilterUnmarked} ($groupCount)',
+        };
+        out.add(
+          Padding(
+            padding: EdgeInsets.only(top: lastGroup == null ? 2 : AppSpacing.xs + 2, bottom: 4, left: 2),
+            child: Text(
+              groupTitle,
+              style: theme.textTheme.labelMedium?.copyWith(
+                fontWeight: FontWeight.w800,
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
+          ),
+        );
+        lastGroup = group;
+      }
+      out
+        ..add(
+          TeacherRosterTile(
+            item: item,
+            busy: busy,
+            locked: !canMutate,
+            readOnly: !isToday,
+            allowUndo: isToday && item.canUndo,
+            onHandover: () => _startHandover(item),
+            onUndo: () => _startUndo(item),
+          ),
+        )
+        ..add(const SizedBox(height: AppSpacing.xs));
+    }
+    return out;
+  }
+
+  Widget _buildSafetyAlert(BuildContext ctx) {
+    final l10n = ctx.l10n;
     return LucianInlineAlert(
-      tone: locked ? LucianAlertTone.danger : (unmarked ? LucianAlertTone.warning : LucianAlertTone.info),
-      icon: locked
-          ? Icons.error_outline_rounded
-          : (unmarked ? Icons.pending_actions_outlined : Icons.verified_user_outlined),
-      title: locked
-          ? l10n.pickupsSafetyReloadTitle
-          : (unmarked ? l10n.pickupsFilterUnmarked : l10n.pickupsSafetyVerifyTitle),
-      message: locked
-          ? l10n.pickupsUnknownOutcomeMessage
-          : (unmarked ? l10n.pickupsUnmarkedNotice(state.unmarkedCount) : l10n.pickupsSafetyVerifyMessage),
-      dismissible: !locked && !unmarked,
-      action: locked
-          ? TextButton.icon(
-              onPressed: () => ctx.read<TeacherPickupBloc>().add(const TeacherPickupRefreshed()),
-              icon: const Icon(Icons.refresh, size: 16),
-              label: Text(l10n.pickupsReloadCheck),
-            )
-          : null,
+      tone: LucianAlertTone.danger,
+      icon: Icons.error_outline_rounded,
+      title: l10n.pickupsSafetyReloadTitle,
+      message: l10n.pickupsUnknownOutcomeMessage,
+      dismissible: false,
+      action: TextButton.icon(
+        onPressed: () => ctx.read<TeacherPickupBloc>().add(const TeacherPickupRefreshed()),
+        icon: const Icon(Icons.refresh, size: 16),
+        label: Text(l10n.pickupsReloadCheck),
+      ),
     );
   }
 }

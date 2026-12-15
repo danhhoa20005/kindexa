@@ -104,18 +104,29 @@ class GuardLogsBloc extends Bloc<GuardLogsEvent, GuardLogsState> {
         clearPartialFailure: partial == null,
         lastUpdated: _clock(),
         clearFailure: true,
+        clearUnknownOutcome: visitorsRes.isSuccess && deliveriesRes.isSuccess,
+      ),
+    );
+  }
+
+  void _emitWriteFailure(Emitter<GuardLogsState> emit, Failure failure) {
+    final isUnknown = failure is TimeoutFailure || failure is NetworkFailure || failure is MalformedResponseFailure;
+    emit(
+      state.copyWith(
+        submitStatus: SubmitStatus.failure,
+        submitFailure: failure,
+        unknownOutcome: isUnknown ? true : state.unknownOutcome,
       ),
     );
   }
 
   Future<void> _onCreateVisitor(GuardVisitorCreated event, Emitter<GuardLogsState> emit) async {
+    if (state.unknownOutcome) return;
     final dateKey = state.dateKey.isNotEmpty ? state.dateKey : SchoolTime.todayKey(_clock());
     emit(state.copyWith(submitStatus: SubmitStatus.submitting, clearSubmitFailure: true, clearFeedback: true));
     final res = await _repo.createVisitor(event.params);
     if (emit.isDone) return;
-    await res.fold((f) async => emit(state.copyWith(submitStatus: SubmitStatus.failure, submitFailure: f)), (
-      visitor,
-    ) async {
+    await res.fold((f) async => _emitWriteFailure(emit, f), (visitor) async {
       emit(
         state.copyWith(
           submitStatus: SubmitStatus.success,
@@ -129,13 +140,12 @@ class GuardLogsBloc extends Bloc<GuardLogsEvent, GuardLogsState> {
   }
 
   Future<void> _onCheckoutVisitor(GuardVisitorCheckedOut event, Emitter<GuardLogsState> emit) async {
+    if (state.unknownOutcome) return;
     final dateKey = state.dateKey.isNotEmpty ? state.dateKey : SchoolTime.todayKey(_clock());
     emit(state.copyWith(submitStatus: SubmitStatus.submitting, clearSubmitFailure: true, clearFeedback: true));
     final res = await _repo.checkoutVisitor(event.visitorId);
     if (emit.isDone) return;
-    await res.fold((f) async => emit(state.copyWith(submitStatus: SubmitStatus.failure, submitFailure: f)), (
-      visitor,
-    ) async {
+    await res.fold((f) async => _emitWriteFailure(emit, f), (visitor) async {
       emit(
         state.copyWith(
           submitStatus: SubmitStatus.success,
@@ -149,13 +159,12 @@ class GuardLogsBloc extends Bloc<GuardLogsEvent, GuardLogsState> {
   }
 
   Future<void> _onCreateDelivery(GuardDeliveryCreated event, Emitter<GuardLogsState> emit) async {
+    if (state.unknownOutcome) return;
     final dateKey = state.dateKey.isNotEmpty ? state.dateKey : SchoolTime.todayKey(_clock());
     emit(state.copyWith(submitStatus: SubmitStatus.submitting, clearSubmitFailure: true, clearFeedback: true));
     final res = await _repo.createDelivery(event.params);
     if (emit.isDone) return;
-    await res.fold((f) async => emit(state.copyWith(submitStatus: SubmitStatus.failure, submitFailure: f)), (
-      delivery,
-    ) async {
+    await res.fold((f) async => _emitWriteFailure(emit, f), (delivery) async {
       emit(
         state.copyWith(
           submitStatus: SubmitStatus.success,
@@ -169,13 +178,12 @@ class GuardLogsBloc extends Bloc<GuardLogsEvent, GuardLogsState> {
   }
 
   Future<void> _onCheckoutDelivery(GuardDeliveryCheckedOut event, Emitter<GuardLogsState> emit) async {
+    if (state.unknownOutcome) return;
     final dateKey = state.dateKey.isNotEmpty ? state.dateKey : SchoolTime.todayKey(_clock());
     emit(state.copyWith(submitStatus: SubmitStatus.submitting, clearSubmitFailure: true, clearFeedback: true));
     final res = await _repo.checkoutDelivery(event.deliveryId);
     if (emit.isDone) return;
-    await res.fold((f) async => emit(state.copyWith(submitStatus: SubmitStatus.failure, submitFailure: f)), (
-      delivery,
-    ) async {
+    await res.fold((f) async => _emitWriteFailure(emit, f), (delivery) async {
       emit(
         state.copyWith(
           submitStatus: SubmitStatus.success,

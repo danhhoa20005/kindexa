@@ -111,6 +111,12 @@ class BulkTuitionPreview extends Equatable {
   final bool canCreate;
   final List<BulkPreviewClassStat> byClass;
 
+  /// Số học sinh chưa có hóa đơn trong kỳ và có thể lập bổ sung (`S-21`).
+  int get creatableCount => (studentCount - existingCount).clamp(0, studentCount);
+
+  /// Cho phép lập chỉ khi máy chủ xác nhận được phép lập (`canCreate == true`) và còn học sinh chưa có hóa đơn (`R3`).
+  bool get hasCreatableStudents => canCreate && creatableCount > 0;
+
   @override
   List<Object?> get props => [
     period,

@@ -33,5 +33,8 @@ abstract final class StaffTasksMapper {
     id: (json.id('_id') ?? json.strOr('id')).trim(),
     name: json.strOr('name'),
     role: json.strOr('role'),
+    employeeCode: json.strOr('employeeCode'),
+    username: json.strOr('username'),
+    position: json.strOr('position'),
   );
 }

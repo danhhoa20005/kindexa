@@ -43,12 +43,13 @@ final class ChatContactsClassFilterChanged extends ChatContactsEvent {
   List<Object?> get props => [classFilter];
 }
 
-/// Lọc danh bạ theo bé (`studentName`) dành cho Phụ huynh nhiều con (`null` = tất cả các bé).
+/// Lọc danh bạ theo bé (`studentName` và tùy chọn `studentId` khi hai bé trùng tên — `R6`) dành cho Phụ huynh nhiều con (`null` = tất cả các bé).
 final class ChatContactsStudentFilterChanged extends ChatContactsEvent {
-  const ChatContactsStudentFilterChanged(this.studentFilter);
+  const ChatContactsStudentFilterChanged(this.studentFilter, {this.studentId});
 
   final String? studentFilter;
+  final String? studentId;
 
   @override
-  List<Object?> get props => [studentFilter];
+  List<Object?> get props => [studentFilter, if (studentId != null) studentId];
 }

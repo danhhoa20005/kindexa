@@ -20,51 +20,91 @@ class AccountantClassCollectionCard extends StatelessWidget {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final semantic = context.semantic;
+    final textScale = MediaQuery.textScalerOf(context).scale(1);
     return AppCard(
-      child: Column(
-        children: [
-          for (var i = 0; i < byClass.length; i++) ...[
-            if (i > 0) const Divider(height: AppSpacing.md),
-            Row(
-              children: [
-                Expanded(child: Text(byClass[i].className, style: theme.textTheme.titleSmall)),
-                Text(
-                  l10n.acctClassRateSummary(
-                    (byClass[i].collectionRate * 100).round(),
-                    byClass[i].paidCount,
-                    byClass[i].totalStudents,
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final stack = textScale >= 1.35 || (constraints.hasBoundedWidth && constraints.maxWidth < 310);
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (var i = 0; i < byClass.length; i++) ...[
+                if (i > 0) const Divider(height: AppSpacing.md),
+                if (stack) ...[
+                  Text(byClass[i].className, style: theme.textTheme.titleSmall),
+                  const SizedBox(height: 2),
+                  Text(
+                    l10n.acctClassRateSummary(
+                      (byClass[i].collectionRate * 100).round(),
+                      byClass[i].paidCount,
+                      byClass[i].totalStudents,
+                    ),
+                    style: theme.textTheme.bodySmall?.copyWith(color: semantic.muted, fontWeight: FontWeight.w700),
                   ),
-                  style: theme.textTheme.bodySmall?.copyWith(color: semantic.muted, fontWeight: FontWeight.w700),
+                ] else
+                  Row(
+                    children: [
+                      Expanded(child: Text(byClass[i].className, style: theme.textTheme.titleSmall)),
+                      const SizedBox(width: AppSpacing.xs),
+                      Flexible(
+                        child: Text(
+                          l10n.acctClassRateSummary(
+                            (byClass[i].collectionRate * 100).round(),
+                            byClass[i].paidCount,
+                            byClass[i].totalStudents,
+                          ),
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: semantic.muted,
+                            fontWeight: FontWeight.w700,
+                          ),
+                          textAlign: TextAlign.end,
+                        ),
+                      ),
+                    ],
+                  ),
+                const SizedBox(height: AppSpacing.xxs),
+                ClipRRect(
+                  borderRadius: AppRadius.chip,
+                  child: LinearProgressIndicator(
+                    value: byClass[i].collectionRate,
+                    minHeight: 8,
+                    backgroundColor: theme.colorScheme.surfaceContainerHighest,
+                    color: byClass[i].collectionRate >= 0.85 ? semantic.success : theme.colorScheme.primary,
+                  ),
                 ),
-              ],
-            ),
-            const SizedBox(height: AppSpacing.xxs),
-            ClipRRect(
-              borderRadius: AppRadius.chip,
-              child: LinearProgressIndicator(
-                value: byClass[i].collectionRate,
-                minHeight: 8,
-                backgroundColor: theme.colorScheme.surfaceContainerHighest,
-                color: byClass[i].collectionRate >= 0.85 ? semantic.success : theme.colorScheme.primary,
-              ),
-            ),
-            const SizedBox(height: AppSpacing.xxs),
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
+                const SizedBox(height: AppSpacing.xxs),
+                if (stack) ...[
+                  Text(
                     l10n.acctCollectedAmount(Formatters.money(byClass[i].paidAmount)),
                     style: theme.textTheme.bodySmall?.copyWith(color: semantic.success),
                   ),
-                ),
-                Text(
-                  l10n.acctRemainingAmount(Formatters.money(byClass[i].remainingAmount)),
-                  style: theme.textTheme.bodySmall?.copyWith(color: semantic.danger),
-                ),
+                  Text(
+                    l10n.acctRemainingAmount(Formatters.money(byClass[i].remainingAmount)),
+                    style: theme.textTheme.bodySmall?.copyWith(color: semantic.danger),
+                  ),
+                ] else
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          l10n.acctCollectedAmount(Formatters.money(byClass[i].paidAmount)),
+                          style: theme.textTheme.bodySmall?.copyWith(color: semantic.success),
+                        ),
+                      ),
+                      const SizedBox(width: AppSpacing.xs),
+                      Flexible(
+                        child: Text(
+                          l10n.acctRemainingAmount(Formatters.money(byClass[i].remainingAmount)),
+                          style: theme.textTheme.bodySmall?.copyWith(color: semantic.danger),
+                          textAlign: TextAlign.end,
+                        ),
+                      ),
+                    ],
+                  ),
               ],
-            ),
-          ],
-        ],
+            ],
+          );
+        },
       ),
     );
   }

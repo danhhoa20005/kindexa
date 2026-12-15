@@ -70,6 +70,8 @@ class _FeedbackListView extends StatelessWidget {
       appBar: AppBar(title: Text(l10n.feedbackTitle)),
       floatingActionButton: hasChild
           ? FloatingActionButton.extended(
+              tooltip: l10n.feedbackNewAction,
+              isExtended: MediaQuery.sizeOf(context).width >= 360 && MediaQuery.textScalerOf(context).scale(1) < 1.5,
               onPressed: () => _create(context),
               icon: const Icon(Icons.add_comment_outlined),
               label: Text(l10n.feedbackNewAction),

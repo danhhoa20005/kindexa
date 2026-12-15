@@ -149,6 +149,8 @@ class _ConversationsViewState extends State<ConversationsView> {
         ],
       ),
       floatingActionButton: FloatingActionButton.extended(
+        tooltip: l10n.chatNewMessage,
+        isExtended: MediaQuery.sizeOf(context).width >= 360 && MediaQuery.textScalerOf(context).scale(1) < 1.5,
         onPressed: () => _openRoute(context, ChatPaths.contactsFor(role)),
         icon: const Icon(Icons.edit_outlined),
         label: Text(l10n.chatNewMessage),

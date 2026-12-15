@@ -17,7 +17,9 @@ import '../../../../core/widgets/app_inputs.dart';
 import '../../../../core/widgets/app_readable_text.dart';
 import '../../../../core/widgets/app_states.dart';
 import '../../../../core/widgets/app_text_field.dart';
+import '../../../../core/widgets/lucian_inline_alert.dart';
 import '../../../../core/widgets/status_presentation.dart';
+import '../../../../l10n/gen/pure_l10n.dart';
 import '../../../students/domain/entities/student.dart';
 import '../../domain/entities/leave_request.dart';
 import '../bloc/leave_request_form_bloc.dart';
@@ -127,6 +129,8 @@ class _LeaveRequestFormState extends State<_LeaveRequestForm> {
     final dateSummary = LeaveRequestDraft.dateOnly(draft.startDate) == LeaveRequestDraft.dateOnly(draft.endDate)
         ? startText
         : l10n.leaveRequestsDateRange(startText, endText);
+    final nowSchool = SchoolTime.now();
+    final isSameDayPastCutoff = LeaveRequestDraft.dateOnly(draft.startDate) == _today && nowSchool.hour >= 8;
 
     return showLucianBottomSheet<bool>(
       context,
@@ -143,6 +147,15 @@ class _LeaveRequestFormState extends State<_LeaveRequestForm> {
                 style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
               ),
               const SizedBox(height: AppSpacing.sm),
+              if (isSameDayPastCutoff) ...[
+                LucianInlineAlert(
+                  tone: LucianAlertTone.warning,
+                  icon: Icons.access_time_filled_rounded,
+                  title: PureL10n.pCoreLeavePastCutoffTitle(locale),
+                  message: PureL10n.pCoreLeavePastCutoffHint(locale),
+                ),
+                const SizedBox(height: AppSpacing.sm),
+              ],
               InfoRow(icon: Icons.child_care_outlined, label: l10n.studentsSwitchChild, value: widget.child.fullName),
               if (widget.child.className.isNotEmpty)
                 InfoRow(icon: Icons.groups_outlined, label: l10n.attendanceTeacherTitle, value: widget.child.className),
@@ -222,7 +235,10 @@ class _LeaveRequestFormState extends State<_LeaveRequestForm> {
     return BlocConsumer<LeaveRequestFormBloc, LeaveRequestFormState>(
       listenWhen: (a, b) => a.status != b.status || a.failure != b.failure,
       listener: (context, state) {
-        if (state.status == SubmitStatus.success) context.pop(true);
+        if (state.status == SubmitStatus.success) {
+          showLucianPopupToast(context, message: l10n.leaveRequestsSubmitted, tone: LucianToastTone.success);
+          context.pop(true);
+        }
         if (state.status == SubmitStatus.failure && state.failure != null && !_isUnknownWriteFailure(state.failure)) {
           ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(_resolveError(context, state.failure!))));
         }

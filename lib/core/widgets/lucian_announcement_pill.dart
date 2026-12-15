@@ -48,9 +48,32 @@ class _LucianAnnouncementPillState extends State<LucianAnnouncementPill> {
     final tactile = context.tactile;
     final reducedMotion = MediaQuery.disableAnimationsOf(context);
 
+    final starBadge = Container(
+      width: 32,
+      height: 32,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [tactile.brandFace, tactile.actionStrong],
+        ),
+        boxShadow: [
+          BoxShadow(color: tactile.brandFace.withValues(alpha: 0.35), blurRadius: 8, offset: const Offset(0, 3)),
+        ],
+      ),
+      child: Icon(Icons.auto_awesome_rounded, size: 16, color: tactile.onBrandFace),
+    );
+
     final pill = Container(
-      constraints: const BoxConstraints(minHeight: 46),
-      padding: EdgeInsets.fromLTRB(7, AppSpacing.xs, _minimized ? 7 : AppSpacing.xs, AppSpacing.xs),
+      constraints: const BoxConstraints(minHeight: AppSizes.minTouch),
+      padding: EdgeInsets.fromLTRB(
+        _minimized ? 0 : 7,
+        _minimized ? 0 : AppSpacing.xs,
+        _minimized ? 0 : AppSpacing.xs,
+        _minimized ? 0 : AppSpacing.xs,
+      ),
       decoration: BoxDecoration(
         color: scheme.surface,
         borderRadius: AppRadius.chip,
@@ -60,37 +83,20 @@ class _LucianAnnouncementPillState extends State<LucianAnnouncementPill> {
       child: Row(
         mainAxisSize: _minimized ? MainAxisSize.min : MainAxisSize.max,
         children: [
-          Semantics(
-            button: _minimized,
-            label: _minimized ? (widget.expandTooltip ?? widget.title) : null,
-            child: InkWell(
-              borderRadius: AppRadius.chip,
-              onTap: _minimized ? () => _setMinimized(false) : widget.onTap,
-              child: Container(
-                width: 32,
-                height: 32,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  gradient: LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: [tactile.brandFaceTop, tactile.actionStrong],
-                  ),
-                  boxShadow: [
-                    BoxShadow(
-                      color: tactile.brandFace.withValues(alpha: 0.35),
-                      blurRadius: 8,
-                      offset: const Offset(0, 3),
-                    ),
-                  ],
+          if (_minimized)
+            Semantics(
+              button: true,
+              label: widget.expandTooltip ?? widget.title,
+              child: InkWell(
+                borderRadius: AppRadius.chip,
+                onTap: () => _setMinimized(false),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(minWidth: AppSizes.minTouch, minHeight: AppSizes.minTouch),
+                  child: Center(child: starBadge),
                 ),
-                child: const Icon(Icons.auto_awesome_rounded, size: 16, color: Colors.white),
               ),
-            ),
-          ),
-          if (!_minimized) ...[
-            const SizedBox(width: AppSpacing.sm),
+            )
+          else ...[
             Expanded(
               child: Semantics(
                 button: true,
@@ -98,30 +104,35 @@ class _LucianAnnouncementPillState extends State<LucianAnnouncementPill> {
                 child: InkWell(
                   borderRadius: AppRadius.input,
                   onTap: widget.onTap,
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: AppSpacing.xxs),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: AppReadableText(
-                            widget.title,
-                            style: theme.textTheme.labelMedium?.copyWith(
-                              fontWeight: FontWeight.w700,
-                              color: scheme.onSurface,
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(minHeight: AppSizes.minTouch - AppSpacing.sm),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: AppSpacing.xxs),
+                      child: Row(
+                        children: [
+                          ExcludeSemantics(child: starBadge),
+                          const SizedBox(width: AppSpacing.sm),
+                          Expanded(
+                            child: AppReadableText(
+                              widget.title,
+                              style: theme.textTheme.labelMedium?.copyWith(
+                                fontWeight: FontWeight.w700,
+                                color: scheme.onSurface,
+                              ),
+                              preferSingleLine: true,
+                              minSingleLineScale: 0.88,
                             ),
-                            preferSingleLine: true,
-                            minSingleLineScale: 0.88,
                           ),
-                        ),
-                        const SizedBox(width: AppSpacing.xs),
-                        Text(
-                          '${widget.actionLabel} →',
-                          style: theme.textTheme.labelSmall?.copyWith(
-                            color: tactile.linkText,
-                            fontWeight: FontWeight.w800,
+                          const SizedBox(width: AppSpacing.xs),
+                          Text(
+                            '${widget.actionLabel} →',
+                            style: theme.textTheme.labelSmall?.copyWith(
+                              color: tactile.linkText,
+                              fontWeight: FontWeight.w800,
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
                 ),

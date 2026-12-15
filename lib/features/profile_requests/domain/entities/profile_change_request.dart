@@ -43,6 +43,64 @@ class ProfileChangeEntry extends Equatable {
   List<Object?> get props => [field, displayValue];
 }
 
+/// Định dạng map `changes` thành danh sách [ProfileChangeEntry] nhất quán cho cả mapper và đối soát.
+List<ProfileChangeEntry> formatProfileChangeEntries(Map<String, Object?> changesMap) {
+  final entries = <ProfileChangeEntry>[];
+  for (final entry in changesMap.entries) {
+    entries.add(ProfileChangeEntry(field: entry.key, displayValue: _formatChangeDisplayValue(entry.value)));
+  }
+  return List<ProfileChangeEntry>.unmodifiable(entries);
+}
+
+String _formatChangeDisplayValue(Object? value) {
+  if (value == null) return '—';
+  if (value is String) return value.trim().isEmpty ? '—' : value.trim();
+  if (value is num || value is bool) return value.toString();
+  if (value is List<Object?>) {
+    if (value.isEmpty) return '—';
+    final parts = value.map(_formatChangeItem).where((s) => s.isNotEmpty).toList(growable: false);
+    return parts.isEmpty ? '—' : parts.join('; ');
+  }
+  if (value is Map<String, Object?>) {
+    final formatted = _formatChangeMap(value);
+    return formatted.isEmpty ? '—' : formatted;
+  }
+  return '—';
+}
+
+String _formatChangeItem(Object? item) {
+  if (item is String) return item.trim();
+  if (item is Map<String, Object?>) return _formatChangeMap(item);
+  return item?.toString() ?? '';
+}
+
+String _formatChangeMap(Map<String, Object?> map) {
+  const preferredKeys = [
+    'fullName',
+    'allergen',
+    'name',
+    'relationship',
+    'phone',
+    'vehicleType',
+    'vehiclePlate',
+    'description',
+    'medication',
+    'note',
+  ];
+  final preferred = <String>[
+    for (final k in preferredKeys)
+      if (map[k] is String && (map[k]! as String).trim().isNotEmpty) (map[k]! as String).trim(),
+  ];
+  if (preferred.isNotEmpty) return preferred.join(' · ');
+
+  final fallback = map.entries
+      .where((e) => e.key != '_id' && e.key != 'isActive' && e.value != null)
+      .map((e) => '${e.value}'.trim())
+      .where((s) => s.isNotEmpty)
+      .toList(growable: false);
+  return fallback.join(' · ');
+}
+
 /// Một yêu cầu cập nhật hồ sơ học sinh đã gửi lên nhà trường.
 class ProfileChangeRequest extends Equatable {
   const ProfileChangeRequest({

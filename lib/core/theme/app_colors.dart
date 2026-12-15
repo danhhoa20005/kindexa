@@ -5,88 +5,81 @@ import 'tactile_theme.dart';
 export 'activity_colors.dart';
 export 'tactile_theme.dart';
 
-/// Bảng màu chuẩn **Duolingo × Kindexa v7.0** (đồng bộ 1:1 với `design-system/tokens.json`):
-/// - Nền **Snow (`#FFFFFF`)** / **Polar (`#F7F7F7`)** tinh khiết, viền **Swan (`#E5E5E5`)** dày `2dp`
-///   cùng đáy nổi tactile cứng không bóng mờ; Dark Mode dùng nền **Duolingo Night (`#131F24`)**
-///   và thẻ **Slate (`#1B2A32`)** viền `#37464F`.
-/// - Mực chữ **Eel (`#3C3C3C`, `11.03:1` AAA)** + phụ **Wolf (`#636363`, `5.61:1` AA+)**.
-/// - Bộ 6 sắc màu đặc trưng Duolingo: **Feather Green (`#58CC02`)** / **Mask Green (`#89E219`)**
-///   (nút Light Mode đạt `5.14:1` AA+ với `#357D00` + chữ trắng; Dark Mode dùng trực tiếp `#58CC02`
-///   với chữ `#131F24` đạt `8.05:1` AAA), **Macaw Blue (`#1CB0F6` / `#0073B1`)**, **Bee Gold (`#FFC800`)**,
-///   **Fox Orange (`#FF9600`)**, **Beetle Purple (`#CE82FF`)** và **Cardinal Red (`#FF4B4B` / `#CC2222`)**.
+/// Bảng màu Kindexa. Nền pastel đi cùng màu mực đậm trong cùng nhóm
+/// để giữ độ tương phản của nhãn và trạng thái trên cả hai giao diện.
 abstract final class AppPalette {
-  // Primitives Duolingo × Kindexa (1:1 với design-system/tokens.json v7.0.0)
-  static const sproutLime = Color(0xFF89E219);
-  static const sproutGreen = Color(0xFF58CC02);
-  static const sproutVivid = Color(0xFF58CC02);
-  static const green = Color(0xFF357D00);
-  static const greenHighlight = Color(0xFF89E219);
-  static const greenDepth = Color(0xFF255900);
-  static const sun = Color(0xFFFFC800);
-  static const sunFace = Color(0xFFFFDF59);
-  static const sunGlow = Color(0xFFFFF8D6);
-  static const blush = Color(0xFFFFA5B4);
-  static const orange = Color(0xFFFF9600);
-  static const sky = Color(0xFF1CB0F6);
-  static const red = Color(0xFFFF4B4B);
-  static const purple = Color(0xFFCE82FF);
-  static const ink = Color(0xFF3C3C3C);
+  // Màu gốc đồng bộ với design-system/tokens.json.
+  static const sproutLime = Color(0xFF9DE7A8);
+  static const sproutGreen = Color(0xFF52C78B);
+  static const sproutVivid = Color(0xFF52C78B);
+  static const green = Color(0xFF13744F);
+  static const greenHighlight = Color(0xFF9DE7A8);
+  static const greenDepth = Color(0xFF095339);
+  static const sun = Color(0xFFFFBF42);
+  static const sunFace = Color(0xFFFFE28B);
+  static const sunGlow = Color(0xFFFFF6D9);
+  static const blush = Color(0xFFFFABBB);
+  static const orange = Color(0xFFFF9963);
+  static const sky = Color(0xFF65B9EF);
+  static const red = Color(0xFFF6727C);
+  static const purple = Color(0xFFB59AF4);
+  static const ink = Color(0xFF26394A);
 
   // Tông viền & đáy nổi 3D chuẩn Duolingo (Feather, Macaw, Bee, Cardinal)
-  static const featherGreen = Color(0xFF58CC02);
-  static const featherDepth = Color(0xFF46A302);
-  static const macawBlue = Color(0xFF1CB0F6);
-  static const macawDepth = Color(0xFF1899D6);
-  static const beeGold = Color(0xFFFFC800);
+  static const featherGreen = Color(0xFF52C78B);
+  static const featherDepth = Color(0xFF2B9968);
+  static const macawBlue = Color(0xFF65B9EF);
+  static const macawDepth = Color(0xFF4099CC);
+  static const beeGold = Color(0xFFFFBF42);
   static const beeDepth = Color(0xFFE5A800);
-  static const cardinalRed = Color(0xFFFF4B4B);
-  static const cardinalDepth = Color(0xFFEA2B2B);
+  static const cardinalRed = Color(0xFFF6727C);
+  static const cardinalDepth = Color(0xFFD14959);
 
-  // Light semantic tokens — Snow & Swan (1:1 với design-system/tokens.json v7.0.0)
-  static const background = Color(0xFFFFFFFF);
+  // Tách nền trang bạc hà khỏi bề mặt thẻ trắng.
+  static const background = Color(0xFFF7FBFA);
   static const surface = Color(0xFFFFFFFF);
-  static const surfaceSubtle = Color(0xFFF7F7F7);
-  static const textPrimary = Color(0xFF3C3C3C);
-  static const textSecondary = Color(0xFF636363);
-  static const brandGreen = Color(0xFF357D00);
+  static const surfaceSubtle = Color(0xFFF0F6F6);
+  static const textPrimary = Color(0xFF26394A);
+  static const textSecondary = Color(0xFF526375);
+  static const brandGreen = Color(0xFF13744F);
   static const onBrand = Color(0xFFFFFFFF);
-  static const brandContainer = Color(0xFFD7FFB8);
-  static const onBrandContainer = Color(0xFF225200);
-  static const buttonDepth = Color(0xFF255900);
-  static const actionStrong = Color(0xFF0073B1);
+  static const brandContainer = Color(0xFFD5F7E5);
+  static const onBrandContainer = Color(0xFF10543F);
+  static const buttonDepth = Color(0xFF095339);
+  static const actionStrong = Color(0xFF196598);
   static const onActionStrong = Color(0xFFFFFFFF);
-  static const actionContainer = Color(0xFFDDF4FF);
-  static const onActionContainer = Color(0xFF005F91);
-  static const outlineSubtle = Color(0xFFE5E5E5);
-  static const outlineInteractive = Color(0xFF777777);
-  static const focusRing = Color(0xFF1291CE);
-  static const linkText = Color(0xFF0073B1);
-  static const danger = Color(0xFFC62020);
-  static const dangerAction = Color(0xFFCC2222);
-  static const dangerDepth = Color(0xFF9E1616);
+  static const actionContainer = Color(0xFFDEEFFF);
+  static const onActionContainer = Color(0xFF204F80);
+  static const outlineSubtle = Color(0xFFDBE6E7);
+  static const outlineInteractive = Color(0xFF73878C);
+  static const focusRing = Color(0xFF1474A8);
+  static const linkText = Color(0xFF196598);
+  static const danger = Color(0xFFB32843);
+  static const dangerAction = Color(0xFFB92745);
+  static const dangerDepth = Color(0xFF901F37);
   static const onDangerAction = Color(0xFFFFFFFF);
-  static const disabledContainer = Color(0xFFE5E5E5);
-  static const disabledText = Color(0xFF636363);
+  static const disabledContainer = Color(0xFFDBE6E7);
+  static const disabledText = Color(0xFF526375);
   static const scrimLight = Color(0x66131F24);
 
-  // Dark semantic tokens — Duolingo Night #131F24 (1:1 với design-system/tokens.json v7.0.0)
+  // Tông tối dành cho thành phần hỗ trợ chế độ tối.
   static const darkBackground = Color(0xFF131F24);
   static const darkSurface = Color(0xFF1B2A32);
   static const darkSurfaceSubtle = Color(0xFF202F36);
   static const darkText = Color(0xFFFFFFFF);
   static const darkTextSecondary = Color(0xFFB4C5CE);
-  static const darkBrandGreen = Color(0xFF58CC02);
+  static const darkBrandGreen = Color(0xFF75DDAA);
   static const darkOnBrand = Color(0xFF131F24);
-  static const darkBrandContainer = Color(0xFF1C3A16);
-  static const darkOnBrandContainer = Color(0xFFD7FFB8);
-  static const darkButtonDepth = Color(0xFF46A302);
+  static const darkBrandContainer = Color(0xFF163C34);
+  static const darkOnBrandContainer = Color(0xFFD5F7E5);
+  static const darkButtonDepth = Color(0xFF2B9968);
   static const darkActionStrong = Color(0xFF49C0F8);
   static const darkOnActionStrong = Color(0xFF131F24);
   static const darkActionContainer = Color(0xFF122F42);
   static const darkOnActionContainer = Color(0xFF7CE0FF);
   static const darkOutlineSubtle = Color(0xFF37464F);
   static const darkOutlineInteractive = Color(0xFF7C929E);
-  static const darkFocusRing = Color(0xFFFFC800);
+  static const darkFocusRing = Color(0xFFFFBF42);
   static const darkLinkText = Color(0xFF49C0F8);
   static const darkDanger = Color(0xFFFF7B7B);
   static const darkDangerAction = Color(0xFFFF6B6B);
@@ -96,7 +89,7 @@ abstract final class AppPalette {
   static const darkDisabledText = Color(0xFF9EB3BF);
   static const scrimDark = Color(0xA6000000);
 
-  static const badgeRed = Color(0xFFFF4B4B);
+  static const badgeRed = dangerAction;
 
   // Tông chuyển sắc nền đầu trang minh họa bầu trời tán lá (`HnSunlitBackdrop`)
   static const backdropDawnStart = Color(0xFFE7F9C8);
@@ -124,15 +117,15 @@ abstract final class AppPalette {
 
   // Bảng tông avatar 5 sắc Duolingo (đạt >= 5.7:1 trên cả Light và Dark)
   static const avatarLightTones = [
-    (Color(0xFFD7FFB8), Color(0xFF225200)),
-    (Color(0xFFDDF4FF), Color(0xFF005F91)),
-    (Color(0xFFFFECD2), Color(0xFF9C4100)),
-    (Color(0xFFF3E4FF), Color(0xFF6B21A8)),
-    (Color(0xFFFFE3EA), Color(0xFFA81C48)),
+    (Color(0xFFD5F7E5), Color(0xFF10543F)),
+    (Color(0xFFDEEFFF), Color(0xFF204F80)),
+    (Color(0xFFFFE6CF), Color(0xFF8C451C)),
+    (Color(0xFFEFE7FF), Color(0xFF614498)),
+    (Color(0xFFFFE2EC), Color(0xFF963256)),
   ];
 
   static const avatarDarkTones = [
-    (Color(0xFF1C3A16), Color(0xFFA5ED6E)),
+    (Color(0xFF163C34), Color(0xFF96E7B9)),
     (Color(0xFF122F42), Color(0xFF7CE0FF)),
     (Color(0xFF3F2612), Color(0xFFFFB86B)),
     (Color(0xFF2F1D45), Color(0xFFE0B8FF)),
@@ -161,23 +154,23 @@ class SemanticColors extends ThemeExtension<SemanticColors> {
   });
 
   static const light = SemanticColors(
-    success: Color(0xFF225200),
-    successContainer: Color(0xFFD7FFB8),
-    warning: Color(0xFF7A4D00),
-    warningContainer: Color(0xFFFFF3B8),
-    danger: Color(0xFFA61C1C),
-    dangerContainer: Color(0xFFFFDFE0),
-    info: Color(0xFF005F91),
-    infoContainer: Color(0xFFDDF4FF),
-    neutral: Color(0xFF3C3C3C),
-    neutralContainer: Color(0xFFF7F7F7),
+    success: Color(0xFF10543F),
+    successContainer: Color(0xFFD5F7E5),
+    warning: Color(0xFF754C0D),
+    warningContainer: Color(0xFFFFF1C5),
+    danger: Color(0xFF9D233A),
+    dangerContainer: Color(0xFFFFE4E7),
+    info: Color(0xFF204F80),
+    infoContainer: Color(0xFFDEEFFF),
+    neutral: Color(0xFF26394A),
+    neutralContainer: Color(0xFFF0F6F6),
     muted: AppPalette.textSecondary,
     border: AppPalette.outlineSubtle,
   );
 
   static const dark = SemanticColors(
-    success: Color(0xFFA5ED6E),
-    successContainer: Color(0xFF1C3A16),
+    success: Color(0xFF96E7B9),
+    successContainer: Color(0xFF163C34),
     warning: Color(0xFFFFD94A),
     warningContainer: Color(0xFF3B2D0E),
     danger: Color(0xFFFFA3A6),
@@ -253,7 +246,28 @@ class SemanticColors extends ThemeExtension<SemanticColors> {
   }
 }
 
+/// Quy ước hiển thị minh họa theo vai trò: ẩn linh vật trang trí trên không gian làm việc của Giáo viên/Nhân sự.
+@immutable
+class RoleVisualStyle extends ThemeExtension<RoleVisualStyle> {
+  const RoleVisualStyle({required this.showMascots});
+
+  final bool showMascots;
+
+  static const RoleVisualStyle family = RoleVisualStyle(showMascots: true);
+  static const RoleVisualStyle staff = RoleVisualStyle(showMascots: false);
+
+  @override
+  RoleVisualStyle copyWith({bool? showMascots}) => RoleVisualStyle(showMascots: showMascots ?? this.showMascots);
+
+  @override
+  RoleVisualStyle lerp(ThemeExtension<RoleVisualStyle>? other, double t) {
+    if (other is! RoleVisualStyle) return this;
+    return t < 0.5 ? this : other;
+  }
+}
+
 extension SemanticColorsX on BuildContext {
   SemanticColors get semantic => Theme.of(this).extension<SemanticColors>() ?? SemanticColors.light;
   TactileTheme get tactile => Theme.of(this).extension<TactileTheme>() ?? TactileTheme.light;
+  bool get showMascots => Theme.of(this).extension<RoleVisualStyle>()?.showMascots ?? true;
 }

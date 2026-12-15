@@ -1,5 +1,6 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -47,11 +48,37 @@ void main() {
 
   tearDown(sl.reset);
 
-  testWidgets('hiển thị đầy đủ form đăng nhập và thông báo không tự đăng ký', (tester) async {
+  testWidgets('Giữ nội dung và tiêu điểm khi mở bàn phím ngang rồi xoay dọc', (tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(760, 360);
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.view.resetViewInsets);
     when(() => authBloc.state).thenReturn(const AuthState(status: AuthStatus.unauthenticated));
+    await tester.pumpWidget(_wrap(authBloc));
+    await tester.pumpAndSettle();
+    final field = find.byType(EditableText).first;
+    await tester.enterText(field, 'tester');
+    tester.view.viewInsets = const FakeViewPadding(bottom: 195);
+    await tester.pumpAndSettle();
+    expect(tester.widget<EditableText>(field).controller.text, 'tester');
+    expect(tester.widget<EditableText>(field).focusNode.hasFocus, isTrue);
+    tester.view.physicalSize = const Size(360, 760);
+    await tester.pumpAndSettle();
+    expect(tester.widget<EditableText>(field).controller.text, 'tester');
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('hiển thị đầy đủ form đăng nhập, ẩn hoàn toàn Mã trường (kể cả sau đăng xuất) và báo không tự đăng ký', (
+    tester,
+  ) async {
+    when(() => authBloc.state)
+        .thenReturn(const AuthState(status: AuthStatus.unauthenticated, lastSchoolCode: 'HOANANG-A'));
     await tester.pumpWidget(_wrap(authBloc));
     expect(find.text('Tên đăng nhập'), findsOneWidget);
     expect(find.text('Mật khẩu'), findsOneWidget);
+    expect(find.text('Mã trường'), findsNothing);
+    expect(find.byType(TextField), findsNWidgets(2));
     expect(find.textContaining('không hỗ trợ tự đăng ký'), findsOneWidget);
     expect(find.text('Bộ nhận diện'), findsNothing);
     expect(find.text('Giới thiệu'), findsNothing);
@@ -69,6 +96,24 @@ void main() {
     await tester.pumpWidget(_wrap(authBloc));
     expect(find.text('Mã trường'), findsOneWidget);
     expect(find.textContaining('nhiều trường'), findsWidgets);
+  });
+
+  testWidgets('Nhãn đăng nhập hiển thị trọn vẹn ở 320dp và chữ 200%', (tester) async {
+    tester.view.physicalSize = const Size(320, 640);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    when(() => authBloc.state).thenReturn(const AuthState(status: AuthStatus.unauthenticated));
+    await tester.pumpWidget(_wrap(authBloc, textScale: 2));
+    await tester.pumpAndSettle();
+    for (final label in ['Tên đăng nhập', 'Mật khẩu']) {
+      final paragraph = tester.renderObject<RenderParagraph>(find.text(label));
+      expect(paragraph.didExceedMaxLines, isFalse, reason: label);
+    }
+    await tester.enterText(find.byType(TextField).first, 'tester');
+    await tester.pumpAndSettle();
+    expect(find.text('Tên đăng nhập'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('hiển thị banner hết phiên và hỗ trợ dark mode + màn nhỏ 320dp + font 200%', (tester) async {

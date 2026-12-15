@@ -1,6 +1,6 @@
 {
   "staffTasksCompleteDialogTitle": "Report task completion",
-  "staffTasksCompleteResultLabel": "Completion summary *",
+  "staffTasksCompleteResultLabel": "Completion note (optional)",
   "staffTasksCompleteConfirmAction": "Confirm completion",
   "staffTasksReviewDialogTitle": "Request department revision",
   "staffTasksReviewNoteLabel": "Review instructions",

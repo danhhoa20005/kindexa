@@ -5,6 +5,7 @@ import '../diagnostics/safe_diagnostics.dart';
 import '../errors/failure.dart';
 import '../localization/l10n.dart';
 import '../theme/app_tokens.dart';
+import 'app_dialogs.dart';
 
 /// Mở bảng xem trước thông tin chẩn đoán đã lọc sạch PII/token trước khi người dùng chủ động sao chép (`OPS-11`).
 Future<void> showSafeDiagnosticsSheet(
@@ -21,13 +22,7 @@ Future<void> showSafeDiagnosticsSheet(
     rawRoute: rawRoute ?? (failure != null ? modalRouteName : fallbackModalRoute),
     channel: channelOverride ?? envChannel,
   );
-  return showModalBottomSheet<void>(
-    context: context,
-    isScrollControlled: true,
-    useSafeArea: true,
-    showDragHandle: true,
-    builder: (_) => SafeDiagnosticsSheet(summary: summary),
-  );
+  return showAppBottomSheet<void>(context, builder: (_) => SafeDiagnosticsSheet(summary: summary));
 }
 
 class SafeDiagnosticsSheet extends StatelessWidget {

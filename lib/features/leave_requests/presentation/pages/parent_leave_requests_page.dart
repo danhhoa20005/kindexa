@@ -66,9 +66,6 @@ class _ParentLeaveRequestsView extends StatelessWidget {
     final created = await context.push<bool>(LeaveRequestsPaths.parentNew);
     if (created == null || !context.mounted) return;
     context.read<LeaveRequestListBloc>().add(const LeaveRequestListRefreshed());
-    if (created) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.l10n.leaveRequestsSubmitted)));
-    }
   }
 
   Future<void> _refresh(BuildContext context) async {
@@ -103,6 +100,8 @@ class _ParentLeaveRequestsView extends StatelessWidget {
       appBar: AppBar(title: Text(l10n.leaveRequestsTitle)),
       floatingActionButton: hasChild
           ? FloatingActionButton.extended(
+              tooltip: l10n.leaveRequestsNewAction,
+              isExtended: MediaQuery.sizeOf(context).width >= 360 && MediaQuery.textScalerOf(context).scale(1) < 1.5,
               onPressed: () => _create(context),
               icon: const Icon(Icons.add_rounded),
               label: Text(l10n.leaveRequestsNewAction),

@@ -270,10 +270,8 @@ class AttendanceCalendar extends StatelessWidget {
   static String _short(BuildContext context, AttendanceStatus? status) {
     final l10n = context.l10n;
     return switch (status) {
-      AttendanceStatus.present => l10n.attendanceShortPresent,
-      AttendanceStatus.late => l10n.attendanceShortLate,
-      AttendanceStatus.absent => l10n.attendanceShortAbsent,
-      AttendanceStatus.absentPermission => l10n.attendanceShortAbsentPermission,
+      AttendanceStatus.present || AttendanceStatus.late => l10n.attendanceShortPresent,
+      AttendanceStatus.absent || AttendanceStatus.absentPermission => l10n.attendanceShortAbsent,
       null => '?',
     };
   }
@@ -392,12 +390,7 @@ class AttendanceLegend extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final entries = [
-      ('present', l10n.attendanceShortPresent),
-      ('late', l10n.attendanceShortLate),
-      ('absent', l10n.attendanceShortAbsent),
-      ('absent_permission', l10n.attendanceShortAbsentPermission),
-    ];
+    final entries = [('present', l10n.attendanceShortPresent), ('absent', l10n.attendanceShortAbsent)];
     return Wrap(
       spacing: AppSpacing.xs,
       runSpacing: AppSpacing.xxs,

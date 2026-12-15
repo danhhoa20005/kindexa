@@ -40,7 +40,7 @@ final class TeacherPickupState extends Equatable {
     this.selectedDate = '',
     this.status = LoadStatus.initial,
     this.classRoster,
-    this.filter = PickupRosterFilter.waiting,
+    this.filter = PickupRosterFilter.all,
     this.searchQuery = '',
     this.failure,
     this.lastUpdated,
@@ -128,17 +128,33 @@ final class TeacherPickupState extends Equatable {
   int get departedCount => roster.isNotEmpty ? countFor(PickupRosterFilter.departed) : summary.departedCount;
   int get absentCount => countFor(PickupRosterFilter.absent);
 
-  int countFor(PickupRosterFilter target) => roster.where((i) => _matchesFilter(i, target)).length;
+  int countFor(PickupRosterFilter target) =>
+      target == PickupRosterFilter.all ? roster.length : roster.where((i) => _matchesFilter(i, target)).length;
+
+  static int _pickupSortBucket(PickupRosterItem item) {
+    if (item.departed) return 4;
+    if (item.isPresent && item.hasActiveSchedule) return 0;
+    if (item.isPresent) return 1;
+    if (item.isUnmarked) return 2;
+    return 3; // Vắng mặt (Đỏ) nằm trên nhóm Đã đón về (Xanh) ở cuối.
+  }
 
   List<PickupRosterItem> get visibleRoster {
     final q = searchQuery.trim().toLowerCase();
-    return roster
-        .where((item) {
-          if (!_matchesFilter(item, filter)) return false;
-          if (q.isEmpty) return true;
-          return item.fullName.toLowerCase().contains(q) || item.studentCode.toLowerCase().contains(q);
-        })
-        .toList(growable: false);
+    final indexed = <(int, PickupRosterItem)>[
+      for (var i = 0; i < roster.length; i++)
+        if (_matchesFilter(roster[i], filter) &&
+            (q.isEmpty ||
+                roster[i].fullName.toLowerCase().contains(q) ||
+                roster[i].studentCode.toLowerCase().contains(q)))
+          (i, roster[i]),
+    ];
+    indexed.sort((a, b) {
+      final bucketCmp = _pickupSortBucket(a.$2).compareTo(_pickupSortBucket(b.$2));
+      if (bucketCmp != 0) return bucketCmp;
+      return a.$1.compareTo(b.$1);
+    });
+    return [for (final e in indexed) e.$2];
   }
 
   PickupRosterItem? findStudent(String studentId) {
@@ -149,6 +165,7 @@ final class TeacherPickupState extends Equatable {
   }
 
   static bool _matchesFilter(PickupRosterItem item, PickupRosterFilter target) => switch (target) {
+    PickupRosterFilter.all => true,
     PickupRosterFilter.waiting => !item.departed && item.isPresent,
     PickupRosterFilter.unmarked => !item.departed && item.isUnmarked,
     PickupRosterFilter.departed => item.departed,

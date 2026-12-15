@@ -13,6 +13,7 @@ class Conversation extends Equatable {
     this.lastMessageAt,
     this.unreadCount = 0,
     this.archived = false,
+    this.isHomeroom = true,
   });
 
   final String id;
@@ -25,6 +26,9 @@ class Conversation extends Equatable {
   final DateTime? lastMessageAt;
   final int unreadCount;
   final bool archived;
+
+  /// `true` khi giáo viên đối diện là giáo viên chủ nhiệm của lớp học sinh (`S-17`).
+  final bool isHomeroom;
 
   /// Tìm kiếm phía client theo tên người nhận, tên bé, lớp hoặc đoạn xem trước tin nhắn.
   bool matches(String query) {
@@ -48,6 +52,7 @@ class Conversation extends Equatable {
     lastMessageAt,
     unreadCount,
     archived,
+    isHomeroom,
   ];
 }
 
@@ -105,6 +110,7 @@ class ChatContact extends Equatable {
     required this.studentId,
     required this.studentName,
     this.className = '',
+    this.isHomeroom = true,
   });
 
   final String userId;
@@ -112,11 +118,12 @@ class ChatContact extends Equatable {
   final String studentId;
   final String studentName;
   final String className;
+  final bool isHomeroom;
 
   String get key => '$userId:$studentId';
 
   @override
-  List<Object?> get props => [userId, fullName, studentId, studentName, className];
+  List<Object?> get props => [userId, fullName, studentId, studentName, className, isHomeroom];
 }
 
 /// Tin nhắn đã lưu trên server.

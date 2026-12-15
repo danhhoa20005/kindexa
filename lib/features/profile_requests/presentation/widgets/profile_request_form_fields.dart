@@ -122,6 +122,7 @@ class ProfileRequestFormFields extends StatelessWidget {
     final birthDateDisplay = birthDateIso.trim().isEmpty
         ? l10n.commonNotSelected
         : Formatters.dateKeyDisplay(birthDateIso, locale);
+    final locked = busy || hasUnknownWrite;
 
     return SingleChildScrollView(
       padding: AppSpacing.page,
@@ -158,7 +159,7 @@ class ProfileRequestFormFields extends StatelessWidget {
               AppTextField(
                 label: l10n.rdProfReqFieldFullName,
                 controller: fullNameController,
-                enabled: !busy,
+                enabled: !locked,
                 textCapitalization: TextCapitalization.words,
                 maxLength: ProfileChangeWhitelist.maxFullNameLength,
               ),
@@ -168,7 +169,7 @@ class ProfileRequestFormFields extends StatelessWidget {
                 label: '${l10n.rdProfReqFieldBirthDate}: $birthDateDisplay',
                 child: InkWell(
                   borderRadius: AppRadius.input,
-                  onTap: busy ? null : () => _pickBirthDate(context),
+                  onTap: locked ? null : () => _pickBirthDate(context),
                   child: InputDecorator(
                     decoration: InputDecoration(
                       labelText: l10n.rdProfReqFieldBirthDate,
@@ -195,15 +196,15 @@ class ProfileRequestFormFields extends StatelessWidget {
                       }),
                     ),
                 ],
-                onChanged: busy ? null : (v) => onGenderChanged(v ?? ''),
+                onChanged: locked ? null : (v) => onGenderChanged(v ?? ''),
               ),
               const SizedBox(height: AppSpacing.sm),
-              AppTextField(label: l10n.profileReqAddress, controller: addressController, enabled: !busy, maxLines: 2),
+              AppTextField(label: l10n.profileReqAddress, controller: addressController, enabled: !locked, maxLines: 2),
               const SizedBox(height: AppSpacing.sm),
               AppTextField(
                 label: l10n.rdProfReqFieldNationality,
                 controller: nationalityController,
-                enabled: !busy,
+                enabled: !locked,
                 textCapitalization: TextCapitalization.words,
               ),
               const SizedBox(height: AppSpacing.sm),
@@ -218,13 +219,13 @@ class ProfileRequestFormFields extends StatelessWidget {
                       child: Text(eth.isEmpty ? l10n.commonNotSelected : PreschoolEnums.ethnicityLabel(eth, locale)),
                     ),
                 ],
-                onChanged: busy ? null : (v) => onEthnicityChanged(v ?? ''),
+                onChanged: locked ? null : (v) => onEthnicityChanged(v ?? ''),
               ),
               const SizedBox(height: AppSpacing.sm),
               AppTextField(
                 label: l10n.rdProfReqFieldBirthPlace,
                 controller: birthPlaceController,
-                enabled: !busy,
+                enabled: !locked,
                 textCapitalization: TextCapitalization.words,
               ),
               const SizedBox(height: AppSpacing.sm),
@@ -236,13 +237,13 @@ class ProfileRequestFormFields extends StatelessWidget {
                   for (final bt in ProfileChangeWhitelist.validBloodTypes)
                     DropdownMenuItem(value: bt, child: Text(bt.isEmpty ? l10n.profileReqBloodTypeUnset : bt)),
                 ],
-                onChanged: busy ? null : (v) => onBloodTypeChanged(v ?? ''),
+                onChanged: locked ? null : (v) => onBloodTypeChanged(v ?? ''),
               ),
               const SizedBox(height: AppSpacing.sm),
               AllergiesEditorSection(
                 items: allergyItems,
                 pendingController: allergiesController,
-                enabled: !busy,
+                enabled: !locked,
                 baselineItems: baseline?.resolvedAllergyItems ?? const [],
                 onChanged: onAllergiesChanged,
               ),
@@ -252,38 +253,38 @@ class ProfileRequestFormFields extends StatelessWidget {
                 hint: l10n.profileReqDiseaseHint,
                 helperText: _preservedDiseaseHelper(),
                 controller: diseaseController,
-                enabled: !busy,
+                enabled: !locked,
                 maxLines: 2,
               ),
               const SizedBox(height: AppSpacing.sm),
               AppTextField(
                 label: l10n.profileReqFieldHealthInsuranceCode,
                 controller: healthInsuranceController,
-                enabled: !busy,
+                enabled: !locked,
                 textCapitalization: TextCapitalization.characters,
               ),
               AppSectionHeader(title: l10n.profileReqEmergencySection),
               AppTextField(
                 label: l10n.profileReqEmergencyName,
                 controller: emergencyNameController,
-                enabled: !busy,
+                enabled: !locked,
                 textCapitalization: TextCapitalization.words,
               ),
               const SizedBox(height: AppSpacing.sm),
               AppTextField(
                 label: l10n.profileReqEmergencyPhone,
                 controller: emergencyPhoneController,
-                enabled: !busy,
+                enabled: !locked,
                 keyboardType: TextInputType.phone,
               ),
               const SizedBox(height: AppSpacing.sm),
               AppTextField(
                 label: l10n.profileReqPickerRelation,
                 controller: emergencyRelationController,
-                enabled: !busy,
+                enabled: !locked,
               ),
               AppSectionHeader(title: l10n.profileReqPickersSection),
-              PickersEditorSection(pickers: pickers, enabled: !busy, onChanged: onPickersChanged),
+              PickersEditorSection(pickers: pickers, enabled: !locked, onChanged: onPickersChanged),
               const SizedBox(height: AppSpacing.lg),
               AppButton(
                 label: l10n.profileReqSubmit,

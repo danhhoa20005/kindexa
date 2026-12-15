@@ -152,13 +152,17 @@ class _ParentPickupViewState extends State<ParentPickupView> {
         ),
         floatingActionButton: BlocSelector<ChildSelectorBloc, ChildSelectorState, bool>(
           selector: (s) => s.selected != null,
-          builder: (ctx, hasChild) => hasChild
-              ? FloatingActionButton.extended(
-                  onPressed: _openCreatePickup,
-                  icon: const Icon(Icons.person_add_alt_1_rounded),
-                  label: Text(l10n.pickupsRegisterAction),
-                )
-              : const SizedBox.shrink(),
+          builder: (ctx, hasChild) {
+            if (!hasChild) return const SizedBox.shrink();
+            final label = l10n.pickupsRegisterAction;
+            return FloatingActionButton.extended(
+              onPressed: _openCreatePickup,
+              isExtended: MediaQuery.sizeOf(ctx).width >= 360 && MediaQuery.textScalerOf(ctx).scale(1) < 1.5,
+              tooltip: label,
+              icon: const Icon(Icons.person_add_alt_1_rounded),
+              label: Text(label),
+            );
+          },
         ),
         body: BlocBuilder<ChildSelectorBloc, ChildSelectorState>(
           builder: (context, childState) {

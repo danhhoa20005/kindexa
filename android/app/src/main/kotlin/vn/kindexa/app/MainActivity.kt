@@ -139,10 +139,11 @@ class MainActivity : FlutterActivity() {
         if (call.method == "setProtected") {
           val enabled = call.argument<Boolean>("protected") ?: false
           runOnUiThread {
-            if (enabled) {
-              window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
-            } else {
-              window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
+            // Không bật FLAG_SECURE để cho phép chiếu màn hình qua scrcpy và chụp mã QR đón trẻ / biên lai;
+            // trên Android 13+ vẫn ẩn ảnh thu nhỏ màn đa nhiệm (Recents) qua setRecentsScreenshotEnabled.
+            window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+              setRecentsScreenshotEnabled(!enabled)
             }
             result.success(null)
           }

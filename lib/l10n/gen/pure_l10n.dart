@@ -212,6 +212,11 @@ abstract final class PureL10n {
       _isEn(locale) ? '${hours}h ${mins}m' : '${hours} giờ ${mins} phút';
   static String pCoreInsufficientTrendData([String? locale]) =>
       _isEn(locale) ? 'Not enough data points to plot a trend line' : 'Chưa đủ điểm dữ liệu để vẽ đường biểu diễn';
+  static String pCoreLeavePastCutoffHint([String? locale]) => _isEn(locale)
+      ? 'Same-day leave requests submitted after 08:00 AM are still accepted for review, but morning attendance and meal counts may already be finalized. Please also message the class teacher directly.'
+      : 'Đơn xin nghỉ trong ngày gửi sau 08:00 vẫn được tiếp nhận chờ duyệt, nhưng cô giáo và nhà bếp có thể đã chốt điểm danh/suất ăn sáng nay. Phụ huynh nên nhắn thêm cho giáo viên lớp sau khi gửi.';
+  static String pCoreLeavePastCutoffTitle([String? locale]) =>
+      _isEn(locale) ? 'Past 08:00 AM daily cutoff' : 'Đã qua giờ chốt 08:00 sáng';
   static String pCoreMedicalNote([String? locale]) => _isEn(locale) ? 'Medical note' : 'Lưu ý y tế';
   static String pCoreMedicalReviewNeeded([String? locale]) =>
       _isEn(locale) ? 'Medical attention needed' : 'Cần lưu ý y tế';
@@ -223,10 +228,16 @@ abstract final class PureL10n {
   static String pCoreProcessing([String? locale]) => _isEn(locale) ? 'Processing…' : 'Đang xử lý…';
   static String pCoreReject([String? locale]) => _isEn(locale) ? 'Reject' : 'Từ chối';
   static String pCoreRejected([String? locale]) => _isEn(locale) ? 'Rejected' : 'Đã từ chối';
+  static String pCoreRoleSupportTeacher([String? locale]) =>
+      _isEn(locale) ? 'Class teacher' : 'Giáo viên phụ trách lớp';
   static String pCoreSheetCollapse([String? locale]) => _isEn(locale) ? 'Collapse sheet' : 'Thu gọn bảng';
   static String pCoreSheetExpand([String? locale]) => _isEn(locale) ? 'Expand sheet' : 'Mở rộng bảng';
   static String pCoreSinglePointTrendNote([String? locale]) =>
       _isEn(locale) ? '1 actual data point (0 baseline)' : '1 điểm dữ liệu thực tế (gốc 0)';
+  static String pCoreSlideConfirmArmedPrompt([String? locale]) =>
+      _isEn(locale) ? 'Tap again to confirm' : 'Chạm lần nữa để xác nhận';
+  static String pCoreSlideConfirmDualHint([String? locale]) =>
+      _isEn(locale) ? 'Slide right or double-tap to confirm' : 'Kéo sang phải hoặc chạm 2 lần liên tiếp để xác nhận';
   static String pCoreStaleShort([String? locale]) => _isEn(locale) ? 'May be outdated' : 'Có thể đã cũ';
   static String pCoreTimesheetConflict([String? locale]) => _isEn(locale)
       ? 'The timesheet was just updated to a newer version. Data has been reloaded — please review again before responding.'
@@ -848,6 +859,11 @@ abstract final class PureL10n {
       : 'Đã cập nhật trạng thái niêm phong/xét nghiệm mẫu.';
   static String pKitchMsgSupplierCreated(Object name, [String? locale]) =>
       _isEn(locale) ? 'Added supplier ${name}.' : 'Đã thêm nhà cung cấp ${name}.';
+  static String pKitchNoPublishedMenuHint([String? locale]) => _isEn(locale)
+      ? 'No Principal-approved and published menu is available for this date. Please submit the weekly menu and ask the Principal to approve & publish it before recording 3-step inspections or 24h food samples.'
+      : 'Các bữa ăn ngày này chưa có thực đơn được Ban Giám hiệu phê duyệt và công bố. Vui lòng hoàn tất thực đơn tuần và đề nghị BGH duyệt trước khi ghi kiểm thực 3 bước hoặc lưu mẫu 24h.';
+  static String pKitchNoPublishedMenuTitle([String? locale]) =>
+      _isEn(locale) ? 'No published weekly menu yet' : 'Chưa có thực đơn tuần đã công bố';
   static String pKitchOther([String? locale]) => _isEn(locale) ? 'Other' : 'Khác';
   static String pKitchPartialAlerts([String? locale]) => _isEn(locale) ? 'FEFO stock alerts' : 'Cảnh báo kho FEFO';
   static String pKitchPartialEquipments([String? locale]) => _isEn(locale) ? 'Kitchen equipment' : 'Thiết bị bếp';

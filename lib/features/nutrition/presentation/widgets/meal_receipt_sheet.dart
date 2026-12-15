@@ -3,7 +3,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/bloc/load_status.dart';
-import '../../../../core/errors/failure.dart';
 import '../../../../core/formatting/formatters.dart';
 import '../../../../core/localization/l10n.dart';
 import '../../../../core/widgets/app_button.dart';
@@ -119,7 +118,7 @@ class _MealReceiptSheetState extends State<_MealReceiptSheet> {
       builder: (context, state) {
         final isSubmitting = state.submitStatus == SubmitStatus.submitting;
         final failure = state.submitStatus == SubmitStatus.failure ? state.submitFailure : null;
-        final isUnknownWrite = failure is TimeoutFailure || failure is NetworkFailure || failure is UnknownFailure;
+        final isUnknownWrite = state.hasUnknownWrite;
         final serverError = failure != null && !isUnknownWrite ? failureMessage(l10n, failure) : null;
         final classNameLabel = _resolveClassName(state, l10n.commonNotAvailable);
         final dateLabel = Formatters.dateKeyDisplay(widget.record.dateKey);
@@ -201,7 +200,7 @@ class _MealReceiptSheetState extends State<_MealReceiptSheet> {
                         child: AppButton(
                           label: l10n.commonBack,
                           variant: AppButtonVariant.outlined,
-                          onPressed: isSubmitting
+                          onPressed: isSubmitting || isUnknownWrite
                               ? null
                               : () {
                                   context.read<NutritionBloc>().add(const NutritionMealReceiptStatusCleared());
@@ -224,7 +223,7 @@ class _MealReceiptSheetState extends State<_MealReceiptSheet> {
                     label: l10n.nutritionServingCountLabel,
                     controller: _countController,
                     keyboardType: TextInputType.number,
-                    enabled: !isSubmitting,
+                    enabled: !isSubmitting && !isUnknownWrite,
                     errorText: _countError,
                     onChanged: (_) {
                       if (_countError != null || _noteError != null) {
@@ -241,7 +240,7 @@ class _MealReceiptSheetState extends State<_MealReceiptSheet> {
                     controller: _noteController,
                     maxLines: 3,
                     maxLength: MealServingRecord.noteMaxLength,
-                    enabled: !isSubmitting,
+                    enabled: !isSubmitting && !isUnknownWrite,
                     errorText: _noteError,
                     textCapitalization: TextCapitalization.sentences,
                     onChanged: (_) {
@@ -263,7 +262,7 @@ class _MealReceiptSheetState extends State<_MealReceiptSheet> {
                         child: AppButton(
                           label: l10n.commonConfirm,
                           loading: isSubmitting,
-                          onPressed: _proceedToPreview,
+                          onPressed: isSubmitting || isUnknownWrite ? null : _proceedToPreview,
                         ),
                       ),
                     ],

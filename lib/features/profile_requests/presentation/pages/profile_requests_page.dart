@@ -64,6 +64,8 @@ class ProfileRequestsView extends StatelessWidget {
         appBar: AppBar(title: Text(l10n.profileReqTitle)),
         floatingActionButton: FloatingActionButton.extended(
           onPressed: () => _openCreate(context),
+          isExtended: MediaQuery.sizeOf(context).width >= 360 && MediaQuery.textScalerOf(context).scale(1) < 1.5,
+          tooltip: l10n.profileReqNewButton,
           icon: const Icon(Icons.edit_note_rounded),
           label: Text(l10n.profileReqNewButton),
         ),

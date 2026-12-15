@@ -23,6 +23,7 @@ class HrAttendanceState extends Equatable {
     this.selectedDeviceId,
     this.mappingsStatus = LoadStatus.initial,
     this.deviceMappings = const [],
+    this.mappingsFailure,
     this.failure,
     this.partialFailure,
     this.actionFailure,
@@ -45,6 +46,7 @@ class HrAttendanceState extends Equatable {
   final String? selectedDeviceId;
   final LoadStatus mappingsStatus;
   final List<DevicePersonMapping> deviceMappings;
+  final Failure? mappingsFailure;
   final Failure? failure;
   final Failure? partialFailure;
   final Failure? actionFailure;
@@ -69,6 +71,8 @@ class HrAttendanceState extends Equatable {
     String? selectedDeviceId,
     LoadStatus? mappingsStatus,
     List<DevicePersonMapping>? deviceMappings,
+    Failure? mappingsFailure,
+    bool clearMappingsFailure = false,
     Failure? failure,
     bool clearFailure = false,
     Failure? partialFailure,
@@ -94,6 +98,7 @@ class HrAttendanceState extends Equatable {
     selectedDeviceId: selectedDeviceId ?? this.selectedDeviceId,
     mappingsStatus: mappingsStatus ?? this.mappingsStatus,
     deviceMappings: deviceMappings ?? this.deviceMappings,
+    mappingsFailure: clearMappingsFailure ? null : (mappingsFailure ?? this.mappingsFailure),
     failure: clearFailure ? null : (failure ?? this.failure),
     partialFailure: clearPartialFailure ? null : (partialFailure ?? this.partialFailure),
     actionFailure: clearActionFailure ? null : (actionFailure ?? this.actionFailure),
@@ -118,6 +123,7 @@ class HrAttendanceState extends Equatable {
     selectedDeviceId,
     mappingsStatus,
     deviceMappings,
+    mappingsFailure,
     failure,
     partialFailure,
     actionFailure,

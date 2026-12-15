@@ -40,23 +40,31 @@ class HnStatusHeroCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
-    final (bg, border, lip, eyebrowColor, titleColor, bodyColor) = _colors(context, isDark);
+    final sem = context.semantic;
+    final (bg, ink) = switch (tone) {
+      HnHeroTone.mint => (sem.successContainer, sem.success),
+      HnHeroTone.warm => (sem.warningContainer, sem.warning),
+      HnHeroTone.danger => (sem.dangerContainer, sem.danger),
+      HnHeroTone.info => (sem.infoContainer, sem.info),
+    };
+    final border = Color.lerp(bg, ink, 0.22)!;
+    final lip = Color.lerp(bg, ink, 0.36)!;
     final showMascot =
         mascotAsset != null &&
+        context.showMascots &&
         MediaQuery.sizeOf(context).width >= 340 &&
         MediaQuery.textScalerOf(context).scale(1) < 1.5;
 
     final inner = Container(
       decoration: BoxDecoration(
         color: bg,
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: AppRadius.dialog,
         border: Border.all(color: border, width: AppSizes.borderWidth),
-        boxShadow: [BoxShadow(color: lip, offset: const Offset(0, 4))],
+        boxShadow: [BoxShadow(color: lip, offset: const Offset(0, AppSizes.buttonDepth))],
       ),
       child: Material(
         color: Colors.transparent,
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: AppRadius.dialog,
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: onTap,
@@ -72,21 +80,21 @@ class HnStatusHeroCard extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Row(
+                          Wrap(
+                            spacing: AppSpacing.xs,
+                            runSpacing: AppSpacing.xxs,
+                            crossAxisAlignment: WrapCrossAlignment.center,
                             children: [
-                              Flexible(
-                                child: AppReadableText(
-                                  eyebrow.toUpperCase(),
-                                  style: theme.textTheme.labelSmall?.copyWith(
-                                    color: eyebrowColor,
-                                    fontWeight: FontWeight.w800,
-                                    letterSpacing: 0.7,
-                                    fontSize: 12,
-                                  ),
-                                  preferSingleLine: true,
+                              AppReadableText(
+                                eyebrow.toUpperCase(),
+                                style: theme.textTheme.labelSmall?.copyWith(
+                                  color: ink,
+                                  fontWeight: FontWeight.w800,
+                                  letterSpacing: 0.7,
+                                  fontSize: 12,
                                 ),
                               ),
-                              if (badge != null) ...[const SizedBox(width: AppSpacing.xs), badge!],
+                              ?badge,
                             ],
                           ),
                           const SizedBox(height: 6),
@@ -97,7 +105,7 @@ class HnStatusHeroCard extends StatelessWidget {
                                   fontSize: 22,
                                   height: 1.18,
                                   fontWeight: FontWeight.w800,
-                                  color: titleColor,
+                                  color: ink,
                                   letterSpacing: -0.45,
                                 ),
                                 preferSingleLine: true,
@@ -107,7 +115,7 @@ class HnStatusHeroCard extends StatelessWidget {
                             AppReadableText(
                               subtitle!,
                               style: theme.textTheme.bodySmall?.copyWith(
-                                color: bodyColor,
+                                color: ink,
                                 fontWeight: FontWeight.w600,
                                 height: 1.35,
                               ),
@@ -119,11 +127,13 @@ class HnStatusHeroCard extends StatelessWidget {
                     ),
                     if (showMascot) ...[
                       const SizedBox(width: AppSpacing.sm),
-                      ExcludeSemantics(child: AppKitImage(asset: mascotAsset!, size: 74)),
+                      ExcludeSemantics(
+                        child: AppKitImage(asset: mascotAsset!, size: AppSizes.avatarLg + AppSpacing.sm),
+                      ),
                     ],
                   ],
                 ),
-                if (footer != null) ...[const SizedBox(height: AppSpacing.sm), footer!],
+                if (footer != null) ...[Divider(height: AppSpacing.xl, color: border), footer!],
               ],
             ),
           ),
@@ -132,70 +142,6 @@ class HnStatusHeroCard extends StatelessWidget {
     );
 
     return onTap == null ? inner : AppPressScale(onTap: onTap, pressedScale: 0.985, child: inner);
-  }
-
-  (Color, Color, Color, Color, Color, Color) _colors(BuildContext context, bool isDark) {
-    final sem = context.semantic;
-    return switch (tone) {
-      HnHeroTone.mint =>
-        isDark
-            ? (
-                const Color(0xFF1C3A16),
-                AppPalette.featherGreen,
-                const Color(0xFF2D6600),
-                AppPalette.sproutLime,
-                Colors.white,
-                const Color(0xFFD7FFB8),
-              )
-            : (
-                const Color(0xFFD7FFB8),
-                AppPalette.featherGreen,
-                AppPalette.featherDepth,
-                AppPalette.brandGreen,
-                const Color(0xFF225200),
-                const Color(0xFF2C6600),
-              ),
-      HnHeroTone.warm =>
-        isDark
-            ? (
-                const Color(0xFF3B2D0E),
-                AppPalette.beeGold,
-                const Color(0xFF8A6800),
-                AppPalette.beeGold,
-                Colors.white,
-                const Color(0xFFFFF3B8),
-              )
-            : (
-                const Color(0xFFFFF3B8),
-                AppPalette.beeGold,
-                AppPalette.beeDepth,
-                const Color(0xFF7A4D00),
-                const Color(0xFF663E00),
-                const Color(0xFF7A4D00),
-              ),
-      HnHeroTone.danger =>
-        isDark
-            ? (
-                sem.dangerContainer,
-                AppPalette.cardinalRed,
-                const Color(0xFF9E1616),
-                sem.danger,
-                Colors.white,
-                sem.danger,
-              )
-            : (
-                sem.dangerContainer,
-                AppPalette.cardinalRed,
-                AppPalette.cardinalDepth,
-                sem.danger,
-                sem.danger,
-                sem.danger,
-              ),
-      HnHeroTone.info =>
-        isDark
-            ? (sem.infoContainer, AppPalette.macawBlue, const Color(0xFF0E6894), sem.info, Colors.white, sem.info)
-            : (sem.infoContainer, AppPalette.macawBlue, AppPalette.macawDepth, sem.info, sem.info, sem.info),
-    };
   }
 }
 
@@ -228,6 +174,7 @@ class HnStatStrip extends StatelessWidget {
         final compact = constraints.maxWidth < 330 || textScale >= 1.35 || (hasLongValue && constraints.maxWidth < 480);
         if (compact) {
           return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               for (var i = 0; i < items.length; i++) ...[
                 if (i > 0) const SizedBox(height: AppSpacing.xs),
@@ -281,8 +228,12 @@ class _StatTile extends StatelessWidget {
     final stackCompactVertically =
         horizontal && (MediaQuery.textScalerOf(context).scale(1) >= 1.55 || item.value.length >= 11);
 
+    final accent = item.accentColor;
+    final tinted = accent != null && accent != scheme.onSurface;
     return AppCard(
       onTap: item.onTap,
+      color: tinted ? Color.lerp(scheme.surface, accent, 0.07) : null,
+      borderColor: tinted ? Color.lerp(scheme.surface, accent, 0.26) : null,
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: AppSpacing.sm),
       child: stackCompactVertically
           ? Column(
@@ -300,7 +251,6 @@ class _StatTile extends StatelessWidget {
               ],
             )
           : Column(
-              mainAxisAlignment: MainAxisAlignment.center,
               mainAxisSize: MainAxisSize.min,
               children: [
                 metric,

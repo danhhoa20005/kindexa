@@ -9,6 +9,7 @@ import '../../../../core/widgets/app_dialogs.dart';
 import '../../../../core/widgets/async_content.dart';
 import '../../../../core/widgets/hn_management_layout.dart';
 import '../../../../core/widgets/hn_segmented_tabs.dart';
+import '../../../auth/domain/entities/auth_entities.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
 import '../bloc/chef_safety_inventory_bloc.dart';
 import '../widgets/chef_inventory_tab.dart';
@@ -25,14 +26,19 @@ class ChefInventorySafetyPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final isKitchenHelper = _readIsKitchenHelper(context);
     return BlocProvider(
-      create: (_) => sl<ChefSafetyInventoryBloc>()..add(const ChefSafetyInventoryLoaded()),
+      create: (_) =>
+          (isKitchenHelper ? sl<ChefSafetyInventoryBloc>(param1: true) : sl<ChefSafetyInventoryBloc>())
+            ..add(const ChefSafetyInventoryLoaded()),
       child: ChefInventorySafetyView(isKitchenHelper: isKitchenHelper),
     );
   }
 
   static bool _readIsKitchenHelper(BuildContext context) {
     try {
-      return context.select<AuthBloc, bool>((b) => b.state.session?.user.isKitchenHelper ?? false);
+      return context.select<AuthBloc, bool>((b) {
+        final user = b.state.session?.user;
+        return user?.role == UserRole.chef && user?.position == 'kitchen_helper';
+      });
     } on ProviderNotFoundException {
       return false;
     }

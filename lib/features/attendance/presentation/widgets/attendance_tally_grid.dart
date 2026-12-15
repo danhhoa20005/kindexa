@@ -28,8 +28,8 @@ class AttendanceTallyGrid extends StatelessWidget {
     return HnCardGrid(
       columns: isWide ? 4 : 2,
       compactColumns: 1,
-      compactWidth: 290,
-      compactTextScale: 1.65,
+      compactWidth: 340,
+      compactTextScale: 1.35,
       spacing: AppSpacing.xs,
       runSpacing: AppSpacing.xs,
       children: [

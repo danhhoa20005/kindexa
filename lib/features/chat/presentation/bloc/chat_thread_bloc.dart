@@ -297,10 +297,12 @@ class ChatThreadBloc extends Bloc<ChatThreadEvent, ChatThreadState> {
     final result = await _sendMessage(convId, body);
     if (scopeGen != _scopeGeneration || convId != state.conversationId || emit.isDone) return;
     result.fold(
-      // SECURITY/UX (HN-R08): Không tự gửi lại; tách biệt timeout (unknown — yêu cầu kiểm tra
-      // trước khi gửi lại để tránh trùng tin) khỏi lỗi xác định (failed).
+      // SECURITY/UX (HN-R08): Không tự gửi lại; tách biệt timeout/mất mạng/lỗi phân tích phản hồi
+      // (unknown — yêu cầu kiểm tra trước khi gửi lại để tránh trùng tin) khỏi lỗi xác định (failed).
       (failure) {
-        final nextState = failure is TimeoutFailure ? DeliveryState.unknown : DeliveryState.failed;
+        final isAmbiguous =
+            failure is TimeoutFailure || failure is NetworkFailure || failure is MalformedResponseFailure;
+        final nextState = isAmbiguous ? DeliveryState.unknown : DeliveryState.failed;
         final updated = state.items
             .map((item) => item.key == localKey ? item.copyWith(delivery: nextState, failure: failure) : item)
             .toList(growable: false);

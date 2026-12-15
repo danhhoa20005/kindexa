@@ -258,7 +258,6 @@ void main() {
     when(() => authBloc.state).thenReturn(buildAuth(dailyCareEnabled: true));
 
     String? lastCareDateParam;
-    var openedLeaveList = false;
     final router = GoRouter(
       initialLocation: AttendancePaths.parent,
       routes: [
@@ -268,13 +267,6 @@ void main() {
           builder: (_, state) {
             lastCareDateParam = state.uri.queryParameters['date'];
             return const Scaffold(body: Text('CARE_DEST'));
-          },
-        ),
-        GoRoute(
-          path: LeaveRequestsPaths.parentList,
-          builder: (_, _) {
-            openedLeaveList = true;
-            return const Scaffold(body: Text('LEAVE_LIST_DEST'));
           },
         ),
       ],
@@ -298,13 +290,8 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    // Nút liên kết nhanh tới danh sách đơn xin nghỉ đã gửi.
-    expect(find.text('Đơn xin nghỉ đã gửi'), findsOneWidget);
-    await tester.tap(find.text('Đơn xin nghỉ đã gửi'));
-    await tester.pumpAndSettle();
-    expect(openedLeaveList, isTrue);
-    router.pop();
-    await tester.pumpAndSettle();
+    // Mầm non tối giản: bỏ nút Đơn xin nghỉ trên màn Chuyên cần.
+    expect(find.text('Đơn xin nghỉ đã gửi'), findsNothing);
 
     // Khi daily_care bật và ngày <= hôm nay -> hiện nút "Xem Sổ bé ngày này" điều hướng đúng ?date=.
     final day3 = find.descendant(of: find.byType(AttendanceCalendar), matching: find.text('3'));

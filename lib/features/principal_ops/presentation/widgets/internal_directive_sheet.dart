@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../app/di/injector.dart';
+import '../../../../core/bloc/load_status.dart';
 import '../../../../core/formatting/formatters.dart';
 import '../../../../core/localization/l10n.dart';
 import '../../../../core/theme/app_tokens.dart';
@@ -13,6 +14,34 @@ import '../bloc/principal_dashboard_bloc.dart';
 import '../bloc/principal_directives_history_bloc.dart';
 import 'internal_directive_compose_form.dart';
 import 'internal_directive_history_view.dart';
+
+/// Lưu nháp chỉ đạo/thông báo nội bộ trong RAM theo phiên (`S-25`) để không mất nội dung
+/// khi rớt mạng hoặc đóng mở lại bảng soạn thảo; tự xóa sạch khi gửi thành công hoặc đăng xuất.
+final class PrincipalDirectiveDraftMemory {
+  PrincipalDirectiveDraftMemory._();
+
+  static String title = '';
+  static String message = '';
+  static String location = '';
+  static String category = 'directive';
+  static String priority = 'high';
+  static Set<String>? selectedRoles;
+  static DateTime? meetingDate;
+  static TimeOfDay? meetingTime;
+  static String? requestId;
+
+  static void clear() {
+    title = '';
+    message = '';
+    location = '';
+    category = 'directive';
+    priority = 'high';
+    selectedRoles = null;
+    meetingDate = null;
+    meetingTime = null;
+    requestId = null;
+  }
+}
 
 /// Mở bottom sheet gửi Thông báo nội bộ / Chỉ đạo & xem lịch sử đã gửi kèm biên nhận đọc (`PR15`).
 Future<void> showInternalDirectiveSheet(
@@ -41,19 +70,43 @@ class _InternalDirectiveSheet extends StatefulWidget {
 }
 
 class _InternalDirectiveSheetState extends State<_InternalDirectiveSheet> {
-  final _titleCtrl = TextEditingController();
-  final _messageCtrl = TextEditingController();
-  final _locationCtrl = TextEditingController();
-  late final String _requestId = widget.pinnedRequestId ?? generateIdempotencyKey();
+  late final TextEditingController _titleCtrl = TextEditingController(text: PrincipalDirectiveDraftMemory.title);
+  late final TextEditingController _messageCtrl = TextEditingController(text: PrincipalDirectiveDraftMemory.message);
+  late final TextEditingController _locationCtrl = TextEditingController(text: PrincipalDirectiveDraftMemory.location);
+  late final String _requestId =
+      widget.pinnedRequestId ?? (PrincipalDirectiveDraftMemory.requestId ??= generateIdempotencyKey());
 
   _DirectiveTab _tab = _DirectiveTab.compose;
   PrincipalDirectivesHistoryBloc? _ownedHistoryBloc;
-  String _category = 'directive';
-  String _priority = 'high';
-  final Set<String> _selectedRoles = {'teacher', 'chef', 'accountant', 'hr', 'guard'};
-  DateTime? _meetingDate;
-  TimeOfDay? _meetingTime;
+  late String _category = PrincipalDirectiveDraftMemory.category;
+  late String _priority = PrincipalDirectiveDraftMemory.priority;
+  late final Set<String> _selectedRoles = Set<String>.from(
+    PrincipalDirectiveDraftMemory.selectedRoles ?? const {'teacher', 'chef', 'accountant', 'hr', 'guard'},
+  );
+  late DateTime? _meetingDate = PrincipalDirectiveDraftMemory.meetingDate;
+  late TimeOfDay? _meetingTime = PrincipalDirectiveDraftMemory.meetingTime;
   String? _errorText;
+  bool _awaitingSubmit = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _titleCtrl.addListener(_syncDraft);
+    _messageCtrl.addListener(_syncDraft);
+    _locationCtrl.addListener(_syncDraft);
+  }
+
+  void _syncDraft() {
+    PrincipalDirectiveDraftMemory.title = _titleCtrl.text;
+    PrincipalDirectiveDraftMemory.message = _messageCtrl.text;
+    PrincipalDirectiveDraftMemory.location = _locationCtrl.text;
+    PrincipalDirectiveDraftMemory.category = _category;
+    PrincipalDirectiveDraftMemory.priority = _priority;
+    PrincipalDirectiveDraftMemory.selectedRoles = Set<String>.from(_selectedRoles);
+    PrincipalDirectiveDraftMemory.meetingDate = _meetingDate;
+    PrincipalDirectiveDraftMemory.meetingTime = _meetingTime;
+    PrincipalDirectiveDraftMemory.requestId = _requestId;
+  }
 
   static List<(String, String)> _categories(AppLocalizations l10n) => [
     ('directive', l10n.prinDirCatDirective),
@@ -82,6 +135,9 @@ class _InternalDirectiveSheetState extends State<_InternalDirectiveSheet> {
 
   @override
   void dispose() {
+    _titleCtrl.removeListener(_syncDraft);
+    _messageCtrl.removeListener(_syncDraft);
+    _locationCtrl.removeListener(_syncDraft);
     _titleCtrl.dispose();
     _messageCtrl.dispose();
     _locationCtrl.dispose();
@@ -109,6 +165,7 @@ class _InternalDirectiveSheetState extends State<_InternalDirectiveSheet> {
         _meetingDate = picked;
         _errorText = null;
       });
+      _syncDraft();
     }
   }
 
@@ -119,6 +176,7 @@ class _InternalDirectiveSheetState extends State<_InternalDirectiveSheet> {
         _meetingTime = picked;
         _errorText = null;
       });
+      _syncDraft();
     }
   }
 
@@ -167,6 +225,11 @@ class _InternalDirectiveSheetState extends State<_InternalDirectiveSheet> {
     );
     if (!confirmed || !mounted) return;
 
+    setState(() {
+      _awaitingSubmit = true;
+      _errorText = null;
+    });
+    _syncDraft();
     widget.bloc.add(
       InternalDirectiveSent(
         category: _category,
@@ -179,7 +242,6 @@ class _InternalDirectiveSheetState extends State<_InternalDirectiveSheet> {
         requestId: _requestId,
       ),
     );
-    Navigator.of(context).pop();
   }
 
   @override
@@ -188,88 +250,118 @@ class _InternalDirectiveSheetState extends State<_InternalDirectiveSheet> {
     final theme = Theme.of(context);
     final maxHeight = MediaQuery.sizeOf(context).height * 0.88;
 
-    return ConstrainedBox(
-      constraints: BoxConstraints(maxHeight: maxHeight),
-      child: SingleChildScrollView(
-        padding: EdgeInsets.fromLTRB(
-          AppSpacing.md,
-          AppSpacing.sm,
-          AppSpacing.md,
-          AppSpacing.md + MediaQuery.viewInsetsOf(context).bottom,
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Row(
+    return BlocConsumer<PrincipalDashboardBloc, PrincipalDashboardState>(
+      bloc: widget.bloc,
+      listenWhen: (a, b) => _awaitingSubmit && (a.actionTick != b.actionTick || a.submitStatus != b.submitStatus),
+      listener: (context, state) {
+        if (state.submitStatus == SubmitStatus.success) {
+          _awaitingSubmit = false;
+          PrincipalDirectiveDraftMemory.clear();
+          Navigator.of(context).pop();
+        } else if (state.submitStatus == SubmitStatus.failure) {
+          setState(() {
+            _awaitingSubmit = false;
+            _errorText = state.submitFailure != null ? failureMessage(l10n, state.submitFailure!) : l10n.errorNetwork;
+          });
+        }
+      },
+      builder: (context, dashState) {
+        final submitting = _awaitingSubmit && dashState.submitStatus == SubmitStatus.submitting;
+        return ConstrainedBox(
+          constraints: BoxConstraints(maxHeight: maxHeight),
+          child: SingleChildScrollView(
+            padding: EdgeInsets.fromLTRB(
+              AppSpacing.md,
+              AppSpacing.sm,
+              AppSpacing.md,
+              AppSpacing.md + MediaQuery.viewInsetsOf(context).bottom,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              mainAxisSize: MainAxisSize.min,
               children: [
-                Expanded(
-                  child: Text(
-                    l10n.prinDirSheetTitle,
-                    style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        l10n.prinDirSheetTitle,
+                        style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
+                      ),
+                    ),
+                    IconButton(
+                      constraints: const BoxConstraints(minWidth: AppSizes.minTouch, minHeight: AppSizes.minTouch),
+                      tooltip: l10n.commonClose,
+                      onPressed: submitting ? null : () => Navigator.of(context).pop(),
+                      icon: const Icon(Icons.close_rounded),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: AppSpacing.xs),
+                HnSegmentedTabs<_DirectiveTab>(
+                  selected: _tab,
+                  onChanged: (next) {
+                    if (submitting) return;
+                    setState(() => _tab = next);
+                    if (next == _DirectiveTab.history) {
+                      _ensureHistoryBloc().add(const SentDirectivesLoaded());
+                    }
+                  },
+                  options: [
+                    HnSegmentOption(value: _DirectiveTab.compose, label: l10n.prinDirTabCompose),
+                    HnSegmentOption(value: _DirectiveTab.history, label: l10n.prinDirTabSent),
+                  ],
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                if (_tab == _DirectiveTab.history)
+                  BlocProvider<PrincipalDirectivesHistoryBloc>.value(
+                    value: _ensureHistoryBloc(),
+                    child: const InternalDirectiveHistoryView(),
+                  )
+                else
+                  InternalDirectiveComposeForm(
+                    categories: _categories(l10n),
+                    priorities: _priorities(l10n),
+                    roles: _roles(l10n),
+                    category: _category,
+                    priority: _priority,
+                    selectedRoles: _selectedRoles,
+                    meetingDate: _meetingDate,
+                    meetingTime: _meetingTime,
+                    titleController: _titleCtrl,
+                    messageController: _messageCtrl,
+                    locationController: _locationCtrl,
+                    errorText: _errorText,
+                    submitting: submitting,
+                    onCategoryChanged: (key) {
+                      setState(() {
+                        _category = key;
+                        _errorText = null;
+                      });
+                      _syncDraft();
+                    },
+                    onPriorityChanged: (key) {
+                      setState(() => _priority = key);
+                      _syncDraft();
+                    },
+                    onRoleToggled: (role, checked) {
+                      setState(() {
+                        if (checked) {
+                          _selectedRoles.add(role);
+                        } else {
+                          _selectedRoles.remove(role);
+                        }
+                      });
+                      _syncDraft();
+                    },
+                    onPickMeetingDate: _pickMeetingDate,
+                    onPickMeetingTime: _pickMeetingTime,
+                    onSubmit: _submit,
                   ),
-                ),
-                IconButton(
-                  constraints: const BoxConstraints(minWidth: AppSizes.minTouch, minHeight: AppSizes.minTouch),
-                  tooltip: l10n.commonClose,
-                  onPressed: () => Navigator.of(context).pop(),
-                  icon: const Icon(Icons.close_rounded),
-                ),
               ],
             ),
-            const SizedBox(height: AppSpacing.xs),
-            HnSegmentedTabs<_DirectiveTab>(
-              selected: _tab,
-              onChanged: (next) {
-                setState(() => _tab = next);
-                if (next == _DirectiveTab.history) {
-                  _ensureHistoryBloc().add(const SentDirectivesLoaded());
-                }
-              },
-              options: [
-                HnSegmentOption(value: _DirectiveTab.compose, label: l10n.prinDirTabCompose),
-                HnSegmentOption(value: _DirectiveTab.history, label: l10n.prinDirTabSent),
-              ],
-            ),
-            const SizedBox(height: AppSpacing.sm),
-            if (_tab == _DirectiveTab.history)
-              BlocProvider<PrincipalDirectivesHistoryBloc>.value(
-                value: _ensureHistoryBloc(),
-                child: const InternalDirectiveHistoryView(),
-              )
-            else
-              InternalDirectiveComposeForm(
-                categories: _categories(l10n),
-                priorities: _priorities(l10n),
-                roles: _roles(l10n),
-                category: _category,
-                priority: _priority,
-                selectedRoles: _selectedRoles,
-                meetingDate: _meetingDate,
-                meetingTime: _meetingTime,
-                titleController: _titleCtrl,
-                messageController: _messageCtrl,
-                locationController: _locationCtrl,
-                errorText: _errorText,
-                onCategoryChanged: (key) => setState(() {
-                  _category = key;
-                  _errorText = null;
-                }),
-                onPriorityChanged: (key) => setState(() => _priority = key),
-                onRoleToggled: (role, checked) => setState(() {
-                  if (checked) {
-                    _selectedRoles.add(role);
-                  } else {
-                    _selectedRoles.remove(role);
-                  }
-                }),
-                onPickMeetingDate: _pickMeetingDate,
-                onPickMeetingTime: _pickMeetingTime,
-                onSubmit: _submit,
-              ),
-          ],
-        ),
-      ),
+          ),
+        );
+      },
     );
   }
 }

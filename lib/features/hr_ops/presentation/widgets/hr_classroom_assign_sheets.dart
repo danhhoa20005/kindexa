@@ -52,6 +52,20 @@ Future<ClassroomStaffSelectionResult?> showHrAssignClassroomStaffSheet(
   );
 }
 
+List<TeacherCandidate> _dedupCandidates(List<TeacherCandidate> raw) {
+  final seen = <String>{};
+  return [
+    for (final c in raw)
+      if (c.userId.isNotEmpty && seen.add(c.userId)) c,
+  ];
+}
+
+String _candidateLabel(TeacherCandidate c) {
+  final tag = c.employeeCode.trim().isNotEmpty ? c.employeeCode.trim() : c.username.trim();
+  if (tag.isEmpty || tag == c.fullName.trim()) return c.fullName;
+  return '${c.fullName} ($tag)';
+}
+
 class _HomeroomSheet extends StatefulWidget {
   const _HomeroomSheet({required this.classroom, required this.candidates});
 
@@ -63,7 +77,8 @@ class _HomeroomSheet extends StatefulWidget {
 }
 
 class _HomeroomSheetState extends State<_HomeroomSheet> {
-  late String? _teacherId = widget.candidates.any((c) => c.userId == widget.classroom.homeroomTeacherId)
+  late final List<TeacherCandidate> _uniqueCandidates = _dedupCandidates(widget.candidates);
+  late String? _teacherId = _uniqueCandidates.any((c) => c.userId == widget.classroom.homeroomTeacherId)
       ? widget.classroom.homeroomTeacherId
       : null;
 
@@ -87,11 +102,8 @@ class _HomeroomSheetState extends State<_HomeroomSheet> {
             decoration: InputDecoration(labelText: l10n.hrOpsHomeroomSelectLabel),
             items: [
               DropdownMenuItem<String?>(value: null, child: Text(l10n.hrOpsHomeroomUnassignOption)),
-              for (final c in widget.candidates)
-                DropdownMenuItem<String?>(
-                  value: c.userId,
-                  child: Text('${c.fullName} (${c.employeeCode.isEmpty ? c.username : c.employeeCode})'),
-                ),
+              for (final c in _uniqueCandidates)
+                DropdownMenuItem<String?>(value: c.userId, child: Text(_candidateLabel(c))),
             ],
             onChanged: (v) => setState(() => _teacherId = v),
           ),
@@ -117,7 +129,8 @@ class _ClassroomStaffSheet extends StatefulWidget {
 }
 
 class _ClassroomStaffSheetState extends State<_ClassroomStaffSheet> {
-  late String? _homeroomId = widget.candidates.any((c) => c.userId == widget.classroom.homeroomTeacherId)
+  late final List<TeacherCandidate> _uniqueCandidates = _dedupCandidates(widget.candidates);
+  late String? _homeroomId = _uniqueCandidates.any((c) => c.userId == widget.classroom.homeroomTeacherId)
       ? widget.classroom.homeroomTeacherId
       : null;
   late final Set<String> _supportIds = {...widget.classroom.supportTeacherIds};
@@ -144,8 +157,8 @@ class _ClassroomStaffSheetState extends State<_ClassroomStaffSheet> {
             decoration: InputDecoration(labelText: l10n.hrOpsHomeroomLabel),
             items: [
               DropdownMenuItem<String?>(value: null, child: Text(l10n.hrOpsNotAssigned)),
-              for (final c in widget.candidates)
-                DropdownMenuItem<String?>(value: c.userId, child: Text('${c.fullName} (${c.employeeCode})')),
+              for (final c in _uniqueCandidates)
+                DropdownMenuItem<String?>(value: c.userId, child: Text(_candidateLabel(c))),
             ],
             onChanged: (v) => setState(() {
               _homeroomId = v;
@@ -168,9 +181,9 @@ class _ClassroomStaffSheetState extends State<_ClassroomStaffSheet> {
             spacing: AppSpacing.xs,
             runSpacing: AppSpacing.xs,
             children: [
-              for (final c in widget.candidates.where((c) => c.userId != _homeroomId))
+              for (final c in _uniqueCandidates.where((c) => c.userId != _homeroomId))
                 FilterChip(
-                  label: Text(c.fullName),
+                  label: Text(_candidateLabel(c)),
                   selected: _supportIds.contains(c.userId),
                   onSelected: (sel) => setState(() {
                     if (sel) {

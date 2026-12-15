@@ -73,13 +73,14 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    // Tách đúng 4 chỉ số, không cộng dồn Vắng không phép vào Nghỉ có phép.
-    expect(find.text('Nghỉ có phép'), findsWidgets);
+    // Mầm non tối giản: gộp chung Vắng (2 ngày: r2 + r3), chỉ còn Có mặt (Xanh) & Vắng (Đỏ), bỏ Nghỉ có phép / Đi muộn.
+    expect(find.text('Nghỉ có phép'), findsNothing);
+    expect(find.text('Đi muộn'), findsNothing);
     expect(find.text('Vắng'), findsWidgets);
-    expect(find.text('2'), findsNothing);
+    expect(find.text('2'), findsWidgets);
 
     // Chú thích có mục "Chưa ghi".
-    await tester.scrollUntilVisible(find.text('Chưa ghi'), 200);
+    await tester.scrollUntilVisible(find.text('Chưa ghi'), 200, scrollable: find.byType(Scrollable).first);
     expect(find.text('Chưa ghi'), findsOneWidget);
 
     // Chạm ngày học đã qua chưa có bản ghi (ngày 1 trên lịch) → hiện thông báo chưa có bản ghi.

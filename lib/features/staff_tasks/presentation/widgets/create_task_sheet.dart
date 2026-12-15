@@ -87,7 +87,8 @@ class _CreateTaskSheetState extends State<_CreateTaskSheet> {
   }
 
   void _submit() {
-    if (_title.text.trim().isEmpty || _phase == LucianActionButtonPhase.busy) return;
+    final hasUnknownWrite = context.read<StaffTasksBloc>().state.hasUnknownWrite;
+    if (hasUnknownWrite || _title.text.trim().isEmpty || _phase == LucianActionButtonPhase.busy) return;
     setState(() {
       _submitted = true;
       _phase = LucianActionButtonPhase.busy;
@@ -108,12 +109,17 @@ class _CreateTaskSheetState extends State<_CreateTaskSheet> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
-    final staff = context.select<StaffTasksBloc, List<DepartmentStaffOption>>((b) => b.state.staffOptions);
+    final rawStaff = context.select<StaffTasksBloc, List<DepartmentStaffOption>>((b) => b.state.staffOptions);
+    final seenStaffIds = <String>{};
+    final staff = [
+      for (final s in rawStaff)
+        if (s.id.isNotEmpty && seenStaffIds.add(s.id)) s,
+    ];
     final staffFailure = context.select<StaffTasksBloc, Failure?>((b) => b.state.staffFailure);
     final submitFailure = context.select<StaffTasksBloc, Failure?>((b) => b.state.submitFailure);
+    final hasUnknownWrite = context.select<StaffTasksBloc, bool>((b) => b.state.hasUnknownWrite);
     final selectedAssigned = staff.any((s) => s.id == _assignedTo) ? _assignedTo : null;
-    final canSubmit = _title.text.trim().isNotEmpty && _phase != LucianActionButtonPhase.busy;
-    final hasUnknownWrite = _submitted && (submitFailure is TimeoutFailure || submitFailure is NetworkFailure);
+    final canSubmit = !hasUnknownWrite && _title.text.trim().isNotEmpty && _phase != LucianActionButtonPhase.busy;
 
     return BlocListener<StaffTasksBloc, StaffTasksState>(
       listenWhen: (a, b) => a.submitStatus != b.submitStatus,
@@ -210,7 +216,7 @@ class _CreateTaskSheetState extends State<_CreateTaskSheet> {
                   ),
                   items: [
                     DropdownMenuItem<String?>(value: null, child: Text(l10n.staffTasksCreateWholeDepartment)),
-                    for (final item in staff) DropdownMenuItem<String?>(value: item.id, child: Text(item.name)),
+                    for (final item in staff) DropdownMenuItem<String?>(value: item.id, child: Text(item.displayLabel)),
                   ],
                   onChanged: (v) => setState(() => _assignedTo = v),
                 ),

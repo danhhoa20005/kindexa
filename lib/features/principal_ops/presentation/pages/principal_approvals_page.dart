@@ -18,6 +18,7 @@ import '../bloc/principal_approvals_bloc.dart';
 import '../widgets/principal_approvals_body.dart';
 import '../widgets/principal_approvals_recovery_and_filter.dart';
 import '../widgets/principal_decision_history_sheet.dart';
+import '../widgets/principal_sync_scope.dart';
 
 /// Tab 2 (`/principal/approvals`) — Trung tâm Phê duyệt hợp nhất cho Hiệu trưởng & Phó Hiệu trưởng (`PR02`).
 class PrincipalApprovalsPage extends StatelessWidget {
@@ -183,6 +184,7 @@ class _PrincipalApprovalsViewState extends State<PrincipalApprovalsView> {
       listenWhen: (a, b) => a.actionTick != b.actionTick,
       listener: (context, state) {
         if (state.submitStatus == SubmitStatus.success && state.feedbackMessage != null) {
+          PrincipalSyncScope.notifyMutated(context);
           showLucianPopupToast(context, message: state.feedbackMessage!, tone: LucianToastTone.success);
         } else if (state.submitStatus == SubmitStatus.failure &&
             state.submitFailure != null &&

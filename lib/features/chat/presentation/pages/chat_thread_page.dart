@@ -311,6 +311,10 @@ class _ChatThreadViewState extends State<ChatThreadView> {
             },
             child: Scaffold(
               appBar: AppBar(
+                toolbarHeight:
+                    (subtitle != null && subtitle.isNotEmpty && MediaQuery.textScalerOf(context).scale(1) > 1.25)
+                    ? 76
+                    : null,
                 titleSpacing: 0,
                 title: Row(
                   children: [

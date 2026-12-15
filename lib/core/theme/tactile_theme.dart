@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
-/// ThemeExtension chuẩn **Duolingo × Kindexa v7.0**:
-/// cung cấp bảng màu nút nổi 3D đáy cứng, thanh tiến độ Feather/Mask Green, viền Swan/Slate và màu liên kết Macaw.
+/// Màu mặt nút, đáy nổi, viền và tiến độ dùng chung trong Kindexa.
 @immutable
 class TactileTheme extends ThemeExtension<TactileTheme> {
   const TactileTheme({
@@ -33,38 +32,38 @@ class TactileTheme extends ThemeExtension<TactileTheme> {
   });
 
   static const light = TactileTheme(
-    brandFace: Color(0xFF357D00),
-    brandFaceTop: Color(0xFF46A302),
+    brandFace: Color(0xFF13744F),
+    brandFaceTop: Color(0xFF2B9968),
     onBrandFace: Color(0xFFFFFFFF),
-    brandDepth: Color(0xFF255900),
-    actionStrong: Color(0xFF0073B1),
+    brandDepth: Color(0xFF095339),
+    actionStrong: Color(0xFF196598),
     onActionStrong: Color(0xFFFFFFFF),
-    secondaryDepth: Color(0xFFE5E5E5),
-    dangerFace: Color(0xFFCC2222),
+    secondaryDepth: Color(0xFFDBE6E7),
+    dangerFace: Color(0xFFB92745),
     onDangerFace: Color(0xFFFFFFFF),
-    dangerDepth: Color(0xFF9E1616),
-    disabledFace: Color(0xFFE5E5E5),
-    onDisabledFace: Color(0xFF636363),
-    linkText: Color(0xFF0073B1),
-    outlineSubtle: Color(0xFFE5E5E5),
-    outlineInteractive: Color(0xFF777777),
-    progressTrack: Color(0xFFE5E5E5),
-    progressFill: Color(0xFF58CC02),
-    progressHighlight: Color(0xFF89E219),
-    cardShadow: Color(0xFFE5E5E5),
-    heroStart: Color(0xFF58CC02),
-    heroEnd: Color(0xFF46A302),
-    heroTeacherStart: Color(0xFF1CB0F6),
-    heroTeacherEnd: Color(0xFF1899D6),
-    sunGlow: Color(0xFFFFC800),
-    sunSurface: Color(0xFFFFF8D6),
+    dangerDepth: Color(0xFF901F37),
+    disabledFace: Color(0xFFDBE6E7),
+    onDisabledFace: Color(0xFF526375),
+    linkText: Color(0xFF196598),
+    outlineSubtle: Color(0xFFDBE6E7),
+    outlineInteractive: Color(0xFF73878C),
+    progressTrack: Color(0xFFDBE6E7),
+    progressFill: Color(0xFF52C78B),
+    progressHighlight: Color(0xFF9DE7A8),
+    cardShadow: Color(0xFFDBE6E7),
+    heroStart: Color(0xFF52C78B),
+    heroEnd: Color(0xFF2B9968),
+    heroTeacherStart: Color(0xFF65B9EF),
+    heroTeacherEnd: Color(0xFF4099CC),
+    sunGlow: Color(0xFFFFBF42),
+    sunSurface: Color(0xFFFFF6D9),
   );
 
   static const dark = TactileTheme(
-    brandFace: Color(0xFF58CC02),
-    brandFaceTop: Color(0xFF78D926),
+    brandFace: Color(0xFF75DDAA),
+    brandFaceTop: Color(0xFF91E8BD),
     onBrandFace: Color(0xFF131F24),
-    brandDepth: Color(0xFF46A302),
+    brandDepth: Color(0xFF2B9968),
     actionStrong: Color(0xFF49C0F8),
     onActionStrong: Color(0xFF131F24),
     secondaryDepth: Color(0xFF37464F),
@@ -77,14 +76,14 @@ class TactileTheme extends ThemeExtension<TactileTheme> {
     outlineSubtle: Color(0xFF37464F),
     outlineInteractive: Color(0xFF7C929E),
     progressTrack: Color(0xFF37464F),
-    progressFill: Color(0xFF58CC02),
-    progressHighlight: Color(0xFF89E219),
+    progressFill: Color(0xFF52C78B),
+    progressHighlight: Color(0xFF9DE7A8),
     cardShadow: Color(0xFF0A1216),
-    heroStart: Color(0xFF1C3A16),
-    heroEnd: Color(0xFF244C1B),
+    heroStart: Color(0xFF163C34),
+    heroEnd: Color(0xFF205143),
     heroTeacherStart: Color(0xFF122F42),
     heroTeacherEnd: Color(0xFF19425B),
-    sunGlow: Color(0xFFFFC800),
+    sunGlow: Color(0xFFFFBF42),
     sunSurface: Color(0xFF2B2412),
   );
 

@@ -30,7 +30,18 @@ class StudentDailyReportBloc extends Bloc<StudentDailyReportEvent, StudentDailyR
     _cancellation?.cancel();
     final cancellation = _cancellation = Cancellation();
     final gen = ++_generation;
-    emit(StudentDailyReportState(studentId: event.studentId, dateKey: event.dateKey, status: LoadStatus.loading));
+    final sameScope = state.studentId == event.studentId && state.dateKey == event.dateKey;
+    final preserveSubmit = (sameScope || state.studentId == null) && state.submitFailure != null;
+    emit(
+      StudentDailyReportState(
+        studentId: event.studentId,
+        dateKey: event.dateKey,
+        status: LoadStatus.loading,
+        existing: sameScope ? state.existing : null,
+        submitStatus: preserveSubmit ? state.submitStatus : SubmitStatus.idle,
+        submitFailure: preserveSubmit ? state.submitFailure : null,
+      ),
+    );
     final result = await _getReports(event.studentId, cancellation: cancellation);
     final scopeChanged = state.studentId != event.studentId || state.dateKey != event.dateKey || _generation != gen;
     if (emit.isDone || isClosed || cancellation.isCancelled || scopeChanged) return;
@@ -44,7 +55,15 @@ class StudentDailyReportBloc extends Bloc<StudentDailyReportEvent, StudentDailyR
         for (final r in reports) {
           if (r.dateKey == event.dateKey) existing = r;
         }
-        emit(state.copyWith(status: LoadStatus.success, existing: () => existing, failure: () => null));
+        emit(
+          state.copyWith(
+            status: LoadStatus.success,
+            existing: () => existing,
+            failure: () => null,
+            submitStatus: SubmitStatus.idle,
+            submitFailure: () => null,
+          ),
+        );
       },
     );
   }
@@ -52,7 +71,12 @@ class StudentDailyReportBloc extends Bloc<StudentDailyReportEvent, StudentDailyR
   Future<void> _onSubmitted(StudentDailyReportSubmitted event, Emitter<StudentDailyReportState> emit) async {
     final studentId = state.studentId;
     final dateKey = state.dateKey;
-    if (studentId == null || dateKey == null || state.submitStatus == SubmitStatus.submitting) return;
+    if (studentId == null ||
+        dateKey == null ||
+        state.submitStatus == SubmitStatus.submitting ||
+        state.hasUnknownWrite) {
+      return;
+    }
     final gen = _generation;
     emit(state.copyWith(submitStatus: SubmitStatus.submitting, submitFailure: () => null));
     final result = await _saveReport(studentId: studentId, dateKey: dateKey, content: event.content);

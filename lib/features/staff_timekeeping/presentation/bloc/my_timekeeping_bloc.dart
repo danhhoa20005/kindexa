@@ -29,10 +29,22 @@ class MyTimekeepingBloc extends Bloc<MyTimekeepingEvent, MyTimekeepingState> {
     on<MyTimekeepingLoaded>(_onLoad, transformer: restartable());
     on<MyTimekeepingRefreshed>(_onRefresh, transformer: restartable());
     on<TimekeepingCorrectionSubmitted>(_onSubmitCorrection, transformer: droppable());
-    on<TimekeepingAdjustmentDraftSaved>(_onSaveDraft, transformer: droppable());
-    on<TimekeepingAdjustmentUpdated>(_onUpdateAdjustment, transformer: droppable());
-    on<TimekeepingAdjustmentSubmitted>(_onSubmitAdjustment, transformer: droppable());
-    on<TimekeepingAdjustmentCancelled>(_onCancelAdjustment, transformer: droppable());
+    on<TimekeepingAdjustmentDraftSaved>(
+      (e, emit) => _hasUnknownWrite ? Future.value() : _onSaveDraft(e, emit),
+      transformer: droppable(),
+    );
+    on<TimekeepingAdjustmentUpdated>(
+      (e, emit) => _hasUnknownWrite ? Future.value() : _onUpdateAdjustment(e, emit),
+      transformer: droppable(),
+    );
+    on<TimekeepingAdjustmentSubmitted>(
+      (e, emit) => _hasUnknownWrite ? Future.value() : _onSubmitAdjustment(e, emit),
+      transformer: droppable(),
+    );
+    on<TimekeepingAdjustmentCancelled>(
+      (e, emit) => _hasUnknownWrite ? Future.value() : _onCancelAdjustment(e, emit),
+      transformer: droppable(),
+    );
   }
 
   final GetMyTimekeeping _getMyTimekeeping;
@@ -41,6 +53,11 @@ class MyTimekeepingBloc extends Bloc<MyTimekeepingEvent, MyTimekeepingState> {
   final DateTime Function() _clock;
   Cancellation? _activeCancellation;
   int _generation = 0;
+
+  static bool _isUnknownWriteFailure(Failure? failure) =>
+      failure is TimeoutFailure || failure is NetworkFailure || failure is MalformedResponseFailure;
+
+  bool get _hasUnknownWrite => _isUnknownWriteFailure(state.submitFailure);
 
   Future<void> _onLoad(MyTimekeepingLoaded event, Emitter<MyTimekeepingState> emit) {
     return _fetch(isRefresh: false, emit: emit);
@@ -58,12 +75,15 @@ class MyTimekeepingBloc extends Bloc<MyTimekeepingEvent, MyTimekeepingState> {
 
     final hasContent = !state.data.isEmpty || state.adjustments.isNotEmpty;
     final keepSubmitting = state.submitStatus == SubmitStatus.submitting;
+    final keepUnknownWrite = !keepSubmitting && _hasUnknownWrite;
     emit(
       state.copyWith(
         status: isRefresh && hasContent ? LoadStatus.refreshing : LoadStatus.loading,
         clearFailure: true,
-        submitStatus: keepSubmitting ? SubmitStatus.submitting : SubmitStatus.idle,
-        clearSubmitFailure: !keepSubmitting,
+        submitStatus: keepSubmitting
+            ? SubmitStatus.submitting
+            : (keepUnknownWrite ? state.submitStatus : SubmitStatus.idle),
+        clearSubmitFailure: !keepSubmitting && !keepUnknownWrite,
       ),
     );
 
@@ -74,14 +94,32 @@ class MyTimekeepingBloc extends Bloc<MyTimekeepingEvent, MyTimekeepingState> {
     if (emit.isDone || cancellation.isCancelled || generation != _generation) return;
 
     final loadedAdjustments = _resolveAdjustments(adjResult, fallback: state.adjustments);
+    final adjSucceeded = adjResult == null ? result.isSuccess : adjResult.isSuccess;
+    final canClearSubmit = adjSucceeded && state.submitStatus != SubmitStatus.submitting;
 
     result.fold(
       (failure) {
         if (failure is CancelledFailure) return;
         if (isRefresh && hasContent) {
-          emit(state.copyWith(status: LoadStatus.success, adjustments: loadedAdjustments, failure: failure));
+          emit(
+            state.copyWith(
+              status: LoadStatus.success,
+              adjustments: loadedAdjustments,
+              failure: failure,
+              submitStatus: canClearSubmit ? SubmitStatus.idle : null,
+              clearSubmitFailure: canClearSubmit,
+            ),
+          );
         } else {
-          emit(state.copyWith(status: LoadStatus.failure, adjustments: loadedAdjustments, failure: failure));
+          emit(
+            state.copyWith(
+              status: LoadStatus.failure,
+              adjustments: loadedAdjustments,
+              failure: failure,
+              submitStatus: canClearSubmit ? SubmitStatus.idle : null,
+              clearSubmitFailure: canClearSubmit,
+            ),
+          );
         }
       },
       (data) {
@@ -92,6 +130,8 @@ class MyTimekeepingBloc extends Bloc<MyTimekeepingEvent, MyTimekeepingState> {
             data: data,
             adjustments: loadedAdjustments,
             clearFailure: true,
+            submitStatus: canClearSubmit ? SubmitStatus.idle : null,
+            clearSubmitFailure: canClearSubmit,
             lastUpdated: _clock(),
           ),
         );
@@ -100,6 +140,7 @@ class MyTimekeepingBloc extends Bloc<MyTimekeepingEvent, MyTimekeepingState> {
   }
 
   Future<void> _onSubmitCorrection(TimekeepingCorrectionSubmitted event, Emitter<MyTimekeepingState> emit) async {
+    if (_hasUnknownWrite) return;
     emit(state.copyWith(submitStatus: SubmitStatus.submitting, clearSubmitFailure: true));
     if (event.input.reason.trim().isEmpty) {
       emit(

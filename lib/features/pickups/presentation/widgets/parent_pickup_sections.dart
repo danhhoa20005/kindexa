@@ -15,7 +15,6 @@ import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_states.dart';
 import '../../../../core/widgets/app_status_chip.dart';
-import '../../../../core/widgets/async_content.dart';
 import '../../../students/domain/entities/student.dart';
 import '../bloc/parent_pickup_bloc.dart';
 import 'pickup_record_card.dart';
@@ -52,13 +51,13 @@ class ParentPickupSections extends StatelessWidget {
     final tomorrowKey = SchoolTime.dateKey(DateTime(todayDate.year, todayDate.month, todayDate.day + 1));
     final canProfileRequest = isAnyTenantModuleEnabled(context, TenantModules.profileRequestsAnyOf);
 
-    // Mục 1: ưu tiên cả lịch sắp tới VÀ bàn giao đã hoàn tất trong ngày hôm nay.
+    // Mục 1: ưu tiên cả lịch sắp tới VÀ bàn giao đã hoàn tất trong ngày hôm nay (Chờ đón ở trên -> Đã đón Xanh ở dưới).
     final todayAndUpcoming = [
       for (final r in state.records)
         if ((todayKey.isNotEmpty && r.pickupDate == todayKey && !r.isCancelled) ||
             (r.isScheduled && (todayKey.isEmpty || r.pickupDate.compareTo(todayKey) >= 0)))
           r,
-    ];
+    ]..sort((a, b) => (a.isConfirmed ? 1 : 0).compareTo(b.isConfirmed ? 1 : 0));
     final todayShownIds = {for (final r in todayAndUpcoming) r.id};
     final history = [
       for (final r in state.historyRecords)
@@ -86,11 +85,6 @@ class ParentPickupSections extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.xs),
         ],
-        if (state.lastUpdated != null)
-          Padding(
-            padding: const EdgeInsets.only(bottom: AppSpacing.xs),
-            child: LastUpdatedLabel(time: state.lastUpdated),
-          ),
         SingleChildScrollView(
           scrollDirection: Axis.horizontal,
           child: Row(
@@ -154,27 +148,14 @@ class ParentPickupSections extends StatelessWidget {
             ),
             const SizedBox(height: AppSpacing.xs),
           ],
-        // (2) CTA đăng ký người đón hộ rõ ràng
+        // (2) CTA đăng ký người đón hộ gọn 1 nút
         if (onSchedulePickup != null) ...[
           AppSectionHeader(title: l10n.ptUpPickupSectionScheduleCta),
-          AppCard(
-            padding: const EdgeInsets.all(AppSpacing.sm),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  l10n.pickupsAuthorizedGuide,
-                  style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-                ),
-                const SizedBox(height: AppSpacing.xs),
-                AppButton(
-                  label: l10n.pickupsRegisterAction,
-                  icon: Icons.person_add_alt_1_rounded,
-                  variant: AppButtonVariant.tonal,
-                  onPressed: onSchedulePickup,
-                ),
-              ],
-            ),
+          AppButton(
+            label: l10n.pickupsRegisterAction,
+            icon: Icons.person_add_alt_1_rounded,
+            variant: AppButtonVariant.tonal,
+            onPressed: onSchedulePickup,
           ),
         ],
         // (3) Lịch sử bàn giao nhiều ngày gần đây

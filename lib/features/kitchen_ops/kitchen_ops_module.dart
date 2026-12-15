@@ -12,8 +12,15 @@ import 'presentation/bloc/chef_safety_inventory_bloc.dart';
 void registerKitchenOpsModule(GetIt sl) {
   sl
     ..registerLazySingleton<KitchenOpsRepository>(() => KitchenOpsRepositoryImpl(sl<ApiClient>()))
-    ..registerFactory<ChefDailyBloc>(() => ChefDailyBloc(sl<KitchenOpsRepository>()))
-    ..registerFactory<ChefMenusBloc>(() => ChefMenusBloc(sl<KitchenOpsRepository>()))
-    ..registerFactory<ChefSafetyInventoryBloc>(() => ChefSafetyInventoryBloc(sl<KitchenOpsRepository>()))
+    ..registerFactoryParam<ChefDailyBloc, bool?, void>(
+      (isKitchenHelper, _) => ChefDailyBloc(sl<KitchenOpsRepository>(), isKitchenHelper: isKitchenHelper ?? false),
+    )
+    ..registerFactoryParam<ChefMenusBloc, bool?, void>(
+      (isKitchenHelper, _) => ChefMenusBloc(sl<KitchenOpsRepository>(), isKitchenHelper: isKitchenHelper ?? false),
+    )
+    ..registerFactoryParam<ChefSafetyInventoryBloc, bool?, void>(
+      (isKitchenHelper, _) =>
+          ChefSafetyInventoryBloc(sl<KitchenOpsRepository>(), isKitchenHelper: isKitchenHelper ?? false),
+    )
     ..registerFactory<ChefKitchenHistoryBloc>(() => ChefKitchenHistoryBloc(sl<KitchenOpsRepository>()));
 }

@@ -8,13 +8,11 @@ import '../../../../core/formatting/formatters.dart';
 import '../../../../core/localization/l10n.dart';
 import '../../../../core/session/tenant_modules.dart';
 import '../../../../core/theme/app_colors.dart';
-import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_readable_text.dart';
 import '../../../../core/widgets/app_status_chip.dart';
 import '../../../../core/widgets/lucian_checklist_card.dart';
 import '../../../../core/widgets/lucian_rolling_metric.dart';
-import '../../../../core/widgets/lucian_segmented_meter.dart';
 import '../../domain/entities/teacher_home_entities.dart';
 import '../../teacher_home_routes.dart';
 import '../bloc/teacher_home_bloc.dart';
@@ -70,7 +68,9 @@ class _AttendanceHeroAndMeter extends StatelessWidget {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final semantic = context.semantic;
-    final isDark = theme.brightness == Brightness.dark;
+    final tone = context.activityColors.learning;
+    final showProgressRing =
+        MediaQuery.sizeOf(context).width >= 310 && MediaQuery.textScalerOf(context).scale(1) < 1.65;
 
     return TeacherSectionFrame<ClassOverview>(
       slice: slice,
@@ -82,156 +82,163 @@ class _AttendanceHeroAndMeter extends StatelessWidget {
         final allDone = data.hasExactHeadcount && data.totalStudents > 0 && data.notRecordedCount == 0;
         final pickupData = (pickupSlice != null && pickupSlice!.failure == null) ? pickupSlice!.data : null;
 
-        final String? heroSubtitle;
-        if (!data.hasExactHeadcount) {
-          heroSubtitle = null;
-        } else if (data.totalStudents <= 0) {
-          heroSubtitle = l10n.teacherHomeNoStudentsYet;
-        } else if (data.notRecordedCount > 0) {
-          heroSubtitle = l10n.teacherHomeNotRecordedCount(data.notRecordedCount);
-        } else {
-          heroSubtitle = l10n.teacherHomeAttendanceCompleted;
-        }
+        final String? heroSubtitle = (data.hasExactHeadcount && data.totalStudents <= 0)
+            ? l10n.teacherHomeNoStudentsYet
+            : null;
 
         final chips = <Widget>[
-          if (data.late > 0)
+          if (data.hasExactHeadcount && data.totalStudents > 0)
             AppStatusChip(
-              label: l10n.ptUpTeacherLateIncludedNote(data.late),
-              tone: StatusTone.warning,
-              icon: Icons.schedule_rounded,
+              label: l10n.teacherHomeStudentsFraction(data.recordedCount, data.totalStudents),
+              tone: allDone ? StatusTone.success : StatusTone.neutral,
+              icon: Icons.fact_check_outlined,
+              dense: true,
+            ),
+          if (absentTotal > 0)
+            AppStatusChip(
+              label: '${l10n.statusAbsent}: $absentTotal',
+              tone: StatusTone.danger,
+              icon: Icons.cancel_outlined,
               dense: true,
             ),
           if (pickupData != null)
             AppStatusChip(
               label: l10n.ptUpTeacherDepartedBadge(pickupData.departedCount),
-              tone: StatusTone.info,
+              tone: StatusTone.success,
               icon: Icons.directions_walk_rounded,
               dense: true,
             ),
         ];
 
-        final segments = <LucianMeterSegment>[
-          LucianMeterSegment(
-            label: l10n.statusPresent,
-            value: data.present.toDouble(),
-            valueText: '${data.present}',
-            color: semantic.success,
-          ),
-          if (data.late > 0)
-            LucianMeterSegment(
-              label: l10n.statusLate,
-              value: data.late.toDouble(),
-              valueText: '${data.late}',
-              color: semantic.warning,
-            ),
-          LucianMeterSegment(
-            label: l10n.statusAbsent,
-            value: absentTotal.toDouble(),
-            valueText: '$absentTotal',
-            color: semantic.danger,
-          ),
-          if (data.hasExactHeadcount)
-            LucianMeterSegment(
-              label: l10n.statusNotRecorded,
-              value: data.notRecordedCount.toDouble(),
-              valueText: '${data.notRecordedCount}',
-              color: scheme.outlineVariant,
-              isRemainder: true,
-            ),
-        ];
+        final isDark = theme.brightness == Brightness.dark;
+        final needsAttention = data.hasExactHeadcount && data.totalStudents > 0 && !allDone;
+        final Color heroCardColor = allDone
+            ? Color.lerp(scheme.surface, semantic.successContainer, isDark ? 0.32 : 0.48)!
+            : needsAttention
+            ? Color.lerp(scheme.surface, semantic.dangerContainer, isDark ? 0.24 : 0.34)!
+            : Color.lerp(scheme.surface, tone.container, 0.75)!;
+        final Color heroBorderColor = allDone
+            ? semantic.success
+            : needsAttention
+            ? semantic.danger
+            : Color.lerp(tone.container, tone.foreground, 0.18)!;
 
         return AppCard(
-          color: isDark ? AppPalette.darkSurfaceSubtle : AppPalette.surfaceSubtle,
-          padding: const EdgeInsets.all(AppSpacing.sm + 2),
+          color: heroCardColor,
+          borderColor: heroBorderColor,
+          padding: const EdgeInsets.all(AppSpacing.sm),
           onTap: canOpenAttendance ? () => pushFromTeacherHome(context, TeacherHomePaths.attendance) : null,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs, vertical: 2),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs, vertical: AppSpacing.xxs),
+                child: Row(
                   children: [
-                    Row(
-                      children: [
-                        Expanded(
-                          child: AppReadableText(
-                            l10n.teacherHomeTodayAttendanceEyebrow.toUpperCase(),
-                            style: theme.textTheme.labelSmall?.copyWith(
-                              color: scheme.primary,
-                              fontWeight: FontWeight.w800,
-                              letterSpacing: 0.7,
-                              fontSize: 12,
-                            ),
-                            preferSingleLine: true,
-                          ),
-                        ),
-                        if (allDone)
-                          AppStatusChip(label: l10n.teacherHomeCompleteBadge, tone: StatusTone.success, dense: true),
-                        if (canOpenAttendance) ...[
-                          const SizedBox(width: AppSpacing.xxs),
-                          Icon(Icons.chevron_right_rounded, size: 20, color: scheme.onSurfaceVariant),
-                        ],
-                      ],
-                    ),
-                    const SizedBox(height: AppSpacing.xxs),
-                    if (data.hasExactHeadcount)
-                      Wrap(
-                        crossAxisAlignment: WrapCrossAlignment.center,
-                        spacing: AppSpacing.xs,
-                        runSpacing: AppSpacing.xxs,
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          LucianRollingMetric(
-                            value: '$attended/${data.totalStudents}',
-                            style: theme.textTheme.headlineSmall?.copyWith(
-                              fontSize: 23,
-                              height: 1.15,
-                              fontWeight: FontWeight.w800,
-                              color: scheme.onSurface,
-                              letterSpacing: -0.5,
-                            ),
+                          Row(
+                            children: [
+                              Expanded(
+                                child: AppReadableText(
+                                  l10n.teacherHomeTodayAttendanceEyebrow.toUpperCase(),
+                                  style: theme.textTheme.labelSmall?.copyWith(
+                                    color: allDone
+                                        ? semantic.success
+                                        : needsAttention
+                                        ? semantic.danger
+                                        : tone.foreground,
+                                    fontWeight: FontWeight.w800,
+                                    letterSpacing: 0.7,
+                                    fontSize: 12,
+                                  ),
+                                  preferSingleLine: true,
+                                ),
+                              ),
+                              if (allDone)
+                                AppStatusChip(
+                                  label: l10n.teacherHomeCompleteBadge,
+                                  tone: StatusTone.success,
+                                  dense: true,
+                                ),
+                              if (canOpenAttendance) ...[
+                                const SizedBox(width: AppSpacing.xxs),
+                                Icon(Icons.chevron_right_rounded, size: 20, color: scheme.onSurfaceVariant),
+                              ],
+                            ],
                           ),
-                          Text(
-                            l10n.teacherHomePresentSuffix,
-                            style: theme.textTheme.titleSmall?.copyWith(
-                              fontWeight: FontWeight.w700,
-                              color: scheme.onSurfaceVariant,
+                          const SizedBox(height: AppSpacing.xxs),
+                          if (data.hasExactHeadcount)
+                            Wrap(
+                              crossAxisAlignment: WrapCrossAlignment.center,
+                              spacing: AppSpacing.xs,
+                              runSpacing: AppSpacing.xxs,
+                              children: [
+                                LucianRollingMetric(
+                                  value: '$attended/${data.totalStudents}',
+                                  style: theme.textTheme.headlineSmall?.copyWith(
+                                    fontSize: 23,
+                                    height: 1.15,
+                                    fontWeight: FontWeight.w800,
+                                    color: scheme.onSurface,
+                                    letterSpacing: -0.5,
+                                  ),
+                                ),
+                                Text(
+                                  l10n.teacherHomePresentSuffix,
+                                  style: theme.textTheme.titleSmall?.copyWith(
+                                    fontWeight: FontWeight.w700,
+                                    color: scheme.onSurfaceVariant,
+                                  ),
+                                ),
+                              ],
+                            )
+                          else
+                            AppReadableText(
+                              l10n.ptUpTeacherHeadcountRecordedOnly(data.recordedCount),
+                              style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
+                              preferSingleLine: false,
                             ),
-                          ),
+                          if (heroSubtitle != null) ...[
+                            const SizedBox(height: 2),
+                            AppReadableText(
+                              heroSubtitle,
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: scheme.onSurfaceVariant,
+                                fontWeight: FontWeight.w600,
+                              ),
+                              preferSingleLine: false,
+                            ),
+                          ],
                         ],
-                      )
-                    else
-                      AppReadableText(
-                        l10n.ptUpTeacherHeadcountRecordedOnly(data.recordedCount),
-                        style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
-                        preferSingleLine: false,
                       ),
-                    if (heroSubtitle != null) ...[
-                      const SizedBox(height: 2),
-                      AppReadableText(
-                        heroSubtitle,
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: scheme.onSurfaceVariant,
-                          fontWeight: FontWeight.w600,
+                    ),
+                    if (showProgressRing) ...[
+                      const SizedBox(width: AppSpacing.xs),
+                      ExcludeSemantics(
+                        child: _AttendanceProgressRing(
+                          recordedCount: data.recordedCount,
+                          totalStudents: data.totalStudents,
+                          hasExactHeadcount: data.hasExactHeadcount,
+                          allDone: allDone,
+                          needsAttention: needsAttention,
+                          accentColor: allDone
+                              ? semantic.success
+                              : needsAttention
+                              ? semantic.danger
+                              : tone.foreground,
                         ),
-                        preferSingleLine: false,
                       ),
-                    ],
-                    if (chips.isNotEmpty) ...[
-                      const SizedBox(height: AppSpacing.xs),
-                      Wrap(spacing: AppSpacing.xs, runSpacing: AppSpacing.xxs, children: chips),
                     ],
                   ],
                 ),
               ),
-              const SizedBox(height: AppSpacing.xs),
-              LucianSegmentedMeter(
-                title: l10n.teacherHomeClassOverviewTitle,
-                summaryText: data.hasExactHeadcount
-                    ? l10n.teacherHomeStudentsFraction(data.recordedCount, data.totalStudents)
-                    : l10n.teacherHomeStudentsCountChip(data.recordedCount),
-                segments: segments,
-              ),
+              if (chips.isNotEmpty) ...[
+                const SizedBox(height: AppSpacing.xs),
+                Wrap(spacing: AppSpacing.xs, runSpacing: AppSpacing.xxs, children: chips),
+              ],
             ],
           ),
         );
@@ -240,15 +247,85 @@ class _AttendanceHeroAndMeter extends StatelessWidget {
   }
 }
 
+class _AttendanceProgressRing extends StatelessWidget {
+  const _AttendanceProgressRing({
+    required this.recordedCount,
+    required this.totalStudents,
+    required this.hasExactHeadcount,
+    required this.allDone,
+    required this.needsAttention,
+    required this.accentColor,
+  });
+
+  final int recordedCount;
+  final int totalStudents;
+  final bool hasExactHeadcount;
+  final bool allDone;
+  final bool needsAttention;
+  final Color accentColor;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    if (!hasExactHeadcount || totalStudents <= 0) {
+      return Container(
+        width: 46,
+        height: 46,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: accentColor.withValues(alpha: isDark ? 0.20 : 0.14),
+          borderRadius: BorderRadius.circular(14),
+        ),
+        child: Icon(Icons.how_to_reg_rounded, size: 22, color: accentColor),
+      );
+    }
+
+    final progress = (recordedCount / totalStudents).clamp(0.0, 1.0);
+    final percent = ((recordedCount * 100) / totalStudents).round().clamp(0, 100);
+    return SizedBox(
+      width: 52,
+      height: 52,
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          SizedBox(
+            width: 50,
+            height: 50,
+            child: CircularProgressIndicator(
+              value: progress,
+              strokeWidth: 4.5,
+              strokeCap: StrokeCap.round,
+              backgroundColor: accentColor.withValues(alpha: isDark ? 0.22 : 0.16),
+              valueColor: AlwaysStoppedAnimation<Color>(accentColor),
+            ),
+          ),
+          if (allDone)
+            Icon(Icons.check_rounded, size: 22, color: accentColor)
+          else
+            Text(
+              '$percent%',
+              textScaler: TextScaler.noScaling,
+              style: theme.textTheme.labelMedium?.copyWith(
+                color: needsAttention ? accentColor : theme.colorScheme.onSurface,
+                fontWeight: FontWeight.w800,
+                fontSize: 12.5,
+                letterSpacing: -0.3,
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
 enum _ChecklistVerifyState { done, todo, unverified, neutral }
 
 class _ChecklistEntry {
-  const _ChecklistEntry({required this.item, required this.verifyState, this.ctaLabel, this.ctaIcon});
+  const _ChecklistEntry({required this.item, required this.verifyState});
 
   final LucianChecklistItem item;
   final _ChecklistVerifyState verifyState;
-  final String? ctaLabel;
-  final IconData? ctaIcon;
 }
 
 class _TeacherDailyChecklist extends StatelessWidget {
@@ -281,22 +358,7 @@ class _TeacherDailyChecklist extends StatelessWidget {
       summary = l10n.teacherHomeChecklistRemaining(todoCount);
     }
 
-    final firstTodo = todoEntries.firstOrNull;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        LucianChecklistCard(title: l10n.teacherHomeChecklistTitle, subtitle: summary, items: items),
-        if (firstTodo != null && firstTodo.ctaLabel != null && firstTodo.item.onTap != null) ...[
-          const SizedBox(height: AppSpacing.xs),
-          AppButton(
-            label: firstTodo.ctaLabel!,
-            icon: firstTodo.ctaIcon,
-            variant: AppButtonVariant.tonal,
-            onPressed: firstTodo.item.onTap,
-          ),
-        ],
-      ],
-    );
+    return LucianChecklistCard(title: l10n.teacherHomeChecklistTitle, subtitle: summary, items: items);
   }
 
   _ChecklistEntry _buildAttendanceEntry(BuildContext context) {
@@ -351,15 +413,12 @@ class _TeacherDailyChecklist extends StatelessWidget {
     final done = overview.notRecordedCount == 0;
     return _ChecklistEntry(
       verifyState: done ? _ChecklistVerifyState.done : _ChecklistVerifyState.todo,
-      ctaLabel: l10n.teacherHomeChecklistAttendanceFallback,
-      ctaIcon: Icons.fact_check_outlined,
       item: LucianChecklistItem(
         id: 'attendance',
         title: l10n.teacherHomeChecklistAttendanceTitle,
-        subtitle: l10n.teacherHomeChecklistAttendanceSubtitle(overview.recordedCount, overview.totalStudents),
         completed: done,
         tag: done ? l10n.teacherHomeTagDone : l10n.teacherHomeTagRemaining(overview.notRecordedCount),
-        tagColor: done ? semantic.success : semantic.warning,
+        tagColor: done ? semantic.success : semantic.danger,
         onTap: onTap,
       ),
     );
@@ -399,17 +458,13 @@ class _TeacherDailyChecklist extends StatelessWidget {
     final done = care.hasSentClassReport;
     return _ChecklistEntry(
       verifyState: done ? _ChecklistVerifyState.done : _ChecklistVerifyState.todo,
-      ctaLabel: l10n.teacherHomeChecklistCareTitle,
-      ctaIcon: Icons.volunteer_activism_outlined,
       item: LucianChecklistItem(
         id: 'care',
         title: l10n.ptUpTeacherChecklistCareTitle,
-        subtitle: done
-            ? l10n.ptUpTeacherChecklistCareDoneSub(Formatters.time(care.sentAt), care.filledCommonCount)
-            : l10n.ptUpTeacherChecklistCareTodoSub,
+        subtitle: done && care.sentAt != null ? Formatters.time(care.sentAt) : null,
         completed: done,
         tag: done ? l10n.teacherHomeTagDone : l10n.teacherHomeTagTodo,
-        tagColor: done ? semantic.success : semantic.warning,
+        tagColor: done ? semantic.success : semantic.danger,
         onTap: onTap,
       ),
     );
@@ -452,7 +507,6 @@ class _TeacherDailyChecklist extends StatelessWidget {
         item: LucianChecklistItem(
           id: 'pickup',
           title: l10n.teacherHomeChecklistPickupTitle,
-          subtitle: l10n.teacherHomePickupPresentSummary(pickup.presentCount, pickup.totalStudents),
           completed: true,
           tag: l10n.teacherHomeTagDone,
           tagColor: semantic.success,
@@ -467,7 +521,6 @@ class _TeacherDailyChecklist extends StatelessWidget {
         item: LucianChecklistItem(
           id: 'pickup',
           title: l10n.teacherHomeChecklistPickupTitle,
-          subtitle: l10n.teacherHomeNoStudentsYet,
           completed: false,
           tag: l10n.teacherHomeTagOpen,
           tagColor: semantic.info,
@@ -479,15 +532,12 @@ class _TeacherDailyChecklist extends StatelessWidget {
     if (pickup.unmarkedCount > 0) {
       return _ChecklistEntry(
         verifyState: _ChecklistVerifyState.todo,
-        ctaLabel: '${l10n.teacherHomeOperationalOpenAction}: ${l10n.teacherHomeChecklistPickupTitle}',
-        ctaIcon: Icons.directions_walk_rounded,
         item: LucianChecklistItem(
           id: 'pickup',
           title: l10n.teacherHomeChecklistPickupTitle,
-          subtitle: l10n.teacherHomePickupPresentSummary(pickup.presentCount, pickup.totalStudents),
           completed: false,
           tag: l10n.ptUpTeacherTagUnmarked(pickup.unmarkedCount),
-          tagColor: semantic.warning,
+          tagColor: semantic.danger,
           onTap: onTap,
         ),
       );
@@ -499,7 +549,6 @@ class _TeacherDailyChecklist extends StatelessWidget {
         item: LucianChecklistItem(
           id: 'pickup',
           title: l10n.teacherHomeChecklistPickupTitle,
-          subtitle: l10n.teacherHomePickupPresentSummary(0, pickup.totalStudents),
           completed: false,
           tag: l10n.ptUpTeacherTagAllAbsent,
           tagColor: semantic.info,
@@ -510,15 +559,12 @@ class _TeacherDailyChecklist extends StatelessWidget {
 
     return _ChecklistEntry(
       verifyState: _ChecklistVerifyState.todo,
-      ctaLabel: '${l10n.teacherHomeOperationalOpenAction}: ${l10n.teacherHomeChecklistPickupTitle}',
-      ctaIcon: Icons.directions_walk_rounded,
       item: LucianChecklistItem(
         id: 'pickup',
         title: l10n.teacherHomeChecklistPickupTitle,
-        subtitle: l10n.teacherHomePickupPresentSummary(pickup.presentCount, pickup.totalStudents),
         completed: false,
         tag: pickup.waitingCount > 0 ? l10n.teacherHomeTagWaiting(pickup.waitingCount) : l10n.teacherHomeTagOpen,
-        tagColor: semantic.warning,
+        tagColor: pickup.waitingCount > 0 ? semantic.danger : semantic.info,
         onTap: onTap,
       ),
     );

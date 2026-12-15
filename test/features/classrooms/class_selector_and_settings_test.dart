@@ -218,6 +218,6 @@ void main() {
     expect(find.text('Tài khoản'), findsNothing);
     expect(find.text('Lịch sử chăm sóc'), findsOneWidget);
     expect(find.text('Chấm công giáo viên'), findsOneWidget);
-    expect(find.text('Sĩ số, đến muộn & vắng mặt'), findsOneWidget);
+    expect(find.text('Sĩ số, đến muộn & vắng mặt'), findsNothing);
   });
 }

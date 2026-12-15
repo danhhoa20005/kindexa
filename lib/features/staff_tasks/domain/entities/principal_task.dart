@@ -59,14 +59,31 @@ enum PrincipalTaskPriority {
 
 /// Nhân sự nhận việc trong bộ phận (`GET /reports/principal-tasks/staff`).
 class DepartmentStaffOption extends Equatable {
-  const DepartmentStaffOption({required this.id, required this.name, required this.role});
+  const DepartmentStaffOption({
+    required this.id,
+    required this.name,
+    required this.role,
+    this.employeeCode = '',
+    this.username = '',
+    this.position = '',
+  });
 
   final String id;
   final String name;
   final String role;
+  final String employeeCode;
+  final String username;
+  final String position;
+
+  /// Nhãn hiển thị kèm mã nhân sự / tài khoản để phân biệt nhân viên trùng họ tên (`S-03`).
+  String get displayLabel {
+    final code = employeeCode.trim().isNotEmpty ? employeeCode.trim() : username.trim();
+    if (code.isEmpty || code == name.trim()) return name;
+    return '$name ($code)';
+  }
 
   @override
-  List<Object?> get props => [id, name, role];
+  List<Object?> get props => [id, name, role, employeeCode, username, position];
 }
 
 /// Một mốc lịch sử chuyển trạng thái nhiệm vụ trong `PrincipalTask.history[]`.

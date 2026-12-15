@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -54,11 +56,15 @@ class ClassSwitcher extends StatelessWidget {
           ),
           child: label,
         );
+        final screenWidth = MediaQuery.sizeOf(context).width;
+        final textScale = MediaQuery.textScalerOf(context).scale(1);
+        final adaptiveCap = screenWidth * (textScale >= 1.35 ? 0.36 : 0.44);
+        final effectiveMaxWidth = math.min(maxWidth ?? double.infinity, adaptiveCap);
         final constrained = Center(
           child: Padding(
             padding: const EdgeInsets.only(right: AppSpacing.xs),
             child: ConstrainedBox(
-              constraints: BoxConstraints(minHeight: AppSizes.minTouch, maxWidth: maxWidth ?? double.infinity),
+              constraints: BoxConstraints(minHeight: AppSizes.minTouch, maxWidth: effectiveMaxWidth),
               child: Center(widthFactor: 1, child: pill),
             ),
           ),

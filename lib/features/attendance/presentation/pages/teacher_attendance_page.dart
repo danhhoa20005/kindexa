@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:equatable/equatable.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -76,8 +78,13 @@ class TeacherAttendanceView extends StatefulWidget {
 }
 
 class _TeacherAttendanceViewState extends State<TeacherAttendanceView> with WidgetsBindingObserver {
+  static const Duration _bulkUndoBannerDuration = Duration(seconds: 6);
+
   String _observedTodayKey = '';
   bool _crossedMidnight = false;
+  Map<String, AttendanceStatus?>? _activeBulkUndoSnapshot;
+  int _activeBulkUndoCount = 0;
+  Timer? _bulkUndoTimer;
 
   DateTime _nowInstant() => (widget.clock ?? DateTime.now)();
 
@@ -105,8 +112,19 @@ class _TeacherAttendanceViewState extends State<TeacherAttendanceView> with Widg
 
   @override
   void dispose() {
+    _bulkUndoTimer?.cancel();
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
+  }
+
+  void _dismissBulkUndoBanner() {
+    _bulkUndoTimer?.cancel();
+    _bulkUndoTimer = null;
+    if (!mounted || _activeBulkUndoSnapshot == null) return;
+    setState(() {
+      _activeBulkUndoSnapshot = null;
+      _activeBulkUndoCount = 0;
+    });
   }
 
   @override
@@ -117,6 +135,7 @@ class _TeacherAttendanceViewState extends State<TeacherAttendanceView> with Widg
         BlocListener<TeacherAttendanceBloc, TeacherAttendanceState>(
           listenWhen: (a, b) => a.submitSeq != b.submitSeq && b.outcome != null,
           listener: (context, state) {
+            _dismissBulkUndoBanner();
             final o = state.outcome!;
             // SECURITY: Khi có unknown-write, biểu ngữ AppUnknownWriteState cố định ở đầu danh sách
             // thay vì chỉ hiện SnackBar thoáng qua.
@@ -124,8 +143,17 @@ class _TeacherAttendanceViewState extends State<TeacherAttendanceView> with Widg
             final msg = o.allSucceeded
                 ? l10n.attendanceSaveAllSuccess(o.savedCount)
                 : l10n.attendanceSavePartial(o.savedCount, o.failedCount);
-            ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text(msg), behavior: SnackBarBehavior.floating, duration: const Duration(seconds: 4)),
+            );
           },
+        ),
+        BlocListener<TeacherAttendanceBloc, TeacherAttendanceState>(
+          listenWhen: (a, b) =>
+              a.classroomId != b.classroomId ||
+              a.dateKey != b.dateKey ||
+              (a.bulkUndoSnapshot != null && b.bulkUndoSnapshot == null),
+          listener: (_, _) => _dismissBulkUndoBanner(),
         ),
         BlocListener<TeacherAttendanceBloc, TeacherAttendanceState>(
           listenWhen: (a, b) => b.failure != null && a.failure != b.failure && b.status.hasContent,
@@ -147,7 +175,38 @@ class _TeacherAttendanceViewState extends State<TeacherAttendanceView> with Widg
             if (await _confirmDiscard(context) && context.mounted) Navigator.of(context).pop();
           },
           child: Scaffold(
-            appBar: AppBar(title: Text(l10n.attendanceTeacherTitle), actions: const [ClassSwitcher()]),
+            appBar: AppBar(
+              title: Text(l10n.attendanceTeacherTitle),
+              actions: [
+                if (shell.hasClassroom)
+                  BlocBuilder<TeacherAttendanceBloc, TeacherAttendanceState>(
+                    buildWhen: (a, b) => a.dateKey != b.dateKey || a.isSubmitting != b.isSubmitting,
+                    builder: (ctx, s) {
+                      final nowSchool = SchoolTime.now(_nowInstant());
+                      final todayDate = DateTime(nowSchool.year, nowSchool.month, nowSchool.day);
+                      final selectedDate = SchoolTime.parseDateKey(s.dateKey) ?? todayDate;
+                      return IconButton(
+                        tooltip: Formatters.date(selectedDate),
+                        icon: const Icon(Icons.calendar_month_outlined),
+                        onPressed: s.isSubmitting
+                            ? null
+                            : () async {
+                                final picked = await pickAppDate(
+                                  ctx,
+                                  initial: selectedDate.isAfter(todayDate) ? todayDate : selectedDate,
+                                  first: DateTime(todayDate.year - 1),
+                                  last: todayDate,
+                                );
+                                if (picked != null && ctx.mounted) {
+                                  await _onDateChanged(ctx, s, picked);
+                                }
+                              },
+                      );
+                    },
+                  ),
+                const ClassSwitcher(maxWidth: 140),
+              ],
+            ),
             body: _buildBody(context, shell),
             bottomNavigationBar: shell.hasContent ? const _TeacherAttendanceSaveBar() : null,
           ),
@@ -228,18 +287,30 @@ class _TeacherAttendanceViewState extends State<TeacherAttendanceView> with Widg
                       child: TeacherAttendanceOverview(
                         state: state,
                         onMarkAllPresent: () => _onMarkAllPresent(context, bloc, state),
-                        onUndoBulkDraft: () => bloc.add(const TeacherAttendanceBulkMarkUndone()),
+                        onUndoBulkDraft: () {
+                          _dismissBulkUndoBanner();
+                          bloc.add(const TeacherAttendanceBulkMarkUndone());
+                        },
                         onSearchChanged: (q) => bloc.add(TeacherAttendanceSearchChanged(q)),
                         onFilterChanged: (f) => bloc.add(TeacherAttendanceFilterChanged(f)),
                       ),
                     ),
-                    if (state.isDirty && !(state.lastOutcome?.hasUnknown ?? false))
-                      LucianUnsavedBar(
-                        visible: true,
-                        label: l10n.attendanceUnsavedCount(state.dirtyCount),
-                        saveLabel: l10n.commonSave,
-                        saving: state.isSubmitting,
-                        onSave: () => _confirmAndSubmit(context),
+                    if (_activeBulkUndoSnapshot != null)
+                      Padding(
+                        padding: EdgeInsets.fromLTRB(gutter, AppSpacing.xs, gutter, 0),
+                        child: AppNoticeBanner(
+                          tone: StatusTone.info,
+                          icon: Icons.done_all_rounded,
+                          message: l10n.attendanceBulkMarkedPresent(_activeBulkUndoCount),
+                          actionLabel: l10n.commonUndo,
+                          onAction: () {
+                            final snapshot = _activeBulkUndoSnapshot;
+                            _dismissBulkUndoBanner();
+                            if (snapshot != null) {
+                              bloc.add(TeacherAttendanceBulkMarkUndone(snapshot));
+                            }
+                          },
+                        ),
                       ),
                   ],
                 );
@@ -285,19 +356,13 @@ class _TeacherAttendanceViewState extends State<TeacherAttendanceView> with Widg
         if (row.draftStatus == null) row.studentId: row.draftStatus,
     };
     if (snapshot.isEmpty) return;
-    final l10n = context.l10n;
     bloc.add(const TeacherAttendanceAllPresentMarked());
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: Text(l10n.attendanceBulkMarkedPresent(snapshot.length)),
-          action: SnackBarAction(
-            label: l10n.commonUndo,
-            onPressed: () => bloc.add(TeacherAttendanceBulkMarkUndone(snapshot)),
-          ),
-        ),
-      );
+    _bulkUndoTimer?.cancel();
+    setState(() {
+      _activeBulkUndoSnapshot = snapshot;
+      _activeBulkUndoCount = snapshot.length;
+    });
+    _bulkUndoTimer = Timer(_bulkUndoBannerDuration, _dismissBulkUndoBanner);
   }
 }
 
@@ -309,19 +374,11 @@ class _HeadingAndDateBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final selectedDate = SchoolTime.parseDateKey(state.dateKey) ?? today;
-    final gutter = AppSpacing.screenGutter(MediaQuery.sizeOf(context).width);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        if (state.lastUpdated != null)
-          Padding(
-            padding: EdgeInsets.fromLTRB(gutter, AppSpacing.xxs, gutter, 0),
-            child: LastUpdatedLabel(time: state.lastUpdated),
-          ),
-        AppDateSelector(date: selectedDate, last: today, onChanged: (d) => _onDateChanged(context, state, d)),
-      ],
-    );
+    final todayKey = SchoolTime.dateKey(today);
+    final selectedKey = state.dateKey ?? todayKey;
+    if (selectedKey == todayKey) return const SizedBox.shrink();
+    final selectedDate = SchoolTime.parseDateKey(selectedKey) ?? today;
+    return AppDateSelector(date: selectedDate, last: today, onChanged: (d) => _onDateChanged(context, state, d));
   }
 }
 

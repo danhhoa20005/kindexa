@@ -52,6 +52,14 @@ final class NutritionState extends Equatable {
   /// Ngày đang xem thông tin suất ăn & lịch sử giao nhận (mặc định `todayKey`).
   String? get selectedServingDateKey => servingDateKey;
 
+  static bool isUnknownWriteFailure(Failure? failure) =>
+      failure is TimeoutFailure ||
+      failure is NetworkFailure ||
+      failure is MalformedResponseFailure ||
+      failure is UnknownFailure;
+
+  bool get hasUnknownWrite => submitStatus == SubmitStatus.failure && isUnknownWriteFailure(submitFailure);
+
   WeeklyMenu? get selectedMenu {
     if (menus.isEmpty) return null;
     for (final menu in menus) {

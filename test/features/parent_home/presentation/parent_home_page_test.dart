@@ -129,41 +129,40 @@ void main() {
       expect(find.textContaining('Lớp Mầm 1 • Mầm non Kindexa A'), findsOneWidget);
       expect(find.text('3'), findsOneWidget);
       expect(find.byKey(const ValueKey('parent_hero_pill_pickup')), findsOneWidget);
-      expect(find.byKey(const ValueKey('parent_hero_pill_leave')), findsOneWidget);
+      expect(find.byKey(const ValueKey('parent_hero_pill_attendance')), findsOneWidget);
+
+      // P-03: Học phí đến hạn (hasDue == true) nổi ngay dưới Hero điểm danh và KHÔNG có nút thanh toán.
+      final mainScroll = find.byType(Scrollable).first;
+      await tester.scrollUntilVisible(find.textContaining('2.500.000'), 180, scrollable: mainScroll);
+      await tester.pumpAndSettle();
+      final tuitionTop = tester.getTopLeft(find.textContaining('2.500.000')).dy;
 
       // P01-A & P-03: Lưu ý riêng nằm TRÊN lưới cá nhân 2x2; cá nhân ghi "Bỏ bữa trưa", mục chưa ghi báo rõ.
+      await tester.scrollUntilVisible(
+        find.byKey(const ValueKey('parent_personal_care_grid')),
+        180,
+        scrollable: mainScroll,
+      );
+      await tester.pumpAndSettle();
       final noteRect = tester.getRect(find.text('Lưu ý: Bé hơi mệt cần theo dõi'));
       final gridRect = tester.getRect(find.byKey(const ValueKey('parent_personal_care_grid')));
       expect(noteRect.top, lessThan(gridRect.top));
       expect(find.text('Bỏ bữa trưa'), findsOneWidget);
       expect(find.text('Chưa có ghi nhận riêng cho bé'), findsNWidgets(3));
 
-      final mainScroll = find.byType(Scrollable).first;
       await tester.scrollUntilVisible(find.text('Thông tin chung của lớp'), 180, scrollable: mainScroll);
       await tester.pumpAndSettle();
       expect(find.text('Thông tin chung của lớp'), findsOneWidget);
       expect(find.textContaining('Cô Mai gửi lúc'), findsOneWidget);
       expect(find.text('Lớp ăn hết suất'), findsOneWidget);
 
-      // P-03: Học phí đến hạn (hasDue == true) được ưu tiên lên trên Thông báo & Truy cập nhanh, KHÔNG có nút thanh toán.
-      await tester.scrollUntilVisible(find.textContaining('2.500.000'), 180, scrollable: mainScroll);
-      await tester.pumpAndSettle();
-      final tuitionTop = tester.getTopLeft(find.textContaining('2.500.000')).dy;
       await tester.scrollUntilVisible(find.text('Lịch dã ngoại tháng 12'), 180, scrollable: mainScroll);
       await tester.pumpAndSettle();
       expect(find.text('Lịch dã ngoại tháng 12'), findsOneWidget);
       expect(tuitionTop, lessThan(tester.getTopLeft(find.text('Lịch dã ngoại tháng 12')).dy + 400));
 
-      // P-03: QuickAccess tối đa 6 mục, không lặp Sổ chăm sóc / Hồ sơ bé.
-      await tester.scrollUntilVisible(find.text('Truy cập nhanh'), 180, scrollable: mainScroll);
-      await tester.pumpAndSettle();
-      final quickSection = find.byType(ParentHomeQuickAccess);
-      expect(find.descendant(of: quickSection, matching: find.text('Điểm danh')), findsOneWidget);
-      expect(find.descendant(of: quickSection, matching: find.text('Thực đơn')), findsOneWidget);
-      expect(find.descendant(of: quickSection, matching: find.text('Học phí')), findsOneWidget);
-      expect(find.descendant(of: quickSection, matching: find.text('Sổ chăm sóc')), findsNothing);
-      expect(find.descendant(of: quickSection, matching: find.text('Hồ sơ bé')), findsNothing);
-      expect(find.descendant(of: quickSection, matching: find.text('Đón trẻ')), findsNothing);
+      // Trang chủ Phụ huynh tối giản: ẩn khối Truy cập nhanh trùng lặp, không có nút Thanh toán hay Xin nghỉ.
+      expect(find.byType(ParentHomeQuickAccess), findsNothing);
       expect(find.text('Thanh toán'), findsNothing);
     },
   );
@@ -432,9 +431,9 @@ void main() {
     await tester.pumpAndSettle();
 
     await tester.tap(find.byKey(const ValueKey('parent_hero_pill_pickup')));
-    await tester.tap(find.byKey(const ValueKey('parent_hero_pill_leave')));
+    await tester.tap(find.byKey(const ValueKey('parent_hero_pill_attendance')));
     expect(switchedTab, AppPaths.parentPickup);
-    expect(pushedPath, LeaveRequestsPaths.parentNew);
+    expect(pushedPath, '/parent/attendance');
 
     when(() => authBloc.state).thenReturn(
       const AuthState(
@@ -472,7 +471,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byKey(const ValueKey('parent_hero_pill_pickup')), findsOneWidget);
-    expect(find.byKey(const ValueKey('parent_hero_pill_leave')), findsNothing);
+    expect(find.byKey(const ValueKey('parent_hero_pill_attendance')), findsNothing);
   });
 
   testWidgets('C-04 + CA-04: MenuHomeSection tách tuần chưa công bố vs ngày rỗng và giữ nguyên thẻ khi refreshing', (

@@ -14896,7 +14896,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get staffTasksCompleteDialogTitle => 'Báo cáo hoàn tất nhiệm vụ';
 
   @override
-  String get staffTasksCompleteResultLabel => 'Kết quả thực hiện *';
+  String get staffTasksCompleteResultLabel => 'Ghi chú kết quả (không bắt buộc)';
 
   @override
   String get staffTasksCompleteConfirmAction => 'Xác nhận hoàn tất';

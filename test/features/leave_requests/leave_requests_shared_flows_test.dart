@@ -380,7 +380,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('Điểm danh trong ngày: Nghỉ có phép'), findsOneWidget);
+      expect(find.text('Điểm danh trong ngày: Vắng'), findsOneWidget);
       expect(find.text('Mở điểm danh lớp'), findsOneWidget);
       expect(find.textContaining('Đã hủy'), findsWidgets);
       // 59.4: Tuyệt đối không có nút duyệt / từ chối / hủy đơn trên màn giáo viên.

@@ -105,10 +105,10 @@ void main() {
       expect(find.text('Lối tắt của bạn'), findsNothing);
       expect(find.text('Tất cả lối tắt'), findsNothing);
 
-      // 4 nhóm công việc phụ huynh rõ ràng, kèm mô tả tác vụ ngắn gọn (không lặp lại tên nhóm).
+      // 4 nhóm công việc phụ huynh rõ ràng, tối giản 0 mô tả phụ rườm rà.
       expect(find.text('Sinh hoạt và học tập'), findsOneWidget);
       expect(find.text('Điểm danh tháng'), findsOneWidget);
-      expect(find.text('Ngày đi học & chuyên cần tháng'), findsOneWidget);
+      expect(find.text('Ngày đi học & chuyên cần tháng'), findsNothing);
 
       await tester.scrollUntilVisible(find.text('Thông tin của bé'), 200);
       expect(find.text('Thông tin của bé'), findsOneWidget);
@@ -118,7 +118,7 @@ void main() {
       await tester.scrollUntilVisible(find.text('Tài chính'), 200);
       expect(find.text('Tài chính'), findsOneWidget);
       expect(find.text('Học phí'), findsOneWidget);
-      expect(find.text('Khoản thu, biên lai & lịch sử đóng'), findsOneWidget);
+      expect(find.text('Khoản thu, biên lai & lịch sử đóng'), findsNothing);
 
       await tester.scrollUntilVisible(find.text('Trao đổi và hỗ trợ'), 200);
       expect(find.text('Trao đổi và hỗ trợ'), findsOneWidget);
@@ -129,7 +129,23 @@ void main() {
       expect(find.text('Chấm công giáo viên'), findsNothing);
       expect(find.text('Phiếu lương'), findsNothing);
 
-      // Tùy chọn Giao diện tối đã ẩn hoàn toàn; đổi ngôn ngữ qua bottom sheet hoạt động bình thường.
+      // Mặc định ban đầu cả 3 khối Cài đặt ứng dụng / Tài khoản & bảo mật / Hỗ trợ & pháp lý đều đóng gọn.
+      expect(find.text('Ngôn ngữ'), findsNothing);
+      expect(find.text('Rung phản hồi'), findsNothing);
+      expect(find.text('Đổi mật khẩu'), findsNothing);
+      expect(find.text('Quyền riêng tư'), findsNothing);
+      expect(find.text('Điều khoản sử dụng'), findsNothing);
+
+      // Bấm "Cài đặt ứng dụng" mới trải xuống; tùy chọn Giao diện tối đã ẩn hoàn toàn; đổi ngôn ngữ qua bottom sheet.
+      final prefsHeader = find.text('Cài đặt ứng dụng');
+      if (prefsHeader.evaluate().isEmpty) {
+        await tester.scrollUntilVisible(prefsHeader, 120);
+      }
+      await tester.ensureVisible(prefsHeader);
+      await tester.pumpAndSettle();
+      await tester.tap(prefsHeader);
+      await tester.pumpAndSettle();
+
       await tester.scrollUntilVisible(find.text('Ngôn ngữ'), 200);
       await tester.ensureVisible(find.text('Ngôn ngữ'));
       await tester.pumpAndSettle();
@@ -148,16 +164,30 @@ void main() {
       await tester.tap(find.text('Rung phản hồi'));
       verify(() => settingsBloc.add(const SettingsHapticsToggled(false))).called(1);
 
-      // Khối Tài khoản & bảo mật và Hỗ trợ & pháp lý tách bạch, mỗi mục chỉ xuất hiện đúng 1 lần trên toàn trang!
-      await tester.scrollUntilVisible(find.text('Tài khoản & bảo mật'), 200);
-      expect(find.text('Tài khoản & bảo mật'), findsOneWidget);
+      // Bấm "Tài khoản & bảo mật" và "Hỗ trợ & pháp lý" mới trải xuống từng khối riêng biệt.
+      final securityHeader = find.text('Tài khoản & bảo mật');
+      await tester.scrollUntilVisible(securityHeader, 200);
+      await tester.ensureVisible(securityHeader);
+      await tester.pumpAndSettle();
+      expect(securityHeader, findsOneWidget);
+      expect(find.text('Đổi mật khẩu'), findsNothing);
+      await tester.tap(securityHeader);
+      await tester.pumpAndSettle();
       expect(find.text('Hồ sơ cá nhân'), findsOneWidget);
       expect(find.text('Đổi mật khẩu'), findsOneWidget);
+
+      final legalHeader = find.text('Hỗ trợ & pháp lý');
+      await tester.scrollUntilVisible(legalHeader, 200);
+      await tester.ensureVisible(legalHeader);
+      await tester.pumpAndSettle();
+      expect(legalHeader, findsOneWidget);
+      expect(find.text('Quyền riêng tư'), findsNothing);
+      await tester.tap(legalHeader);
+      await tester.pumpAndSettle();
 
       await tester.scrollUntilVisible(find.text('Hỗ trợ & liên hệ nhà trường'), 200);
       await tester.ensureVisible(find.text('Hỗ trợ & liên hệ nhà trường'));
       await tester.pumpAndSettle();
-      expect(find.text('Hỗ trợ & pháp lý'), findsOneWidget);
       expect(find.text('Quyền riêng tư'), findsOneWidget);
       expect(find.text('Điều khoản sử dụng'), findsOneWidget);
       await tester.tap(find.text('Hỗ trợ & liên hệ nhà trường'));
@@ -255,19 +285,20 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Công việc lớp học'), findsOneWidget);
 
-      // Đóng & mở lại nhóm cài đặt dạng accordion (mục Giao diện tối luôn ẩn).
+      // Mặc định đóng gọn, bấm mới trải xuống & bấm lần nữa đóng lại (mục Giao diện tối luôn ẩn).
       final prefsFinder = find.text('Cài đặt ứng dụng');
       await tester.scrollUntilVisible(prefsFinder, 250);
       await tester.ensureVisible(prefsFinder);
+      await tester.pumpAndSettle();
+      expect(find.text('Giao diện'), findsNothing);
+      expect(find.text('Cỡ chữ'), findsNothing);
+      await tester.tap(prefsFinder);
       await tester.pumpAndSettle();
       expect(find.text('Giao diện'), findsNothing);
       expect(find.text('Cỡ chữ'), findsOneWidget);
       await tester.tap(prefsFinder);
       await tester.pumpAndSettle();
       expect(find.text('Cỡ chữ'), findsNothing);
-      await tester.tap(prefsFinder);
-      await tester.pumpAndSettle();
-      expect(find.text('Cỡ chữ'), findsOneWidget);
 
       // 320dp + phóng chữ 200% + bấm mở mắt hiện email dài không tràn khung.
       tester.view.physicalSize = const Size(320, 800);
@@ -442,7 +473,14 @@ void main() {
       await tester.tap(find.byTooltip('Đóng tìm kiếm'));
       await tester.pumpAndSettle();
 
-      // Bottom sheet chọn cỡ chữ nhân tiếp với OS 200% TextScaler (clamp 0.85..2.4), không đè về 1.0x.
+      // Mở khối Cài đặt ứng dụng -> Bottom sheet chọn cỡ chữ nhân tiếp với OS 200% TextScaler (clamp 0.85..2.4).
+      final prefsHeader = find.text('Cài đặt ứng dụng');
+      await tester.scrollUntilVisible(prefsHeader, 250);
+      await tester.ensureVisible(prefsHeader);
+      await tester.pumpAndSettle();
+      await tester.tap(prefsHeader);
+      await tester.pumpAndSettle();
+
       final textSizeRow = find.text('Cỡ chữ');
       await tester.scrollUntilVisible(textSizeRow, 250);
       await tester.ensureVisible(textSizeRow);
@@ -458,7 +496,14 @@ void main() {
       Navigator.of(tester.element(find.byType(BottomSheet))).pop();
       await tester.pumpAndSettle();
 
-      // Fallback khi chạy test độc lập không cung cấp AppUpdateBloc: mở hộp thoại báo phiên bản hiện tại.
+      // Mở khối Hỗ trợ & pháp lý -> Fallback khi chạy test độc lập không cung cấp AppUpdateBloc.
+      final legalHeader = find.text('Hỗ trợ & pháp lý');
+      await tester.scrollUntilVisible(legalHeader, 250);
+      await tester.ensureVisible(legalHeader);
+      await tester.pumpAndSettle();
+      await tester.tap(legalHeader);
+      await tester.pumpAndSettle();
+
       final updateRow = find.text('Kiểm tra cập nhật');
       await tester.scrollUntilVisible(updateRow, 250);
       await tester.ensureVisible(updateRow);
@@ -477,6 +522,13 @@ void main() {
       when(() => authBloc.state).thenReturn(const AuthState(status: AuthStatus.authenticated, session: _parentSession));
 
       await tester.pumpWidget(wrap(const AccountPage()));
+      await tester.pumpAndSettle();
+
+      final prefsHeader = find.text('Cài đặt ứng dụng');
+      await tester.scrollUntilVisible(prefsHeader, 200);
+      await tester.ensureVisible(prefsHeader);
+      await tester.pumpAndSettle();
+      await tester.tap(prefsHeader);
       await tester.pumpAndSettle();
 
       await tester.scrollUntilVisible(find.text('Rung phản hồi'), 200);

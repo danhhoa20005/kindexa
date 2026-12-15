@@ -1,6 +1,6 @@
 {
   "staffTasksCompleteDialogTitle": "Báo cáo hoàn tất nhiệm vụ",
-  "staffTasksCompleteResultLabel": "Kết quả thực hiện *",
+  "staffTasksCompleteResultLabel": "Ghi chú kết quả (không bắt buộc)",
   "staffTasksCompleteConfirmAction": "Xác nhận hoàn tất",
   "staffTasksReviewDialogTitle": "Yêu cầu bộ phận xem lại",
   "staffTasksReviewNoteLabel": "Ý kiến chỉ đạo",

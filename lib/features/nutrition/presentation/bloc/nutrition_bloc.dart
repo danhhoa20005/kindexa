@@ -91,6 +91,7 @@ class NutritionBloc extends Bloc<NutritionEvent, NutritionState> {
   }
 
   void _onMealReceiptStatusCleared(NutritionMealReceiptStatusCleared event, Emitter<NutritionState> emit) {
+    if (state.hasUnknownWrite) return;
     emit(state.copyWith(submitStatus: SubmitStatus.idle, clearSubmitFailure: true));
   }
 
@@ -115,6 +116,7 @@ class NutritionBloc extends Bloc<NutritionEvent, NutritionState> {
         hasParentStudent && _isModuleEnabled(TenantModules.students) && _getStudentDetail != null;
     final todayKey = SchoolTime.todayKey(_clock());
     final activeDateKey = (isRefresh && sameScope && state.servingDateKey != null) ? state.servingDateKey! : todayKey;
+    final pendingUnknownFailure = (sameScope && state.hasUnknownWrite) ? state.submitFailure : null;
 
     if (isRefresh && hasContent) {
       emit(
@@ -136,6 +138,8 @@ class NutritionBloc extends Bloc<NutritionEvent, NutritionState> {
           childAllergiesStatus: hasParentStudent ? LoadStatus.loading : LoadStatus.initial,
           servingStatus: shouldFetchServing ? LoadStatus.loading : LoadStatus.initial,
           servingDateKey: shouldFetchServing ? activeDateKey : null,
+          submitStatus: pendingUnknownFailure != null ? SubmitStatus.failure : SubmitStatus.idle,
+          submitFailure: pendingUnknownFailure,
         ),
       );
     }
@@ -181,6 +185,9 @@ class NutritionBloc extends Bloc<NutritionEvent, NutritionState> {
       fallback: sameScope ? state.childAllergies : const [],
     );
 
+    final resolvedUnknownWrite = shouldFetchServing && servingFailure == null && activeDateKey == todayKey;
+    final preservedUnknownFailure = resolvedUnknownWrite ? null : pendingUnknownFailure;
+
     menusResult.fold(
       (failure) => _emitMenusFailure(
         emit: emit,
@@ -202,6 +209,7 @@ class NutritionBloc extends Bloc<NutritionEvent, NutritionState> {
         dailySummaryFailure: dailySummaryFailure,
         servingFailure: servingFailure,
         activeDateKey: activeDateKey,
+        preservedUnknownFailure: preservedUnknownFailure,
       ),
       (allMenus) => _emitMenusSuccess(
         emit: emit,
@@ -222,6 +230,7 @@ class NutritionBloc extends Bloc<NutritionEvent, NutritionState> {
         dailySummaryFailure: dailySummaryFailure,
         servingFailure: servingFailure,
         activeDateKey: activeDateKey,
+        preservedUnknownFailure: preservedUnknownFailure,
       ),
     );
   }

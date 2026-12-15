@@ -70,3 +70,27 @@ class AppButton extends StatelessWidget {
     );
   }
 }
+
+/// Nút FAB mở rộng thích ứng: tự thu gọn thành nút icon 56×56dp có `tooltip`
+/// trên màn hẹp (`< 360dp`) hoặc phóng chữ lớn (`>= 150%`) để không bao giờ tràn ngang.
+class AppExtendedFab extends StatelessWidget {
+  const AppExtendedFab({super.key, required this.label, required this.icon, required this.onPressed});
+
+  final String label;
+  final Widget icon;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final width = MediaQuery.sizeOf(context).width;
+    final textScale = MediaQuery.textScalerOf(context).scale(1);
+    final showExtended = width >= 360 && textScale < 1.5;
+    return FloatingActionButton.extended(
+      tooltip: label,
+      isExtended: showExtended,
+      onPressed: onPressed,
+      icon: icon,
+      label: Text(label),
+    );
+  }
+}

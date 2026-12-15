@@ -31,6 +31,11 @@ final class CreatePickupState extends Equatable {
   final Failure? submitFailure;
   final PickupRecord? createdRecord;
 
+  static bool isUnknownWriteFailure(Failure? failure) =>
+      failure is TimeoutFailure || failure is NetworkFailure || failure is MalformedResponseFailure;
+
+  bool get hasUnknownWrite => submitStatus == SubmitStatus.failure && isUnknownWriteFailure(submitFailure);
+
   /// Có dữ liệu người dùng đã chỉnh sửa chưa gửi (dùng cho PopScope cảnh báo bỏ nháp).
   bool get isDirty =>
       loadStatus == LoadStatus.success &&
@@ -45,7 +50,8 @@ final class CreatePickupState extends Equatable {
       (selectedPickerId?.isNotEmpty ?? false) &&
       pickupDate.isNotEmpty &&
       note.trim().length <= kPickupNoteMaxLength &&
-      submitStatus != SubmitStatus.submitting;
+      submitStatus != SubmitStatus.submitting &&
+      !hasUnknownWrite;
 
   CreatePickupState copyWith({
     LoadStatus? loadStatus,

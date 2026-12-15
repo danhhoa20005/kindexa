@@ -5,6 +5,7 @@ import '../../../../core/formatting/formatters.dart';
 import '../../../../core/localization/l10n.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_readable_text.dart';
+import '../../../../l10n/gen/pure_l10n.dart';
 import '../../domain/entities/chat_entities.dart';
 import '../bloc/chat_draft_memory.dart';
 
@@ -44,7 +45,10 @@ class ConversationTile extends StatelessWidget {
     final preview = hasDraft
         ? l10n.chatDraftBadge(draft)
         : (conversation.lastMessageText.isNotEmpty ? conversation.lastMessageText : l10n.chatNoMessagesPreview);
-    final rolePill = isParentViewer ? l10n.chatRoleHomeroomTeacher : null;
+    final locale = Localizations.maybeLocaleOf(context)?.languageCode;
+    final rolePill = isParentViewer
+        ? (conversation.isHomeroom ? l10n.chatRoleHomeroomTeacher : PureL10n.pCoreRoleSupportTeacher(locale))
+        : null;
     final isLargeText = MediaQuery.textScalerOf(context).scale(1) >= 1.35;
     final timeStyle = theme.textTheme.labelSmall?.copyWith(
       color: hasUnread ? theme.colorScheme.primary : theme.colorScheme.onSurfaceVariant,

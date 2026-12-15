@@ -60,6 +60,7 @@ class AttendanceReviewSheet extends StatelessWidget {
           unmarked++;
       }
     }
+    final arrivedTotal = present + late;
     final absentTotal = absent + permission;
 
     return SafeArea(
@@ -84,33 +85,8 @@ class AttendanceReviewSheet extends StatelessWidget {
               children: [
                 Expanded(
                   child: _ReviewCountTile(
-                    label: l10n.statusPresent,
-                    count: present,
-                    bg: semantic.successContainer,
-                    fg: semantic.success,
-                    icon: Icons.check_circle_outline_rounded,
-                  ),
-                ),
-                const SizedBox(width: AppSpacing.xs),
-                Expanded(
-                  child: _ReviewCountTile(
-                    label: l10n.statusLate,
-                    count: late,
-                    bg: semantic.warningContainer,
-                    fg: semantic.warning,
-                    icon: Icons.schedule_rounded,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: AppSpacing.xs),
-            Row(
-              children: [
-                Expanded(
-                  child: _ReviewCountTile(
                     label: l10n.statusAbsent,
                     count: absentTotal,
-                    note: permission > 0 ? l10n.attendanceReviewPermissionCount(permission) : null,
                     bg: semantic.dangerContainer,
                     fg: semantic.danger,
                     icon: Icons.cancel_outlined,
@@ -119,16 +95,24 @@ class AttendanceReviewSheet extends StatelessWidget {
                 const SizedBox(width: AppSpacing.xs),
                 Expanded(
                   child: _ReviewCountTile(
-                    label: l10n.attendanceReviewUnmarked,
-                    count: unmarked,
-                    bg: semantic.neutralContainer,
-                    fg: semantic.neutral,
-                    icon: Icons.help_outline_rounded,
+                    label: l10n.statusPresent,
+                    count: arrivedTotal,
+                    bg: semantic.successContainer,
+                    fg: semantic.success,
+                    icon: Icons.check_circle_outline_rounded,
                   ),
                 ),
               ],
             ),
             if (unmarked > 0) ...[
+              const SizedBox(height: AppSpacing.xs),
+              _ReviewCountTile(
+                label: l10n.attendanceReviewUnmarked,
+                count: unmarked,
+                bg: semantic.neutralContainer,
+                fg: semantic.neutral,
+                icon: Icons.help_outline_rounded,
+              ),
               const SizedBox(height: AppSpacing.sm),
               AppNoticeBanner(
                 tone: StatusTone.info,
@@ -162,7 +146,6 @@ class _ReviewCountTile extends StatelessWidget {
     required this.bg,
     required this.fg,
     required this.icon,
-    this.note,
   });
 
   final String label;
@@ -170,7 +153,6 @@ class _ReviewCountTile extends StatelessWidget {
   final Color bg;
   final Color fg;
   final IconData icon;
-  final String? note;
 
   @override
   Widget build(BuildContext context) {
@@ -207,10 +189,6 @@ class _ReviewCountTile extends StatelessWidget {
               fontFeatures: const [FontFeature.tabularFigures()],
             ),
           ),
-          if (note != null) ...[
-            const SizedBox(height: AppSpacing.xxs),
-            AppReadableText(note!, style: theme.textTheme.labelSmall?.copyWith(color: fg)),
-          ],
         ],
       ),
     );

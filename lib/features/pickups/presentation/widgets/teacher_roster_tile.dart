@@ -4,9 +4,9 @@ import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/constants/preschool_enums.dart';
 import '../../../../core/formatting/formatters.dart';
 import '../../../../core/localization/l10n.dart';
+import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_card.dart';
-import '../../../../core/widgets/domain_cards.dart';
 import '../../../../core/widgets/status_presentation.dart';
 import '../../domain/entities/pickup_entities.dart';
 import 'pickup_record_card.dart';
@@ -38,6 +38,23 @@ class TeacherRosterTile extends StatelessWidget {
   final bool locked;
   final VoidCallback? onVerifyOtp;
 
+  String? _authorizedPickersSummary(String locale) {
+    if (item.departed || item.hasActiveSchedule || item.pickerOptions.isEmpty) return null;
+    final labels = <String>[];
+    for (final opt in item.pickerOptions.take(2)) {
+      final name = opt.fullName.trim();
+      if (name.isEmpty) continue;
+      final rel = opt.relationship.trim().isEmpty
+          ? ''
+          : PreschoolEnums.pickerRelationLabel(formatPickerRelationLabel(opt.relationship, 'vi'), locale);
+      labels.add(rel.isNotEmpty ? '$name ($rel)' : name);
+    }
+    if (labels.isEmpty) return null;
+    final extraCount = item.pickerOptions.length - labels.length;
+    final joined = labels.join(' · ');
+    return extraCount > 0 ? '$joined +$extraCount' : joined;
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -52,36 +69,56 @@ class TeacherRosterTile extends StatelessWidget {
     final scheduledRel = scheduled == null
         ? ''
         : PreschoolEnums.pickerRelationLabel(formatPickerRelationLabel(scheduled.picker.relationship, 'vi'), locale);
-    final scheduledLine = (!item.departed && item.hasActiveSchedule && scheduled != null)
-        ? (scheduledRel.isNotEmpty
-              ? l10n.ptUpPickupScheduledPickerLabel(scheduled.picker.fullName, scheduledRel)
-              : l10n.pickupsScheduledBadge(scheduled.picker.fullName))
+    final scheduledBase = (!item.departed && item.hasActiveSchedule && scheduled != null)
+        ? [
+            scheduled.picker.fullName.trim(),
+            if (scheduledRel.isNotEmpty) '($scheduledRel)',
+          ].where((e) => e.isNotEmpty).join(' ')
         : null;
+    final scheduledTime = (!item.departed && item.hasActiveSchedule && scheduled != null)
+        ? scheduled.expectedPickupTime.trim()
+        : '';
+    final defaultPickersLine = _authorizedPickersSummary(locale);
+    final departedWho = [
+      item.departedPickerName.trim(),
+      if (departedRel.isNotEmpty) '($departedRel)',
+    ].where((e) => e.isNotEmpty).join(' ');
     final subtitleParts = <String>[
-      if (item.studentCode.isNotEmpty) item.studentCode,
-      if (item.departed && item.departedPickerName.isNotEmpty)
-        l10n.pickupsDepartedBy([item.departedPickerName, if (departedRel.isNotEmpty) '($departedRel)'].join(' ')),
+      if (item.departed && departedWho.isNotEmpty) departedWho,
       if (item.departed && item.departedAt != null) Formatters.time(item.departedAt, locale),
-      if (item.departed && item.departedConfirmedBy.isNotEmpty) item.departedConfirmedBy,
     ];
     final subtitle = subtitleParts.isEmpty ? null : subtitleParts.join(' · ');
     final badges = <Widget>[
-      attendance.chip(dense: true),
+      if (!item.isPresent && !item.departed) attendance.chip(dense: true),
       if (item.departed) StatusPresentation.request(context, 'confirmed').chip(dense: true),
     ];
     final disabled = busy || locked;
-    final cardOnTap = (!readOnly && !item.departed && !disabled) ? onHandover : null;
-    final canQuickOtp = !readOnly && !item.departed && onVerifyOtp != null;
+    final canHandoverStudent = !readOnly && !item.departed && !item.isAbsent;
+    final cardOnTap = (canHandoverStudent && !disabled) ? onHandover : null;
+    final canQuickOtp = canHandoverStudent && onVerifyOtp != null;
     final showUndoRow = !readOnly && item.departed && allowUndo;
+    final scheme = theme.colorScheme;
+    final semantic = context.semantic;
+    final isDark = theme.brightness == Brightness.dark;
+    final hasArrived = item.isPresent || item.departed;
+    final Color cardColor = hasArrived
+        ? Color.lerp(
+            scheme.surface,
+            semantic.successContainer,
+            item.departed ? (isDark ? 0.44 : 0.64) : (isDark ? 0.20 : 0.30),
+          )!
+        : Color.lerp(scheme.surface, semantic.dangerContainer, isDark ? 0.32 : 0.46)!;
+    final Color cardBorderColor = hasArrived ? semantic.success : semantic.danger;
 
     return LayoutBuilder(
       builder: (context, constraints) {
         final textScale = MediaQuery.textScalerOf(context).scale(1);
-        final stacked = constraints.maxWidth < (canQuickOtp ? 400 : 360) || textScale >= 1.35;
-        final primaryHandoverBtn = (!readOnly && !item.departed)
+        final stacked = constraints.maxWidth < 305 || textScale >= 1.35;
+        final primaryHandoverBtn = canHandoverStudent
             ? AppButton(
                 label: l10n.pickupsHandoverAction,
-                variant: AppButtonVariant.tonal,
+                icon: Icons.how_to_reg_rounded,
+                variant: item.hasActiveSchedule ? AppButtonVariant.primary : AppButtonVariant.tonal,
                 expand: stacked,
                 onPressed: disabled ? null : onHandover,
               )
@@ -102,65 +139,77 @@ class TeacherRosterTile extends StatelessWidget {
               )
             : null;
 
-        if (!stacked && scheduledLine == null && undoRow == null) {
-          final trailing = (canQuickOtp && primaryHandoverBtn != null)
-              ? Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    IconButton(
-                      tooltip: l10n.rdPickupVerifyOtpBtn,
-                      constraints: const BoxConstraints(minWidth: AppSizes.minTouch, minHeight: AppSizes.minTouch),
-                      onPressed: disabled ? null : onVerifyOtp,
-                      icon: const Icon(Icons.pin_outlined),
-                    ),
-                    const SizedBox(width: AppSpacing.xxs),
-                    primaryHandoverBtn,
-                  ],
-                )
-              : primaryHandoverBtn;
-          return StudentCard(
-            name: item.fullName,
-            subtitle: subtitle,
-            badges: badges,
-            trailing: trailing,
-            onTap: cardOnTap,
-          );
-        }
-
         return AppCard(
+          color: cardColor,
+          borderColor: cardBorderColor,
           onTap: cardOnTap,
-          padding: const EdgeInsets.all(AppSpacing.sm),
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.xs + 2),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
+                crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
-                  AppAvatar(name: item.fullName),
-                  const SizedBox(width: AppSpacing.sm),
+                  AppAvatar(name: item.fullName, size: 40),
+                  const SizedBox(width: AppSpacing.xs + 2),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(item.fullName, style: theme.textTheme.titleSmall),
+                        Text(item.fullName, style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800)),
                         if (subtitle != null)
                           Text(
                             subtitle,
                             style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                           ),
-                        if (scheduledLine != null) ...[
-                          const SizedBox(height: AppSpacing.xxs),
+                        if (scheduledBase != null) ...[
+                          const SizedBox(height: 2),
                           Row(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Icon(Icons.event_available_outlined, size: 16, color: theme.colorScheme.primary),
-                              const SizedBox(width: AppSpacing.xxs),
+                              Icon(Icons.event_available_rounded, size: 15, color: theme.colorScheme.primary),
+                              const SizedBox(width: 4),
                               Expanded(
                                 child: Text(
-                                  scheduledLine,
+                                  scheduledBase,
                                   style: theme.textTheme.bodySmall?.copyWith(
                                     color: theme.colorScheme.primary,
-                                    fontWeight: FontWeight.w700,
+                                    fontWeight: FontWeight.w800,
+                                  ),
+                                ),
+                              ),
+                              if (scheduledTime.isNotEmpty) ...[
+                                const SizedBox(width: 4),
+                                Text(
+                                  scheduledTime,
+                                  style: theme.textTheme.labelSmall?.copyWith(
+                                    color: theme.colorScheme.primary,
+                                    fontWeight: FontWeight.w800,
+                                  ),
+                                ),
+                              ],
+                            ],
+                          ),
+                        ] else if (defaultPickersLine != null) ...[
+                          const SizedBox(height: 2),
+                          Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Padding(
+                                padding: const EdgeInsets.only(top: 1),
+                                child: Icon(
+                                  Icons.family_restroom_rounded,
+                                  size: 14,
+                                  color: theme.colorScheme.onSurfaceVariant,
+                                ),
+                              ),
+                              const SizedBox(width: 4),
+                              Expanded(
+                                child: Text(
+                                  defaultPickersLine,
+                                  style: theme.textTheme.bodySmall?.copyWith(
+                                    color: theme.colorScheme.onSurfaceVariant,
+                                    fontWeight: FontWeight.w600,
                                   ),
                                 ),
                               ),
@@ -168,7 +217,7 @@ class TeacherRosterTile extends StatelessWidget {
                           ),
                         ],
                         if (badges.isNotEmpty) ...[
-                          const SizedBox(height: AppSpacing.xxs),
+                          const SizedBox(height: 4),
                           Wrap(spacing: AppSpacing.xxs, runSpacing: AppSpacing.xxs, children: badges),
                         ],
                       ],
@@ -189,7 +238,7 @@ class TeacherRosterTile extends StatelessWidget {
                   ],
                 ],
               ),
-              if (stacked && primaryHandoverBtn != null) ...[const SizedBox(height: AppSpacing.sm), primaryHandoverBtn],
+              if (stacked && primaryHandoverBtn != null) ...[const SizedBox(height: AppSpacing.xs), primaryHandoverBtn],
               if (stacked && canQuickOtp) ...[
                 const SizedBox(height: AppSpacing.xxs),
                 TextButton.icon(
@@ -198,7 +247,7 @@ class TeacherRosterTile extends StatelessWidget {
                   label: Text(l10n.rdPickupVerifyOtpBtn),
                 ),
               ],
-              if (undoRow != null) ...[const Divider(height: AppSpacing.md), undoRow],
+              ?undoRow,
             ],
           ),
         );

@@ -56,11 +56,22 @@ void main() {
   });
 
   test('KX-16 & KX-17 (AT-40, AT-44): verify_version_provenance.py & check_16kb_elf.py --self-test đạt exit 0', () {
-    final provRes = Process.runSync('python3', ['tools/verify_version_provenance.py', '--self-test']);
+    ProcessResult runPython(List<String> args) {
+      for (final bin in Platform.isWindows ? const ['python', 'py', 'python3'] : const ['python3', 'python']) {
+        try {
+          return Process.runSync(bin, args, runInShell: Platform.isWindows);
+        } on ProcessException {
+          continue;
+        }
+      }
+      return Process.runSync('python3', args);
+    }
+
+    final provRes = runPython(['tools/verify_version_provenance.py', '--self-test']);
     expect(provRes.exitCode, 0, reason: '${provRes.stdout}\n${provRes.stderr}');
     expect(provRes.stdout.toString(), contains('Signed IPA archive gate 1/1 valid & 1/1 unsigned rejected'));
 
-    final elfRes = Process.runSync('python3', ['tools/check_16kb_elf.py', '--self-test']);
+    final elfRes = runPython(['tools/check_16kb_elf.py', '--self-test']);
     expect(elfRes.exitCode, 0, reason: '${elfRes.stdout}\n${elfRes.stderr}');
     expect(elfRes.stdout.toString(), contains('APK 16KB ZIP offset'));
   });

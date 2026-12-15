@@ -132,7 +132,7 @@ class _CreatePickupViewState extends State<CreatePickupView> {
     currentBloc.add(const CreatePickupSubmitted());
   }
 
-  static bool _isUnknownWriteFailure(Failure? failure) => failure is TimeoutFailure || failure is NetworkFailure;
+  static bool _isUnknownWriteFailure(Failure? failure) => CreatePickupState.isUnknownWriteFailure(failure);
 
   @override
   Widget build(BuildContext context) {
@@ -184,8 +184,8 @@ class _CreatePickupViewState extends State<CreatePickupView> {
                   context.read<CreatePickupBloc>().add(CreatePickupStarted(studentId: nextChild.id));
                 },
                 builder: (context, child) {
-                  final hasUnknownWrite =
-                      state.submitStatus == SubmitStatus.failure && _isUnknownWriteFailure(state.submitFailure);
+                  final hasUnknownWrite = state.hasUnknownWrite;
+                  final locked = submitting || hasUnknownWrite;
                   final isSyncedChild = state.studentId == child.id;
                   final date = SchoolTime.parseDateKey(state.pickupDate);
                   final locale = Localizations.localeOf(context).languageCode;
@@ -253,7 +253,7 @@ class _CreatePickupViewState extends State<CreatePickupView> {
                                 RadioGroup<String>(
                                   groupValue: state.selectedPickerId,
                                   onChanged: (value) {
-                                    if (!submitting && value != null) {
+                                    if (!locked && value != null) {
                                       ctx.read<CreatePickupBloc>().add(CreatePickupPickerSelected(value));
                                     }
                                   },
@@ -285,7 +285,7 @@ class _CreatePickupViewState extends State<CreatePickupView> {
                                 ),
                               if (canProfileRequest)
                                 _NewPickerGuideCard(
-                                  enabled: !submitting,
+                                  enabled: !locked,
                                   onRegisterNewPicker: () => ctx.push(_profileRequestNewPath),
                                 ),
                               const SizedBox(height: AppSpacing.sm),
@@ -296,7 +296,7 @@ class _CreatePickupViewState extends State<CreatePickupView> {
                                   title: Text(l10n.pickupsDateLabel),
                                   subtitle: Text(Formatters.date(date)),
                                   trailing: const Icon(Icons.chevron_right),
-                                  onTap: submitting ? null : () => _pickDate(state.pickupDate),
+                                  onTap: locked ? null : () => _pickDate(state.pickupDate),
                                 ),
                               ),
                               const SizedBox(height: AppSpacing.sm),
@@ -310,14 +310,14 @@ class _CreatePickupViewState extends State<CreatePickupView> {
                                       ? const Icon(Icons.chevron_right)
                                       : IconButton(
                                           tooltip: l10n.pickupsClearTime,
-                                          onPressed: submitting
+                                          onPressed: locked
                                               ? null
                                               : () => ctx.read<CreatePickupBloc>().add(
                                                   const CreatePickupTimeChanged(null),
                                                 ),
                                           icon: const Icon(Icons.clear),
                                         ),
-                                  onTap: submitting ? null : () => _pickTime(state.expectedPickupTime),
+                                  onTap: locked ? null : () => _pickTime(state.expectedPickupTime),
                                 ),
                               ),
                               const SizedBox(height: AppSpacing.md),
@@ -327,7 +327,7 @@ class _CreatePickupViewState extends State<CreatePickupView> {
                                 controller: _noteController,
                                 maxLines: 3,
                                 maxLength: kPickupNoteMaxLength,
-                                enabled: !submitting,
+                                enabled: !locked,
                                 onChanged: (v) => ctx.read<CreatePickupBloc>().add(CreatePickupNoteChanged(v)),
                               ),
                             ],

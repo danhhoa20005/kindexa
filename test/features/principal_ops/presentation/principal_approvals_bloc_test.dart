@@ -195,10 +195,10 @@ void main() {
       expect: () => [
         isA<PrincipalApprovalsState>()
             .having((s) => s.status, 'refreshing', LoadStatus.refreshing)
-            .having((s) => s.writeRecoveryFailure, 'cleared', isNull),
+            .having((s) => s.writeRecoveryFailure, 'preserved while refreshing', isA<TimeoutFailure>()),
         isA<PrincipalApprovalsState>()
             .having((s) => s.status, 'loaded', LoadStatus.success)
-            .having((s) => s.writeRecoveryFailure, 'still null', isNull),
+            .having((s) => s.writeRecoveryFailure, 'cleared after all endpoints succeed', isNull),
       ],
     );
   });

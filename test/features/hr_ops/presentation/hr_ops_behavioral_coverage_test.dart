@@ -1466,6 +1466,7 @@ void main() {
             occurredAt: DateTime(2026, 12, 9, 7, 15),
           ),
         ],
+        selectedDeviceId: 'dev-1',
         mappingsStatus: LoadStatus.success,
         deviceMappings: const [
           DevicePersonMapping(
@@ -1854,7 +1855,7 @@ void main() {
         ).then((v) => staffRes = v),
       );
       await tester.pumpAndSettle();
-      await tester.tap(find.widgetWithText(FilterChip, 'Cô Lan'));
+      await tester.tap(find.widgetWithText(FilterChip, 'Cô Lan (GV02)'));
       await tester.pumpAndSettle();
       await tester.tap(find.byType(AppButton).last);
       await tester.pumpAndSettle();

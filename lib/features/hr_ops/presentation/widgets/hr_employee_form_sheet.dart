@@ -6,6 +6,7 @@ import '../../../../core/localization/l10n.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_dialogs.dart';
+import '../../../../core/widgets/app_states.dart';
 import '../../../../core/widgets/app_text_field.dart';
 import '../../domain/entities/hr_directory_entities.dart';
 import '../../domain/entities/hr_guards.dart';
@@ -163,11 +164,14 @@ class _HrEmployeeFormSheetState extends State<_HrEmployeeFormSheet> {
               style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
             ),
             const SizedBox(height: AppSpacing.sm),
-            if (_error != null) ...[
-              Text(_error!, style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.error)),
-              const SizedBox(height: AppSpacing.xs),
-            ],
-            AppTextField(label: l10n.hrOpsFullNameRequired, controller: _nameCtrl),
+            AppTextField(
+              label: l10n.hrOpsFullNameRequired,
+              controller: _nameCtrl,
+              errorText: _error != null && _nameCtrl.text.trim().isEmpty ? _error : null,
+              onChanged: (_) {
+                if (_error != null) setState(() => _error = null);
+              },
+            ),
             const SizedBox(height: AppSpacing.xs),
             AppTextField(label: l10n.hrOpsEmpFormCodeLabel, controller: _codeCtrl),
             const SizedBox(height: AppSpacing.xs),
@@ -277,6 +281,7 @@ class _HrEmployeeFormSheetState extends State<_HrEmployeeFormSheet> {
             AppTextField(label: l10n.hrOpsEmpFormBankAccLabel, controller: _bankAccCtrl),
             const SizedBox(height: AppSpacing.xs),
             AppTextField(label: l10n.commonNote, controller: _notesCtrl, maxLines: 2),
+            if (_error != null) ...[const SizedBox(height: AppSpacing.xs), AppInlineErrorText(message: _error!)],
             const SizedBox(height: AppSpacing.md),
             AppButton(label: isEdit ? l10n.hrOpsSaveChanges : l10n.hrOpsEmpFormCreateBtn, onPressed: _submit),
           ],

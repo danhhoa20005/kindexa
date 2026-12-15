@@ -162,6 +162,13 @@ void main() {
       );
       await tester.pumpAndSettle();
 
+      final legalHeader = find.text('Support & legal');
+      await tester.scrollUntilVisible(legalHeader, 200);
+      await tester.ensureVisible(legalHeader);
+      await tester.pumpAndSettle();
+      await tester.tap(legalHeader);
+      await tester.pumpAndSettle();
+
       final diagRow = find.byKey(const ValueKey<String>('account.openDiagnostics'));
       await tester.scrollUntilVisible(diagRow, 200);
       await tester.ensureVisible(diagRow);

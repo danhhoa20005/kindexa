@@ -196,7 +196,12 @@ class FacebookQuickShortcutRail extends StatelessWidget {
             bg: isDark
                 ? Color.alphaBlend(item.accentColor.withValues(alpha: 0.24), scheme.surfaceContainerHigh)
                 : Color.alphaBlend(item.accentColor.withValues(alpha: 0.12), scheme.surface),
-            iconFg: isDark ? Color.lerp(item.accentColor, Colors.white, 0.38)! : item.accentColor,
+            iconFg: isDark
+                ? Color.lerp(item.accentColor, Colors.white, 0.38)!
+                : Color.lerp(item.accentColor, AppPalette.ink, 0.42)!,
+            badgeFill: isDark
+                ? Color.lerp(item.accentColor, AppPalette.darkBackground, 0.25)!
+                : Color.lerp(item.accentColor, AppPalette.ink, 0.42)!,
             outlineColor: item.accentColor.withValues(alpha: isDark ? 0.55 : 0.45),
             shadowColor: item.accentColor.withValues(alpha: isDark ? 0.35 : 0.30),
           ),
@@ -210,6 +215,7 @@ class _QuickRailTile extends StatelessWidget {
     required this.item,
     required this.bg,
     required this.iconFg,
+    required this.badgeFill,
     required this.outlineColor,
     required this.shadowColor,
   });
@@ -217,6 +223,7 @@ class _QuickRailTile extends StatelessWidget {
   final FacebookMenuShortcut item;
   final Color bg;
   final Color iconFg;
+  final Color badgeFill;
   final Color outlineColor;
   final Color shadowColor;
 
@@ -271,7 +278,7 @@ class _QuickRailTile extends StatelessWidget {
                               width: 18,
                               height: 18,
                               decoration: BoxDecoration(
-                                color: item.accentColor,
+                                color: badgeFill,
                                 shape: BoxShape.circle,
                                 border: Border.all(color: scheme.surface, width: 2),
                               ),

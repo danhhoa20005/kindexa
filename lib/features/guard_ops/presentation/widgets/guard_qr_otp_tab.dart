@@ -36,6 +36,7 @@ class _GuardQrOtpTabState extends State<GuardQrOtpTab> {
   final _otpCodeCtrl = TextEditingController();
 
   String _selectedStudentId = '';
+  GuardStudentSummary? _selectedStudent;
   bool _qrSubmitted = false;
   bool _otpRequestSubmitted = false;
   bool _otpVerifySubmitted = false;
@@ -61,6 +62,14 @@ class _GuardQrOtpTabState extends State<GuardQrOtpTab> {
     final students = state.students;
     if (_selectedStudentId.isEmpty && students.isNotEmpty) {
       _selectedStudentId = students.first.id;
+      _selectedStudent = students.first;
+    } else if (_selectedStudent == null && _selectedStudentId.isNotEmpty) {
+      for (final s in students) {
+        if (s.id == _selectedStudentId) {
+          _selectedStudent = s;
+          break;
+        }
+      }
     }
 
     return ListView(
@@ -153,7 +162,11 @@ class _GuardQrOtpTabState extends State<GuardQrOtpTab> {
           GuardOtpRequestCard(
             students: students,
             selectedStudentId: _selectedStudentId,
-            onSelectStudent: (id) => setState(() => _selectedStudentId = id),
+            selectedStudent: _selectedStudent,
+            onSelectStudent: (s) => setState(() {
+              _selectedStudentId = s.id;
+              _selectedStudent = s;
+            }),
             nameCtrl: _pickerNameCtrl,
             phoneCtrl: _pickerPhoneCtrl,
             relationCtrl: _pickerRelationCtrl,
@@ -161,6 +174,7 @@ class _GuardQrOtpTabState extends State<GuardQrOtpTab> {
             plateCtrl: _pickerPlateCtrl,
             busy: state.isSubmitting,
             readOnly: widget.readOnly || state.unknownOutcome,
+            studentError: _otpRequestSubmitted && _selectedStudentId.isEmpty ? l10n.commonRequiredField : null,
             nameError: _otpRequestSubmitted && _pickerNameCtrl.text.trim().isEmpty ? l10n.commonRequiredField : null,
             phoneError: _otpRequestSubmitted && _pickerPhoneCtrl.text.trim().isEmpty ? l10n.commonRequiredField : null,
             onFieldChanged: () {

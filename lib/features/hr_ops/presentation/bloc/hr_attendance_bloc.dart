@@ -128,16 +128,37 @@ class HrAttendanceBloc extends Bloc<HrAttendanceEvent, HrAttendanceState> {
   Future<void> _onMappingsRequested(HrDeviceMappingsRequested event, Emitter<HrAttendanceState> emit) async {
     _mappingsCancel?.cancel();
     final c = _mappingsCancel = Cancellation();
-    emit(state.copyWith(selectedDeviceId: event.deviceId, mappingsStatus: LoadStatus.loading));
+    final deviceChanged = state.selectedDeviceId != event.deviceId;
+    emit(
+      state.copyWith(
+        selectedDeviceId: event.deviceId,
+        mappingsStatus: LoadStatus.loading,
+        deviceMappings: deviceChanged ? const [] : null,
+        clearMappingsFailure: true,
+        clearFailure: deviceChanged,
+        clearActionFailure: deviceChanged,
+      ),
+    );
     final res = await _repo.getDevicePersonMappings(event.deviceId, cancellation: c);
-    if (emit.isDone || c.isCancelled) return;
+    if (emit.isDone || c.isCancelled || state.selectedDeviceId != event.deviceId) return;
     res.fold(
       (f) {
         if (f is CancelledFailure) return;
-        emit(state.copyWith(mappingsStatus: LoadStatus.failure, actionFailure: f));
+        emit(
+          state.copyWith(
+            mappingsStatus: LoadStatus.failure,
+            deviceMappings: const [],
+            mappingsFailure: f,
+            actionFailure: f,
+          ),
+        );
       },
       (items) => emit(
-        state.copyWith(mappingsStatus: items.isEmpty ? LoadStatus.empty : LoadStatus.success, deviceMappings: items),
+        state.copyWith(
+          mappingsStatus: items.isEmpty ? LoadStatus.empty : LoadStatus.success,
+          deviceMappings: items,
+          clearMappingsFailure: true,
+        ),
       ),
     );
   }

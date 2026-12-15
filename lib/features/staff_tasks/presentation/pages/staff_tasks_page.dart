@@ -6,7 +6,6 @@ import '../../../../app/di/injector.dart';
 import '../../../../app/router/app_paths.dart';
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/bloc/load_status.dart';
-import '../../../../core/errors/failure.dart';
 import '../../../../core/formatting/formatters.dart';
 import '../../../../core/localization/l10n.dart';
 import '../../../../core/widgets/app_card.dart';
@@ -107,8 +106,9 @@ class _StaffTasksViewState extends State<StaffTasksView> {
       label: l10n.staffTasksCompleteResultLabel,
       message: task.title,
       confirmLabel: l10n.staffTasksCompleteConfirmAction,
+      required: false,
     );
-    if (result != null && result.trim().isNotEmpty && context.mounted) {
+    if (result != null && context.mounted) {
       context.read<StaffTasksBloc>().add(
         StaffTaskStatusUpdated(taskId: task.id, status: PrincipalTaskStatus.completed, resultNote: result.trim()),
       );
@@ -151,7 +151,7 @@ class _StaffTasksViewState extends State<StaffTasksView> {
             if (state.submitStatus == SubmitStatus.success && state.feedbackMessage != null) {
               showLucianPopupToast(context, message: state.feedbackMessage!, tone: LucianToastTone.success);
             } else if (state.submitStatus == SubmitStatus.failure && state.submitFailure != null) {
-              if (state.submitFailure is TimeoutFailure || state.submitFailure is NetworkFailure) return;
+              if (state.hasUnknownWrite) return;
               showLucianPopupToast(
                 context,
                 message: failureMessage(l10n, state.submitFailure!),
@@ -170,6 +170,8 @@ class _StaffTasksViewState extends State<StaffTasksView> {
         floatingActionButton: widget.isExecutive
             ? FloatingActionButton.extended(
                 onPressed: () => showCreatePrincipalTaskSheet(context, bloc: context.read<StaffTasksBloc>()),
+                isExtended: MediaQuery.sizeOf(context).width >= 360 && MediaQuery.textScalerOf(context).scale(1) < 1.5,
+                tooltip: l10n.staffTasksAssignFab,
                 icon: const Icon(Icons.add_task_rounded),
                 label: Text(l10n.staffTasksAssignFab),
               )
@@ -202,170 +204,182 @@ class _StaffTasksViewState extends State<StaffTasksView> {
             ),
             Expanded(
               child: BlocBuilder<StaffTasksBloc, StaffTasksState>(
-                builder: (context, state) => Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Padding(
-                      padding: EdgeInsets.fromLTRB(gutter, 0, gutter, AppSpacing.xs),
-                      child: SingleChildScrollView(
-                        scrollDirection: Axis.horizontal,
-                        child: Row(
-                          children: [
-                            Padding(
-                              padding: const EdgeInsets.only(right: AppSpacing.xs),
-                              child: OutlinedButton.icon(
-                                style: OutlinedButton.styleFrom(
-                                  minimumSize: const Size(AppSizes.minTouch, AppSizes.minTouch),
-                                  padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
-                                ),
-                                onPressed: () => _openInternalNotices(context),
-                                icon: const Icon(Icons.campaign_outlined, size: AppSizes.iconSm),
-                                label: Text(l10n.rdTaskOpenInternalNotices),
-                              ),
-                            ),
-                            for (final (code, label) in priorityOptions)
+                builder: (context, state) => LayoutBuilder(
+                  builder: (context, constraints) => Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Padding(
+                        padding: EdgeInsets.fromLTRB(gutter, 0, gutter, AppSpacing.xs),
+                        child: SingleChildScrollView(
+                          scrollDirection: Axis.horizontal,
+                          child: Row(
+                            children: [
                               Padding(
                                 padding: const EdgeInsets.only(right: AppSpacing.xs),
-                                child: AppFilterChip(
-                                  label: label,
-                                  selected: _priorityFilter == code,
-                                  onSelected: (_) => _selectPriority(code),
+                                child: OutlinedButton.icon(
+                                  style: OutlinedButton.styleFrom(
+                                    minimumSize: const Size(AppSizes.minTouch, AppSizes.minTouch),
+                                    padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+                                  ),
+                                  onPressed: () => _openInternalNotices(context),
+                                  icon: const Icon(Icons.campaign_outlined, size: AppSizes.iconSm),
+                                  label: Text(l10n.rdTaskOpenInternalNotices),
                                 ),
                               ),
-                          ],
-                        ),
-                      ),
-                    ),
-                    if (state.submitStatus == SubmitStatus.failure &&
-                        (state.submitFailure is TimeoutFailure || state.submitFailure is NetworkFailure))
-                      AppUnknownWriteState(
-                        title: l10n.acctUnknownWriteTitle,
-                        message: l10n.acctUnknownWriteFallback,
-                        reconcileLabel: l10n.attendanceReloadStatus,
-                        onReconcile: () => context.read<StaffTasksBloc>().add(const StaffTasksRefreshed()),
-                      ),
-                    Expanded(
-                      child: AsyncContent(
-                        status: state.status,
-                        failure: state.failure,
-                        lastUpdated: state.lastUpdated,
-                        showLastUpdated: true,
-                        emptyTitle: l10n.staffTasksEmptyTitle,
-                        emptyMessage: widget.isExecutive
-                            ? l10n.staffTasksEmptyExecutiveMessage
-                            : l10n.staffTasksEmptyStaffMessage,
-                        emptyIcon: Icons.task_alt_rounded,
-                        onRetry: () => context.read<StaffTasksBloc>().add(
-                          StaffTasksLoaded(statusFilter: _filter, priorityFilter: _priorityFilter),
-                        ),
-                        onRefresh: () async {
-                          final bloc = context.read<StaffTasksBloc>()..add(const StaffTasksRefreshed());
-                          await awaitBlocIdle(bloc, (s) => s.status.isBusy);
-                        },
-                        builder: (_) {
-                          final busy = state.submitStatus == SubmitStatus.submitting;
-                          final visibleTasks = _applyQuickFilter(state.tasks);
-                          final todayKey = SchoolTime.todayKey();
-                          final todayCount = state.tasks
-                              .where((t) => t.dueDate != null && SchoolTime.dateKey(t.dueDate!) == todayKey)
-                              .length;
-                          final overdueCount = state.tasks.where((t) => t.isOverdue).length;
-                          return Center(
-                            child: ConstrainedBox(
-                              constraints: const BoxConstraints(maxWidth: AppSizes.maxContentWidth),
-                              child: SingleChildScrollView(
-                                physics: const AlwaysScrollableScrollPhysics(),
-                                padding: EdgeInsets.fromLTRB(
-                                  gutter,
-                                  AppSpacing.xxs,
-                                  gutter,
-                                  widget.isExecutive ? 96 : AppSpacing.xl,
+                              for (final (code, label) in priorityOptions)
+                                Padding(
+                                  padding: const EdgeInsets.only(right: AppSpacing.xs),
+                                  child: AppFilterChip(
+                                    label: label,
+                                    selected: _priorityFilter == code,
+                                    onSelected: (_) => _selectPriority(code),
+                                  ),
                                 ),
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                                  children: [
-                                    HnPageHeading(
-                                      eyebrow: l10n.staffTasksHeroEyebrow,
-                                      title: widget.isExecutive
-                                          ? l10n.staffTasksHeroExecutiveTitle
-                                          : l10n.staffTasksHeroStaffTitle,
-                                      subtitle: widget.isExecutive
-                                          ? l10n.staffTasksHeroExecutiveSubtitle
-                                          : l10n.staffTasksHeroStaffSubtitle,
-                                    ),
-                                    StaffTasksSummarySection(tasks: state.tasks),
-                                    const SizedBox(height: AppSpacing.sm),
-                                    SingleChildScrollView(
-                                      scrollDirection: Axis.horizontal,
-                                      child: Row(
-                                        children: [
-                                          for (final (qf, label) in [
-                                            (_TaskQuickFilter.all, l10n.staffTasksFilterAllCount(state.tasks.length)),
-                                            (_TaskQuickFilter.today, l10n.staffTasksFilterTodayCount(todayCount)),
-                                            (_TaskQuickFilter.overdue, l10n.staffTasksFilterOverdueCount(overdueCount)),
-                                          ])
-                                            Padding(
-                                              padding: const EdgeInsets.only(right: AppSpacing.xs),
-                                              child: AppFilterChip(
-                                                label: label,
-                                                selected: _quickFilter == qf,
-                                                onSelected: (_) => setState(() => _quickFilter = qf),
+                            ],
+                          ),
+                        ),
+                      ),
+                      if (state.hasUnknownWrite)
+                        ConstrainedBox(
+                          constraints: BoxConstraints(maxHeight: (constraints.maxHeight * 0.6).clamp(80.0, 360.0)),
+                          child: SingleChildScrollView(
+                            child: AppUnknownWriteState(
+                              title: l10n.acctUnknownWriteTitle,
+                              message: l10n.acctUnknownWriteFallback,
+                              reconcileLabel: l10n.attendanceReloadStatus,
+                              onReconcile: () => context.read<StaffTasksBloc>().add(const StaffTasksRefreshed()),
+                            ),
+                          ),
+                        ),
+                      Expanded(
+                        child: AsyncContent(
+                          status: state.status,
+                          failure: state.failure,
+                          lastUpdated: state.lastUpdated,
+                          showLastUpdated: true,
+                          emptyTitle: l10n.staffTasksEmptyTitle,
+                          emptyMessage: widget.isExecutive
+                              ? l10n.staffTasksEmptyExecutiveMessage
+                              : l10n.staffTasksEmptyStaffMessage,
+                          emptyIcon: Icons.task_alt_rounded,
+                          onRetry: () => context.read<StaffTasksBloc>().add(
+                            StaffTasksLoaded(statusFilter: _filter, priorityFilter: _priorityFilter),
+                          ),
+                          onRefresh: () async {
+                            final bloc = context.read<StaffTasksBloc>()..add(const StaffTasksRefreshed());
+                            await awaitBlocIdle(bloc, (s) => s.status.isBusy);
+                          },
+                          builder: (_) {
+                            final busy = state.submitStatus == SubmitStatus.submitting;
+                            final visibleTasks = _applyQuickFilter(state.tasks);
+                            final todayKey = SchoolTime.todayKey();
+                            final todayCount = state.tasks
+                                .where((t) => t.dueDate != null && SchoolTime.dateKey(t.dueDate!) == todayKey)
+                                .length;
+                            final overdueCount = state.tasks.where((t) => t.isOverdue).length;
+                            return Center(
+                              child: ConstrainedBox(
+                                constraints: const BoxConstraints(maxWidth: AppSizes.maxContentWidth),
+                                child: SingleChildScrollView(
+                                  physics: const AlwaysScrollableScrollPhysics(),
+                                  padding: EdgeInsets.fromLTRB(
+                                    gutter,
+                                    AppSpacing.xxs,
+                                    gutter,
+                                    widget.isExecutive ? 96 : AppSpacing.xl,
+                                  ),
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                                    children: [
+                                      HnPageHeading(
+                                        eyebrow: l10n.staffTasksHeroEyebrow,
+                                        title: widget.isExecutive
+                                            ? l10n.staffTasksHeroExecutiveTitle
+                                            : l10n.staffTasksHeroStaffTitle,
+                                        subtitle: widget.isExecutive
+                                            ? l10n.staffTasksHeroExecutiveSubtitle
+                                            : l10n.staffTasksHeroStaffSubtitle,
+                                      ),
+                                      StaffTasksSummarySection(tasks: state.tasks),
+                                      const SizedBox(height: AppSpacing.sm),
+                                      SingleChildScrollView(
+                                        scrollDirection: Axis.horizontal,
+                                        child: Row(
+                                          children: [
+                                            for (final (qf, label) in [
+                                              (_TaskQuickFilter.all, l10n.staffTasksFilterAllCount(state.tasks.length)),
+                                              (_TaskQuickFilter.today, l10n.staffTasksFilterTodayCount(todayCount)),
+                                              (
+                                                _TaskQuickFilter.overdue,
+                                                l10n.staffTasksFilterOverdueCount(overdueCount),
                                               ),
-                                            ),
-                                        ],
-                                      ),
-                                    ),
-                                    if (visibleTasks.isEmpty) ...[
-                                      const SizedBox(height: AppSpacing.sm),
-                                      AppFilterEmptyState(
-                                        title: l10n.staffTasksFilterEmptyTitle,
-                                        message: l10n.staffTasksFilterEmptyMessage,
-                                        clearLabel: l10n.commonClearFilter,
-                                        onClearFilter: () => setState(() => _quickFilter = _TaskQuickFilter.all),
-                                      ),
-                                    ] else ...[
-                                      const SizedBox(height: AppSpacing.sm),
-                                      StaffTasksChecklistCard(
-                                        tasks: visibleTasks,
-                                        isExecutive: widget.isExecutive,
-                                        busy: busy,
-                                        onOpenDetail: (t) => _openTaskDetail(context, t, busy),
-                                        onAccept: (t) => context.read<StaffTasksBloc>().add(
-                                          StaffTaskStatusUpdated(taskId: t.id, status: PrincipalTaskStatus.inProgress),
+                                            ])
+                                              Padding(
+                                                padding: const EdgeInsets.only(right: AppSpacing.xs),
+                                                child: AppFilterChip(
+                                                  label: label,
+                                                  selected: _quickFilter == qf,
+                                                  onSelected: (_) => setState(() => _quickFilter = qf),
+                                                ),
+                                              ),
+                                          ],
                                         ),
-                                        onComplete: (t) => _completeTask(context, t),
                                       ),
-                                      AppSectionHeader(
-                                        title: l10n.staffTasksDetailListHeader(visibleTasks.length),
-                                        topPadding: AppSpacing.md,
-                                      ),
-                                      for (final task in visibleTasks) ...[
-                                        StaffTaskDetailCard(
-                                          task: task,
+                                      if (visibleTasks.isEmpty) ...[
+                                        const SizedBox(height: AppSpacing.sm),
+                                        AppFilterEmptyState(
+                                          title: l10n.staffTasksFilterEmptyTitle,
+                                          message: l10n.staffTasksFilterEmptyMessage,
+                                          clearLabel: l10n.commonClearFilter,
+                                          onClearFilter: () => setState(() => _quickFilter = _TaskQuickFilter.all),
+                                        ),
+                                      ] else ...[
+                                        const SizedBox(height: AppSpacing.sm),
+                                        StaffTasksChecklistCard(
+                                          tasks: visibleTasks,
                                           isExecutive: widget.isExecutive,
                                           busy: busy,
-                                          onTap: () => _openTaskDetail(context, task, busy),
-                                          onAccept: () => context.read<StaffTasksBloc>().add(
+                                          onOpenDetail: (t) => _openTaskDetail(context, t, busy),
+                                          onAccept: (t) => context.read<StaffTasksBloc>().add(
                                             StaffTaskStatusUpdated(
-                                              taskId: task.id,
+                                              taskId: t.id,
                                               status: PrincipalTaskStatus.inProgress,
                                             ),
                                           ),
-                                          onComplete: () => _completeTask(context, task),
-                                          onRequestReview: () => _requestReview(context, task),
+                                          onComplete: (t) => _completeTask(context, t),
                                         ),
-                                        const SizedBox(height: AppSpacing.sm),
+                                        AppSectionHeader(
+                                          title: l10n.staffTasksDetailListHeader(visibleTasks.length),
+                                          topPadding: AppSpacing.md,
+                                        ),
+                                        for (final task in visibleTasks) ...[
+                                          StaffTaskDetailCard(
+                                            task: task,
+                                            isExecutive: widget.isExecutive,
+                                            busy: busy,
+                                            onTap: () => _openTaskDetail(context, task, busy),
+                                            onAccept: () => context.read<StaffTasksBloc>().add(
+                                              StaffTaskStatusUpdated(
+                                                taskId: task.id,
+                                                status: PrincipalTaskStatus.inProgress,
+                                              ),
+                                            ),
+                                            onComplete: () => _completeTask(context, task),
+                                            onRequestReview: () => _requestReview(context, task),
+                                          ),
+                                          const SizedBox(height: AppSpacing.sm),
+                                        ],
                                       ],
                                     ],
-                                  ],
+                                  ),
                                 ),
                               ),
-                            ),
-                          );
-                        },
+                            );
+                          },
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),

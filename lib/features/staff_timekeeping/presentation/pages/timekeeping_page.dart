@@ -118,6 +118,9 @@ class _TimekeepingViewState extends State<TimekeepingView> {
                 selector: (s) => s.submitStatus == SubmitStatus.submitting,
                 builder: (context, busy) {
                   return FloatingActionButton.extended(
+                    tooltip: l10n.timekeepingAddCorrection,
+                    isExtended:
+                        MediaQuery.sizeOf(context).width >= 360 && MediaQuery.textScalerOf(context).scale(1) < 1.5,
                     onPressed: busy ? null : () => _openSheet(context),
                     icon: busy
                         ? const SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2))

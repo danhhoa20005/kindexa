@@ -25,7 +25,6 @@ class ParentHeroQuickPills extends StatelessWidget {
     final canAttendance = isTenantModuleEnabled(context, TenantModules.attendance);
     if (!canPickup && !canAttendance) return const SizedBox.shrink();
 
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     final sem = context.semantic;
     final pills = <Widget>[
       if (canPickup)
@@ -35,20 +34,16 @@ class ParentHeroQuickPills extends StatelessWidget {
           icon: Icons.directions_walk_rounded,
           bg: sem.successContainer,
           fg: sem.success,
-          borderColor: AppPalette.featherGreen,
-          lipColor: isDark ? const Color(0xFF2D6600) : AppPalette.featherDepth,
           onTap: () => onSwitchTab(AppPaths.parentPickup),
         ),
       if (canAttendance)
         _QuickActionPill(
-          key: const ValueKey('parent_hero_pill_leave'),
-          label: l10n.parentHomeQuickLeave,
-          icon: Icons.edit_calendar_rounded,
+          key: const ValueKey('parent_hero_pill_attendance'),
+          label: l10n.parentHomeQuickAttendance,
+          icon: Icons.event_available_rounded,
           bg: sem.infoContainer,
           fg: sem.info,
-          borderColor: AppPalette.macawBlue,
-          lipColor: isDark ? const Color(0xFF0E6894) : AppPalette.macawDepth,
-          onTap: () => onNavigate(LeaveRequestsPaths.parentNew),
+          onTap: () => onNavigate('/parent/attendance'),
         ),
     ];
 
@@ -86,8 +81,6 @@ class _QuickActionPill extends StatelessWidget {
     required this.icon,
     required this.bg,
     required this.fg,
-    required this.borderColor,
-    required this.lipColor,
     required this.onTap,
   });
 
@@ -95,14 +88,12 @@ class _QuickActionPill extends StatelessWidget {
   final IconData icon;
   final Color bg;
   final Color fg;
-  final Color borderColor;
-  final Color lipColor;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final radius = BorderRadius.circular(14);
+    const radius = AppRadius.buttonRadius;
     return Semantics(
       button: true,
       label: label,
@@ -113,8 +104,8 @@ class _QuickActionPill extends StatelessWidget {
           decoration: BoxDecoration(
             color: bg,
             borderRadius: radius,
-            border: Border.all(color: borderColor, width: AppSizes.borderWidth),
-            boxShadow: [BoxShadow(color: lipColor, offset: const Offset(0, 3))],
+            border: Border.all(color: Color.lerp(bg, fg, 0.28)!, width: AppSizes.borderWidth),
+            boxShadow: [BoxShadow(color: Color.lerp(bg, fg, 0.44)!, offset: const Offset(0, 3))],
           ),
           child: Material(
             color: Colors.transparent,

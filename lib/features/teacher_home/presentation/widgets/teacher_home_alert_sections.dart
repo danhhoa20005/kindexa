@@ -4,66 +4,16 @@ import '../../../../app/shell/tenant_module_gate.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/assets/hoa_nang_kit_assets.dart';
-import '../../../../core/formatting/formatters.dart';
 import '../../../../core/localization/l10n.dart';
 import '../../../../core/session/tenant_modules.dart';
 import '../../../../core/widgets/app_button.dart';
-import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/hn_quick_tile_grid.dart';
 import '../../../../core/widgets/lucian_inline_alert.dart';
 import '../../domain/entities/teacher_home_entities.dart';
 import '../../teacher_home_routes.dart';
 import 'teacher_home_sections.dart';
 
-/// (c) Đơn nghỉ học sinh cần đối chiếu sĩ số lớp (giáo viên CHỈ XEM/ĐỐI CHIẾU, không có nút duyệt/từ chối).
-class PendingLeavesSection extends StatelessWidget {
-  const PendingLeavesSection({super.key, required this.slice, required this.onRetry});
-
-  final SectionSlice<List<PendingLeaveItem>> slice;
-  final VoidCallback onRetry;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    return TeacherSectionFrame<List<PendingLeaveItem>>(
-      slice: slice,
-      onRetry: onRetry,
-      emptyMessage: l10n.teacherHomeNoPendingLeaves,
-      builder: (context, items) {
-        void openLeaves() => pushFromTeacherHome(context, TeacherHomePaths.leaveRequests);
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            LucianInlineAlert(
-              tone: LucianAlertTone.info,
-              icon: Icons.event_busy_outlined,
-              title: l10n.ptUpTeacherPendingLeavesCrossCheckTitle,
-              message: l10n.ptUpTeacherPendingLeavesCrossCheckSub(items.length),
-            ),
-            const SizedBox(height: AppSpacing.xs),
-            HnGroupedCard(
-              children: [
-                for (final item in items.take(3))
-                  HnGroupedRow(
-                    leading: AppAvatar(name: item.studentName, size: 38),
-                    title: item.studentName,
-                    subtitle: [
-                      '${Formatters.dateKeyDisplay(item.startDate)} → ${Formatters.dateKeyDisplay(item.endDate)}',
-                      if (item.reason.trim().isNotEmpty) item.reason.trim(),
-                    ].join(' · '),
-                    showChevron: true,
-                    onTap: openLeaves,
-                  ),
-              ],
-            ),
-          ],
-        );
-      },
-    );
-  }
-}
-
-/// (d) Cảnh báo dị ứng / lưu ý dinh dưỡng của lớp ghim ngay dưới thẻ chọn lớp (`T-03`).
+/// Cảnh báo dị ứng / lưu ý dinh dưỡng độc lập (dùng cho màn chi tiết dinh dưỡng / kiểm thử thành phần).
 ///
 /// SAFETY: Luôn kiểm tra `slice.failure != null` TRƯỚC `data.count <= 0` để khi làm mới lỗi
 /// không bao giờ hiển thị nhầm thẻ xanh `"Không có cảnh báo dị ứng trong lớp."`.
