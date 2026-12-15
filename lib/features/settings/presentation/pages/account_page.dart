@@ -119,6 +119,41 @@ class _AccountPageState extends State<AccountPage> {
                     children: [
                       if (session != null && normalizedQuery.isEmpty)
                         AccountProfileCard(session: session, onTap: () => context.push(AppPaths.personalProfile)),
+                      if (updateBloc != null && normalizedQuery.isEmpty)
+                        BlocBuilder<AppUpdateBloc, AppUpdateState>(
+                          bloc: updateBloc,
+                          buildWhen: (a, b) => a.availableRelease != b.availableRelease,
+                          builder: (ctx, updateState) {
+                            final release = updateState.availableRelease;
+                            if (release == null || !release.isNewerThan(updateState.currentVersion)) {
+                              return const SizedBox.shrink();
+                            }
+                            final newBadge = l10n.settingsUpdateNewBadge(
+                              'v${AppReleaseInfo.normalizeVersion(release.version)}',
+                            );
+                            return Padding(
+                              padding: const EdgeInsets.only(top: AppSpacing.xs),
+                              child: HnGroupedCard(
+                                children: [
+                                  HnGroupedRow(
+                                    icon: Icons.system_update_alt_rounded,
+                                    imageAsset: _K.moduleAppUpdate,
+                                    title: '${l10n.settingsUpdateAvailableTitle} ($newBadge)',
+                                    subtitle: l10n.settingsUpdateNowAction,
+                                    showChevron: true,
+                                    onTap: () => showAppUpdateDialog(
+                                      ctx,
+                                      release: release,
+                                      currentVersion: updateState.currentVersion,
+                                      updateBloc: updateBloc,
+                                      onRemindLater: () => updateBloc.add(AppUpdateDismissed(release.version)),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            );
+                          },
+                        ),
                       FacebookAllShortcutsView(role: role, user: session?.user, tenant: session?.tenant, query: _query),
                       const SizedBox(height: AppSpacing.md),
                       FacebookExpandableSection(
