@@ -113,6 +113,12 @@ class GuardHomeView extends StatelessWidget {
               children: [
                 HnManagementTopBar(
                   actions: [
+                    if (isTenantModuleEnabled(context, TenantModules.reports))
+                      HnTopBarIconButton(
+                        icon: Icons.assignment_outlined,
+                        tooltip: l10n.guardBoardTasksTitle,
+                        onTap: () => context.push(StaffTasksPaths.forRole(UserRole.guard)),
+                      ),
                     if (isTenantModuleEnabled(context, TenantModules.notifications))
                       LucianBellButton(
                         unreadCount: notificationUnread,
@@ -223,11 +229,7 @@ class _SecurityHomeBody extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              HnPageHeading(
-                eyebrow: l10n.guardHomeEyebrow,
-                title: l10n.guardHomeTitle(dateDisplay),
-                subtitle: l10n.guardHomeSubtitle,
-              ),
+              HnPageHeading(compact: true, title: l10n.guardHomeTitle(dateDisplay)),
               GuardShiftHeaderBadges(state: state, user: user, now: now),
               const SizedBox(height: AppSpacing.sm),
               if (state.activeEmergency != null && state.activeEmergency!.isActive) ...[
@@ -260,24 +262,8 @@ class _SecurityHomeBody extends StatelessWidget {
                 state: state,
                 onOpenVerificationQueue: () => _openVerificationQueue(context, bloc: bloc, busy: busy),
               ),
-              AppSectionHeader(title: l10n.guardHomeQuickActionsSection, topPadding: AppSpacing.md),
-              const GuardQuickShortcutsStrip(),
-              const SizedBox(height: AppSpacing.sm),
-              GuardShiftChecklistCard(state: state),
-              AppSectionHeader(title: l10n.guardHomeVisitorsInsideSection),
-              GuardInsideVisitorsSection(
-                visitors: state.visitorsInside,
-                busy: busy,
-                onCheckout: (visitor) => _confirmVisitorCheckout(context, bloc: bloc, visitor: visitor),
-                onOpenDetail: (visitor) => showGuardVisitorDetailSheet(
-                  context,
-                  visitor: visitor,
-                  busy: busy,
-                  onCheckout: () => _confirmVisitorCheckout(context, bloc: bloc, visitor: visitor),
-                ),
-              ),
               if (state.openIncidents.isNotEmpty) ...[
-                AppSectionHeader(title: l10n.guardHomeOpenIncidentsSection),
+                AppSectionHeader(title: l10n.guardHomeOpenIncidentsSection, topPadding: AppSpacing.sm),
                 for (final inc in state.openIncidents.take(3)) ...[
                   AppCard(
                     onTap: () => _openIncidentDetail(context, bloc: bloc, incident: inc, busy: busy),
@@ -300,8 +286,27 @@ class _SecurityHomeBody extends StatelessWidget {
                   const SizedBox(height: AppSpacing.xs),
                 ],
               ],
-              AppSectionHeader(title: l10n.guardHomeLiveScansSection),
+              AppSectionHeader(title: l10n.guardHomeVisitorsInsideSection, topPadding: AppSpacing.sm),
+              GuardInsideVisitorsSection(
+                visitors: state.visitorsInside,
+                busy: busy,
+                onCheckout: (visitor) => _confirmVisitorCheckout(context, bloc: bloc, visitor: visitor),
+                onOpenDetail: (visitor) => showGuardVisitorDetailSheet(
+                  context,
+                  visitor: visitor,
+                  busy: busy,
+                  onCheckout: () => _confirmVisitorCheckout(context, bloc: bloc, visitor: visitor),
+                ),
+              ),
+              AppSectionHeader(title: l10n.guardHomeLiveScansSection, topPadding: AppSpacing.sm),
               GuardLiveScanStrip(events: state.liveEvents),
+              const SizedBox(height: AppSpacing.sm),
+              HnCollapsibleSection(
+                key: const ValueKey('guard_checklist_collapsible'),
+                icon: Icons.fact_check_outlined,
+                title: l10n.mobileShiftChecklistTitle,
+                child: GuardShiftChecklistCard(state: state),
+              ),
             ],
           ),
         ),

@@ -254,7 +254,11 @@ class TeacherPickupOtpBloc extends Bloc<TeacherPickupOtpEvent, TeacherPickupOtpS
       (failure) {
         final isUnknown = failure is TimeoutFailure || failure is NetworkFailure || failure is MalformedResponseFailure;
         if (isUnknown) {
-          PickupOtpReconciliationMemory.markUnknown(challenge.challengeId, expiresAt: challenge.expiresAt);
+          PickupOtpReconciliationMemory.markUnknown(
+            challenge.challengeId,
+            expiresAt: challenge.expiresAt,
+            studentId: state.selectedStudent?.id,
+          );
         } else if (failure is ConflictFailure || failure is RateLimitedFailure) {
           PickupOtpReconciliationMemory.clearChallenge(challenge.challengeId);
         }

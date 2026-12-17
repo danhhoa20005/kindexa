@@ -22,10 +22,16 @@ import 'principal_kitchen_drilldown_sheet.dart';
 
 /// Dải nút tra cứu chỉ đọc theo từng phân hệ điều hành trên tab Điều hành (`PR04`: `PR06`, `PR08`–`PR11`).
 class OpsModuleDrilldownStrip extends StatelessWidget {
-  const OpsModuleDrilldownStrip({super.key, required this.isVicePrincipal, this.onIncidentMutated});
+  const OpsModuleDrilldownStrip({
+    super.key,
+    required this.isVicePrincipal,
+    this.onIncidentMutated,
+    this.showHeader = true,
+  });
 
   final bool isVicePrincipal;
   final VoidCallback? onIncidentMutated;
+  final bool showHeader;
 
   Future<void> _openLiveAlerts(BuildContext context) async {
     final bloc = sl<PrincipalDashboardBloc>()..add(const PrincipalDashboardLoaded());
@@ -92,6 +98,7 @@ class OpsModuleDrilldownStrip extends StatelessWidget {
       ),
     ];
 
+    if (!showHeader) return HnQuickTileGrid(items: tiles);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [

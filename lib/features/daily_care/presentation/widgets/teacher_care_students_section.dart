@@ -64,8 +64,24 @@ class TeacherCareStudentsSliver extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocSelector<TeacherCareBloc, TeacherCareState, ({List<StudentSummary> students, Failure? failure})>(
-      selector: (s) => (students: s.students, failure: s.studentsFailure),
+    return BlocSelector<
+      TeacherCareBloc,
+      TeacherCareState,
+      ({List<StudentSummary> students, Failure? failure, Set<String> priorityIds})
+    >(
+      selector: (s) {
+        final priority = <String>{
+          for (final entry in s.dietaryAlertsByStudent.entries)
+            if (entry.value.allergies.isNotEmpty ||
+                entry.value.medicalNote.isNotEmpty ||
+                entry.value.medicalReviewRequired)
+              entry.key,
+          if (s.draft != null)
+            for (final entry in s.draft!.notes.entries)
+              if (entry.value.trim().isNotEmpty) entry.key,
+        };
+        return (students: s.students, failure: s.studentsFailure, priorityIds: priority);
+      },
       builder: (context, roster) {
         final l10n = context.l10n;
         final theme = Theme.of(context);
@@ -93,10 +109,18 @@ class TeacherCareStudentsSliver extends StatelessWidget {
             ),
           );
         }
+        final orderedStudents = roster.priorityIds.isEmpty
+            ? roster.students
+            : [
+                for (final s in roster.students)
+                  if (roster.priorityIds.contains(s.id)) s,
+                for (final s in roster.students)
+                  if (!roster.priorityIds.contains(s.id)) s,
+              ];
         return SliverList.builder(
-          itemCount: roster.students.length,
+          itemCount: orderedStudents.length,
           itemBuilder: (context, index) {
-            final student = roster.students[index];
+            final student = orderedStudents[index];
             return Padding(
               key: ValueKey(student.id),
               padding: const EdgeInsets.only(bottom: AppSpacing.xs),

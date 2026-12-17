@@ -101,6 +101,7 @@ class AccountantTuitionBloc extends Bloc<AccountantTuitionEvent, AccountantTuiti
     final clearMonthData = clearPreview || month != state.month;
     if (clearMonthData) {
       _bulkPreviewGeneration++;
+      _invoicesCancel?.cancel();
       _debtsCancel?.cancel();
     }
     emit(
@@ -188,7 +189,8 @@ class AccountantTuitionBloc extends Bloc<AccountantTuitionEvent, AccountantTuiti
     AccountantTuitionInvoiceFilterEvent event,
     Emitter<AccountantTuitionState> emit,
   ) async {
-    _loadCancel?.cancel();
+    final needsFullPeriodBootstrap =
+        state.periodInfo == null && (state.status == LoadStatus.initial || state.status == LoadStatus.loading);
     _invoicesCancel?.cancel();
     final nextState = switch (event) {
       AccountantTuitionStatusFilterChanged(:final statusFilter) => state.copyWith(
@@ -205,6 +207,11 @@ class AccountantTuitionBloc extends Bloc<AccountantTuitionEvent, AccountantTuiti
       ),
     };
     emit(nextState);
+    if (needsFullPeriodBootstrap) {
+      await _loadAll(emit, month: state.month);
+      return;
+    }
+    _loadCancel?.cancel();
     await _loadInvoicesOnly(emit);
   }
 
@@ -238,6 +245,7 @@ class AccountantTuitionBloc extends Bloc<AccountantTuitionEvent, AccountantTuiti
       _repo.getRefundRequests(cancellation: c),
     ).wait;
     if (emit.isDone || c.isCancelled) return;
+    if (state.month != month || state.classroomFilter != requestedScope.classroomId) return;
 
     final (periodRes, classRes, invRes, debtRes, schedRes, refundRes) = futures;
     final failures = [
@@ -276,6 +284,7 @@ class AccountantTuitionBloc extends Bloc<AccountantTuitionEvent, AccountantTuiti
       if (sameMonth && refundVerified && !restoredAtRequest.storageCorrupted) {
         await _pendingTracker?.clear(PendingWriteDomain.tuition);
         if (emit.isDone || c.isCancelled) return;
+        if (state.month != month || state.classroomFilter != requestedScope.classroomId) return;
         clearRestored = true;
         nextRestoredReadOk = false;
       } else if (sameMonth &&
@@ -369,7 +378,12 @@ class AccountantTuitionBloc extends Bloc<AccountantTuitionEvent, AccountantTuiti
         cancellation: c,
       );
       if (emit.isDone) return;
-      if (c.isCancelled || res.failureOrNull is CancelledFailure) {
+      if (c.isCancelled ||
+          res.failureOrNull is CancelledFailure ||
+          state.month.periodKey != periodKey ||
+          state.classroomFilter != classroomId ||
+          state.searchQuery != search ||
+          (isOverdue ? state.statusFilter != 'overdue' : state.statusFilter != apiStatus)) {
         if (state.loadingMoreInvoices) emit(state.copyWith(loadingMoreInvoices: false));
         return;
       }

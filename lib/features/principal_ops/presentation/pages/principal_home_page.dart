@@ -192,6 +192,12 @@ class PrincipalHomeView extends StatelessWidget {
                         if (context.mounted) refreshUnreadBadges(context);
                       },
                     ),
+                  if (isTenantModuleEnabled(context, TenantModules.reports))
+                    HnTopBarIconButton(
+                      icon: Icons.assignment_ind_outlined,
+                      tooltip: l10n.prinQuickAssignTasks,
+                      onTap: () => context.push(StaffTasksPaths.forRole(UserRole.principal)),
+                    ),
                   if (hrInternalEnabled)
                     HnTopBarIconButton(
                       icon: Icons.campaign_outlined,
@@ -221,7 +227,7 @@ class PrincipalHomeView extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
                             HnPageHeading(
-                              eyebrow: isVp ? l10n.prinVpHomeEyebrow : l10n.prinHomeEyebrow,
+                              compact: true,
                               title: isVp ? l10n.prinVpHomeTitle : l10n.prinHomeTitle,
                               subtitle: headingSubtitle,
                             ),
@@ -284,31 +290,31 @@ class PrincipalHomeView extends StatelessWidget {
                               onOpenOperations: () => context.go(AppPaths.principalOperations),
                               onOpenAlertsSheet: () => _openAlerts(context, state, isVp: isVp),
                             ),
-                            AppSectionHeader(title: l10n.prinQuickActionsHeader, topPadding: AppSpacing.md),
+                            AppSectionHeader(title: l10n.prinQuickActionsHeader, topPadding: AppSpacing.sm),
                             PrincipalQuickActionsRow(
                               showInternalDirective: hrInternalEnabled,
-                              pendingApprovalsCount: pendingTotal,
-                              onOpenApprovals: () => context.go(AppPaths.principalApprovals),
-                              onOpenOperations: () => context.go(AppPaths.principalOperations),
-                              onOpenReports: () => context.go(AppPaths.principalReports),
                               onOpenTasks: () => context.push(StaffTasksPaths.forRole(UserRole.principal)),
                               onOpenClassAnnouncements: () => context.push(AnnouncementsPaths.principalList),
                               onOpenNotifications: () => context.push(NotificationsPaths.forRole(UserRole.principal)),
                               onSendDirective: () => showInternalDirectiveSheet(context, bloc: bloc),
                             ),
-                            if (summary != null)
-                              ExecutiveKpiOverviewSection(
-                                summary: summary,
-                                isVicePrincipal: isVp,
-                                onOpenAttendance: openAttendance,
-                                onOpenHr: openHr,
-                                onOpenFinance: isVp ? null : openFinance,
-                                onOpenKitchen: openKitchen,
+                            if (summary != null) ...[
+                              const SizedBox(height: AppSpacing.sm),
+                              HnCollapsibleSection(
+                                key: const ValueKey('principal_kpi_collapsible'),
+                                icon: Icons.analytics_outlined,
+                                title: l10n.mobileDetailAnalyticsTitle,
+                                subtitle: l10n.mobileDetailAnalyticsSub,
+                                child: ExecutiveKpiOverviewSection(
+                                  summary: summary,
+                                  isVicePrincipal: isVp,
+                                  onOpenAttendance: openAttendance,
+                                  onOpenHr: openHr,
+                                  onOpenFinance: isVp ? null : openFinance,
+                                  onOpenKitchen: openKitchen,
+                                ),
                               ),
-                            PrincipalPersonalUtilitiesSection(
-                              showTimekeeping: isTenantModuleEnabled(context, TenantModules.timekeeping),
-                              showHr: isTenantModuleEnabled(context, TenantModules.hr),
-                            ),
+                            ],
                             if (state.lastUpdated != null) ...[
                               const SizedBox(height: AppSpacing.sm),
                               LastUpdatedLabel(time: state.lastUpdated),

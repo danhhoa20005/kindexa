@@ -39,6 +39,7 @@ class _LoginFormState extends State<LoginForm> {
   String? _usernameError;
   String? _passwordError;
   String? _schoolCodeError;
+  String? _schoolCodeLockedUsername;
 
   @override
   void initState() {
@@ -125,7 +126,12 @@ class _LoginFormState extends State<LoginForm> {
         if (state.loginStatus == SubmitStatus.failure) {
           TextInput.finishAutofillContext(shouldSave: false);
           AppHaptics.light();
-          setState(() => _shakeTick++);
+          setState(() {
+            if (state.requiresSchoolCode) {
+              _schoolCodeLockedUsername = _username.text.trim().toLowerCase();
+            }
+            _shakeTick++;
+          });
         }
       },
       buildWhen: (a, b) =>
@@ -151,8 +157,17 @@ class _LoginFormState extends State<LoginForm> {
                   prefixIcon: Icons.person_outline_rounded,
                   textInputAction: TextInputAction.next,
                   autofillHints: const [AutofillHints.username],
-                  onChanged: (_) {
+                  onChanged: (value) {
                     if (_usernameError != null) setState(() => _usernameError = null);
+                    if (needsCode) {
+                      final locked = _schoolCodeLockedUsername ?? _username.text.trim().toLowerCase();
+                      if (value.trim().toLowerCase() != locked) {
+                        _schoolCodeLockedUsername = null;
+                        _schoolCode.clear();
+                        if (_schoolCodeError != null) setState(() => _schoolCodeError = null);
+                        context.read<AuthBloc>().add(const AuthSchoolCodeRequirementReset());
+                      }
+                    }
                   },
                   onSubmitted: (_) => _passwordFocus.requestFocus(),
                   enabled: !submitting,

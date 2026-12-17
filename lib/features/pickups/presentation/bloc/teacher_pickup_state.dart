@@ -146,7 +146,9 @@ final class TeacherPickupState extends Equatable {
         if (_matchesFilter(roster[i], filter) &&
             (q.isEmpty ||
                 roster[i].fullName.toLowerCase().contains(q) ||
-                roster[i].studentCode.toLowerCase().contains(q)))
+                roster[i].studentCode.toLowerCase().contains(q) ||
+                (roster[i].scheduledPickup?.picker.fullName.toLowerCase().contains(q) ?? false) ||
+                roster[i].pickerOptions.any((p) => p.fullName.toLowerCase().contains(q))))
           (i, roster[i]),
     ];
     indexed.sort((a, b) {

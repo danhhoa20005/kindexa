@@ -121,7 +121,7 @@ class GuardLogsBloc extends Bloc<GuardLogsEvent, GuardLogsState> {
   }
 
   Future<void> _onCreateVisitor(GuardVisitorCreated event, Emitter<GuardLogsState> emit) async {
-    if (state.unknownOutcome) return;
+    if (state.submitStatus == SubmitStatus.submitting || state.unknownOutcome) return;
     final dateKey = state.dateKey.isNotEmpty ? state.dateKey : SchoolTime.todayKey(_clock());
     emit(state.copyWith(submitStatus: SubmitStatus.submitting, clearSubmitFailure: true, clearFeedback: true));
     final res = await _repo.createVisitor(event.params);
@@ -133,14 +133,14 @@ class GuardLogsBloc extends Bloc<GuardLogsEvent, GuardLogsState> {
           feedbackMessage: PureL10n.pGuardFeedbackVisitorCheckedIn(visitor.fullName),
         ),
       );
-      await _fetchAll(emit, dateKey);
+      await _fetchAll(emit, state.dateKey.isNotEmpty ? state.dateKey : dateKey);
       if (emit.isDone) return;
       emit(state.copyWith(submitStatus: SubmitStatus.idle));
     });
   }
 
   Future<void> _onCheckoutVisitor(GuardVisitorCheckedOut event, Emitter<GuardLogsState> emit) async {
-    if (state.unknownOutcome) return;
+    if (state.submitStatus == SubmitStatus.submitting || state.unknownOutcome) return;
     final dateKey = state.dateKey.isNotEmpty ? state.dateKey : SchoolTime.todayKey(_clock());
     emit(state.copyWith(submitStatus: SubmitStatus.submitting, clearSubmitFailure: true, clearFeedback: true));
     final res = await _repo.checkoutVisitor(event.visitorId);
@@ -152,14 +152,14 @@ class GuardLogsBloc extends Bloc<GuardLogsEvent, GuardLogsState> {
           feedbackMessage: PureL10n.pGuardFeedbackVisitorCheckedOut(visitor.fullName),
         ),
       );
-      await _fetchAll(emit, dateKey);
+      await _fetchAll(emit, state.dateKey.isNotEmpty ? state.dateKey : dateKey);
       if (emit.isDone) return;
       emit(state.copyWith(submitStatus: SubmitStatus.idle));
     });
   }
 
   Future<void> _onCreateDelivery(GuardDeliveryCreated event, Emitter<GuardLogsState> emit) async {
-    if (state.unknownOutcome) return;
+    if (state.submitStatus == SubmitStatus.submitting || state.unknownOutcome) return;
     final dateKey = state.dateKey.isNotEmpty ? state.dateKey : SchoolTime.todayKey(_clock());
     emit(state.copyWith(submitStatus: SubmitStatus.submitting, clearSubmitFailure: true, clearFeedback: true));
     final res = await _repo.createDelivery(event.params);
@@ -171,14 +171,14 @@ class GuardLogsBloc extends Bloc<GuardLogsEvent, GuardLogsState> {
           feedbackMessage: PureL10n.pGuardFeedbackDeliveryCheckedIn(delivery.supplierName),
         ),
       );
-      await _fetchAll(emit, dateKey);
+      await _fetchAll(emit, state.dateKey.isNotEmpty ? state.dateKey : dateKey);
       if (emit.isDone) return;
       emit(state.copyWith(submitStatus: SubmitStatus.idle));
     });
   }
 
   Future<void> _onCheckoutDelivery(GuardDeliveryCheckedOut event, Emitter<GuardLogsState> emit) async {
-    if (state.unknownOutcome) return;
+    if (state.submitStatus == SubmitStatus.submitting || state.unknownOutcome) return;
     final dateKey = state.dateKey.isNotEmpty ? state.dateKey : SchoolTime.todayKey(_clock());
     emit(state.copyWith(submitStatus: SubmitStatus.submitting, clearSubmitFailure: true, clearFeedback: true));
     final res = await _repo.checkoutDelivery(event.deliveryId);
@@ -190,7 +190,7 @@ class GuardLogsBloc extends Bloc<GuardLogsEvent, GuardLogsState> {
           feedbackMessage: PureL10n.pGuardFeedbackDeliveryCheckedOut(delivery.supplierName),
         ),
       );
-      await _fetchAll(emit, dateKey);
+      await _fetchAll(emit, state.dateKey.isNotEmpty ? state.dateKey : dateKey);
       if (emit.isDone) return;
       emit(state.copyWith(submitStatus: SubmitStatus.idle));
     });

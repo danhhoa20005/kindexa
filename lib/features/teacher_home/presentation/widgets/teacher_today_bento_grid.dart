@@ -4,10 +4,12 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../app/shell/tenant_module_gate.dart';
 import '../../../../app/theme/app_tokens.dart';
+import '../../../../core/assets/app_svg.dart';
 import '../../../../core/formatting/formatters.dart';
 import '../../../../core/localization/l10n.dart';
 import '../../../../core/session/tenant_modules.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/utils/app_haptics.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_readable_text.dart';
 import '../../../../core/widgets/app_status_chip.dart';
@@ -41,10 +43,146 @@ class TeacherTodayBentoGrid extends StatelessWidget {
             canOpenAttendance: canAttendance,
             onRetry: onRetryOverview,
           ),
-          const SizedBox(height: AppSpacing.sm),
+          const SizedBox(height: AppSpacing.xs + 2),
         ],
+        const _TeacherHeroQuickPills(),
+        const SizedBox(height: AppSpacing.sm),
         _TeacherDailyChecklist(state: state),
       ],
+    );
+  }
+}
+
+/// Cặp 2 nút thao tác ngón cái cỡ lớn ngay đầu Trang chủ Giáo viên mầm non:
+/// 1 chạm vào thẳng Điểm danh sáng hoặc Bàn giao trả trẻ chiều khi một tay đang dắt trẻ.
+class _TeacherHeroQuickPills extends StatelessWidget {
+  const _TeacherHeroQuickPills();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final canAttendance = isTenantModuleEnabled(context, TenantModules.attendance);
+    final canPickups = isTenantModuleEnabled(context, TenantModules.pickups);
+    if (!canAttendance && !canPickups) return const SizedBox.shrink();
+
+    final sem = context.semantic;
+    final pills = <Widget>[
+      if (canAttendance)
+        _TeacherThumbPill(
+          key: const ValueKey('teacher_hero_pill_attendance'),
+          label: l10n.attendanceTeacherTitle,
+          icon: Icons.fact_check_rounded,
+          bg: sem.successContainer,
+          fg: sem.success,
+          onTap: () => pushFromTeacherHome(context, TeacherHomePaths.attendance),
+        ),
+      if (canPickups)
+        _TeacherThumbPill(
+          key: const ValueKey('teacher_hero_pill_pickup'),
+          label: l10n.menuShortcutStudentPickups,
+          icon: Icons.directions_walk_rounded,
+          bg: sem.infoContainer,
+          fg: sem.info,
+          onTap: () => pushFromTeacherHome(context, TeacherHomePaths.pickups),
+        ),
+    ];
+
+    if (pills.length == 1) return pills.single;
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final stack = constraints.maxWidth < 280 || MediaQuery.textScalerOf(context).scale(1) >= 1.65;
+        if (stack) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              pills[0],
+              const SizedBox(height: AppSpacing.xs),
+              pills[1],
+            ],
+          );
+        }
+        return IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(child: pills[0]),
+              const SizedBox(width: AppSpacing.xs),
+              Expanded(child: pills[1]),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _TeacherThumbPill extends StatelessWidget {
+  const _TeacherThumbPill({
+    super.key,
+    required this.label,
+    required this.icon,
+    required this.bg,
+    required this.fg,
+    required this.onTap,
+  });
+
+  final String label;
+  final IconData icon;
+  final Color bg;
+  final Color fg;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    const radius = AppRadius.buttonRadius;
+    return Semantics(
+      button: true,
+      label: label,
+      child: AppPressScale(
+        onTap: onTap,
+        pressedScale: 0.96,
+        child: Container(
+          decoration: BoxDecoration(
+            color: bg,
+            borderRadius: radius,
+            border: Border.all(color: Color.lerp(bg, fg, 0.28)!, width: AppSizes.borderWidth),
+            boxShadow: [BoxShadow(color: Color.lerp(bg, fg, 0.44)!, offset: const Offset(0, 3))],
+          ),
+          child: Material(
+            color: Colors.transparent,
+            borderRadius: radius,
+            clipBehavior: Clip.antiAlias,
+            child: InkWell(
+              onTap: () {
+                AppHaptics.selection();
+                onTap();
+              },
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: AppSizes.minTouch),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.xs),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(icon, size: 18, color: fg),
+                      const SizedBox(width: AppSpacing.xxs + 2),
+                      Flexible(
+                        child: AppReadableText(
+                          label,
+                          style: theme.textTheme.labelLarge?.copyWith(color: fg, fontWeight: FontWeight.w800),
+                          singleLineOnly: true,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }
@@ -303,14 +441,19 @@ class _AttendanceProgressRing extends StatelessWidget {
           if (allDone)
             Icon(Icons.check_rounded, size: 22, color: accentColor)
           else
-            Text(
-              '$percent%',
-              textScaler: TextScaler.noScaling,
-              style: theme.textTheme.labelMedium?.copyWith(
-                color: needsAttention ? accentColor : theme.colorScheme.onSurface,
-                fontWeight: FontWeight.w800,
-                fontSize: 12.5,
-                letterSpacing: -0.3,
+            Padding(
+              padding: const EdgeInsets.all(AppSpacing.xs),
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  '$percent%',
+                  style: theme.textTheme.labelMedium?.copyWith(
+                    color: needsAttention ? accentColor : theme.colorScheme.onSurface,
+                    fontWeight: FontWeight.w800,
+                    fontSize: 12.5,
+                    letterSpacing: -0.3,
+                  ),
+                ),
               ),
             ),
         ],

@@ -224,8 +224,7 @@ class _SessionScopeState extends State<SessionScope> {
     if (!mounted) return;
     final session = _currentSession(context.read<AuthBloc>().state);
     if (session?.user.role == UserRole.parent) {
-      _revalidateChildScope(session!);
-      return;
+      _childBloc.add(const ChildSelectorRefreshed());
     }
     _refreshBadgesFor(session);
   }

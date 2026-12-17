@@ -8,6 +8,7 @@ import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_dialogs.dart';
 import '../../../../core/widgets/app_status_chip.dart';
+import '../../../../core/widgets/status_presentation.dart';
 import '../../domain/entities/guard_gate_entities.dart';
 import '../bloc/guard_gate_pickup_bloc.dart';
 import 'guard_pickup_detail_sheet.dart';
@@ -101,7 +102,7 @@ class GuardRosterStudentCard extends StatelessWidget {
         : item.hasScheduledPickup
         ? AppStatusChip(label: l10n.statusScheduled, tone: StatusTone.info, dense: true)
         : !hasArrived
-        ? AppStatusChip(label: l10n.guardStatusAbsent, tone: StatusTone.danger, dense: true)
+        ? StatusPresentation.attendance(context, item.attendanceStatus).chip(dense: true)
         : AppStatusChip(label: l10n.guardStatusWaitingPickup, tone: StatusTone.success, dense: true);
 
     void openDetail() => showGuardPickupDetailSheet(context, bloc: bloc, item: item, busy: busy);
@@ -115,7 +116,7 @@ class GuardRosterStudentCard extends StatelessWidget {
             )
           : Color.lerp(scheme.surface, semantic.dangerContainer, isDark ? 0.30 : 0.44),
       borderColor: hasArrived ? semantic.success : semantic.danger,
-      onTap: openDetail,
+      onTap: busy ? null : openDetail,
       semanticLabel: l10n.guardRosterStudentSemantic(item.fullName),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

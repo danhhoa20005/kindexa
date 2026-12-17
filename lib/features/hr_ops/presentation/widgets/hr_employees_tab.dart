@@ -34,7 +34,9 @@ class HrEmployeesTab extends StatefulWidget {
 }
 
 class _HrEmployeesTabState extends State<HrEmployeesTab> {
+  static const int _initialCap = 5;
   final TextEditingController _searchCtrl = TextEditingController();
+  bool _showAll = false;
 
   @override
   void initState() {
@@ -66,6 +68,8 @@ class _HrEmployeesTabState extends State<HrEmployeesTab> {
         state.searchQuery.trim().isNotEmpty ||
         state.statusFilter != 'all' ||
         (state.departmentFilter != null && state.departmentFilter!.isNotEmpty);
+    final canCap = !hasActiveFilter && items.length > _initialCap;
+    final visibleItems = (canCap && !_showAll) ? items.take(_initialCap).toList(growable: false) : items;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -140,8 +144,8 @@ class _HrEmployeesTabState extends State<HrEmployeesTab> {
           )
         else if (items.isEmpty)
           AppEmptyState(title: l10n.hrOpsEmpEmptyTitle, message: l10n.hrOpsEmpEmptyMsg, icon: Icons.badge_outlined)
-        else
-          for (final emp in items) ...[
+        else ...[
+          for (final emp in visibleItems) ...[
             _EmployeeCard(
               employee: emp,
               revealed: state.privacyRevealed,
@@ -158,6 +162,14 @@ class _HrEmployeesTabState extends State<HrEmployeesTab> {
             ),
             const SizedBox(height: AppSpacing.xs),
           ],
+          if (canCap)
+            AppButton(
+              label: _showAll ? l10n.mobileCollapseItems : l10n.mobileShowAllItems(items.length),
+              icon: _showAll ? Icons.expand_less_rounded : Icons.expand_more_rounded,
+              variant: AppButtonVariant.tonal,
+              onPressed: () => setState(() => _showAll = !_showAll),
+            ),
+        ],
       ],
     );
   }

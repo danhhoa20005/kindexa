@@ -73,11 +73,17 @@ class AppUpdateBloc extends Bloc<AppUpdateEvent, AppUpdateState> {
         await _repository.markAutoChecked(checkedAt);
         if (cancellation.isCancelled || emit.isDone) return;
         if (value == null || !value.isNewerThan(_repository.currentVersion)) {
+          if (state.availableRelease != null) {
+            emit(state.copyWith(clearAvailableRelease: true));
+          }
           return;
         }
         final dismissed = _repository.dismissedVersion;
         if (dismissed != null &&
             AppReleaseInfo.normalizeVersion(dismissed) == AppReleaseInfo.normalizeVersion(value.version)) {
+          if (state.availableRelease != value || state.dismissedVersion != dismissed) {
+            emit(state.copyWith(availableRelease: value, dismissedVersion: dismissed));
+          }
           return;
         }
         emit(

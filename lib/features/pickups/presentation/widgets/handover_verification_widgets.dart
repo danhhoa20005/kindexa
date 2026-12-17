@@ -92,7 +92,18 @@ class HandoverPickerPhotoCard extends StatelessWidget {
     final url = photoUrl?.trim();
 
     if (url == null || url.isEmpty) {
-      return const SizedBox.shrink();
+      return Row(
+        children: [
+          Icon(Icons.badge_outlined, size: AppSizes.iconSm, color: scheme.onSurfaceVariant),
+          const SizedBox(width: AppSpacing.xs),
+          Expanded(
+            child: Text(
+              l10n.pickupsPickerNoPhoto,
+              style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
+            ),
+          ),
+        ],
+      );
     }
 
     final isSafeHttps = _isValidHttpsPhotoUrl(url);
@@ -202,7 +213,6 @@ class HandoverPickerOptionCard extends StatelessWidget {
       child: RadioListTile<String>(
         value: value,
         dense: true,
-        visualDensity: VisualDensity.compact,
         contentPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs, vertical: 2),
         title: Text(title, style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800)),
         subtitle: (subtitle.isEmpty && extra == null)

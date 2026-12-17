@@ -40,6 +40,16 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       (_, emit) =>
           emit(state.copyWith(clearLoginFailure: true, clearLastLogoutOutcome: true, loginStatus: SubmitStatus.idle)),
     );
+    on<AuthSchoolCodeRequirementReset>(
+      (_, emit) => emit(
+        state.copyWith(
+          requiresSchoolCode: false,
+          clearLoginFailure: true,
+          clearLastLogoutOutcome: true,
+          loginStatus: SubmitStatus.idle,
+        ),
+      ),
+    );
     _expirySub = sessionEvents.onExpired.listen((f) {
       if (!isClosed) add(AuthSessionExpired(f));
     });

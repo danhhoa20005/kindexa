@@ -165,11 +165,7 @@ class _HrDirectoryBody extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              HnPageHeading(
-                eyebrow: l10n.hrOpsHomeEyebrow,
-                title: l10n.hrOpsHomeTitle,
-                subtitle: l10n.hrOpsHomeSubtitle,
-              ),
+              HnPageHeading(compact: true, title: l10n.hrOpsHomeTitle),
               HrHomeHeroStrip(state: state),
               const SizedBox(height: AppSpacing.sm),
               Row(
@@ -231,8 +227,14 @@ class _HrDirectoryBody extends StatelessWidget {
                 HrEmployeesTab(state: state, currentUserId: currentUserId)
               else
                 HrAccountsTab(state: state, currentUserId: currentUserId),
-              const SizedBox(height: AppSpacing.md),
-              HrHomeAnalyticsSection(state: state),
+              const SizedBox(height: AppSpacing.sm),
+              HnCollapsibleSection(
+                key: const ValueKey('hr_analytics_collapsible'),
+                icon: Icons.bar_chart_rounded,
+                title: l10n.mobileDetailAnalyticsTitle,
+                subtitle: l10n.mobileDetailAnalyticsSub,
+                child: HrHomeAnalyticsSection(state: state),
+              ),
             ],
           ),
         ),

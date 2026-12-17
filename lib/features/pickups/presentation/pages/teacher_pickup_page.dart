@@ -49,6 +49,7 @@ class TeacherPickupView extends StatefulWidget {
 class _TeacherPickupViewState extends State<TeacherPickupView> with WidgetsBindingObserver {
   final _searchController = TextEditingController();
   String _observedTodayKey = '';
+  bool _showSearch = false;
 
   DateTime _nowInstant() => (widget.clock ?? DateTime.now)();
 
@@ -221,7 +222,7 @@ class _TeacherPickupViewState extends State<TeacherPickupView> with WidgetsBindi
               (a.status.isBusy || a.lastUpdated != b.lastUpdated || a.classRoster != b.classRoster),
           listener: (_, s) {
             if (s.isReadOnlyDate(_todayKey())) return;
-            PickupOtpReconciliationMemory.clear();
+            PickupOtpReconciliationMemory.clearForRosterStudents({for (final item in s.roster) item.studentId});
             for (final item in s.roster) {
               final hasActiveOrCompletedPickup =
                   item.hasActiveSchedule ||
@@ -243,6 +244,17 @@ class _TeacherPickupViewState extends State<TeacherPickupView> with WidgetsBindi
         appBar: AppBar(
           title: Text(l10n.pickupsTeacherTitle),
           actions: [
+            IconButton(
+              tooltip: l10n.commonSearch,
+              icon: Icon(_showSearch ? Icons.close_rounded : Icons.search_rounded),
+              onPressed: () {
+                setState(() => _showSearch = !_showSearch);
+                if (!_showSearch && _searchController.text.isNotEmpty) {
+                  _searchController.clear();
+                  context.read<TeacherPickupBloc>().add(const TeacherPickupSearchChanged(''));
+                }
+              },
+            ),
             BlocBuilder<TeacherPickupBloc, TeacherPickupState>(
               buildWhen: (a, b) =>
                   a.selectedDate != b.selectedDate || a.classRoster?.pickupDate != b.classRoster?.pickupDate,
@@ -411,19 +423,21 @@ class _TeacherPickupViewState extends State<TeacherPickupView> with WidgetsBindi
               chip(PickupRosterFilter.all, l10n.classroomsFilterAll, state.totalCount),
               chip(PickupRosterFilter.waiting, l10n.pickupsFilterWaiting, state.waitingCount),
               chip(PickupRosterFilter.departed, l10n.pickupsFilterDeparted, state.departedCount),
-              if (state.unmarkedCount > 0)
+              if (state.unmarkedCount > 0 || state.filter == PickupRosterFilter.unmarked)
                 chip(PickupRosterFilter.unmarked, l10n.pickupsFilterUnmarked, state.unmarkedCount),
               if (state.absentCount > 0 || state.filter == PickupRosterFilter.absent)
                 chip(PickupRosterFilter.absent, l10n.pickupsFilterAbsent, state.absentCount),
             ],
           ),
         ),
-        const SizedBox(height: AppSpacing.xs),
-        AppSearchBar(
-          controller: _searchController,
-          hint: l10n.pickupsSearchHint,
-          onChanged: (q) => ctx.read<TeacherPickupBloc>().add(TeacherPickupSearchChanged(q)),
-        ),
+        if (_showSearch || state.searchQuery.trim().isNotEmpty) ...[
+          const SizedBox(height: AppSpacing.xs),
+          AppSearchBar(
+            controller: _searchController,
+            hint: l10n.pickupsSearchHint,
+            onChanged: (q) => ctx.read<TeacherPickupBloc>().add(TeacherPickupSearchChanged(q)),
+          ),
+        ],
         const SizedBox(height: AppSpacing.xs),
         if (items.isEmpty)
           AppEmptyState(title: l10n.pickupsRosterEmpty, icon: Icons.person_search_outlined)
@@ -472,7 +486,7 @@ class _TeacherPickupViewState extends State<TeacherPickupView> with WidgetsBindi
         };
         out.add(
           Padding(
-            padding: EdgeInsets.only(top: lastGroup == null ? 2 : AppSpacing.xs + 2, bottom: 4, left: 2),
+            padding: EdgeInsets.only(top: lastGroup == null ? 2 : AppSpacing.xs + 2, bottom: AppSpacing.xxs, left: 2),
             child: Text(
               groupTitle,
               style: theme.textTheme.labelMedium?.copyWith(

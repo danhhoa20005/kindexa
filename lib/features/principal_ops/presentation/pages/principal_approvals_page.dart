@@ -240,9 +240,8 @@ class _PrincipalApprovalsViewState extends State<PrincipalApprovalsView> {
                                     onReload: () => bloc.add(const ApprovalsRefreshed()),
                                   ),
                                 HnPageHeading(
-                                  eyebrow: isVp ? l10n.prinVpApprovalsEyebrow : l10n.prinApprovalsEyebrow,
+                                  compact: true,
                                   title: isVp ? l10n.prinVpApprovalsTitle : l10n.prinApprovalsTitle,
-                                  subtitle: isVp ? l10n.prinVpApprovalsSubtitle : l10n.prinApprovalsSubtitle,
                                 ),
                                 PrincipalApprovalsStatStrip(isVicePrincipal: isVp, state: state),
                                 const SizedBox(height: AppSpacing.sm),

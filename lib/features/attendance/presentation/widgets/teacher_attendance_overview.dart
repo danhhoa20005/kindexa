@@ -17,6 +17,7 @@ class TeacherAttendanceOverview extends StatelessWidget {
     required this.onUndoBulkDraft,
     required this.onSearchChanged,
     required this.onFilterChanged,
+    this.showSearch = false,
   });
 
   final TeacherAttendanceState state;
@@ -24,6 +25,7 @@ class TeacherAttendanceOverview extends StatelessWidget {
   final VoidCallback onUndoBulkDraft;
   final ValueChanged<String> onSearchChanged;
   final ValueChanged<TeacherAttendanceFilter> onFilterChanged;
+  final bool showSearch;
 
   @override
   Widget build(BuildContext context) {
@@ -77,8 +79,10 @@ class TeacherAttendanceOverview extends StatelessWidget {
             ],
           ),
         ),
-        const SizedBox(height: AppSpacing.xxs),
-        AppSearchBar(hint: l10n.ptUpAttSearchHint, onChanged: onSearchChanged),
+        if (showSearch) ...[
+          const SizedBox(height: AppSpacing.xxs),
+          AppSearchBar(hint: l10n.ptUpAttSearchHint, onChanged: onSearchChanged),
+        ],
         if (state.unmarkedCount > 0 || hasUndo) ...[
           const SizedBox(height: AppSpacing.xxs),
           Wrap(

@@ -229,6 +229,7 @@ class ChefDailyBloc extends Bloc<ChefDailyEvent, ChefDailyState> {
   }
 
   Future<void> _onCooked(ChefDailyCookedRecorded event, Emitter<ChefDailyState> emit) async {
+    if (state.submitStatus == SubmitStatus.submitting) return;
     final dateKey = state.dateKey.isNotEmpty ? state.dateKey : SchoolTime.todayKey(_clock());
     emit(
       state.copyWith(
@@ -252,13 +253,14 @@ class ChefDailyBloc extends Bloc<ChefDailyEvent, ChefDailyState> {
           feedbackMessage: PureL10n.pKitchMsgCookedRecorded(event.count),
         ),
       );
-      await _fetchAll(emit, dateKey, preserveOnError: true);
+      await _fetchAll(emit, state.dateKey.isNotEmpty ? state.dateKey : dateKey, preserveOnError: true);
       if (emit.isDone) return;
       emit(state.copyWith(submitStatus: SubmitStatus.idle));
     });
   }
 
   Future<void> _onDelivered(ChefDailyDeliveredRecorded event, Emitter<ChefDailyState> emit) async {
+    if (state.submitStatus == SubmitStatus.submitting) return;
     final dateKey = state.dateKey.isNotEmpty ? state.dateKey : SchoolTime.todayKey(_clock());
     emit(
       state.copyWith(
@@ -282,13 +284,14 @@ class ChefDailyBloc extends Bloc<ChefDailyEvent, ChefDailyState> {
           feedbackMessage: PureL10n.pKitchMsgDeliveredRecorded(event.count),
         ),
       );
-      await _fetchAll(emit, dateKey, preserveOnError: true);
+      await _fetchAll(emit, state.dateKey.isNotEmpty ? state.dateKey : dateKey, preserveOnError: true);
       if (emit.isDone) return;
       emit(state.copyWith(submitStatus: SubmitStatus.idle));
     });
   }
 
   Future<void> _onCloseReconciliation(ChefDailyReconciliationClosed event, Emitter<ChefDailyState> emit) async {
+    if (state.submitStatus == SubmitStatus.submitting) return;
     if (_isKitchenHelper) {
       emit(state.copyWith(submitStatus: SubmitStatus.failure, submitFailure: const ForbiddenFailure()));
       return;
@@ -313,7 +316,7 @@ class ChefDailyBloc extends Bloc<ChefDailyEvent, ChefDailyState> {
       emit(
         state.copyWith(submitStatus: SubmitStatus.success, feedbackMessage: PureL10n.pKitchMsgReconciliationClosed()),
       );
-      await _fetchAll(emit, dateKey, preserveOnError: true);
+      await _fetchAll(emit, state.dateKey.isNotEmpty ? state.dateKey : dateKey, preserveOnError: true);
       if (emit.isDone) return;
       emit(state.copyWith(submitStatus: SubmitStatus.idle));
     });

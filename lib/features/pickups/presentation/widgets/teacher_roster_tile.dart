@@ -93,8 +93,8 @@ class TeacherRosterTile extends StatelessWidget {
       if (item.departed) StatusPresentation.request(context, 'confirmed').chip(dense: true),
     ];
     final disabled = busy || locked;
-    final canHandoverStudent = !readOnly && !item.departed && !item.isAbsent;
-    final cardOnTap = (canHandoverStudent && !disabled) ? onHandover : null;
+    final canHandoverStudent = !readOnly && !item.departed;
+    final cardOnTap = (canHandoverStudent && !item.isAbsent && !disabled) ? onHandover : null;
     final canQuickOtp = canHandoverStudent && onVerifyOtp != null;
     final showUndoRow = !readOnly && item.departed && allowUndo;
     final scheme = theme.colorScheme;
@@ -118,7 +118,9 @@ class TeacherRosterTile extends StatelessWidget {
             ? AppButton(
                 label: l10n.pickupsHandoverAction,
                 icon: Icons.how_to_reg_rounded,
-                variant: item.hasActiveSchedule ? AppButtonVariant.primary : AppButtonVariant.tonal,
+                variant: item.isAbsent
+                    ? AppButtonVariant.outlined
+                    : (item.hasActiveSchedule ? AppButtonVariant.primary : AppButtonVariant.tonal),
                 expand: stacked,
                 onPressed: disabled ? null : onHandover,
               )
@@ -168,7 +170,7 @@ class TeacherRosterTile extends StatelessWidget {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Icon(Icons.event_available_rounded, size: 15, color: theme.colorScheme.primary),
-                              const SizedBox(width: 4),
+                              const SizedBox(width: AppSpacing.xxs),
                               Expanded(
                                 child: Text(
                                   scheduledBase,
@@ -179,7 +181,7 @@ class TeacherRosterTile extends StatelessWidget {
                                 ),
                               ),
                               if (scheduledTime.isNotEmpty) ...[
-                                const SizedBox(width: 4),
+                                const SizedBox(width: AppSpacing.xxs),
                                 Text(
                                   scheduledTime,
                                   style: theme.textTheme.labelSmall?.copyWith(
@@ -203,7 +205,7 @@ class TeacherRosterTile extends StatelessWidget {
                                   color: theme.colorScheme.onSurfaceVariant,
                                 ),
                               ),
-                              const SizedBox(width: 4),
+                              const SizedBox(width: AppSpacing.xxs),
                               Expanded(
                                 child: Text(
                                   defaultPickersLine,
@@ -217,7 +219,7 @@ class TeacherRosterTile extends StatelessWidget {
                           ),
                         ],
                         if (badges.isNotEmpty) ...[
-                          const SizedBox(height: 4),
+                          const SizedBox(height: AppSpacing.xxs),
                           Wrap(spacing: AppSpacing.xxs, runSpacing: AppSpacing.xxs, children: badges),
                         ],
                       ],

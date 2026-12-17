@@ -93,11 +93,7 @@ class _PayrollCommsBody extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              HnPageHeading(
-                eyebrow: l10n.hrOpsHomeEyebrow,
-                title: l10n.hrOpsPayrollTitle,
-                subtitle: l10n.hrOpsPayrollSubtitle,
-              ),
+              HnPageHeading(compact: true, title: l10n.hrOpsPayrollTitle),
               HnSegmentedTabs<HrPayrollCommsSegment>(
                 selected: state.segment,
                 onChanged: (seg) => bloc.add(HrPayrollCommsSegmentChanged(seg)),

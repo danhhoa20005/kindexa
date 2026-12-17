@@ -220,5 +220,18 @@
   "diagnosticsCopiedToast": "Đã sao chép thông tin chẩn đoán an toàn",
   "commonAverageShort": "TB",
   "commonInsufficientTrendData": "Chưa đủ điểm dữ liệu để vẽ đường biểu diễn",
-  "commonSinglePointTrendNote": "1 điểm dữ liệu thực tế (gốc 0)"
+  "commonSinglePointTrendNote": "1 điểm dữ liệu thực tế (gốc 0)",
+  "mobileDetailAnalyticsTitle": "Chi tiết chỉ số & biểu đồ",
+  "mobileDetailAnalyticsSub": "Chạm để mở rộng phân tích chuyên sâu",
+  "mobileReconciliationDetailTitle": "Bảng đối chiếu theo lớp & biến động kho",
+  "mobileShiftChecklistTitle": "Checklist quy trình trực ca",
+  "mobileShowAllItems": "Xem tất cả ({count})",
+  "@mobileShowAllItems": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "mobileCollapseItems": "Thu gọn danh sách"
 }

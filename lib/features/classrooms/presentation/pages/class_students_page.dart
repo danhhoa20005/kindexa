@@ -7,7 +7,6 @@ import '../../../../app/router/app_paths.dart';
 import '../../../../app/shell/selection_scope.dart';
 import '../../../../app/shell/tenant_module_gate.dart';
 import '../../../../app/theme/app_tokens.dart';
-import '../../../../core/assets/app_kit_image.dart';
 import '../../../../core/assets/hoa_nang_kit_assets.dart';
 import '../../../../core/bloc/load_status.dart';
 import '../../../../core/localization/l10n.dart';
@@ -18,6 +17,7 @@ import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_inputs.dart';
 import '../../../../core/widgets/app_states.dart';
 import '../../../../core/widgets/async_content.dart';
+import '../../../../core/widgets/hn_icon_pod.dart';
 import '../../../../core/widgets/hn_management_layout.dart';
 import '../../../../core/widgets/lucian_inline_alert.dart';
 import '../../../../core/widgets/status_presentation.dart';
@@ -75,6 +75,7 @@ class ClassStudentsView extends StatefulWidget {
 class _ClassStudentsViewState extends State<ClassStudentsView> {
   final _searchController = TextEditingController();
   final _scrollController = ScrollController();
+  bool _showSearch = false;
 
   @override
   void initState() {
@@ -150,7 +151,24 @@ class _ClassStudentsViewState extends State<ClassStudentsView> {
         ],
         child: Column(
           children: [
-            HnManagementTopBar(title: l10n.classroomsTitle, showBrandLogo: false),
+            HnManagementTopBar(
+              title: l10n.classroomsTitle,
+              showBrandLogo: false,
+              actions: [
+                HnTopBarIconButton(
+                  icon: _showSearch ? Icons.close_rounded : Icons.search_rounded,
+                  tooltip: l10n.commonSearch,
+                  active: _showSearch,
+                  onTap: () {
+                    setState(() => _showSearch = !_showSearch);
+                    if (!_showSearch && _searchController.text.isNotEmpty) {
+                      _searchController.clear();
+                      context.read<ClassStudentsBloc>().add(const ClassStudentsSearchChanged(''));
+                    }
+                  },
+                ),
+              ],
+            ),
             Expanded(
               child: BlocBuilder<ClassStudentsBloc, ClassStudentsState>(
                 builder: (context, state) =>
@@ -179,6 +197,12 @@ class _ClassStudentsViewState extends State<ClassStudentsView> {
     _dispatchRefresh(context);
   }
 
+  Future<void> _openPickups(BuildContext context) async {
+    await context.push<void>(ClassroomsPaths.teacherPickups);
+    if (!context.mounted) return;
+    _dispatchRefresh(context);
+  }
+
   Future<void> _openStudentDetail(BuildContext context, String studentId) async {
     await context.push<void>(ClassroomsPaths.studentDetail(studentId));
     if (!context.mounted) return;
@@ -188,9 +212,10 @@ class _ClassStudentsViewState extends State<ClassStudentsView> {
   Widget _buildQuickActions(BuildContext context, ClassStudentsState state) {
     final l10n = context.l10n;
     final canAttendance = isTenantModuleEnabled(context, TenantModules.attendance);
+    final canPickups = isTenantModuleEnabled(context, TenantModules.pickups);
     final canAddStudent =
         state.classroomId != null && !state.createForbidden && isTenantModuleEnabled(context, TenantModules.students);
-    if (!canAttendance && !canAddStudent) return const SizedBox.shrink();
+    if (!canAttendance && !canPickups && !canAddStudent) return const SizedBox.shrink();
 
     return Padding(
       padding: const EdgeInsets.only(top: AppSpacing.xs),
@@ -205,6 +230,14 @@ class _ClassStudentsViewState extends State<ClassStudentsView> {
               variant: AppButtonVariant.primary,
               expand: false,
               onPressed: () => _openAttendance(context),
+            ),
+          if (canPickups)
+            AppButton(
+              label: l10n.pickupsTeacherTitle,
+              icon: Icons.directions_walk_rounded,
+              variant: AppButtonVariant.tonal,
+              expand: false,
+              onPressed: () => _openPickups(context),
             ),
           if (canAddStudent)
             AppButton(
@@ -230,12 +263,14 @@ class _ClassStudentsViewState extends State<ClassStudentsView> {
         children: [
           _buildClassPicker(context),
           _buildQuickActions(context, state),
-          const SizedBox(height: AppSpacing.xs),
-          AppSearchBar(
-            controller: _searchController,
-            hint: l10n.classroomsSearchHint,
-            onChanged: (q) => bloc.add(ClassStudentsSearchChanged(q)),
-          ),
+          if (_showSearch || state.search.trim().isNotEmpty) ...[
+            const SizedBox(height: AppSpacing.xs),
+            AppSearchBar(
+              controller: _searchController,
+              hint: l10n.classroomsSearchHint,
+              onChanged: (q) => bloc.add(ClassStudentsSearchChanged(q)),
+            ),
+          ],
         ],
       ),
     );
@@ -310,18 +345,15 @@ class _ClassStudentsViewState extends State<ClassStudentsView> {
         final selected = state.selected;
         if (selected == null) return const SizedBox.shrink();
         return HnContextSelectorCard(
-          leading: ExcludeSemantics(
-            child: Container(
-              width: 38,
-              height: 38,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(color: scheme.primaryContainer, borderRadius: BorderRadius.circular(11)),
-              child: const AppKitImage(
-                asset: HoaNangKitAssets.moduleSchool,
-                size: 22,
-                fallbackIcon: Icons.groups_rounded,
-              ),
-            ),
+          leading: HnIconPod(
+            asset: HoaNangKitAssets.moduleSchool,
+            tintContainer: scheme.primaryContainer,
+            tintForeground: scheme.onPrimaryContainer,
+            size: 38,
+            iconSize: 22,
+            borderRadius: 11,
+            elevated: false,
+            fallbackIcon: Icons.groups_rounded,
           ),
           title: selected.name,
           subtitle: () {

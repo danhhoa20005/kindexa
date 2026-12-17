@@ -3426,6 +3426,26 @@ class AppLocalizationsEn extends AppLocalizations {
   String get commonSinglePointTrendNote => '1 actual data point (0 baseline)';
 
   @override
+  String get mobileDetailAnalyticsTitle => 'Detailed metrics & charts';
+
+  @override
+  String get mobileDetailAnalyticsSub => 'Tap to expand in-depth breakdown';
+
+  @override
+  String get mobileReconciliationDetailTitle => 'Class & stock variance breakdown';
+
+  @override
+  String get mobileShiftChecklistTitle => 'Shift procedure checklist';
+
+  @override
+  String mobileShowAllItems(int count) {
+    return 'Show all ($count)';
+  }
+
+  @override
+  String get mobileCollapseItems => 'Collapse list';
+
+  @override
   String get dailyCareParentTitle => 'Care book';
 
   @override

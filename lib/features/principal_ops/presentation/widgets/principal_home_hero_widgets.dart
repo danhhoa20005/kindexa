@@ -1,17 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
 
-import '../../../../app/router/app_paths.dart';
-import '../../../../core/assets/hoa_nang_kit_assets.dart';
 import '../../../../core/localization/l10n.dart';
 import '../../../../core/theme/app_colors.dart';
-import '../../../../core/theme/app_tokens.dart';
-import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_status_chip.dart';
 import '../../../../core/widgets/hn_management_layout.dart';
-import '../../../../core/widgets/hn_quick_tile_grid.dart';
 import '../../../../core/widgets/lucian_rolling_metric.dart';
-import '../../../auth/domain/entities/auth_entities.dart';
 import '../../domain/entities/principal_dashboard_entities.dart';
 
 /// Thẻ hero tổng quan đầu trang chủ Ban Giám hiệu (`PR01`).
@@ -44,7 +37,6 @@ class PrincipalHomeHeroCard extends StatelessWidget {
           ? l10n.prinHeroVpSubtitle(st.classesCompletedAttendance, st.totalClassrooms, boarding.activeMenuName)
           : l10n.prinHeroExecSubtitle(st.atSchoolWaitingPickup, st.classesCompletedAttendance, st.totalClassrooms),
       badge: AppStatusChip(dense: true, label: l10n.prinCountClasses(st.totalClassrooms), tone: StatusTone.success),
-      mascotAsset: isVicePrincipal ? HoaNangKitAssets.mascotReading : HoaNangKitAssets.mascotCelebrate,
       onTap: onTap,
     );
   }
@@ -107,57 +99,6 @@ class PrincipalHomeStatStrip extends StatelessWidget {
             accentColor: sem.info,
             onTap: onOpenKitchen,
           ),
-      ],
-    );
-  }
-}
-
-/// Khối tiện ích cá nhân của Ban Giám hiệu (chấm công, lịch phân công, thông báo nội bộ).
-class PrincipalPersonalUtilitiesSection extends StatelessWidget {
-  const PrincipalPersonalUtilitiesSection({super.key, required this.showTimekeeping, required this.showHr});
-
-  final bool showTimekeeping;
-  final bool showHr;
-
-  @override
-  Widget build(BuildContext context) {
-    if (!showTimekeeping && !showHr) return const SizedBox.shrink();
-    final l10n = context.l10n;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        AppSectionHeader(title: l10n.prinPersonalUtilitiesHeader, topPadding: AppSpacing.md),
-        HnGroupedCard(
-          children: [
-            if (showTimekeeping)
-              HnGroupedRow(
-                title: l10n.prinMyTimekeepingTitle,
-                subtitle: l10n.prinMyTimekeepingSub,
-                icon: Icons.fingerprint_rounded,
-                imageAsset: HoaNangKitAssets.moduleTimekeeping,
-                showChevron: true,
-                onTap: () => context.push(StaffTimekeepingPaths.timekeepingFor(UserRole.principal)),
-              ),
-            if (showHr) ...[
-              HnGroupedRow(
-                title: l10n.prinWeeklyScheduleTitle,
-                subtitle: l10n.prinWeeklyScheduleSub,
-                icon: Icons.calendar_month_outlined,
-                imageAsset: HoaNangKitAssets.moduleCalendar,
-                showChevron: true,
-                onTap: () => context.push(StaffTimekeepingPaths.scheduleFor(UserRole.principal)),
-              ),
-              HnGroupedRow(
-                title: l10n.prinInternalNoticesTitle,
-                subtitle: l10n.prinInternalNoticesSub,
-                icon: Icons.campaign_outlined,
-                imageAsset: HoaNangKitAssets.moduleInternalNews,
-                showChevron: true,
-                onTap: () => context.push(StaffTimekeepingPaths.internalNoticesFor(UserRole.principal)),
-              ),
-            ],
-          ],
-        ),
       ],
     );
   }

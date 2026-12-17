@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../../../../app/theme/app_tokens.dart';
-import '../../../../core/assets/app_kit_image.dart';
 import '../../../../core/assets/app_svg.dart';
 import '../../../../core/localization/l10n.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -54,21 +53,31 @@ class FacebookWorkSectionHeader extends StatelessWidget {
         header: true,
         child: Row(
           children: [
-            ExcludeSemantics(
-              child: Container(
-                width: 30,
-                height: 30,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: badgeBg,
-                  borderRadius: BorderRadius.circular(9),
-                  border: Border.all(color: badgeBorder),
+            if (imageAsset != null)
+              HnIconPod(
+                asset: imageAsset!,
+                tintContainer: tone.container,
+                tintForeground: tone.foreground,
+                size: 30,
+                iconSize: 19,
+                borderRadius: 9,
+                elevated: false,
+                fallbackIcon: icon,
+              )
+            else
+              ExcludeSemantics(
+                child: Container(
+                  width: 30,
+                  height: 30,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: badgeBg,
+                    borderRadius: BorderRadius.circular(9),
+                    border: Border.all(color: badgeBorder),
+                  ),
+                  child: Icon(icon, size: 16, color: isDark ? tone.foreground : AppPalette.ink),
                 ),
-                child: imageAsset != null
-                    ? AppKitImage(asset: imageAsset!, size: 19, fallbackIcon: icon)
-                    : Icon(icon, size: 16, color: isDark ? tone.foreground : AppPalette.ink),
               ),
-            ),
             const SizedBox(width: AppSpacing.xs + 2),
             Expanded(
               child: AppReadableText(
@@ -416,11 +425,19 @@ class FacebookExpandableSection extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm, horizontal: AppSpacing.xxs),
                 child: Row(
                   children: [
-                    ExcludeSemantics(
-                      child: imageAsset != null
-                          ? AppKitImage(asset: imageAsset!, size: 24, fallbackIcon: icon)
-                          : Icon(icon, size: 22, color: scheme.onSurfaceVariant),
-                    ),
+                    if (imageAsset != null)
+                      HnIconPod(
+                        asset: imageAsset!,
+                        tintContainer: scheme.surfaceContainerHighest,
+                        tintForeground: scheme.onSurfaceVariant,
+                        size: 32,
+                        iconSize: 20,
+                        borderRadius: 10,
+                        elevated: false,
+                        fallbackIcon: icon,
+                      )
+                    else
+                      ExcludeSemantics(child: Icon(icon, size: 22, color: scheme.onSurfaceVariant)),
                     const SizedBox(width: AppSpacing.sm),
                     Expanded(
                       child: AppReadableText(

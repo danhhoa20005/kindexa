@@ -135,17 +135,24 @@ void main() {
     expect(find.text('Công nợ còn lại'), findsOneWidget);
     expect(find.text('Tổng chi & Lương'), findsOneWidget);
 
-    // Dải "Cần xử lý" phải hiển thị TRÊN lưới FinanceKpiGrid
+    // Dải "Cần xử lý" phải hiển thị TRÊN lưới FinanceKpiGrid & Nhiệm vụ BGH truy cập 1 chạm từ TopBar
     final triageTop = tester.getTopLeft(find.byType(AccountantTriageStrip)).dy;
     final kpiTop = tester.getTopLeft(find.byType(FinanceKpiGrid)).dy;
     expect(triageTop, lessThan(kpiTop));
+    expect(find.byTooltip('Nhiệm vụ Ban Giám hiệu'), findsOneWidget);
+
+    // Biểu đồ & thu theo lớp mặc định thu gọn, mở rộng đầy đủ trong 1 chạm
+    expect(find.text('Lớp Mầm 1'), findsNothing);
+    final analyticsCollapsible = find.byKey(const ValueKey('accountant_analytics_collapsible'));
+    await tester.scrollUntilVisible(analyticsCollapsible, 250);
+    await tester.ensureVisible(analyticsCollapsible);
+    await tester.pumpAndSettle();
+    await tester.tap(analyticsCollapsible);
+    await tester.pumpAndSettle();
 
     await tester.scrollUntilVisible(find.text('Lớp Mầm 1'), 250);
     expect(find.text('Lớp Mầm 1'), findsOneWidget);
     expect(find.textContaining('75%'), findsOneWidget);
-
-    await tester.scrollUntilVisible(find.text('Nhiệm vụ Ban Giám hiệu'), 250);
-    expect(find.text('Nhiệm vụ Ban Giám hiệu'), findsOneWidget);
   });
 
   testWidgets('PayrollTab che lương mặc định bằng PrivacyMask và KHÔNG hiển thị nút duyệt confirmed (Hiệu trưởng)', (

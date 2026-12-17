@@ -93,11 +93,7 @@ class _StaffingBody extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              HnPageHeading(
-                eyebrow: l10n.hrOpsStaffingEyebrow,
-                title: l10n.hrOpsStaffingTitle,
-                subtitle: l10n.hrOpsStaffingSubtitle,
-              ),
+              HnPageHeading(compact: true, title: l10n.hrOpsStaffingTitle),
               HnSegmentedTabs<HrStaffingSegment>(
                 selected: state.segment,
                 onChanged: (seg) => bloc.add(HrStaffingSegmentChanged(seg)),

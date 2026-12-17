@@ -51,6 +51,7 @@ class _LucianRollingBannerState extends State<LucianRollingBanner> {
   bool _hasFocus = false;
   bool _backgrounded = false;
   bool _reducedMotion = false;
+  bool _tickerEnabled = true;
   bool _depsInitialized = false;
   Timer? _timer;
   AppLifecycleListener? _lifecycle;
@@ -77,9 +78,11 @@ class _LucianRollingBannerState extends State<LucianRollingBanner> {
   void didChangeDependencies() {
     super.didChangeDependencies();
     final nextReduced = MediaQuery.disableAnimationsOf(context);
-    if (!_depsInitialized || nextReduced != _reducedMotion) {
+    final nextTicker = TickerMode.valuesOf(context).enabled;
+    if (!_depsInitialized || nextReduced != _reducedMotion || nextTicker != _tickerEnabled) {
       _depsInitialized = true;
       _reducedMotion = nextReduced;
+      _tickerEnabled = nextTicker;
       _syncTimer();
     }
   }
@@ -104,11 +107,12 @@ class _LucianRollingBannerState extends State<LucianRollingBanner> {
         _paused ||
         _hasFocus ||
         _backgrounded ||
-        _reducedMotion) {
+        _reducedMotion ||
+        !_tickerEnabled) {
       return;
     }
     _timer = Timer.periodic(AppDurations.bannerAutoAdvance, (_) {
-      if (mounted && !_closed && !_paused && !_hasFocus && !_backgrounded && !_reducedMotion) {
+      if (mounted && !_closed && !_paused && !_hasFocus && !_backgrounded && !_reducedMotion && _tickerEnabled) {
         setState(() => _index = (_index + 1) % widget.messages.length);
       }
     });

@@ -94,11 +94,7 @@ class _AttendanceBody extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              HnPageHeading(
-                eyebrow: l10n.hrOpsAttendanceEyebrow,
-                title: l10n.hrOpsAttendanceTitle,
-                subtitle: l10n.hrOpsAttendanceSubtitle,
-              ),
+              HnPageHeading(compact: true, title: l10n.hrOpsAttendanceTitle),
               HnSegmentedTabs<HrAttendanceSegment>(
                 selected: state.segment,
                 onChanged: (seg) => bloc.add(HrAttendanceSegmentChanged(seg)),

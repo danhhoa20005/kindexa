@@ -1,7 +1,7 @@
 name: school_mobile
 description: "Ứng dụng di động Kindexa cho Phụ huynh và Giáo viên."
 publish_to: 'none'
-version: 0.3.1+9
+version: 0.3.2+10
 
 environment:
   sdk: ^3.13.7

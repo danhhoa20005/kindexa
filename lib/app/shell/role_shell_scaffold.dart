@@ -6,9 +6,11 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/localization/l10n.dart';
+import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_tokens.dart';
 import '../../core/utils/app_haptics.dart';
 import '../../core/widgets/app_dialogs.dart';
+import '../../core/widgets/app_readable_text.dart';
 import '../../core/widgets/lucian_notched_nav_bar.dart';
 import '../../features/auth/domain/entities/auth_entities.dart';
 import '../../features/auth/presentation/bloc/auth_bloc.dart';
@@ -286,12 +288,18 @@ class _RoleShellScaffoldState extends State<RoleShellScaffold> {
                           for (final d in visible)
                             NavigationRailDestination(
                               icon: d.badgeCount > 0
-                                  ? Badge.count(count: d.badgeCount, child: Icon(d.icon))
+                                  ? Badge(
+                                      label: Text(d.badgeCount > 99 ? '99+' : '${d.badgeCount}'),
+                                      child: Icon(d.icon),
+                                    )
                                   : Icon(d.icon),
                               selectedIcon: d.badgeCount > 0
-                                  ? Badge.count(count: d.badgeCount, child: Icon(d.selectedIcon))
+                                  ? Badge(
+                                      label: Text(d.badgeCount > 99 ? '99+' : '${d.badgeCount}'),
+                                      child: Icon(d.selectedIcon),
+                                    )
                                   : Icon(d.selectedIcon),
-                              label: Text(d.label),
+                              label: AppReadableText(d.label, textAlign: TextAlign.center),
                             ),
                         ],
                       ),
@@ -300,7 +308,7 @@ class _RoleShellScaffoldState extends State<RoleShellScaffold> {
                 ),
               ),
             ),
-            const VerticalDivider(width: 1, thickness: 1),
+            VerticalDivider(width: 1, thickness: 1, color: context.tactile.outlineSubtle),
             Expanded(child: guardedShell),
           ],
         ),

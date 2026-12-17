@@ -1,23 +1,14 @@
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
 
-import '../../../../app/router/app_paths.dart';
-import '../../../../app/shell/tenant_module_gate.dart';
-import '../../../../core/assets/hoa_nang_kit_assets.dart';
 import '../../../../core/localization/l10n.dart';
-import '../../../../core/session/tenant_modules.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_tokens.dart';
-import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_status_chip.dart';
 import '../../../../core/widgets/hn_management_layout.dart';
-import '../../../../core/widgets/hn_quick_tile_grid.dart';
-import '../../../../core/widgets/lucian_inline_alert.dart';
 import '../../../../core/widgets/lucian_morph_bar_chart.dart';
 import '../../../../core/widgets/lucian_rolling_metric.dart';
 import '../../../../core/widgets/lucian_segmented_meter.dart';
 import '../../../../l10n/gen/app_localizations.dart';
-import '../../../auth/domain/entities/auth_entities.dart';
 import '../bloc/hr_directory_state.dart';
 
 /// Khối thẻ hero tông mint (`HnStatusHeroCard`) + dải 3 chỉ số (`HnStatStrip` · **Lucian #098**) cho Tab 1 HR.
@@ -52,7 +43,6 @@ class HrHomeHeroStrip extends StatelessWidget {
           ),
           subtitle: l10n.hrOpsHeroSubtitle(activePct, state.departments.length, state.accounts.length),
           badge: AppStatusChip(label: '$activePct%', tone: StatusTone.success, dense: true),
-          mascotAsset: HoaNangKitAssets.mascotWave,
         ),
         const SizedBox(height: AppSpacing.sm),
         HnStatStrip(
@@ -71,7 +61,8 @@ class HrHomeHeroStrip extends StatelessWidget {
   }
 }
 
-/// Khối biểu đồ cơ cấu nhân sự (**Lucian #472** + **Lucian #095**), lưới tác vụ 3 cột & lối tắt HR.
+/// Khối biểu đồ cơ cấu nhân sự chuyên sâu (**Lucian #472** + **Lucian #095**),
+/// hiển thị theo nhu cầu bên trong `HnCollapsibleSection` để giữ màn hình đầu gọn nhanh.
 class HrHomeAnalyticsSection extends StatelessWidget {
   const HrHomeAnalyticsSection({super.key, required this.state});
 
@@ -84,12 +75,6 @@ class HrHomeAnalyticsSection extends StatelessWidget {
     final scheme = theme.colorScheme;
     final sem = context.semantic;
     final total = state.employees.length;
-
-    final (pBg, pFg) = AppStatusChip.toneColors(context, StatusTone.primary);
-    final (sBg, sFg) = AppStatusChip.toneColors(context, StatusTone.success);
-    final (wBg, wFg) = AppStatusChip.toneColors(context, StatusTone.warning);
-    final (iBg, iFg) = AppStatusChip.toneColors(context, StatusTone.info);
-
     final roleBars = _buildRoleBars(state, l10n);
 
     return Column(
@@ -127,105 +112,6 @@ class HrHomeAnalyticsSection extends StatelessWidget {
             summaryValueText: l10n.hrOpsRoleChartTotal(total),
             summaryDeltaText: l10n.hrOpsRoleChartActive(state.activeCount),
             bars: roleBars,
-          ),
-        ],
-        const SizedBox(height: AppSpacing.sm),
-        LucianInlineAlert(
-          tone: LucianAlertTone.info,
-          icon: Icons.verified_user_outlined,
-          title: l10n.hrOpsPrivacyGuardTitle,
-          message: l10n.hrOpsPrivacyGuardMsg,
-        ),
-        AppSectionHeader(title: l10n.hrOpsQuickActionsHeader, topPadding: AppSpacing.md),
-        Builder(
-          builder: (context) {
-            final tiles = <HnQuickTileItem>[
-              if (isAnyTenantModuleEnabled(context, const [TenantModules.hr, TenantModules.classrooms]))
-                HnQuickTileItem(
-                  label: l10n.hrOpsTileStaffing,
-                  icon: Icons.school_rounded,
-                  imageAsset: HoaNangKitAssets.moduleSchool,
-                  tintContainer: sBg,
-                  tintForeground: sFg,
-                  onTap: () => context.go(AppPaths.hrStaffing),
-                ),
-              if (isAnyTenantModuleEnabled(context, const [TenantModules.hr, TenantModules.timekeeping]))
-                HnQuickTileItem(
-                  label: l10n.hrOpsTileSchoolAttendance,
-                  icon: Icons.access_time_filled_rounded,
-                  imageAsset: HoaNangKitAssets.moduleTimekeeping,
-                  tintContainer: iBg,
-                  tintForeground: iFg,
-                  onTap: () => context.go(AppPaths.hrAttendance),
-                ),
-              if (isTenantModuleEnabled(context, TenantModules.hr))
-                HnQuickTileItem(
-                  label: l10n.hrOpsTilePayrollComms,
-                  icon: Icons.payments_rounded,
-                  imageAsset: HoaNangKitAssets.modulePayroll,
-                  tintContainer: wBg,
-                  tintForeground: wFg,
-                  onTap: () => context.go(AppPaths.hrPayroll),
-                ),
-              if (isTenantModuleEnabled(context, TenantModules.timekeeping))
-                HnQuickTileItem(
-                  label: l10n.hrOpsTileMyAttendance,
-                  icon: Icons.fingerprint_rounded,
-                  imageAsset: HoaNangKitAssets.moduleTimekeeping,
-                  tintContainer: pBg,
-                  tintForeground: pFg,
-                  onTap: () => context.push(StaffTimekeepingPaths.timekeepingFor(UserRole.hr)),
-                ),
-              if (isTenantModuleEnabled(context, TenantModules.hr))
-                HnQuickTileItem(
-                  label: l10n.hrOpsTileWorkSchedule,
-                  icon: Icons.calendar_month_rounded,
-                  imageAsset: HoaNangKitAssets.moduleCalendar,
-                  tintContainer: iBg,
-                  tintForeground: iFg,
-                  onTap: () => context.push(StaffTimekeepingPaths.scheduleFor(UserRole.hr)),
-                ),
-              if (isTenantModuleEnabled(context, TenantModules.notifications))
-                HnQuickTileItem(
-                  label: l10n.hrOpsNotifications,
-                  icon: Icons.notifications_rounded,
-                  imageAsset: HoaNangKitAssets.moduleNotifications,
-                  tintContainer: wBg,
-                  tintForeground: wFg,
-                  onTap: () => context.push(NotificationsPaths.forRole(UserRole.hr)),
-                ),
-            ];
-            if (tiles.isEmpty) return const SizedBox.shrink();
-            return HnQuickTileGrid(items: tiles);
-          },
-        ),
-        if (isAnyTenantModuleEnabled(context, const [TenantModules.reports, TenantModules.notifications])) ...[
-          AppSectionHeader(title: l10n.hrOpsShortcutsHeader),
-          HnGroupedCard(
-            children: [
-              if (isTenantModuleEnabled(context, TenantModules.reports))
-                HnGroupedRow(
-                  title: l10n.hrOpsBoardTasks,
-                  subtitle: l10n.hrOpsBoardTasksSubtitle,
-                  icon: Icons.assignment_turned_in_outlined,
-                  imageAsset: HoaNangKitAssets.moduleTasks,
-                  tintContainer: pBg,
-                  tintForeground: pFg,
-                  showChevron: true,
-                  onTap: () => context.push(StaffTasksPaths.forRole(UserRole.hr)),
-                ),
-              if (isTenantModuleEnabled(context, TenantModules.notifications))
-                HnGroupedRow(
-                  title: l10n.hrOpsSystemNotifsTitle,
-                  subtitle: l10n.hrOpsSystemNotifsSubtitle,
-                  icon: Icons.notifications_active_outlined,
-                  imageAsset: HoaNangKitAssets.moduleNotifications,
-                  tintContainer: iBg,
-                  tintForeground: iFg,
-                  showChevron: true,
-                  onTap: () => context.push(NotificationsPaths.forRole(UserRole.hr)),
-                ),
-            ],
           ),
         ],
       ],

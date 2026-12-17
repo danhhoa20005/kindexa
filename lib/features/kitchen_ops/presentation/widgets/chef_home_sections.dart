@@ -1,21 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:go_router/go_router.dart';
 
-import '../../../../app/router/app_paths.dart';
-import '../../../../app/shell/tenant_module_gate.dart';
 import '../../../../app/theme/app_tokens.dart';
-import '../../../../core/assets/hoa_nang_kit_assets.dart';
 import '../../../../core/formatting/formatters.dart';
 import '../../../../core/localization/l10n.dart';
-import '../../../../core/session/tenant_modules.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_status_chip.dart';
-import '../../../../core/widgets/hn_quick_tile_grid.dart';
+import '../../../../core/widgets/hn_management_layout.dart';
 import '../../../../core/widgets/lucian_checklist_card.dart';
-import '../../../auth/domain/entities/auth_entities.dart';
 import '../../domain/entities/kitchen_daily_entities.dart';
 import '../bloc/chef_daily_bloc.dart';
 import 'chef_reconciliation_review_section.dart';
@@ -77,83 +71,7 @@ class ChefHomeChecklistSection extends StatelessWidget {
   }
 }
 
-/// Lưới tác vụ nhà bếp 3 cột chuẩn Kindexa.
-class ChefQuickActionsGrid extends StatelessWidget {
-  const ChefQuickActionsGrid({super.key, this.onOpenAllergyDirectory});
-
-  final VoidCallback? onOpenAllergyDirectory;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final (pBg, pFg) = AppStatusChip.toneColors(context, StatusTone.primary);
-    final (sBg, sFg) = AppStatusChip.toneColors(context, StatusTone.success);
-    final (wBg, wFg) = AppStatusChip.toneColors(context, StatusTone.warning);
-    final (iBg, iFg) = AppStatusChip.toneColors(context, StatusTone.info);
-    final (dBg, dFg) = AppStatusChip.toneColors(context, StatusTone.danger);
-
-    final items = <HnQuickTileItem>[
-      if (onOpenAllergyDirectory != null)
-        HnQuickTileItem(
-          label: l10n.kitchQuickAllergyDirectory,
-          icon: Icons.no_meals_rounded,
-          imageAsset: HoaNangKitAssets.moduleAllergyAlert,
-          tintContainer: dBg,
-          tintForeground: dFg,
-          onTap: onOpenAllergyDirectory!,
-        ),
-      if (isTenantModuleEnabled(context, TenantModules.nutrition))
-        HnQuickTileItem(
-          label: l10n.kitchQuickMenus,
-          icon: Icons.calendar_view_week_rounded,
-          imageAsset: HoaNangKitAssets.moduleMeal,
-          tintContainer: wBg,
-          tintForeground: wFg,
-          onTap: () => context.go(AppPaths.chefMenus),
-        ),
-      if (isAnyTenantModuleEnabled(context, const [TenantModules.nutrition, TenantModules.procurement]))
-        HnQuickTileItem(
-          label: l10n.kitchInventorySafetyTitle,
-          icon: Icons.verified_user_rounded,
-          imageAsset: HoaNangKitAssets.moduleHealth,
-          tintContainer: sBg,
-          tintForeground: sFg,
-          onTap: () => context.go(AppPaths.chefInventory),
-        ),
-      if (isTenantModuleEnabled(context, TenantModules.reports))
-        HnQuickTileItem(
-          label: l10n.kitchQuickTasks,
-          icon: Icons.assignment_turned_in_rounded,
-          imageAsset: HoaNangKitAssets.moduleTasks,
-          tintContainer: iBg,
-          tintForeground: iFg,
-          onTap: () => context.go(AppPaths.chefTasks),
-        ),
-      if (isTenantModuleEnabled(context, TenantModules.timekeeping))
-        HnQuickTileItem(
-          label: l10n.kitchQuickTimekeeping,
-          icon: Icons.fingerprint_rounded,
-          imageAsset: HoaNangKitAssets.moduleTimekeeping,
-          tintContainer: pBg,
-          tintForeground: pFg,
-          onTap: () => context.push(StaffTimekeepingPaths.timekeepingFor(UserRole.chef)),
-        ),
-      if (isTenantModuleEnabled(context, TenantModules.hr))
-        HnQuickTileItem(
-          label: l10n.kitchQuickSchedule,
-          icon: Icons.calendar_month_rounded,
-          imageAsset: HoaNangKitAssets.moduleCalendar,
-          tintContainer: iBg,
-          tintForeground: iFg,
-          onTap: () => context.push(StaffTimekeepingPaths.scheduleFor(UserRole.chef)),
-        ),
-    ];
-    if (items.isEmpty) return const SizedBox.shrink();
-    return HnQuickTileGrid(items: items);
-  }
-}
-
-/// Thẻ chốt đối soát suất ăn cuối ngày (kèm bảng rà soát chênh lệch `CH10` & giữ nguyên khóa RBAC cho phụ bếp).
+/// Thẻ chốt đối soát suất ăn cuối ngày (kèm bảng rà soát chênh lệch `CH10` thu gọn theo nhu cầu & khóa RBAC cho phụ bếp).
 class ChefReconciliationFooterCard extends StatelessWidget {
   const ChefReconciliationFooterCard({
     super.key,
@@ -175,6 +93,7 @@ class ChefReconciliationFooterCard extends StatelessWidget {
     final semantic = context.semantic;
     final bloc = context.read<ChefDailyBloc>();
     final closing = report.closing;
+    final hasReviewTables = report.rows.isNotEmpty || report.safety.isNotEmpty || report.stockMovements.isNotEmpty;
 
     return AppCard(
       child: Column(
@@ -207,9 +126,15 @@ class ChefReconciliationFooterCard extends StatelessWidget {
                 ),
               ),
           ],
-          if (report.rows.isNotEmpty || report.safety.isNotEmpty || report.stockMovements.isNotEmpty) ...[
+          if (hasReviewTables) ...[
             const SizedBox(height: AppSpacing.sm),
-            ChefReconciliationReviewSection(report: report),
+            HnCollapsibleSection(
+              key: const ValueKey('chef_reconciliation_detail_collapsible'),
+              icon: Icons.table_chart_outlined,
+              title: l10n.mobileReconciliationDetailTitle,
+              badgeText: '${report.totalCooked}/${report.totalPlanned}',
+              child: ChefReconciliationReviewSection(report: report),
+            ),
           ],
           const SizedBox(height: AppSpacing.sm),
           if (report.isClosed)
@@ -239,44 +164,5 @@ class ChefReconciliationFooterCard extends StatelessWidget {
         ],
       ),
     );
-  }
-}
-
-/// Nhóm lối tắt nhanh nhà bếp dạng [HnGroupedCard].
-class ChefHomeShortcutsCard extends StatelessWidget {
-  const ChefHomeShortcutsCard({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final (pBg, pFg) = AppStatusChip.toneColors(context, StatusTone.primary);
-    final (sBg, sFg) = AppStatusChip.toneColors(context, StatusTone.success);
-
-    final rows = <Widget>[
-      if (isAnyTenantModuleEnabled(context, const [TenantModules.nutrition, TenantModules.procurement]))
-        HnGroupedRow(
-          title: l10n.kitchShortcutSafetyTitle,
-          subtitle: l10n.kitchShortcutSafetySub,
-          icon: Icons.fact_check_outlined,
-          imageAsset: HoaNangKitAssets.moduleHealth,
-          tintContainer: sBg,
-          tintForeground: sFg,
-          showChevron: true,
-          onTap: () => context.go(AppPaths.chefInventory),
-        ),
-      if (isTenantModuleEnabled(context, TenantModules.notifications))
-        HnGroupedRow(
-          title: l10n.kitchShortcutNotifTitle,
-          subtitle: l10n.kitchShortcutNotifSub,
-          icon: Icons.notifications_active_outlined,
-          imageAsset: HoaNangKitAssets.moduleNotifications,
-          tintContainer: pBg,
-          tintForeground: pFg,
-          showChevron: true,
-          onTap: () => context.push(NotificationsPaths.forRole(UserRole.chef)),
-        ),
-    ];
-    if (rows.isEmpty) return const SizedBox.shrink();
-    return HnGroupedCard(children: rows);
   }
 }

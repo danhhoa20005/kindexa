@@ -6,7 +6,6 @@ import '../../../../app/di/injector.dart';
 import '../../../../app/router/app_paths.dart';
 import '../../../../app/shell/session_scope.dart';
 import '../../../../app/shell/tenant_module_gate.dart';
-import '../../../../core/assets/hoa_nang_kit_assets.dart';
 import '../../../../core/bloc/load_status.dart';
 import '../../../../core/formatting/formatters.dart';
 import '../../../../core/localization/l10n.dart';
@@ -62,6 +61,12 @@ class AccountantHomeView extends StatelessWidget {
                     if (context.mounted) refreshUnreadBadges(context);
                   },
                 ),
+              if (isTenantModuleEnabled(context, TenantModules.reports))
+                HnTopBarIconButton(
+                  icon: Icons.assignment_outlined,
+                  tooltip: l10n.acctBoardTasksTitle,
+                  onTap: () => context.push(StaffTasksPaths.forRole(UserRole.accountant)),
+                ),
             ],
           ),
           Expanded(
@@ -115,7 +120,7 @@ class _OverviewBody extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              HnPageHeading(eyebrow: l10n.acctHomeEyebrow, title: l10n.acctHomeTitle, subtitle: l10n.acctHomeSubtitle),
+              HnPageHeading(compact: true, title: l10n.acctHomeTitle),
               AccountingMonthSwitcher(
                 month: state.month,
                 periodInfo: state.periodInfo,
@@ -146,7 +151,6 @@ class _OverviewBody extends StatelessWidget {
                   label: totalPaid == null ? l10n.acctNotLoaded : l10n.acctPeriodBadge(state.month.periodKey),
                   tone: StatusTone.warning,
                 ),
-                mascotAsset: HoaNangKitAssets.mascotWave,
               ),
               const SizedBox(height: AppSpacing.sm),
               AccountantTriageStrip(
@@ -187,14 +191,24 @@ class _OverviewBody extends StatelessWidget {
               ),
               AccountantHomeQuickSections(month: state.month),
               const SizedBox(height: AppSpacing.sm),
-              AccountantCashflowChartsSection(state: state),
-              if (finance != null && finance.byClass.isNotEmpty) ...[
-                AppSectionHeader(title: l10n.acctSectionClassCollection),
-                AccountantClassCollectionCard(byClass: finance.byClass),
-              ],
-              AppSectionHeader(title: l10n.acctSectionCommitments),
-              AccountantCommitmentsCard(state: state),
-              const AccountantHomeShortcutsSection(),
+              HnCollapsibleSection(
+                key: const ValueKey('accountant_analytics_collapsible'),
+                icon: Icons.insert_chart_outlined_rounded,
+                title: l10n.mobileDetailAnalyticsTitle,
+                subtitle: l10n.mobileDetailAnalyticsSub,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    AccountantCashflowChartsSection(state: state),
+                    if (finance != null && finance.byClass.isNotEmpty) ...[
+                      AppSectionHeader(title: l10n.acctSectionClassCollection),
+                      AccountantClassCollectionCard(byClass: finance.byClass),
+                    ],
+                    AppSectionHeader(title: l10n.acctSectionCommitments),
+                    AccountantCommitmentsCard(state: state),
+                  ],
+                ),
+              ),
               if (state.lastUpdated != null) ...[
                 const SizedBox(height: AppSpacing.sm),
                 LastUpdatedLabel(time: state.lastUpdated),

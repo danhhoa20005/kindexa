@@ -15,7 +15,6 @@ import '../../../../core/widgets/app_status_chip.dart';
 import '../../../../core/widgets/async_content.dart';
 import '../../../../core/widgets/hn_card_grid.dart';
 import '../../../../core/widgets/hn_icon_pod.dart';
-import '../../../../core/widgets/hn_quick_tile_grid.dart';
 import '../../../../core/widgets/lucian_inline_alert.dart';
 import '../../../../core/widgets/status_presentation.dart';
 import '../../domain/entities/parent_home_entities.dart';
@@ -383,6 +382,8 @@ class _SharedClassCareSubCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
     final act = context.activityColors;
     final teacherRaw = classData.recordedByName.trim();
     final sentTime = classData.sentAt != null ? Formatters.time(classData.sentAt, locale) : '';
@@ -396,40 +397,101 @@ class _SharedClassCareSubCard extends StatelessWidget {
       sharedSubtitle = l10n.dailyCareSentAt(sentTime);
     }
 
-    final rows = [
-      (l10n.parentHomeMealsShort, classData.meals, AppAssets.careMeal, Icons.restaurant_rounded, act.meal),
-      (l10n.parentHomeSleepShort, classData.sleep, AppAssets.careSleep, Icons.bedtime_rounded, act.sleep),
-      (l10n.parentHomeActivityShort, classData.activities, AppAssets.careActivity, Icons.palette_rounded, act.learning),
-      (l10n.parentHomeCareHealth, classData.health, AppAssets.careHealth, Icons.health_and_safety_rounded, act.care),
+    final subtitleParts = <String>[
+      if (classData.className.trim().isNotEmpty) classData.className.trim(),
+      ?sharedSubtitle,
     ];
 
-    return HnGroupedCard(
+    final rows = [
+      (l10n.parentHomeMealsShort, classData.meals, Icons.restaurant_rounded, act.meal),
+      (l10n.parentHomeSleepShort, classData.sleep, Icons.bedtime_rounded, act.sleep),
+      (l10n.parentHomeActivityShort, classData.activities, Icons.palette_rounded, act.learning),
+      (l10n.parentHomeCareHealth, classData.health, Icons.health_and_safety_rounded, act.care),
+    ].where((r) => r.$2.trim().isNotEmpty).toList(growable: false);
+
+    return AppCard(
       key: const ValueKey('parent_class_care_card'),
-      children: [
-        HnGroupedRow(
-          title: l10n.ptUpClassCareSharedTitle,
-          subtitle: sharedSubtitle,
-          imageAsset: HoaNangKitAssets.moduleSchool,
-          icon: Icons.groups_rounded,
-          tintContainer: act.learning.container,
-          tintForeground: act.learning.foreground,
-          trailing: classData.className.isNotEmpty
-              ? AppStatusChip(label: classData.className, tone: StatusTone.primary, dense: true)
-              : null,
-          onTap: onTap,
-        ),
-        for (final (label, val, asset, icon, tone) in rows)
-          if (val.trim().isNotEmpty)
-            HnGroupedRow(
-              title: label,
-              subtitle: val.trim(),
-              imageAsset: asset,
-              icon: icon,
-              tintContainer: tone.container,
-              tintForeground: tone.foreground,
-              onTap: onTap,
-            ),
-      ],
+      onTap: onTap,
+      padding: const EdgeInsets.all(AppSpacing.sm),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              HnIconPod.fromTone(
+                asset: HoaNangKitAssets.moduleSchool,
+                tone: act.learning,
+                size: 32,
+                iconSize: 20,
+                borderRadius: 10,
+                elevated: false,
+                fallbackIcon: Icons.groups_rounded,
+              ),
+              const SizedBox(width: AppSpacing.xs),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    AppReadableText(
+                      l10n.ptUpClassCareSharedTitle,
+                      style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800),
+                      preferSingleLine: true,
+                    ),
+                    if (subtitleParts.isNotEmpty)
+                      Text(
+                        subtitleParts.join(' • '),
+                        style: theme.textTheme.labelSmall?.copyWith(color: scheme.onSurfaceVariant),
+                      ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: AppSpacing.xxs),
+              Icon(Icons.chevron_right_rounded, size: AppSizes.iconMetadata, color: scheme.onSurfaceVariant),
+            ],
+          ),
+          if (rows.isNotEmpty) ...[
+            const SizedBox(height: AppSpacing.xs),
+            for (var i = 0; i < rows.length; i++) ...[
+              if (i > 0) const SizedBox(height: AppSpacing.xxs),
+              Builder(
+                builder: (context) {
+                  final stackRow = MediaQuery.textScalerOf(context).scale(1) >= 1.45;
+                  final labelChip = Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(rows[i].$3, size: 15, color: rows[i].$4.foreground),
+                      const SizedBox(width: AppSpacing.xxs),
+                      Text(
+                        rows[i].$1,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          fontWeight: FontWeight.w700,
+                          color: rows[i].$4.foreground,
+                        ),
+                      ),
+                    ],
+                  );
+                  final valText = Text(
+                    rows[i].$2.trim(),
+                    style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurface, height: 1.32),
+                  );
+                  if (stackRow) {
+                    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [labelChip, valText]);
+                  }
+                  return Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      labelChip,
+                      const SizedBox(width: AppSpacing.xs),
+                      Expanded(child: valText),
+                    ],
+                  );
+                },
+              ),
+            ],
+          ],
+        ],
+      ),
     );
   }
 }

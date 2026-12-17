@@ -339,7 +339,7 @@ class AppCardHeader extends StatelessWidget {
           children: [
             Expanded(child: titleBlock),
             const SizedBox(width: AppSpacing.xs),
-            trailing!,
+            Flexible(child: trailing!),
           ],
         );
       },

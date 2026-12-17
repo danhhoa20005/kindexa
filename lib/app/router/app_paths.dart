@@ -146,6 +146,7 @@ abstract final class ClassroomsPaths {
   static String studentDetail(String studentId) => '/teacher/students/$studentId';
   static const teacherContacts = '/teacher/contacts';
   static const teacherAttendance = '/teacher/attendance';
+  static const teacherPickups = '/teacher/pickups';
 }
 
 /// Đường dẫn của feature `attendance`.

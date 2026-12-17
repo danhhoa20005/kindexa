@@ -80,7 +80,9 @@ class ChefSafetyInventoryBloc extends Bloc<ChefSafetyInventoryEvent, ChefSafetyI
         (procFail is! ForbiddenFailure && procFail is! ModuleUnavailableFailure && procFail is! NotFoundFailure);
     final nextSafetyDay = data.safetyRes.valueOrNull;
     final keepSafetyDay = nextSafetyDay == null && state.safetyDay?.dateKey == dateKey;
-    final partialErrors = List<String>.unmodifiable(_collectInventoryPartialErrors(data));
+    final partialErrors = List<String>.unmodifiable(
+      _collectInventoryPartialErrors(data, procurementAvailable: procurementAvailable),
+    );
 
     emit(
       state.copyWith(
@@ -94,8 +96,9 @@ class ChefSafetyInventoryBloc extends Bloc<ChefSafetyInventoryEvent, ChefSafetyI
         transactions: data.txRes.valueOrNull ?? state.transactions,
         ingredients: data.ingRes.valueOrNull ?? state.ingredients,
         kitchenRequests: data.reqRes.valueOrNull ?? state.kitchenRequests,
-        procurementItems: data.procItemsRes.valueOrNull ?? const [],
-        procurementRequests: data.procReqRes.valueOrNull ?? const [],
+        procurementItems: data.procItemsRes.valueOrNull ?? (procurementAvailable ? state.procurementItems : const []),
+        procurementRequests:
+            data.procReqRes.valueOrNull ?? (procurementAvailable ? state.procurementRequests : const []),
         procurementAvailable: procurementAvailable,
         suppliers: data.supRes.valueOrNull ?? state.suppliers,
         equipments: data.eqRes.valueOrNull ?? state.equipments,
@@ -136,7 +139,7 @@ class ChefSafetyInventoryBloc extends Bloc<ChefSafetyInventoryEvent, ChefSafetyI
       },
       (_) async {
         emit(state.copyWith(submitStatus: SubmitStatus.success, feedbackMessage: successMessage));
-        await _fetchAll(emit, dateKey);
+        await _fetchAll(emit, state.dateKey.isNotEmpty ? state.dateKey : dateKey);
         if (emit.isDone) return;
         emit(state.copyWith(submitStatus: SubmitStatus.idle));
       },

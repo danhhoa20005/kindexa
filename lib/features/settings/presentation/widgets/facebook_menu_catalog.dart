@@ -96,7 +96,7 @@ abstract final class FacebookQuickRailCatalog {
     if (path == AppPaths.hrAttendance || path.contains('/timekeeping')) return _K.moduleTimekeeping;
     if (path.contains('/schedule')) return _K.moduleCalendar;
     if (path.contains('/notifications')) return _K.moduleNotifications;
-    if (path == AppPaths.guardGate) return _K.modulePickup;
+    if (path == AppPaths.guardGate || path == ClassroomsPaths.teacherPickups) return _K.modulePickup;
     if (path == AppPaths.guardSafety) return _K.moduleAllergyAlert;
     if (path == AppPaths.guardHome || path == AppPaths.guardLogs) return _K.moduleGateSecurity;
     return _K.moduleHome;
@@ -176,6 +176,14 @@ abstract final class FacebookQuickRailCatalog {
             Icons.fact_check_rounded,
             AppPalette.brandGreen,
             AttendancePaths.teacher,
+          ),
+        if (has(TenantModules.pickups))
+          push(
+            l.pickupsTeacherTitle,
+            l.menuGroupClassroom,
+            Icons.directions_walk_rounded,
+            AppPalette.orange,
+            ClassroomsPaths.teacherPickups,
           ),
         if (has(TenantModules.dailyCare))
           goTab(

@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../../../../app/theme/app_tokens.dart';
-import '../../../../core/assets/hoa_nang_kit_assets.dart';
 import '../../../../core/formatting/formatters.dart';
 import '../../../../core/localization/l10n.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -73,7 +72,6 @@ class ChefDailyKpiBanner extends StatelessWidget {
             tone: state.isClosed ? StatusTone.success : StatusTone.warning,
             dense: true,
           ),
-          mascotAsset: HoaNangKitAssets.mascotCelebrate,
         ),
         if (state.writeRecoveryFailure != null) ...[
           const SizedBox(height: AppSpacing.sm),

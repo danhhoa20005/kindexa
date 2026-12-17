@@ -3398,6 +3398,26 @@ class AppLocalizationsVi extends AppLocalizations {
   String get commonSinglePointTrendNote => '1 điểm dữ liệu thực tế (gốc 0)';
 
   @override
+  String get mobileDetailAnalyticsTitle => 'Chi tiết chỉ số & biểu đồ';
+
+  @override
+  String get mobileDetailAnalyticsSub => 'Chạm để mở rộng phân tích chuyên sâu';
+
+  @override
+  String get mobileReconciliationDetailTitle => 'Bảng đối chiếu theo lớp & biến động kho';
+
+  @override
+  String get mobileShiftChecklistTitle => 'Checklist quy trình trực ca';
+
+  @override
+  String mobileShowAllItems(int count) {
+    return 'Xem tất cả ($count)';
+  }
+
+  @override
+  String get mobileCollapseItems => 'Thu gọn danh sách';
+
+  @override
   String get dailyCareParentTitle => 'Sổ bé';
 
   @override

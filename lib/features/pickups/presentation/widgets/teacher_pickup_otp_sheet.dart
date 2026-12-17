@@ -144,6 +144,13 @@ class _TeacherPickupOtpSheetState extends State<TeacherPickupOtpSheet> {
   final _otp = TextEditingController();
   String _relationship = PreschoolEnums.defaultPickerRelation;
   String _vehicleType = PreschoolEnums.defaultVehicleType;
+  bool _lastHasDraftFields = false;
+
+  bool get _hasDraftFields =>
+      _fullName.text.trim().isNotEmpty ||
+      _phone.text.trim().isNotEmpty ||
+      _idLast4.text.trim().isNotEmpty ||
+      _vehiclePlate.text.trim().isNotEmpty;
 
   void _resetPickerForm() {
     _fullName.clear();
@@ -160,12 +167,7 @@ class _TeacherPickupOtpSheetState extends State<TeacherPickupOtpSheet> {
   /// Khi đang ở bước chờ nhập OTP (`state.isWaitingOtp`), yêu cầu OTP đã được lưu trong
   /// [TeacherPickupOtpSessionMemory] trong suốt 10 phút hiệu lực nên cho phép đóng bảng ngay
   /// mà không bật hộp thoại hủy nháp gây hiểu nhầm (`S-19`).
-  bool _hasUnsavedWork(TeacherPickupOtpState state) =>
-      !state.isWaitingOtp &&
-      (_fullName.text.trim().isNotEmpty ||
-          _phone.text.trim().isNotEmpty ||
-          _idLast4.text.trim().isNotEmpty ||
-          _vehiclePlate.text.trim().isNotEmpty);
+  bool _hasUnsavedWork(TeacherPickupOtpState state) => !state.isWaitingOtp && _hasDraftFields;
 
   Future<void> _confirmClose(BuildContext context, TeacherPickupOtpState state) async {
     if (state.isBusy) return;
@@ -189,18 +191,22 @@ class _TeacherPickupOtpSheetState extends State<TeacherPickupOtpSheet> {
   @override
   void initState() {
     super.initState();
-    for (final c in [_fullName, _phone, _idLast4, _vehiclePlate, _otp]) {
+    for (final c in [_fullName, _phone, _idLast4, _vehiclePlate]) {
       c.addListener(_onFieldEdited);
     }
   }
 
   void _onFieldEdited() {
-    if (mounted) setState(() {});
+    if (!mounted) return;
+    final hasDraft = _hasDraftFields;
+    if (hasDraft != _lastHasDraftFields) {
+      setState(() => _lastHasDraftFields = hasDraft);
+    }
   }
 
   @override
   void dispose() {
-    for (final c in [_fullName, _phone, _idLast4, _vehiclePlate, _otp]) {
+    for (final c in [_fullName, _phone, _idLast4, _vehiclePlate]) {
       c.removeListener(_onFieldEdited);
     }
     for (final c in [_search, _fullName, _phone, _idLast4, _vehiclePlate, _otp]) {

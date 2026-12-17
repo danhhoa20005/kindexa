@@ -6182,6 +6182,42 @@ abstract class AppLocalizations {
   /// **'1 điểm dữ liệu thực tế (gốc 0)'**
   String get commonSinglePointTrendNote;
 
+  /// No description provided for @mobileDetailAnalyticsTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chi tiết chỉ số & biểu đồ'**
+  String get mobileDetailAnalyticsTitle;
+
+  /// No description provided for @mobileDetailAnalyticsSub.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chạm để mở rộng phân tích chuyên sâu'**
+  String get mobileDetailAnalyticsSub;
+
+  /// No description provided for @mobileReconciliationDetailTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bảng đối chiếu theo lớp & biến động kho'**
+  String get mobileReconciliationDetailTitle;
+
+  /// No description provided for @mobileShiftChecklistTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Checklist quy trình trực ca'**
+  String get mobileShiftChecklistTitle;
+
+  /// No description provided for @mobileShowAllItems.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem tất cả ({count})'**
+  String mobileShowAllItems(int count);
+
+  /// No description provided for @mobileCollapseItems.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thu gọn danh sách'**
+  String get mobileCollapseItems;
+
   /// No description provided for @dailyCareParentTitle.
   ///
   /// In vi, this message translates to:

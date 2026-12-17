@@ -70,6 +70,11 @@ final class AuthMessageDismissed extends AuthEvent {
   const AuthMessageDismissed();
 }
 
+/// Người dùng sửa sang tài khoản đăng nhập khác: thu lại ô mã trường để hệ thống tự dò lại từ đầu.
+final class AuthSchoolCodeRequirementReset extends AuthEvent {
+  const AuthSchoolCodeRequirementReset();
+}
+
 /// Đồng bộ nhanh tên/liên hệ vào phiên sau khi người dùng cập nhật `PUT /auth/me/profile`.
 ///
 /// SECURITY (HN-R03): Gắn [userId]/[tenantId] của phiên mở màn chỉnh sửa để bản

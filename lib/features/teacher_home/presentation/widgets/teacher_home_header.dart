@@ -5,7 +5,6 @@ import 'package:go_router/go_router.dart';
 import '../../../../app/router/app_paths.dart';
 import '../../../../app/shell/tenant_module_gate.dart';
 import '../../../../app/theme/app_tokens.dart';
-import '../../../../core/assets/app_kit_image.dart';
 import '../../../../core/assets/app_svg.dart';
 import '../../../../core/assets/hoa_nang_kit_assets.dart';
 import '../../../../core/formatting/formatters.dart';
@@ -13,6 +12,7 @@ import '../../../../core/localization/l10n.dart';
 import '../../../../core/session/tenant_modules.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_card.dart';
+import '../../../../core/widgets/hn_icon_pod.dart';
 import '../../../../core/widgets/hn_management_layout.dart';
 import '../../../../core/widgets/hn_motion.dart';
 import '../../../../core/widgets/lucian_account_popup.dart';
@@ -214,18 +214,15 @@ class _TeacherClassContextCard extends StatelessWidget {
         final subtitle = subtitleParts.join(' • ');
 
         return HnContextSelectorCard(
-          leading: ExcludeSemantics(
-            child: Container(
-              width: 42,
-              height: 42,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(color: scheme.primaryContainer, borderRadius: BorderRadius.circular(13)),
-              child: const AppKitImage(
-                asset: HoaNangKitAssets.moduleSchool,
-                size: 26,
-                fallbackIcon: Icons.groups_rounded,
-              ),
-            ),
+          leading: HnIconPod(
+            asset: HoaNangKitAssets.moduleSchool,
+            tintContainer: scheme.primaryContainer,
+            tintForeground: scheme.onPrimaryContainer,
+            size: 42,
+            iconSize: 26,
+            borderRadius: 13,
+            elevated: false,
+            fallbackIcon: Icons.groups_rounded,
           ),
           title: selected.name,
           subtitle: subtitle,

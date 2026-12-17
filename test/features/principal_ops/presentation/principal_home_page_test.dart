@@ -144,14 +144,23 @@ void main() {
     expect(find.text('Tổng quan điều hành'), findsOneWidget);
     expect(find.textContaining('KHẨN CẤP: Kiểm soát cổng chính'), findsOneWidget);
     expect(find.text('Kết thúc khẩn cấp'), findsOneWidget);
+
+    // Fast-First Mobile: KPI chuyên sâu mặc định đóng gọn, nằm DƯỚI Hàng đợi cần xử lý và mở rộng 1 chạm
+    expect(find.byType(ExecutiveKpiOverviewSection), findsNothing);
+    final kpiCollapsible = find.byKey(const ValueKey('principal_kpi_collapsible'));
+    final approvalsTop = tester.getTopLeft(find.byType(PrincipalApprovalsAndAlertsSection)).dy;
+    final collapsibleTop = tester.getTopLeft(kpiCollapsible).dy;
+    expect(approvalsTop, lessThan(collapsibleTop));
+
+    await tester.ensureVisible(kpiCollapsible);
+    await tester.pumpAndSettle();
+    await tester.tap(kpiCollapsible);
+    await tester.pumpAndSettle();
+
+    expect(find.byType(ExecutiveKpiOverviewSection), findsOneWidget);
     expect(find.text('Tài chính & Quỹ lương'), findsOneWidget);
     expect(find.text('Thu học phí tháng'), findsOneWidget);
     expect(find.text('Quỹ lương thực lĩnh'), findsOneWidget);
-
-    // Hàng đợi cần xử lý phải đặt TRÊN khối KPI tổng quan
-    final approvalsTop = tester.getTopLeft(find.byType(PrincipalApprovalsAndAlertsSection)).dy;
-    final kpiTop = tester.getTopLeft(find.byType(ExecutiveKpiOverviewSection)).dy;
-    expect(approvalsTop, lessThan(kpiTop));
   });
 
   testWidgets('PrincipalHomeView shows Vice Principal banner and hides executive finance/payroll KPIs', (tester) async {
@@ -182,6 +191,13 @@ void main() {
     await tester.pump();
 
     expect(find.text('Không gian Phó Hiệu trưởng — Chuyên môn & Bán trú'), findsOneWidget);
+    // Mặc định thu gọn trên Mobile, bấm 1 chạm mở rộng KPI chuyên môn nhưng vẫn ẩn KPI tài chính/lương
+    final kpiCollapsible = find.byKey(const ValueKey('principal_kpi_collapsible'));
+    await tester.ensureVisible(kpiCollapsible);
+    await tester.pumpAndSettle();
+    await tester.tap(kpiCollapsible);
+    await tester.pumpAndSettle();
+
     expect(find.text('Chuyên môn, Chăm sóc & Bán trú'), findsOneWidget);
     expect(find.text('Sĩ số đi học hôm nay'), findsOneWidget);
     expect(find.text('Bán trú & Mẫu 24h'), findsOneWidget);

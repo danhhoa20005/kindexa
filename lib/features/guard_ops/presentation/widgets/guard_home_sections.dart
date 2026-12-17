@@ -4,7 +4,6 @@ import 'package:go_router/go_router.dart';
 import '../../../../app/router/app_paths.dart';
 import '../../../../app/shell/tenant_module_gate.dart';
 import '../../../../app/theme/app_tokens.dart';
-import '../../../../core/assets/hoa_nang_kit_assets.dart';
 import '../../../../core/formatting/formatters.dart';
 import '../../../../core/localization/l10n.dart';
 import '../../../../core/session/tenant_modules.dart';
@@ -164,7 +163,6 @@ class GuardKpiGrid extends StatelessWidget {
                 : StatusTone.success,
             dense: true,
           ),
-          mascotAsset: HoaNangKitAssets.mascotSearching,
         ),
         const SizedBox(height: AppSpacing.sm),
         HnStatStrip(

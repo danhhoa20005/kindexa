@@ -8,11 +8,11 @@ import '../../../../core/bloc/load_status.dart';
 import '../../../../core/localization/l10n.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_card.dart';
+import '../../../../core/widgets/app_readable_text.dart';
 import '../../../../core/widgets/app_skeleton.dart';
 import '../../../../core/widgets/app_states.dart';
 import '../../../../core/widgets/app_status_chip.dart';
 import '../../../../core/widgets/async_content.dart';
-import '../../../../core/widgets/hn_quick_tile_grid.dart';
 import '../../../../core/widgets/lucian_inline_alert.dart';
 import '../../domain/entities/teacher_home_entities.dart';
 import '../../teacher_home_routes.dart';
@@ -115,7 +115,7 @@ class TeacherSectionFrame<T> extends StatelessWidget {
   }
 }
 
-/// Khối đón trả hôm nay dạng thẻ nhóm sắc nét ([HnGroupedCard]).
+/// Khối đón trả hôm nay dạng cặp thẻ chỉ số gọn 2 cột cho thao tác nhanh 1 chạm.
 class PickupOverviewSection extends StatelessWidget {
   const PickupOverviewSection({super.key, required this.slice, required this.onRetry});
 
@@ -135,47 +135,116 @@ class PickupOverviewSection extends StatelessWidget {
         final isDark = theme.brightness == Brightness.dark;
         final hasPendingPickup = data.waitingCount > 0 || data.unmarkedCount > 0;
         void openPickups() => pushFromTeacherHome(context, TeacherHomePaths.pickups);
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            AppCard(
-              color: hasPendingPickup
-                  ? Color.lerp(scheme.surface, semantic.dangerContainer, isDark ? 0.24 : 0.34)
-                  : Color.lerp(scheme.surface, semantic.successContainer, isDark ? 0.22 : 0.32),
-              borderColor: hasPendingPickup ? semantic.danger : semantic.success,
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: 2),
-              child: HnGroupedRow(
-                icon: Icons.hourglass_top_rounded,
-                tintContainer: hasPendingPickup ? semantic.dangerContainer : semantic.successContainer,
-                tintForeground: hasPendingPickup ? semantic.danger : semantic.success,
-                title: l10n.teacherHomePickupWaiting,
-                trailing: AppStatusChip(
-                  label: '${data.waitingCount}',
-                  tone: hasPendingPickup ? StatusTone.danger : StatusTone.success,
-                  dense: true,
-                ),
-                showChevron: true,
-                onTap: openPickups,
+        final waitingCard = _PickupStatCard(
+          cardColor: hasPendingPickup
+              ? Color.lerp(scheme.surface, semantic.dangerContainer, isDark ? 0.24 : 0.34)
+              : Color.lerp(scheme.surface, semantic.successContainer, isDark ? 0.22 : 0.32),
+          borderColor: hasPendingPickup ? semantic.danger : semantic.success,
+          icon: Icons.hourglass_top_rounded,
+          tintContainer: hasPendingPickup ? semantic.dangerContainer : semantic.successContainer,
+          tintForeground: hasPendingPickup ? semantic.danger : semantic.success,
+          title: l10n.teacherHomePickupWaiting,
+          countLabel: '${data.waitingCount}',
+          chipTone: hasPendingPickup ? StatusTone.danger : StatusTone.success,
+          onTap: openPickups,
+        );
+        final departedCard = _PickupStatCard(
+          cardColor: Color.lerp(scheme.surface, semantic.successContainer, isDark ? 0.30 : 0.44),
+          borderColor: semantic.success,
+          icon: Icons.verified_outlined,
+          tintContainer: semantic.successContainer,
+          tintForeground: semantic.success,
+          title: l10n.teacherHomePickupDeparted,
+          countLabel: '${data.departedCount}',
+          chipTone: StatusTone.success,
+          onTap: openPickups,
+        );
+
+        return LayoutBuilder(
+          builder: (context, constraints) {
+            final stack = constraints.maxWidth < 330 || MediaQuery.textScalerOf(context).scale(1) >= 1.45;
+            if (stack) {
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  waitingCard,
+                  const SizedBox(height: AppSpacing.xs),
+                  departedCard,
+                ],
+              );
+            }
+            return IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Expanded(child: waitingCard),
+                  const SizedBox(width: AppSpacing.xs),
+                  Expanded(child: departedCard),
+                ],
               ),
-            ),
-            const SizedBox(height: AppSpacing.xs),
-            AppCard(
-              color: Color.lerp(scheme.surface, semantic.successContainer, isDark ? 0.30 : 0.44),
-              borderColor: semantic.success,
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: 2),
-              child: HnGroupedRow(
-                icon: Icons.verified_outlined,
-                tintContainer: semantic.successContainer,
-                tintForeground: semantic.success,
-                title: l10n.teacherHomePickupDeparted,
-                trailing: AppStatusChip(label: '${data.departedCount}', tone: StatusTone.success, dense: true),
-                showChevron: true,
-                onTap: openPickups,
-              ),
-            ),
-          ],
+            );
+          },
         );
       },
+    );
+  }
+}
+
+class _PickupStatCard extends StatelessWidget {
+  const _PickupStatCard({
+    required this.cardColor,
+    required this.borderColor,
+    required this.icon,
+    required this.tintContainer,
+    required this.tintForeground,
+    required this.title,
+    required this.countLabel,
+    required this.chipTone,
+    required this.onTap,
+  });
+
+  final Color? cardColor;
+  final Color borderColor;
+  final IconData icon;
+  final Color tintContainer;
+  final Color tintForeground;
+  final String title;
+  final String countLabel;
+  final StatusTone chipTone;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return AppCard(
+      color: cardColor,
+      borderColor: borderColor,
+      padding: const EdgeInsets.all(AppSpacing.sm),
+      onTap: onTap,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 30,
+                height: 30,
+                decoration: BoxDecoration(color: tintContainer, borderRadius: AppRadius.statusChip),
+                child: Icon(icon, size: 18, color: tintForeground),
+              ),
+              const Spacer(),
+              AppStatusChip(label: countLabel, tone: chipTone, dense: true),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.xs),
+          AppReadableText(
+            title,
+            preferSingleLine: true,
+            style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800),
+          ),
+        ],
+      ),
     );
   }
 }

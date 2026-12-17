@@ -24,6 +24,7 @@ class AppTextField extends StatefulWidget {
     this.onSubmitted,
     this.onChanged,
     this.autofillHints,
+    this.minLines,
     this.maxLines = 1,
     this.maxLength,
     this.enabled = true,
@@ -46,6 +47,7 @@ class AppTextField extends StatefulWidget {
   final ValueChanged<String>? onSubmitted;
   final ValueChanged<String>? onChanged;
   final Iterable<String>? autofillHints;
+  final int? minLines;
   final int maxLines;
   final int? maxLength;
   final bool enabled;
@@ -141,11 +143,12 @@ class _AppTextFieldState extends State<AppTextField> {
           onSubmitted: widget.onSubmitted,
           onChanged: widget.onChanged,
           autofillHints: widget.autofillHints,
+          minLines: widget.obscure ? null : widget.minLines,
           maxLines: widget.obscure ? 1 : widget.maxLines,
           maxLength: widget.maxLength,
           enabled: widget.enabled,
           textCapitalization: widget.textCapitalization,
-          textAlignVertical: (widget.obscure || widget.maxLines == 1)
+          textAlignVertical: (widget.obscure || widget.maxLines == 1 || widget.minLines == 1)
               ? TextAlignVertical.center
               : TextAlignVertical.top,
           decoration: InputDecoration(
@@ -153,7 +156,7 @@ class _AppTextFieldState extends State<AppTextField> {
             hintText: widget.hint,
             errorText: widget.errorText,
             helperText: widget.helperText,
-            alignLabelWithHint: !widget.obscure && widget.maxLines > 1,
+            alignLabelWithHint: !widget.obscure && widget.maxLines > 1 && widget.minLines == null,
             helperMaxLines: 3,
             errorMaxLines: 3,
             enabledBorder: errorOutline,

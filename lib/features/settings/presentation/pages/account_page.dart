@@ -13,6 +13,7 @@ import '../../../../core/assets/hoa_nang_kit_assets.dart';
 import '../../../../core/config/app_build_info.dart';
 import '../../../../core/localization/l10n.dart';
 import '../../../../core/platform/external_link_launcher.dart';
+import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_dialogs.dart';
 import '../../../../core/widgets/hn_quick_tile_grid.dart';
@@ -122,7 +123,10 @@ class _AccountPageState extends State<AccountPage> {
                       if (updateBloc != null && normalizedQuery.isEmpty)
                         BlocBuilder<AppUpdateBloc, AppUpdateState>(
                           bloc: updateBloc,
-                          buildWhen: (a, b) => a.availableRelease != b.availableRelease,
+                          buildWhen: (a, b) =>
+                              a.availableRelease != b.availableRelease ||
+                              a.currentVersion != b.currentVersion ||
+                              a.dismissedVersion != b.dismissedVersion,
                           builder: (ctx, updateState) {
                             final release = updateState.availableRelease;
                             if (release == null || !release.isNewerThan(updateState.currentVersion)) {
@@ -366,17 +370,21 @@ class _AccountPageState extends State<AccountPage> {
 
   Widget _buildFooter(BuildContext context, String versionText) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final showMascots = context.showMascots;
     return Center(
       child: Column(
         children: [
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const AppKitImage(asset: _K.glassBadge, size: 42),
-              const SizedBox(width: AppSpacing.sm),
-              AppKitImage(asset: isDark ? _K.logoHorizontalDark : _K.glassHorizontal, height: 40),
-            ],
-          ),
+          if (showMascots)
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const AppKitImage(asset: _K.glassBadge, size: 42),
+                const SizedBox(width: AppSpacing.sm),
+                AppKitImage(asset: isDark ? _K.logoHorizontalDark : _K.glassHorizontal, height: 40),
+              ],
+            )
+          else
+            AppKitImage(asset: isDark ? _K.logoWordmarkDark : _K.logoWordmarkLight, height: 24),
           const SizedBox(height: AppSpacing.xs),
           Text(
             versionText,

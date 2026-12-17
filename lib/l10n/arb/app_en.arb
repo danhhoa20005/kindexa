@@ -2241,6 +2241,19 @@
   "commonAverageShort": "AVG",
   "commonInsufficientTrendData": "Not enough data points to plot a trend line",
   "commonSinglePointTrendNote": "1 actual data point (0 baseline)",
+  "mobileDetailAnalyticsTitle": "Detailed metrics & charts",
+  "mobileDetailAnalyticsSub": "Tap to expand in-depth breakdown",
+  "mobileReconciliationDetailTitle": "Class & stock variance breakdown",
+  "mobileShiftChecklistTitle": "Shift procedure checklist",
+  "mobileShowAllItems": "Show all ({count})",
+  "@mobileShowAllItems": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "mobileCollapseItems": "Collapse list",
   "dailyCareParentTitle": "Care book",
   "dailyCareTeacherTitle": "Class care report",
   "dailyCareFilterAll": "All",

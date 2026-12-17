@@ -114,8 +114,10 @@ class PrincipalOperationsBloc extends Bloc<PrincipalOperationsEvent, PrincipalOp
   Future<void> _onFilterChanged(OperationsStudentFilterChanged event, Emitter<PrincipalOperationsState> emit) async {
     final nextClass = event.clearClassroom ? null : (event.classroomId ?? state.selectedClassroomId);
     final classroomChanged = nextClass != state.selectedClassroomId;
-    _loadCancel?.cancel();
-    _loadGen++;
+    final initialClassesPending =
+        state.segment == PrincipalOpsSegment.classes &&
+        state.classrooms.isEmpty &&
+        (state.status == LoadStatus.initial || state.status == LoadStatus.loading);
     emit(
       state.copyWith(
         selectedClassroomId: event.classroomId,
@@ -124,6 +126,11 @@ class PrincipalOperationsBloc extends Bloc<PrincipalOperationsEvent, PrincipalOp
         students: classroomChanged ? const [] : state.students,
       ),
     );
+    if (initialClassesPending) {
+      await _loadActive(emit);
+      return;
+    }
+    if (state.segment != PrincipalOpsSegment.classes) return;
     _filterCancel?.cancel();
     final c = _filterCancel = Cancellation();
     final expectedClass = state.selectedClassroomId;
@@ -142,7 +149,9 @@ class PrincipalOperationsBloc extends Bloc<PrincipalOperationsEvent, PrincipalOp
     }
     switch (res) {
       case Success(:final value):
-        emit(state.copyWith(students: value, lastUpdated: DateTime.now()));
+        emit(
+          state.copyWith(status: LoadStatus.success, students: value, clearFailure: true, lastUpdated: DateTime.now()),
+        );
       case Err(:final failure):
         if (failure is CancelledFailure) return;
         emit(

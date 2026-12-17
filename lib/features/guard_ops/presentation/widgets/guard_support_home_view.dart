@@ -5,7 +5,6 @@ import '../../../../app/router/app_paths.dart';
 import '../../../../app/shell/session_scope.dart';
 import '../../../../app/shell/tenant_module_gate.dart';
 import '../../../../app/theme/app_tokens.dart';
-import '../../../../core/assets/hoa_nang_kit_assets.dart';
 import '../../../../core/errors/failure.dart';
 import '../../../../core/localization/l10n.dart';
 import '../../../../core/session/tenant_modules.dart';
@@ -121,7 +120,6 @@ class _GuardSupportHomeViewState extends State<GuardSupportHomeView> {
                   if (user.campus.isNotEmpty) user.campus,
                 ].join(' · '),
                 badge: AppStatusChip(label: meta.badgeLabel, tone: StatusTone.info, icon: meta.badgeIcon, dense: true),
-                mascotAsset: HoaNangKitAssets.mascotWave,
               ),
               if (shortcuts.isNotEmpty) ...[
                 AppSectionHeader(title: l10n.guardSupportDailyToolsSection, topPadding: AppSpacing.md),

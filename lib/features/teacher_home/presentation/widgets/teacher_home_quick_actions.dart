@@ -4,7 +4,6 @@ import 'package:go_router/go_router.dart';
 import '../../../../app/shell/tenant_module_gate.dart';
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/assets/app_assets.dart';
-import '../../../../core/assets/hoa_nang_kit_assets.dart';
 import '../../../../core/localization/l10n.dart';
 import '../../../../core/session/tenant_modules.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -13,8 +12,8 @@ import '../../../../core/widgets/hn_quick_tile_grid.dart';
 import '../../teacher_home_routes.dart';
 import 'teacher_home_sections.dart';
 
-/// Khối "Thao tác nhanh" giới hạn tối đa 6 nghiệp vụ lớp học (`T-03`),
-/// khớp `1:1` cấu hình phân hệ với `RouteGuard` và tách riêng công việc cá nhân sang Menu.
+/// Khối "Thao tác nhanh" tinh gọn 1 hàng 3 mục trên màn hình Hôm nay của Giáo viên (`T-03`),
+/// không lặp lại khối Đón trả ngay phía trên và đẩy các tiện ích phụ về Menu.
 class TeacherQuickActionsSection extends StatelessWidget {
   const TeacherQuickActionsSection({super.key});
 
@@ -37,17 +36,6 @@ class TeacherQuickActionsSection extends StatelessWidget {
       ),
       (
         HnQuickTileItem(
-          label: l10n.teacherHomeQuickPickups,
-          icon: Icons.directions_walk_rounded,
-          imageAsset: AppAssets.featurePickup,
-          tintContainer: act.sleep.container,
-          tintForeground: act.sleep.foreground,
-          onTap: () => pushFromTeacherHome(context, TeacherHomePaths.pickups),
-        ),
-        const [TenantModules.pickups],
-      ),
-      (
-        HnQuickTileItem(
           label: l10n.teacherHomeQuickCare,
           icon: Icons.volunteer_activism_rounded,
           imageAsset: AppAssets.featureDailyCare,
@@ -56,17 +44,6 @@ class TeacherQuickActionsSection extends StatelessWidget {
           onTap: () => context.go(TeacherHomePaths.careTab),
         ),
         const [TenantModules.dailyCare],
-      ),
-      (
-        HnQuickTileItem(
-          label: l10n.teacherHomeQuickClassMenu,
-          icon: Icons.restaurant_menu_rounded,
-          imageAsset: HoaNangKitAssets.moduleMeal,
-          tintContainer: act.meal.container,
-          tintForeground: act.meal.foreground,
-          onTap: () => pushFromTeacherHome(context, TeacherHomePaths.menu),
-        ),
-        const [TenantModules.nutrition],
       ),
       (
         HnQuickTileItem(
@@ -90,7 +67,7 @@ class TeacherQuickActionsSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        AppSectionHeader(title: l10n.teacherHomeQuickSectionTitle, topPadding: AppSpacing.md),
+        AppSectionHeader(title: l10n.teacherHomeQuickSectionTitle, topPadding: AppSpacing.sm),
         HnQuickTileGrid(items: enabledItems, columns: 3),
       ],
     );

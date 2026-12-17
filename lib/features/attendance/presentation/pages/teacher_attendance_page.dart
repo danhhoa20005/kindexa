@@ -82,6 +82,7 @@ class _TeacherAttendanceViewState extends State<TeacherAttendanceView> with Widg
 
   String _observedTodayKey = '';
   bool _crossedMidnight = false;
+  bool _showSearch = false;
   Map<String, AttendanceStatus?>? _activeBulkUndoSnapshot;
   int _activeBulkUndoCount = 0;
   Timer? _bulkUndoTimer;
@@ -178,6 +179,20 @@ class _TeacherAttendanceViewState extends State<TeacherAttendanceView> with Widg
             appBar: AppBar(
               title: Text(l10n.attendanceTeacherTitle),
               actions: [
+                if (shell.hasClassroom && shell.hasContent)
+                  IconButton(
+                    tooltip: l10n.commonSearch,
+                    icon: Icon(_showSearch ? Icons.close_rounded : Icons.search_rounded),
+                    onPressed: () {
+                      setState(() => _showSearch = !_showSearch);
+                      if (!_showSearch) {
+                        final bloc = context.read<TeacherAttendanceBloc>();
+                        if (bloc.state.searchQuery.isNotEmpty) {
+                          bloc.add(const TeacherAttendanceSearchChanged(''));
+                        }
+                      }
+                    },
+                  ),
                 if (shell.hasClassroom)
                   BlocBuilder<TeacherAttendanceBloc, TeacherAttendanceState>(
                     buildWhen: (a, b) => a.dateKey != b.dateKey || a.isSubmitting != b.isSubmitting,
@@ -254,6 +269,24 @@ class _TeacherAttendanceViewState extends State<TeacherAttendanceView> with Widg
         slivers: [
           SliverToBoxAdapter(
             child: BlocBuilder<TeacherAttendanceBloc, TeacherAttendanceState>(
+              buildWhen: (a, b) =>
+                  a.classroomId != b.classroomId ||
+                  a.dateKey != b.dateKey ||
+                  a.status != b.status ||
+                  a.submitStatus != b.submitStatus ||
+                  a.filter != b.filter ||
+                  a.searchQuery != b.searchQuery ||
+                  a.rows.length != b.rows.length ||
+                  a.countForFilter(TeacherAttendanceFilter.present) !=
+                      b.countForFilter(TeacherAttendanceFilter.present) ||
+                  a.countForFilter(TeacherAttendanceFilter.absent) !=
+                      b.countForFilter(TeacherAttendanceFilter.absent) ||
+                  a.unmarkedCount != b.unmarkedCount ||
+                  a.dirtyCount != b.dirtyCount ||
+                  (a.bulkUndoSnapshot != null) != (b.bulkUndoSnapshot != null) ||
+                  a.lastOutcome != b.lastOutcome ||
+                  a.failure != b.failure ||
+                  a.lastUpdated != b.lastUpdated,
               builder: (context, state) {
                 final l10n = context.l10n;
                 final bloc = context.read<TeacherAttendanceBloc>();
@@ -286,6 +319,7 @@ class _TeacherAttendanceViewState extends State<TeacherAttendanceView> with Widg
                       padding: EdgeInsets.symmetric(horizontal: gutter),
                       child: TeacherAttendanceOverview(
                         state: state,
+                        showSearch: _showSearch || state.searchQuery.trim().isNotEmpty,
                         onMarkAllPresent: () => _onMarkAllPresent(context, bloc, state),
                         onUndoBulkDraft: () {
                           _dismissBulkUndoBanner();

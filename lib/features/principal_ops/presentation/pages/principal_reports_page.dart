@@ -86,9 +86,8 @@ class PrincipalReportsView extends StatelessWidget {
                         padding: EdgeInsets.fromLTRB(gutter, AppSpacing.xxs, gutter, AppSpacing.xl),
                         children: [
                           HnPageHeading(
-                            eyebrow: isVicePrincipal ? l10n.prinVpReportsEyebrow : l10n.prinReportsEyebrow,
+                            compact: true,
                             title: isVicePrincipal ? l10n.prinVpReportsTitle : l10n.prinReportsTitle,
-                            subtitle: isVicePrincipal ? l10n.prinVpReportsSubtitle : l10n.prinReportsSubtitle,
                             trailing: AppButton(
                               label: l10n.prinSavedReportsBtn,
                               icon: Icons.folder_copy_outlined,

@@ -5,10 +5,12 @@ import '../../../../app/di/injector.dart';
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/bloc/load_status.dart';
 import '../../../../core/localization/l10n.dart';
+import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_dialogs.dart';
 import '../../../../core/widgets/async_content.dart';
 import '../../../../core/widgets/hn_management_layout.dart';
 import '../../../../core/widgets/hn_segmented_tabs.dart';
+import '../../../../core/widgets/lucian_inline_alert.dart';
 import '../../../auth/domain/entities/auth_entities.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
 import '../bloc/chef_safety_inventory_bloc.dart';
@@ -106,32 +108,61 @@ class _ChefInventorySafetyViewState extends State<ChefInventorySafetyView> {
             ),
             Expanded(
               child: BlocBuilder<ChefSafetyInventoryBloc, ChefSafetyInventoryState>(
-                builder: (context, state) => AsyncContent(
-                  status: state.status,
-                  failure: state.failure,
-                  lastUpdated: state.lastUpdated,
-                  showLastUpdated: true,
-                  onRetry: () =>
-                      context.read<ChefSafetyInventoryBloc>().add(ChefSafetyInventoryLoaded(dateKey: state.dateKey)),
-                  onRefresh: () async {
-                    final bloc = context.read<ChefSafetyInventoryBloc>()..add(const ChefSafetyInventoryRefreshed());
-                    await awaitBlocIdle(bloc, (s) => s.status.isBusy);
-                  },
-                  builder: (_) => switch (_segment) {
-                    _InventorySafetySegment.safety => ChefSafetyTab(
-                      state: state,
-                      isKitchenHelper: widget.isKitchenHelper,
-                      now: widget.now,
+                builder: (context, state) => Column(
+                  children: [
+                    if (state.hasUnknownWrite)
+                      Padding(
+                        padding: EdgeInsets.fromLTRB(gutter, 0, gutter, AppSpacing.xs),
+                        child: LucianInlineAlert(
+                          tone: LucianAlertTone.warning,
+                          icon: Icons.help_outline_rounded,
+                          title: l10n.errorTimeoutMutation,
+                          message: state.submitFailure != null
+                              ? failureMessage(l10n, state.submitFailure!)
+                              : l10n.errorTimeoutMutation,
+                          dismissible: false,
+                          action: AppButton(
+                            label: l10n.kitchRetry,
+                            icon: Icons.refresh_rounded,
+                            variant: AppButtonVariant.outlined,
+                            expand: false,
+                            onPressed: () =>
+                                context.read<ChefSafetyInventoryBloc>().add(const ChefSafetyInventoryRefreshed()),
+                          ),
+                        ),
+                      ),
+                    Expanded(
+                      child: AsyncContent(
+                        status: state.status,
+                        failure: state.failure,
+                        lastUpdated: state.lastUpdated,
+                        showLastUpdated: true,
+                        onRetry: () => context.read<ChefSafetyInventoryBloc>().add(
+                          ChefSafetyInventoryLoaded(dateKey: state.dateKey),
+                        ),
+                        onRefresh: () async {
+                          final bloc = context.read<ChefSafetyInventoryBloc>()
+                            ..add(const ChefSafetyInventoryRefreshed());
+                          await awaitBlocIdle(bloc, (s) => s.status.isBusy);
+                        },
+                        builder: (_) => switch (_segment) {
+                          _InventorySafetySegment.safety => ChefSafetyTab(
+                            state: state,
+                            isKitchenHelper: widget.isKitchenHelper,
+                            now: widget.now,
+                          ),
+                          _InventorySafetySegment.inventory => ChefInventoryTab(
+                            state: state,
+                            isKitchenHelper: widget.isKitchenHelper,
+                          ),
+                          _InventorySafetySegment.resources => ChefOpsResourcesTab(
+                            state: state,
+                            isKitchenHelper: widget.isKitchenHelper,
+                          ),
+                        },
+                      ),
                     ),
-                    _InventorySafetySegment.inventory => ChefInventoryTab(
-                      state: state,
-                      isKitchenHelper: widget.isKitchenHelper,
-                    ),
-                    _InventorySafetySegment.resources => ChefOpsResourcesTab(
-                      state: state,
-                      isKitchenHelper: widget.isKitchenHelper,
-                    ),
-                  },
+                  ],
                 ),
               ),
             ),

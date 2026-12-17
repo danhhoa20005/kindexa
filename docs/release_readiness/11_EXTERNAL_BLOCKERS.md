@@ -1,6 +1,6 @@
 # 11. DANH SÁCH CHẶN NGOÀI & KẾ HOẠCH BÀN GIAO (EXTERNAL BLOCKERS HANDOVER)
 
-**Dự án:** Kindexa — Mobile App (`school_mobile` `0.3.1+9`, `applicationId`/`bundleId` `vn.kindexa.app`, Flutter `3.47.9` / Dart `3.13.7`)  
+**Dự án:** Kindexa — Mobile App (`school_mobile` `0.3.2+10`, `applicationId`/`bundleId` `vn.kindexa.app`, Flutter `3.47.9` / Dart `3.13.7`)  
 **Ngày bàn giao cập nhật:** `2026-12-10`  
 **Mục tiêu tài liệu:** Phân công rõ từng hạng mục chặn ngoài theo đúng **Owner chịu trách nhiệm** cùng **Tiêu chí thoát (Exit Criteria)** bắt buộc để chuyển quyết định phát hành từ **`NO_GO`** → **`SUBMISSION_READY`**.
 

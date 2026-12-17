@@ -114,7 +114,7 @@ class GuardSafetyBloc extends Bloc<GuardSafetyEvent, GuardSafetyState> {
         receivers: receiversRes.valueOrNull ?? state.receivers,
         lastUpdated: _clock(),
         clearFailure: true,
-        clearUnknownOutcome: incidentsRes.isSuccess && handoversRes.isSuccess,
+        clearUnknownOutcome: emergencyOk && incidentsRes.isSuccess && handoversRes.isSuccess,
       ),
     );
   }
@@ -131,7 +131,7 @@ class GuardSafetyBloc extends Bloc<GuardSafetyEvent, GuardSafetyState> {
   }
 
   Future<void> _onCreateIncident(GuardIncidentCreated event, Emitter<GuardSafetyState> emit) async {
-    if (state.unknownOutcome) return;
+    if (state.submitStatus == SubmitStatus.submitting || state.unknownOutcome) return;
     final dateKey = state.dateKey.isNotEmpty ? state.dateKey : SchoolTime.todayKey(_clock());
     emit(state.copyWith(submitStatus: SubmitStatus.submitting, clearSubmitFailure: true, clearFeedback: true));
     final res = await _repo.createIncident(event.params);
@@ -144,14 +144,14 @@ class GuardSafetyBloc extends Bloc<GuardSafetyEvent, GuardSafetyState> {
           clearUnknownOutcome: true,
         ),
       );
-      await _fetchAll(emit, dateKey);
+      await _fetchAll(emit, state.dateKey.isNotEmpty ? state.dateKey : dateKey);
       if (emit.isDone) return;
       emit(state.copyWith(submitStatus: SubmitStatus.idle));
     });
   }
 
   Future<void> _onUpdateIncident(GuardIncidentStatusUpdated event, Emitter<GuardSafetyState> emit) async {
-    if (state.unknownOutcome) return;
+    if (state.submitStatus == SubmitStatus.submitting || state.unknownOutcome) return;
     if (event.currentStatus == 'handed_over' || event.currentStatus == 'closed') {
       emit(
         state.copyWith(
@@ -178,14 +178,14 @@ class GuardSafetyBloc extends Bloc<GuardSafetyEvent, GuardSafetyState> {
           clearUnknownOutcome: true,
         ),
       );
-      await _fetchAll(emit, dateKey);
+      await _fetchAll(emit, state.dateKey.isNotEmpty ? state.dateKey : dateKey);
       if (emit.isDone) return;
       emit(state.copyWith(submitStatus: SubmitStatus.idle));
     });
   }
 
   Future<void> _onCreateHandover(GuardHandoverCreated event, Emitter<GuardSafetyState> emit) async {
-    if (state.unknownOutcome) return;
+    if (state.submitStatus == SubmitStatus.submitting || state.unknownOutcome) return;
     final dateKey = state.dateKey.isNotEmpty ? state.dateKey : SchoolTime.todayKey(_clock());
     emit(state.copyWith(submitStatus: SubmitStatus.submitting, clearSubmitFailure: true, clearFeedback: true));
     final res = await _repo.createHandover(event.params);
@@ -198,14 +198,14 @@ class GuardSafetyBloc extends Bloc<GuardSafetyEvent, GuardSafetyState> {
           clearUnknownOutcome: true,
         ),
       );
-      await _fetchAll(emit, dateKey);
+      await _fetchAll(emit, state.dateKey.isNotEmpty ? state.dateKey : dateKey);
       if (emit.isDone) return;
       emit(state.copyWith(submitStatus: SubmitStatus.idle));
     });
   }
 
   Future<void> _onAcceptHandover(GuardHandoverAccepted event, Emitter<GuardSafetyState> emit) async {
-    if (state.unknownOutcome) return;
+    if (state.submitStatus == SubmitStatus.submitting || state.unknownOutcome) return;
     final dateKey = state.dateKey.isNotEmpty ? state.dateKey : SchoolTime.todayKey(_clock());
     emit(state.copyWith(submitStatus: SubmitStatus.submitting, clearSubmitFailure: true, clearFeedback: true));
     final res = await _repo.acceptHandover(handoverId: event.handoverId, acceptanceNote: event.acceptanceNote);
@@ -218,14 +218,14 @@ class GuardSafetyBloc extends Bloc<GuardSafetyEvent, GuardSafetyState> {
           clearUnknownOutcome: true,
         ),
       );
-      await _fetchAll(emit, dateKey);
+      await _fetchAll(emit, state.dateKey.isNotEmpty ? state.dateKey : dateKey);
       if (emit.isDone) return;
       emit(state.copyWith(submitStatus: SubmitStatus.idle));
     });
   }
 
   Future<void> _onActivateEmergency(GuardEmergencyActivated event, Emitter<GuardSafetyState> emit) async {
-    if (state.unknownOutcome) return;
+    if (state.submitStatus == SubmitStatus.submitting || state.unknownOutcome) return;
     final dateKey = state.dateKey.isNotEmpty ? state.dateKey : SchoolTime.todayKey(_clock());
     emit(state.copyWith(submitStatus: SubmitStatus.submitting, clearSubmitFailure: true, clearFeedback: true));
     final res = await _repo.activateEmergencyMode(event.params);
@@ -239,7 +239,7 @@ class GuardSafetyBloc extends Bloc<GuardSafetyEvent, GuardSafetyState> {
           clearUnknownOutcome: true,
         ),
       );
-      await _fetchAll(emit, dateKey);
+      await _fetchAll(emit, state.dateKey.isNotEmpty ? state.dateKey : dateKey);
       if (emit.isDone) return;
       emit(state.copyWith(submitStatus: SubmitStatus.idle));
     });

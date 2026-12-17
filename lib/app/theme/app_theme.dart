@@ -140,6 +140,21 @@ abstract final class AppTheme {
         iconColor: scheme.onSurface,
         shape: const RoundedRectangleBorder(borderRadius: AppRadius.row),
       ),
+      navigationRailTheme: NavigationRailThemeData(
+        backgroundColor: scheme.surface,
+        indicatorColor: scheme.primaryContainer,
+        indicatorShape: const StadiumBorder(),
+        selectedIconTheme: IconThemeData(color: scheme.onPrimaryContainer, size: AppSizes.icon + 1),
+        unselectedIconTheme: IconThemeData(color: scheme.onSurfaceVariant, size: AppSizes.icon),
+        selectedLabelTextStyle: text.labelSmall?.copyWith(
+          color: scheme.onPrimaryContainer,
+          fontWeight: FontWeight.w800,
+        ),
+        unselectedLabelTextStyle: text.labelSmall?.copyWith(
+          color: scheme.onSurfaceVariant,
+          fontWeight: FontWeight.w600,
+        ),
+      ),
       navigationBarTheme: NavigationBarThemeData(
         backgroundColor: Colors.transparent,
         indicatorColor: scheme.primaryContainer,

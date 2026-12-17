@@ -165,6 +165,8 @@ void main() {
     );
     await tester.pumpAndSettle();
 
+    await tester.scrollUntilVisible(find.text('Thực đơn hôm nay'), 250);
+    await tester.pumpAndSettle();
     expect(find.text('Thực đơn hôm nay'), findsOneWidget);
     expect(find.text('Cháo thịt bằm'), findsOneWidget);
     expect(find.textContaining('Thịt kho trứng'), findsOneWidget);

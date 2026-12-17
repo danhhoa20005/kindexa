@@ -650,6 +650,8 @@ void main() {
       await tester.tap(find.text(tpL10n.pickupsAbsentConfirmAction));
       await tester.pumpAndSettle();
 
+      await tester.tap(find.byTooltip(tpL10n.commonSearch));
+      await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextField).first, 'Gia Hân');
       await tester.pump();
 

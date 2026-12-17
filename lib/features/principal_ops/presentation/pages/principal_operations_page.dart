@@ -120,16 +120,7 @@ class _PrincipalOperationsViewState extends State<PrincipalOperationsView> {
                           state.segment == PrincipalOpsSegment.classes ? 88 : AppSpacing.xl,
                         ),
                         children: [
-                          HnPageHeading(
-                            eyebrow: l10n.prinOpsEyebrow,
-                            title: l10n.prinOpsTitle,
-                            subtitle: l10n.prinOpsSubtitle,
-                          ),
-                          OpsModuleDrilldownStrip(
-                            isVicePrincipal: isVp,
-                            onIncidentMutated: () => bloc.add(const OperationsRefreshed()),
-                          ),
-                          const SizedBox(height: AppSpacing.sm),
+                          HnPageHeading(compact: true, title: l10n.prinOpsTitle),
                           _buildSegmentStats(context, state),
                           const SizedBox(height: AppSpacing.sm),
                           HnSegmentedTabs<PrincipalOpsSegment>(
@@ -140,6 +131,17 @@ class _PrincipalOperationsViewState extends State<PrincipalOperationsView> {
                               HnSegmentOption(value: PrincipalOpsSegment.parents, label: l10n.prinOpsTabParents),
                               HnSegmentOption(value: PrincipalOpsSegment.security, label: l10n.prinOpsTabSecurity),
                             ],
+                          ),
+                          const SizedBox(height: AppSpacing.sm),
+                          HnCollapsibleSection(
+                            key: const ValueKey('principal_ops_drilldown_collapsible'),
+                            icon: Icons.travel_explore_rounded,
+                            title: l10n.prinOpsDrilldownHeader,
+                            child: OpsModuleDrilldownStrip(
+                              isVicePrincipal: isVp,
+                              showHeader: false,
+                              onIncidentMutated: () => bloc.add(const OperationsRefreshed()),
+                            ),
                           ),
                           if (state.partialFailure != null) ...[
                             const SizedBox(height: AppSpacing.sm),

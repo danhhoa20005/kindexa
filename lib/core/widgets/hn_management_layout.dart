@@ -165,23 +165,27 @@ class HnPageHeading extends StatelessWidget {
     this.eyebrow,
     this.subtitle,
     this.trailing,
-    this.padding = const EdgeInsets.only(top: AppSpacing.xs, bottom: AppSpacing.xs),
+    this.compact = false,
+    this.padding = const EdgeInsets.only(top: AppSpacing.xxs, bottom: AppSpacing.xs),
   });
 
   final String title;
   final String? eyebrow;
   final String? subtitle;
   final Widget? trailing;
+  final bool compact;
   final EdgeInsetsGeometry padding;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
+    final showEyebrow = !compact && eyebrow != null && eyebrow!.trim().isNotEmpty;
+    final showSubtitle = subtitle != null && subtitle!.trim().isNotEmpty;
     final titleCol = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        if (eyebrow != null && eyebrow!.trim().isNotEmpty)
+        if (showEyebrow)
           AppReadableText(
             eyebrow!.toUpperCase(),
             style: theme.textTheme.labelSmall?.copyWith(
@@ -193,13 +197,13 @@ class HnPageHeading extends StatelessWidget {
             ),
             preferSingleLine: true,
           ),
-        if (eyebrow != null && eyebrow!.trim().isNotEmpty) const SizedBox(height: 2),
+        if (showEyebrow) const SizedBox(height: 2),
         Semantics(
           header: true,
           child: AppReadableText(
             title,
             style: theme.textTheme.headlineSmall?.copyWith(
-              fontSize: 20,
+              fontSize: compact ? 18.5 : 20,
               height: 1.18,
               fontWeight: FontWeight.w800,
               letterSpacing: -0.4,
@@ -207,7 +211,7 @@ class HnPageHeading extends StatelessWidget {
             preferSingleLine: true,
           ),
         ),
-        if (subtitle != null && subtitle!.trim().isNotEmpty) ...[
+        if (showSubtitle) ...[
           const SizedBox(height: 2),
           AppReadableText(
             subtitle!,
@@ -230,6 +234,139 @@ class HnPageHeading extends StatelessWidget {
                 trailing!,
               ],
             ),
+    );
+  }
+}
+
+/// Khối nội dung chi tiết thu gọn mặc định theo chuẩn **Fast-First Mobile**:
+/// ưu tiên thao tác nhanh ở màn hình đầu, bấm 1 chạm mới trải biểu đồ/bảng chi tiết/checklist phụ xuống.
+class HnCollapsibleSection extends StatefulWidget {
+  const HnCollapsibleSection({
+    super.key,
+    required this.title,
+    required this.child,
+    this.subtitle,
+    this.badgeText,
+    this.icon = Icons.expand_circle_down_outlined,
+    this.initiallyExpanded = false,
+  });
+
+  final String title;
+  final String? subtitle;
+  final String? badgeText;
+  final IconData icon;
+  final bool initiallyExpanded;
+  final Widget child;
+
+  @override
+  State<HnCollapsibleSection> createState() => _HnCollapsibleSectionState();
+}
+
+class _HnCollapsibleSectionState extends State<HnCollapsibleSection> {
+  late bool _expanded = widget.initiallyExpanded;
+
+  void _toggle() {
+    AppHaptics.selection();
+    setState(() => _expanded = !_expanded);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final reducedMotion = MediaQuery.disableAnimationsOf(context);
+    final duration = reducedMotion ? Duration.zero : const Duration(milliseconds: 220);
+
+    final header = Semantics(
+      button: true,
+      expanded: _expanded,
+      label: widget.title,
+      child: AppCard(
+        onTap: _toggle,
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: AppSizes.minTouch - AppSpacing.md),
+          child: Row(
+            children: [
+              ExcludeSemantics(
+                child: Container(
+                  width: 34,
+                  height: 34,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: _expanded ? scheme.primaryContainer : scheme.surfaceContainerHighest,
+                    borderRadius: AppRadius.input,
+                  ),
+                  child: Icon(widget.icon, size: 18, color: _expanded ? scheme.primary : scheme.onSurfaceVariant),
+                ),
+              ),
+              const SizedBox(width: AppSpacing.sm),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    AppReadableText(
+                      widget.title,
+                      style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800),
+                      preferSingleLine: true,
+                    ),
+                    if (!_expanded && widget.subtitle != null && widget.subtitle!.isNotEmpty) ...[
+                      const SizedBox(height: 2),
+                      AppReadableText(
+                        widget.subtitle!,
+                        style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
+                        preferSingleLine: false,
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+              if (widget.badgeText != null && widget.badgeText!.isNotEmpty) ...[
+                const SizedBox(width: AppSpacing.xs),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs, vertical: 2),
+                  decoration: BoxDecoration(color: scheme.surfaceContainerHighest, borderRadius: AppRadius.chip),
+                  child: Text(
+                    widget.badgeText!,
+                    style: theme.textTheme.labelSmall?.copyWith(
+                      fontWeight: FontWeight.w700,
+                      color: scheme.onSurfaceVariant,
+                    ),
+                  ),
+                ),
+              ],
+              const SizedBox(width: AppSpacing.xxs),
+              ExcludeSemantics(
+                child: AnimatedRotation(
+                  turns: _expanded ? 0.5 : 0.0,
+                  duration: duration,
+                  curve: Curves.easeOutCubic,
+                  child: Icon(Icons.keyboard_arrow_down_rounded, size: 22, color: scheme.onSurfaceVariant),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+
+    final body = _expanded
+        ? Padding(
+            padding: const EdgeInsets.only(top: AppSpacing.sm),
+            child: widget.child,
+          )
+        : const SizedBox.shrink();
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        header,
+        if (reducedMotion)
+          body
+        else
+          AnimatedSize(duration: duration, curve: Curves.easeOutCubic, alignment: Alignment.topCenter, child: body),
+      ],
     );
   }
 }

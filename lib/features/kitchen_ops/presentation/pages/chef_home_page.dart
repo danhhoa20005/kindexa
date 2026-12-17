@@ -95,6 +95,16 @@ class ChefHomeView extends StatelessWidget {
               children: [
                 HnManagementTopBar(
                   actions: [
+                    HnTopBarIconButton(
+                      icon: Icons.no_meals_rounded,
+                      tooltip: l10n.kitchQuickAllergyDirectory,
+                      active: state.totalAllergyStudents > 0 || state.allergyLoadFailed,
+                      onTap: () => showChefAllergyDirectorySheet(
+                        context,
+                        state: state,
+                        onRetryAllergies: () => context.read<ChefDailyBloc>().add(const ChefDailyAllergiesRetried()),
+                      ),
+                    ),
                     if (isTenantModuleEnabled(context, TenantModules.notifications))
                       LucianBellButton(
                         unreadCount: notificationUnread,
@@ -210,9 +220,8 @@ class _DailyBodyState extends State<_DailyBody> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               HnPageHeading(
-                eyebrow: l10n.kitchEyebrow,
+                compact: true,
                 title: widget.isKitchenHelper ? l10n.kitchHomeTitleHelper : l10n.kitchHomeTitleChef,
-                subtitle: widget.isKitchenHelper ? l10n.kitchHomeSubtitleHelper : l10n.kitchHomeSubtitleChef,
               ),
               AppDateSelector(
                 date: widget.selectedDate,
@@ -226,22 +235,11 @@ class _DailyBodyState extends State<_DailyBody> {
                 onOpenAllergyDirectory: openAllergySheet,
                 onOpenServingsBreakdown: openBreakdownSheet,
               ),
-              if (state.todayMenuDay != null) ...[
-                const SizedBox(height: AppSpacing.sm),
-                ChefTodayMenuCard(
-                  day: state.todayMenuDay!,
-                  menu: state.activeMenu,
-                  onOpenMenus: () => context.go(AppPaths.chefMenus),
-                ),
-              ],
-              AppSectionHeader(title: l10n.kitchQuickActionsHeader, topPadding: AppSpacing.md),
-              ChefQuickActionsGrid(onOpenAllergyDirectory: openAllergySheet),
-              const SizedBox(height: AppSpacing.sm),
-              ChefHomeChecklistSection(state: state, onOpenServingsBreakdown: openBreakdownSheet),
               AppSectionHeader(
                 title: l10n.kitchServingsByClassHeader,
                 actionLabel: l10n.kitchBreakdownAction,
                 onAction: openBreakdownSheet,
+                topPadding: AppSpacing.sm,
               ),
               Wrap(
                 spacing: AppSpacing.xs,
@@ -297,15 +295,24 @@ class _DailyBodyState extends State<_DailyBody> {
                   ),
                   const SizedBox(height: AppSpacing.sm),
                 ],
-              if (rec != null)
+              if (state.todayMenuDay != null) ...[
+                ChefTodayMenuCard(
+                  day: state.todayMenuDay!,
+                  menu: state.activeMenu,
+                  onOpenMenus: () => context.go(AppPaths.chefMenus),
+                ),
+                const SizedBox(height: AppSpacing.sm),
+              ],
+              ChefHomeChecklistSection(state: state, onOpenServingsBreakdown: openBreakdownSheet),
+              if (rec != null) ...[
+                const SizedBox(height: AppSpacing.sm),
                 ChefReconciliationFooterCard(
                   report: rec,
                   isKitchenHelper: widget.isKitchenHelper,
                   isToday: widget.isToday,
                   busy: busy,
                 ),
-              AppSectionHeader(title: l10n.kitchShortcutsHeader),
-              const ChefHomeShortcutsCard(),
+              ],
             ],
           ),
         ),

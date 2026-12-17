@@ -125,6 +125,8 @@ void main() {
         HoaNangKitAssets.glassBadge,
         HoaNangKitAssets.glassHorizontal,
         HoaNangKitAssets.logoHorizontalDark,
+        HoaNangKitAssets.logoWordmarkLight,
+        HoaNangKitAssets.logoWordmarkDark,
       ]) {
         await precacheImage(AssetImage(asset), ctx);
       }

@@ -47,6 +47,7 @@ class ClassStudentsBloc extends Bloc<ClassStudentsEvent, ClassStudentsState> {
   bool _attendanceEnabled = true;
   bool _nutritionEnabled = true;
   int _generation = 0;
+  bool _pendingInitialExtraLoad = false;
 
   Future<void> _onFetch(ClassStudentsFetchEvent event, Emitter<ClassStudentsState> emit) async {
     if (event is ClassStudentsScopeCleared) {
@@ -54,6 +55,7 @@ class ClassStudentsBloc extends Bloc<ClassStudentsEvent, ClassStudentsState> {
       _loadMoreCancellation?.cancel();
       _attendanceEnabled = true;
       _nutritionEnabled = true;
+      _pendingInitialExtraLoad = false;
       _generation++;
       emit(const ClassStudentsState());
       return;
@@ -90,6 +92,9 @@ class ClassStudentsBloc extends Bloc<ClassStudentsEvent, ClassStudentsState> {
     };
     final classroomId = rawClassroomId?.trim();
     if (classroomId == null || classroomId.isEmpty) return;
+    if (resetScope) {
+      _pendingInitialExtraLoad = true;
+    }
 
     final isRefresh = event is ClassStudentsRefreshed && state.status.hasContent;
     emit(
@@ -110,8 +115,9 @@ class ClassStudentsBloc extends Bloc<ClassStudentsEvent, ClassStudentsState> {
     final generation = ++_generation;
     final todayKey = SchoolTime.todayKey(_clock());
     final getDietary = _getDietaryAlerts;
-    final fetchAttendance = fetchExtra && _attendanceEnabled;
-    final fetchDietary = fetchExtra && _nutritionEnabled && getDietary != null;
+    final effectiveFetchExtra = fetchExtra || _pendingInitialExtraLoad;
+    final fetchAttendance = effectiveFetchExtra && _attendanceEnabled;
+    final fetchDietary = effectiveFetchExtra && _nutritionEnabled && getDietary != null;
     final (studentsResult, attendanceResult, dietaryResult) = await (
       _getStudents(classroomId: classroomId, search: search, page: 1, cancellation: cancellation),
       fetchAttendance
@@ -142,6 +148,9 @@ class ClassStudentsBloc extends Bloc<ClassStudentsEvent, ClassStudentsState> {
       },
       (page) {
         final allHealthy = attendanceFailure == null && dietaryFailure == null;
+        if (allHealthy && effectiveFetchExtra) {
+          _pendingInitialExtraLoad = false;
+        }
         emit(
           state.copyWith(
             status: page.items.isEmpty ? LoadStatus.empty : LoadStatus.success,

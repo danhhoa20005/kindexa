@@ -1,10 +1,10 @@
 /// Nguồn sự thật phiên bản và định danh bản dựng ứng dụng dùng chung toàn hệ thống (`OPS-05`).
 ///
-/// Mặc định đồng bộ tuyệt đối với trường `version:` trong `pubspec.yaml` (`0.3.1+9`) và được
+/// Mặc định đồng bộ tuyệt đối với trường `version:` trong `pubspec.yaml` (`0.3.2+10`) và được
 /// kiểm chứng tự động bởi `tools/verify_version_provenance.py` trong cổng chất lượng & CI phát hành.
 abstract final class AppBuildInfo {
-  static const String appVersion = String.fromEnvironment('APP_VERSION', defaultValue: '0.3.1');
-  static const int buildNumber = int.fromEnvironment('APP_BUILD_NUMBER', defaultValue: 9);
+  static const String appVersion = String.fromEnvironment('APP_VERSION', defaultValue: '0.3.2');
+  static const int buildNumber = int.fromEnvironment('APP_BUILD_NUMBER', defaultValue: 10);
   static const String fullVersion = '$appVersion+$buildNumber';
   static const String displayVersion = 'v$appVersion';
 

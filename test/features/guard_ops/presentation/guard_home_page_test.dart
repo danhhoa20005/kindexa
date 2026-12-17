@@ -133,6 +133,15 @@ void main() {
 
       await tester.scrollUntilVisible(find.text('Bé Minh Anh'), 250);
       expect(find.text('Bé Minh Anh'), findsOneWidget);
+
+      // Checklist trực ca mặc định đóng gọn ở cuối trang, chạm 1 lần mở rộng đầy đủ
+      final checklistToggle = find.byKey(const ValueKey('guard_checklist_collapsible'));
+      await tester.scrollUntilVisible(checklistToggle, 250);
+      await tester.ensureVisible(checklistToggle);
+      await tester.pumpAndSettle();
+      await tester.tap(checklistToggle);
+      await tester.pumpAndSettle();
+      expect(find.text('Kiểm tra khóa cổng, rào chắn & khu vực đón trả'), findsOneWidget);
     },
   );
 

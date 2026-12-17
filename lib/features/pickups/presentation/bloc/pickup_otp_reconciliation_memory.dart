@@ -8,21 +8,25 @@
 final class PickupOtpReconciliationMemory {
   PickupOtpReconciliationMemory._();
 
-  static final Map<String, DateTime?> _unknownExpiryByChallengeId = {};
+  static final Map<String, ({DateTime? expiresAt, String? studentId})> _entriesByChallengeId = {};
 
-  static void markUnknown(String challengeId, {DateTime? expiresAt}) {
+  static void markUnknown(String challengeId, {DateTime? expiresAt, String? studentId}) {
     final trimmed = challengeId.trim();
     if (trimmed.isEmpty) return;
-    _unknownExpiryByChallengeId[trimmed] = expiresAt?.toUtc();
+    final cleanStudentId = studentId?.trim();
+    _entriesByChallengeId[trimmed] = (
+      expiresAt: expiresAt?.toUtc(),
+      studentId: (cleanStudentId == null || cleanStudentId.isEmpty) ? null : cleanStudentId,
+    );
   }
 
   static bool isUnknown(String challengeId, {DateTime? now}) {
     final trimmed = challengeId.trim();
-    if (trimmed.isEmpty || !_unknownExpiryByChallengeId.containsKey(trimmed)) return false;
+    if (trimmed.isEmpty || !_entriesByChallengeId.containsKey(trimmed)) return false;
     final currentUtc = (now ?? DateTime.now()).toUtc();
-    final expUtc = _unknownExpiryByChallengeId[trimmed];
+    final expUtc = _entriesByChallengeId[trimmed]?.expiresAt;
     if (expUtc != null && !currentUtc.isBefore(expUtc)) {
-      _unknownExpiryByChallengeId.remove(trimmed);
+      _entriesByChallengeId.remove(trimmed);
       return false;
     }
     return true;
@@ -31,9 +35,17 @@ final class PickupOtpReconciliationMemory {
   static void clearChallenge(String? challengeId) {
     final trimmed = challengeId?.trim();
     if (trimmed != null && trimmed.isNotEmpty) {
-      _unknownExpiryByChallengeId.remove(trimmed);
+      _entriesByChallengeId.remove(trimmed);
     }
   }
 
-  static void clear() => _unknownExpiryByChallengeId.clear();
+  /// Chỉ xóa các yêu cầu đối soát thuộc danh sách học sinh của lớp vừa tải tươi
+  /// (hoặc các bản ghi không gắn `studentId`), giữ nguyên đối soát đang chờ ở lớp khác.
+  static void clearForRosterStudents(Set<String> rosterStudentIds) {
+    _entriesByChallengeId.removeWhere(
+      (_, entry) => entry.studentId == null || rosterStudentIds.contains(entry.studentId),
+    );
+  }
+
+  static void clear() => _entriesByChallengeId.clear();
 }

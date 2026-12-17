@@ -20,18 +20,30 @@ import 'hr_account_form_sheet.dart';
 import 'hr_shared_widgets.dart';
 
 /// Phân đoạn 2 của Tab 1 — Quản lý tài khoản nội bộ tuân thủ giới hạn phân cấp HR.
-class HrAccountsTab extends StatelessWidget {
+class HrAccountsTab extends StatefulWidget {
   const HrAccountsTab({super.key, required this.state, this.currentUserId});
 
   final HrDirectoryState state;
   final String? currentUserId;
 
   @override
+  State<HrAccountsTab> createState() => _HrAccountsTabState();
+}
+
+class _HrAccountsTabState extends State<HrAccountsTab> {
+  static const int _initialCap = 5;
+  bool _showAll = false;
+
+  @override
   Widget build(BuildContext context) {
     final bloc = context.read<HrDirectoryBloc>();
     final l10n = context.l10n;
+    final state = widget.state;
+    final currentUserId = widget.currentUserId;
     final items = state.filteredAccounts;
     final busy = state.submitStatus == SubmitStatus.submitting;
+    final canCap = state.searchQuery.trim().isEmpty && items.length > _initialCap;
+    final visibleItems = (canCap && !_showAll) ? items.take(_initialCap).toList(growable: false) : items;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -69,8 +81,8 @@ class HrAccountsTab extends StatelessWidget {
             message: l10n.hrOpsAccEmptyMsg,
             icon: Icons.manage_accounts_outlined,
           )
-        else
-          for (final acc in items) ...[
+        else ...[
+          for (final acc in visibleItems) ...[
             _AccountCard(
               account: acc,
               revealed: state.privacyRevealed,
@@ -81,6 +93,14 @@ class HrAccountsTab extends StatelessWidget {
             ),
             const SizedBox(height: AppSpacing.xs),
           ],
+          if (canCap)
+            AppButton(
+              label: _showAll ? l10n.mobileCollapseItems : l10n.mobileShowAllItems(items.length),
+              icon: _showAll ? Icons.expand_less_rounded : Icons.expand_more_rounded,
+              variant: AppButtonVariant.tonal,
+              onPressed: () => setState(() => _showAll = !_showAll),
+            ),
+        ],
       ],
     );
   }
@@ -95,7 +115,7 @@ class HrAccountsTab extends StatelessWidget {
   Future<void> _openEditAccount(BuildContext context, HrDirectoryBloc bloc, InternalAccount acc) async {
     final input = await showHrEditAccountSheet(context, account: acc);
     if (input != null && context.mounted) {
-      bloc.add(HrAccountUpdated(account: acc, input: input, currentUserId: currentUserId));
+      bloc.add(HrAccountUpdated(account: acc, input: input, currentUserId: widget.currentUserId));
     }
   }
 
@@ -108,7 +128,7 @@ class HrAccountsTab extends StatelessWidget {
           role: result.role,
           position: result.position,
           releaseClassroomAssignments: result.releaseClassrooms,
-          currentUserId: currentUserId,
+          currentUserId: widget.currentUserId,
         ),
       );
     }
@@ -124,7 +144,7 @@ class HrAccountsTab extends StatelessWidget {
       destructive: true,
     );
     if (confirmed && context.mounted) {
-      bloc.add(HrAccountDeactivated(account: acc, currentUserId: currentUserId));
+      bloc.add(HrAccountDeactivated(account: acc, currentUserId: widget.currentUserId));
     }
   }
 }

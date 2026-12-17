@@ -15,7 +15,7 @@ import '../bloc/attendance_row.dart';
 import '../bloc/teacher_attendance_bloc.dart';
 
 /// Thẻ điểm danh cho một học sinh: chân dung khuôn mặt + ngày sinh dễ nhận diện,
-/// 4 nút trạng thái (chữ + icon), ghi chú và phản hồi lỗi riêng từng dòng.
+/// 2 nút trạng thái tối giản (Có mặt / Vắng), ghi chú và phản hồi lỗi riêng từng dòng.
 class TeacherAttendanceRowCard extends StatelessWidget {
   const TeacherAttendanceRowCard({
     super.key,
@@ -50,19 +50,27 @@ class TeacherAttendanceRowCard extends StatelessWidget {
     final Color cardBorderColor = isArrived ? semantic.success : semantic.danger;
     final metaParts = [if (row.record?.checkInTime != null) Formatters.time(row.record!.checkInTime)];
     final stackButtons = MediaQuery.sizeOf(context).width < 340 || MediaQuery.textScalerOf(context).scale(1) >= 1.5;
+    // Bảo toàn trạng thái gốc từ đơn nghỉ phép đã duyệt (`absent_permission`) hoặc ghi nhận `late`
+    // từ backend để giáo viên chạm lại trên giao diện 2 nút mầm non không vô tình xóa quyền hoàn tiền ăn.
+    final presentTarget = row.record?.status == AttendanceStatus.late
+        ? AttendanceStatus.late
+        : AttendanceStatus.present;
+    final absentTarget = row.record?.status == AttendanceStatus.absentPermission
+        ? AttendanceStatus.absentPermission
+        : AttendanceStatus.absent;
     final presentBtn = _StatusOption(
       studentName: row.student.fullName,
       status: AttendanceStatus.present,
       selected: isArrived,
       enabled: enabled,
-      onTap: () => onStatusSelected(AttendanceStatus.present),
+      onTap: () => onStatusSelected(presentTarget),
     );
     final absentBtn = _StatusOption(
       studentName: row.student.fullName,
       status: AttendanceStatus.absent,
       selected: isAbsent,
       enabled: enabled,
-      onTap: () => onStatusSelected(AttendanceStatus.absent),
+      onTap: () => onStatusSelected(absentTarget),
     );
 
     return AppCard(
@@ -337,7 +345,7 @@ Future<void> _showStudentIdentityDialog(BuildContext context, StudentSummary stu
   );
 }
 
-/// Nút chọn 1 trong 4 trạng thái điểm danh: luôn có icon + nhãn chữ + touch ≥ 48dp.
+/// Nút chọn trạng thái điểm danh (Có mặt / Vắng): luôn có icon + nhãn chữ + touch ≥ 48dp.
 class _StatusOption extends StatelessWidget {
   const _StatusOption({
     required this.studentName,
@@ -360,7 +368,7 @@ class _StatusOption extends StatelessWidget {
     final (toneBg, toneFg) = AppStatusChip.toneColors(context, presentation.tone);
     final bg = selected ? toneBg : theme.colorScheme.surface;
     final fg = selected ? toneFg : theme.colorScheme.onSurfaceVariant;
-    final border = selected ? toneFg : theme.colorScheme.outlineVariant;
+    final border = selected ? toneFg : context.tactile.outlineInteractive;
     return Semantics(
       button: true,
       enabled: enabled,
@@ -372,7 +380,7 @@ class _StatusOption extends StatelessWidget {
         color: bg,
         shape: RoundedRectangleBorder(
           borderRadius: AppRadius.input,
-          side: BorderSide(color: border, width: selected ? 1.5 : 1),
+          side: BorderSide(color: border, width: selected ? 1.5 : 1.2),
         ),
         child: InkWell(
           borderRadius: AppRadius.input,

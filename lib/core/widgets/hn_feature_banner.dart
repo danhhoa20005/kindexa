@@ -38,7 +38,10 @@ class HnFeatureBanner extends StatelessWidget {
     final scheme = theme.colorScheme;
     final isDark = theme.brightness == Brightness.dark;
     final outline = Color.lerp(scheme.outlineVariant, accentColor, 0.24)!;
-    final showMascot = MediaQuery.sizeOf(context).width >= 340 && MediaQuery.textScalerOf(context).scale(1) < 1.55;
+    final showMascot =
+        context.showMascots &&
+        MediaQuery.sizeOf(context).width >= 340 &&
+        MediaQuery.textScalerOf(context).scale(1) < 1.55;
 
     final startColor = isDark
         ? Color.alphaBlend(accentColor.withValues(alpha: 0.18), scheme.surfaceContainerLow)

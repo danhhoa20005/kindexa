@@ -124,12 +124,12 @@ class _LucianNotchedNavBarState extends State<LucianNotchedNavBar> with SingleTi
     final safeSelectedIndex = _safeIndex(widget.selectedIndex, count);
 
     final activeIconColor = theme.colorScheme.onPrimaryContainer;
-    final activeLabelColor = isDark ? theme.colorScheme.primary : theme.colorScheme.onPrimaryContainer;
+    final activeLabelColor = theme.colorScheme.onPrimaryContainer;
     final activePillBg = theme.colorScheme.primaryContainer;
     final capsuleIndicator = BoxDecoration(
       color: activePillBg,
       borderRadius: BorderRadius.circular(999),
-      border: Border.all(color: Color.lerp(activePillBg, activeIconColor, isDark ? 0.26 : 0.16)!, width: 1.2),
+      border: Border.all(color: Color.lerp(activePillBg, activeIconColor, isDark ? 0.42 : 0.16)!, width: 1.2),
     );
     final wrappedSlotIndicator = BoxDecoration(
       color: activePillBg.withValues(alpha: isDark ? 0.72 : 0.82),
@@ -197,6 +197,7 @@ class _LucianNotchedNavBarState extends State<LucianNotchedNavBar> with SingleTi
                           Padding(
                             padding: const EdgeInsets.symmetric(vertical: 2),
                             child: Stack(
+                              clipBehavior: Clip.none,
                               children: [
                                 if (i == safeSelectedIndex)
                                   Positioned.fill(
@@ -221,7 +222,9 @@ class _LucianNotchedNavBarState extends State<LucianNotchedNavBar> with SingleTi
                       builder: (context, _) {
                         final clampedPos = _pos.value.clamp(0.0, (count - 1).toDouble());
                         final centerX = hPad + slotWidth * (clampedPos + 0.5);
-                        final left = (centerX - capsuleWidth / 2).clamp(hPad, width - hPad - capsuleWidth);
+                        final left = (centerX - capsuleWidth / 2)
+                            .clamp(hPad, math.max(hPad, width - hPad - capsuleWidth))
+                            .toDouble();
                         return PositionedDirectional(
                           top: 6,
                           height: 30,
@@ -233,7 +236,7 @@ class _LucianNotchedNavBarState extends State<LucianNotchedNavBar> with SingleTi
                     ),
                     Padding(
                       padding: EdgeInsets.symmetric(horizontal: hPad),
-                      child: Row(children: tabs),
+                      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: tabs),
                     ),
                   ],
                 );
@@ -332,9 +335,9 @@ class _NavTabSlotState extends State<_NavTabSlot> {
                                 ),
                               ),
                               if (widget.item.badgeCount > 0)
-                                Positioned(
-                                  right: -5,
-                                  top: -4,
+                                PositionedDirectional(
+                                  start: 20,
+                                  top: -5,
                                   child: Container(
                                     padding: const EdgeInsets.symmetric(horizontal: 4.5, vertical: 1),
                                     constraints: const BoxConstraints(minWidth: 16, minHeight: 16),

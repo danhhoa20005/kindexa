@@ -488,7 +488,7 @@ void main() {
       await tester.pumpAndSettle();
 
       final padding = tester.widget<Padding>(
-        find.ancestor(of: find.byType(DraggableScrollableSheet), matching: find.byType(Padding)).first,
+        find.descendant(of: find.byType(HandoverVerificationSheet), matching: find.byType(Padding)).first,
       );
       expect(padding.padding, const EdgeInsets.only(bottom: 280));
       expect(tester.takeException(), isNull);

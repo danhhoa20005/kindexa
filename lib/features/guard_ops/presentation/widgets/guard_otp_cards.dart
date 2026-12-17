@@ -433,7 +433,14 @@ class GuardVerifiedOtpPickupCard extends StatelessWidget {
             label: l10n.guardOtpConfirmNowBtn,
             icon: Icons.verified_user_rounded,
             loading: busy,
-            onPressed: busy || readOnly ? null : () => showGuardConfirmPickupSheet(context, bloc: bloc, record: record),
+            onPressed: busy || readOnly
+                ? null
+                : () => showGuardConfirmPickupSheet(
+                    context,
+                    bloc: bloc,
+                    record: record,
+                    isStudentAbsent: record.isStudentAbsent,
+                  ),
           ),
           const SizedBox(height: AppSpacing.xs),
           AppButton(

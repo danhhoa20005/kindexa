@@ -132,6 +132,15 @@ void main() {
     // Hồ sơ Hiệu trưởng có thông báo giới hạn phân quyền HR
     await tester.scrollUntilVisible(find.text('Cô Hiệu Trưởng'), 200, scrollable: find.byType(Scrollable).first);
     expect(find.text('HR không có quyền thay đổi hồ sơ Hiệu trưởng'), findsOneWidget);
+
+    // Biểu đồ cơ cấu nhân sự mặc định đóng gọn, bấm 1 chạm mở rộng đầy đủ
+    final hrAnalytics = find.byKey(const ValueKey('hr_analytics_collapsible'));
+    await tester.scrollUntilVisible(hrAnalytics, 200, scrollable: find.byType(Scrollable).first);
+    await tester.ensureVisible(hrAnalytics);
+    await tester.pumpAndSettle();
+    await tester.tap(hrAnalytics);
+    await tester.pumpAndSettle();
+    expect(find.text('Phân bổ nhân sự theo khối'), findsOneWidget);
   });
 
   testWidgets('HrHomeView hiện SĐT/Email khi privacyRevealed=true nhưng vẫn không lộ CCCD/STK/lương trên danh sách', (
