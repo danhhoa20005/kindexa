@@ -147,7 +147,7 @@ class _TeacherStudentFormSheetState extends State<_TeacherStudentFormSheet> {
   }
 
   Future<void> _handleClose(BuildContext context, TeacherStudentFormState state) async {
-    if (state.isSubmitting || state.isReconciling) return;
+    if (state.isSubmitting || state.isReconciling || state.hasUnknownWrite) return;
     if (_isDirty) {
       final l10n = context.l10n;
       final discard = await showAppConfirmDialog(
@@ -243,6 +243,7 @@ class _TeacherStudentFormSheetState extends State<_TeacherStudentFormSheet> {
         final subtitle = _isCreate ? widget.classroomName : (widget.existingDetail?.summary.fullName ?? '');
         final hasUnknownWrite = state.hasUnknownWrite;
         final busyClose = state.isSubmitting || state.isReconciling;
+        final lockClose = busyClose || hasUnknownWrite;
         final inlineError = state.validationError != null
             ? _validationText(l10n, state.validationError!)
             : (!hasUnknownWrite && state.submitStatus == SubmitStatus.failure && state.submitFailure != null
@@ -250,9 +251,14 @@ class _TeacherStudentFormSheetState extends State<_TeacherStudentFormSheet> {
                   : null);
 
         return PopScope(
-          canPop: !_isDirty && !busyClose,
+          canPop: !isPreview && !_isDirty && !lockClose,
           onPopInvokedWithResult: (didPop, _) {
-            if (!didPop && !busyClose) _handleClose(context, state);
+            if (didPop || lockClose) return;
+            if (isPreview) {
+              context.read<TeacherStudentFormBloc>().add(const TeacherStudentFormBackToEditRequested());
+              return;
+            }
+            _handleClose(context, state);
           },
           child: Padding(
             padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
@@ -285,7 +291,7 @@ class _TeacherStudentFormSheetState extends State<_TeacherStudentFormSheet> {
                           ),
                           IconButton(
                             tooltip: l10n.commonClose,
-                            onPressed: busyClose ? null : () => _handleClose(context, state),
+                            onPressed: lockClose ? null : () => _handleClose(context, state),
                             icon: const Icon(Icons.close_rounded),
                           ),
                         ],
@@ -537,6 +543,8 @@ class _TeacherStudentFormSheetState extends State<_TeacherStudentFormSheet> {
         ),
         const SizedBox(height: AppSpacing.sm),
         DropdownButtonFormField<String>(
+          isExpanded: true,
+          itemHeight: null,
           initialValue: _ethnicity,
           decoration: InputDecoration(
             labelText: '${l10n.profileReqFieldEthnicity} (${l10n.commonOptional})',
@@ -597,6 +605,8 @@ class _TeacherStudentFormSheetState extends State<_TeacherStudentFormSheet> {
         ),
         const SizedBox(height: AppSpacing.sm),
         DropdownButtonFormField<String>(
+          isExpanded: true,
+          itemHeight: null,
           initialValue: _parentRelation,
           decoration: InputDecoration(
             labelText: l10n.profileReqPickerRelation,
@@ -643,6 +653,8 @@ class _TeacherStudentFormSheetState extends State<_TeacherStudentFormSheet> {
   Widget _buildBloodTypeDropdown(BuildContext context, {required bool enabled}) {
     final l10n = context.l10n;
     return DropdownButtonFormField<String>(
+      isExpanded: true,
+      itemHeight: null,
       initialValue: _bloodType,
       decoration: InputDecoration(
         labelText: l10n.rdClsBloodTypeLabel,

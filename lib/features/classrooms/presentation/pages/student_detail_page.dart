@@ -97,7 +97,15 @@ class StudentDetailView extends StatelessWidget {
                       child: AppButton(
                         label: l10n.classroomsMessageParent,
                         icon: Icons.chat_bubble_outline_rounded,
-                        onPressed: () => context.push(ClassroomsPaths.teacherContacts),
+                        onPressed: () {
+                          final summary = state.detail!.summary;
+                          final id = Uri.encodeComponent(summary.id);
+                          final name = summary.fullName.trim();
+                          final target = name.isEmpty
+                              ? '${ClassroomsPaths.teacherContacts}?studentId=$id'
+                              : '${ClassroomsPaths.teacherContacts}?studentId=$id&studentName=${Uri.encodeComponent(name)}&q=${Uri.encodeComponent(name)}';
+                          context.push(target);
+                        },
                       ),
                     ),
                   ),

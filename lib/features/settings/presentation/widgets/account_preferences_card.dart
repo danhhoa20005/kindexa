@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../app/shell/tenant_module_gate.dart';
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/assets/app_kit_image.dart';
 import '../../../../core/assets/hoa_nang_kit_assets.dart';
 import '../../../../core/localization/l10n.dart';
 import '../../../../core/platform/fcm_push_messaging_adapter.dart';
+import '../../../../core/session/tenant_modules.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text_scale.dart';
 import '../../../../core/widgets/app_card.dart';
@@ -14,6 +16,7 @@ import '../../../../core/widgets/app_readable_text.dart';
 import '../../../../core/widgets/hn_icon_pod.dart';
 import '../../../../core/widgets/hn_segmented_tabs.dart';
 import '../../../../core/widgets/lucian_stretchy_switch.dart';
+import '../../../auth/presentation/bloc/auth_bloc.dart';
 import '../../../notifications/presentation/bloc/push_notification_bloc.dart';
 import '../bloc/settings_bloc.dart';
 
@@ -387,27 +390,28 @@ class _AccountPushPreferencesSection extends StatelessWidget {
                 ),
               ),
             if (state.isEffectivelyActive) ...[
-              Semantics(
-                toggled: state.chatPushEnabled,
-                child: ListTile(
-                  dense: true,
-                  minTileHeight: AppSizes.minTouch,
-                  contentPadding: const EdgeInsets.fromLTRB(66, 0, AppSpacing.md, 0),
-                  title: AppReadableText(
-                    l10n.settingsPushChatChannel,
-                    style: theme.textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w700),
-                  ),
-                  subtitle: AppReadableText(l10n.settingsPushChatChannelSub, preferSingleLine: false),
-                  trailing: ExcludeSemantics(
-                    child: LucianStretchySwitch(
-                      value: state.chatPushEnabled,
-                      semanticLabel: l10n.settingsPushChatChannel,
-                      onChanged: (v) => bloc.add(PushNotificationChannelToggled(chatEnabled: v)),
+              if (_canUseChatPushChannel(context))
+                Semantics(
+                  toggled: state.chatPushEnabled,
+                  child: ListTile(
+                    dense: true,
+                    minTileHeight: AppSizes.minTouch,
+                    contentPadding: const EdgeInsets.fromLTRB(66, 0, AppSpacing.md, 0),
+                    title: AppReadableText(
+                      l10n.settingsPushChatChannel,
+                      style: theme.textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w700),
                     ),
+                    subtitle: AppReadableText(l10n.settingsPushChatChannelSub, preferSingleLine: false),
+                    trailing: ExcludeSemantics(
+                      child: LucianStretchySwitch(
+                        value: state.chatPushEnabled,
+                        semanticLabel: l10n.settingsPushChatChannel,
+                        onChanged: (v) => bloc.add(PushNotificationChannelToggled(chatEnabled: v)),
+                      ),
+                    ),
+                    onTap: () => bloc.add(PushNotificationChannelToggled(chatEnabled: !state.chatPushEnabled)),
                   ),
-                  onTap: () => bloc.add(PushNotificationChannelToggled(chatEnabled: !state.chatPushEnabled)),
                 ),
-              ),
               Semantics(
                 toggled: state.schoolPushEnabled,
                 child: ListTile(
@@ -434,5 +438,14 @@ class _AccountPushPreferencesSection extends StatelessWidget {
         );
       },
     );
+  }
+
+  bool _canUseChatPushChannel(BuildContext context) {
+    if (!isTenantModuleEnabled(context, TenantModules.chat)) return false;
+    try {
+      return context.select<AuthBloc, bool>((b) => b.state.session?.user.role.canUseChat ?? true);
+    } on ProviderNotFoundException {
+      return true;
+    }
   }
 }

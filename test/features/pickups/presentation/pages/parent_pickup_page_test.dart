@@ -87,10 +87,10 @@ void main() {
     await tester.pumpWidget(buildApp());
     await tester.pumpAndSettle();
 
-    expect(find.text('Hôm nay / Sắp tới'), findsOneWidget);
-    expect(find.text('Lịch đón & bàn giao hôm nay'), findsOneWidget);
+    expect(find.text('Sắp tới'), findsOneWidget);
+    expect(find.text('Lịch đón và bàn giao'), findsOneWidget);
     expect(find.text('Hủy lịch đón'), findsOneWidget);
-    expect(find.text('Đăng ký người đón'), findsWidgets);
+    expect(find.text('Đăng ký người đón'), findsOneWidget);
 
     final scrollable = find.byType(Scrollable).first;
     await tester.scrollUntilVisible(find.text('Cô Mai'), 200, scrollable: scrollable);

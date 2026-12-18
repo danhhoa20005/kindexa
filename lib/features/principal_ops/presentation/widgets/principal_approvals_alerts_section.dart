@@ -40,13 +40,31 @@ class PrincipalApprovalsAndAlertsSection extends StatelessWidget {
   final VoidCallback? onOpenOperations;
   final VoidCallback? onOpenAlertsSheet;
 
+  /// Tổng trên thẻ và từng dòng phải dùng cùng nguồn, kể cả khi chỉ có dữ liệu nhân sự.
+  static List<ApprovalCounterItem> countersFor(
+    BuildContext context, {
+    required bool isVicePrincipal,
+    required ExecutiveSummary? summary,
+    required PrincipalWorkCounts? workCounts,
+  }) {
+    if (summary == null) return const [];
+    final counters = isVicePrincipal ? summary.academicCareApprovals : summary.executiveApprovals;
+    if (counters.isNotEmpty || workCounts != null) return counters;
+    final hr = summary.hr;
+    final payroll = hr.payrollPendingCount ?? 0;
+    final l10n = context.l10n;
+    return [
+      if (hr.pendingLeaveCount > 0)
+        ApprovalCounterItem(key: 'leave', label: l10n.prinQueueStaffLeaves, count: hr.pendingLeaveCount),
+      if (!isVicePrincipal && payroll > 0)
+        ApprovalCounterItem(key: 'payroll', label: l10n.prinQueuePayroll, count: payroll),
+    ];
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final counters = isVicePrincipal
-        ? (summary?.academicCareApprovals ?? const <ApprovalCounterItem>[])
-        : (summary?.executiveApprovals ?? const <ApprovalCounterItem>[]);
-
+    final counters = countersFor(context, isVicePrincipal: isVicePrincipal, summary: summary, workCounts: workCounts);
     final queueRows = _buildQueueRows(context, counters);
     final alertRows = _buildAlertRows(context);
     final alertsAction = onOpenAlertsSheet ?? onOpenOperations;
@@ -55,18 +73,19 @@ class PrincipalApprovalsAndAlertsSection extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         AppSectionHeader(title: l10n.prinApprovalQueueHeader, topPadding: AppSpacing.md),
-        if (queueRows.isEmpty && workFailure != null)
+        if (workFailure != null)
           AppNoticeBanner(
             tone: StatusTone.warning,
             title: l10n.prinApprovalQueueLoadError,
             message: failureMessage(l10n, workFailure!),
             actionLabel: onRetry != null ? l10n.commonRetry : null,
             onAction: onRetry,
-          )
-        else if (queueRows.isEmpty)
-          PrincipalEmptyQueueCard(message: l10n.prinApprovalQueueEmpty)
-        else
+          ),
+        if (queueRows.isNotEmpty) ...[
+          if (workFailure != null) const SizedBox(height: AppSpacing.xs),
           HnGroupedCard(children: queueRows),
+        ] else if (workFailure == null)
+          PrincipalEmptyQueueCard(message: l10n.prinApprovalQueueEmpty),
         AppSectionHeader(title: l10n.prinTodayPriorityAlertsHeader, topPadding: AppSpacing.md),
         if (alertsFailure != null) ...[
           AppNoticeBanner(

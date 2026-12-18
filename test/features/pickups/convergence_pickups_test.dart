@@ -112,7 +112,7 @@ void main() {
 
     verify(() => createBloc.add(const CreatePickupStarted(studentId: 's2'))).called(1);
     // Không thể bấm gửi hoặc mở preview của Bé A dưới tên Bé B khi state.studentId != child.id.
-    expect(find.text('Kiểm tra thông tin đăng ký đón'), findsNothing);
+    expect(find.text('Kiểm tra lịch đón'), findsNothing);
     expect(find.text('Đón sớm 16h'), findsNothing);
   });
 

@@ -10,11 +10,11 @@
   },
   "classroomsNoClasses": "Bạn chưa được phân công lớp nào.",
   "classroomsTitle": "Danh sách lớp",
-  "classroomsSearchHint": "Tìm theo tên hoặc mã học sinh",
+  "classroomsSearchHint": "Tên hoặc mã học sinh",
   "classroomsFilterAll": "Tất cả",
   "classroomsEmptyStudents": "Lớp hiện chưa có học sinh nào.",
-  "classroomsEmptySearch": "Không tìm thấy học sinh phù hợp với từ khóa.",
-  "classroomsEmptyFilter": "Không có học sinh thuộc trạng thái đã chọn.",
+  "classroomsEmptySearch": "Không có học sinh khớp từ khóa.",
+  "classroomsEmptyFilter": "Không có học sinh ở trạng thái này.",
   "classroomsClearFilter": "Xem tất cả",
   "classroomsLoadMore": "Tải thêm học sinh",
   "classroomsStudentDetailTitle": "Hồ sơ học sinh",
@@ -39,13 +39,13 @@
   "classroomsVaccinationsTitle": "Lịch sử tiêm chủng",
   "classroomsNoVaccinations": "Chưa có thông tin tiêm chủng.",
   "classroomsAttendance30dTitle": "Điểm danh 30 ngày gần nhất",
-  "classroomsNoAttendance30d": "Chưa có bản ghi điểm danh nào trong 30 ngày qua.",
+  "classroomsNoAttendance30d": "Chưa có điểm danh trong 30 ngày qua.",
   "classroomsMessageParent": "Nhắn tin phụ huynh",
   "classroomsHeadcount": "Sĩ số",
   "classroomsNotRecordedShort": "Chưa ĐD",
   "classroomsAttendanceLoadFailedTitle": "Chưa tải được điểm danh hôm nay",
   "classroomsAllergyReminderTitle": "Lưu ý dị ứng & hồ sơ sức khỏe",
-  "classroomsAllergyReminderMessage": "Chạm từng bé để xem cảnh báo dị ứng nặng và người được ủy quyền đón.",
+  "classroomsAllergyReminderMessage": "Mở hồ sơ bé để xem dị ứng nặng và người được phép đón.",
   "rdClsQuickAttendance": "Điểm danh lớp",
   "rdClsStudentAllergyChip": "Dị ứng: {summary}",
   "@rdClsStudentAllergyChip": {
@@ -116,8 +116,8 @@
       }
     }
   },
-  "clsReconcileCandidatesTitle": "Phát hiện hồ sơ cùng họ tên và ngày sinh trong lớp",
-  "clsReconcileCandidatesBody": "Hệ thống tìm thấy hồ sơ trùng họ tên/ngày sinh trên danh sách lớp. Vì hai bé sinh đôi hoặc trùng tên có thể cùng ngày sinh, vui lòng kiểm tra mã học sinh bên dưới trước khi quyết định để tránh tạo trùng hồ sơ:",
+  "clsReconcileCandidatesTitle": "Trùng họ tên và ngày sinh",
+  "clsReconcileCandidatesBody": "Có thể là hai bé khác nhau. Kiểm tra mã học sinh trước khi tạo hồ sơ.",
   "clsReconcileConfirmExistingBtn": "Hồ sơ đã tạo rồi — đóng biểu mẫu",
   "clsReconcileConfirmDistinctBtn": "Đây là bé khác — mở khóa để gửi lại"
 }

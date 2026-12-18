@@ -11,6 +11,7 @@ import '../../../../core/widgets/app_inputs.dart';
 import '../../../../core/widgets/app_readable_text.dart';
 import '../../../../core/widgets/app_status_chip.dart';
 import '../../../../core/widgets/app_text_field.dart';
+import '../../domain/entities/kitchen_daily_entities.dart';
 import '../../domain/entities/kitchen_menu_entities.dart';
 import '../bloc/chef_menus_bloc.dart';
 
@@ -321,6 +322,7 @@ class _MenuEditorBodyState extends State<_MenuEditorBody> {
               ),
               const SizedBox(height: AppSpacing.sm),
               _DishDropdown(
+                dayKey: _activeDay,
                 label: l10n.kitchMealBreakfast,
                 value: daySlots['breakfast'],
                 dishes: widget.dishes,
@@ -331,6 +333,7 @@ class _MenuEditorBodyState extends State<_MenuEditorBody> {
               ),
               const SizedBox(height: AppSpacing.xs),
               _DishDropdown(
+                dayKey: _activeDay,
                 label: l10n.kitchMealMorningSnack,
                 value: daySlots['morningSnack'],
                 dishes: widget.dishes,
@@ -341,6 +344,7 @@ class _MenuEditorBodyState extends State<_MenuEditorBody> {
               ),
               const SizedBox(height: AppSpacing.xs),
               _DishDropdown(
+                dayKey: _activeDay,
                 label: l10n.kitchSlotLunchMain,
                 value: daySlots['lunchMain'],
                 dishes: widget.dishes,
@@ -351,6 +355,7 @@ class _MenuEditorBodyState extends State<_MenuEditorBody> {
               ),
               const SizedBox(height: AppSpacing.xs),
               _DishDropdown(
+                dayKey: _activeDay,
                 label: l10n.kitchSlotLunchStirFry,
                 value: daySlots['lunchStirFry'],
                 dishes: widget.dishes,
@@ -361,6 +366,7 @@ class _MenuEditorBodyState extends State<_MenuEditorBody> {
               ),
               const SizedBox(height: AppSpacing.xs),
               _DishDropdown(
+                dayKey: _activeDay,
                 label: l10n.kitchSlotLunchSoup,
                 value: daySlots['lunchSoup'],
                 dishes: widget.dishes,
@@ -371,6 +377,7 @@ class _MenuEditorBodyState extends State<_MenuEditorBody> {
               ),
               const SizedBox(height: AppSpacing.xs),
               _DishDropdown(
+                dayKey: _activeDay,
                 label: l10n.kitchSlotLunchDessert,
                 value: daySlots['lunchDessert'],
                 dishes: widget.dishes,
@@ -381,6 +388,7 @@ class _MenuEditorBodyState extends State<_MenuEditorBody> {
               ),
               const SizedBox(height: AppSpacing.xs),
               _DishDropdown(
+                dayKey: _activeDay,
                 label: l10n.kitchMealAfternoonSnack,
                 value: daySlots['afternoonSnack'],
                 dishes: widget.dishes,
@@ -396,32 +404,73 @@ class _MenuEditorBodyState extends State<_MenuEditorBody> {
                 maxLines: 2,
                 errorText: _error,
               ),
+              BlocBuilder<ChefMenusBloc, ChefMenusState>(
+                bloc: widget.bloc,
+                buildWhen: (a, b) =>
+                    a.checkedWarnings != b.checkedWarnings ||
+                    a.hasCheckedAllergies != b.hasCheckedAllergies ||
+                    a.submitStatus != b.submitStatus,
+                builder: (context, menuState) {
+                  if (!menuState.hasCheckedAllergies) return const SizedBox.shrink();
+                  final warnings = menuState.checkedWarnings;
+                  return Padding(
+                    padding: const EdgeInsets.only(top: AppSpacing.sm),
+                    child: Text(
+                      warnings.isEmpty
+                          ? l10n.kitchAllergyCheckSafeTitle
+                          : warnings
+                                .take(8)
+                                .map(
+                                  (w) => l10n.kitchAllergyCheckLine(
+                                    w.studentName,
+                                    KitchenAllergenCatalog.label(w.allergenMatched),
+                                    KitchenAllergyItem.labelForSeverity(w.severity),
+                                    w.dishName,
+                                    KitchenMenuDay.dayLabel(w.dayOfWeek),
+                                  ),
+                                )
+                                .join('\n'),
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: warnings.isEmpty ? theme.colorScheme.primary : theme.colorScheme.error,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  );
+                },
+              ),
               const SizedBox(height: AppSpacing.md),
-              Row(
-                children: [
-                  Expanded(
-                    child: AppButton(
-                      label: l10n.kitchBtnCheckAllergies,
-                      icon: Icons.health_and_safety_outlined,
-                      variant: AppButtonVariant.outlined,
-                      onPressed: _submitting
-                          ? null
-                          : () {
-                              widget.bloc.add(
-                                ChefMenuAllergiesChecked(classroomId: widget.classroomId, days: _buildDays()),
-                              );
-                            },
-                    ),
-                  ),
-                  const SizedBox(width: AppSpacing.xs),
-                  Expanded(
-                    child: AppButton(
-                      label: l10n.kitchBtnSaveMenu,
-                      icon: Icons.save_outlined,
-                      onPressed: _submitting ? null : _save,
-                    ),
-                  ),
-                ],
+              BlocBuilder<ChefMenusBloc, ChefMenusState>(
+                bloc: widget.bloc,
+                buildWhen: (a, b) => a.submitStatus != b.submitStatus,
+                builder: (context, menuState) {
+                  final blocBusy = _submitting || menuState.submitStatus == SubmitStatus.submitting;
+                  return Row(
+                    children: [
+                      Expanded(
+                        child: AppButton(
+                          label: l10n.kitchBtnCheckAllergies,
+                          icon: Icons.health_and_safety_outlined,
+                          variant: AppButtonVariant.outlined,
+                          onPressed: blocBusy
+                              ? null
+                              : () {
+                                  widget.bloc.add(
+                                    ChefMenuAllergiesChecked(classroomId: widget.classroomId, days: _buildDays()),
+                                  );
+                                },
+                        ),
+                      ),
+                      const SizedBox(width: AppSpacing.xs),
+                      Expanded(
+                        child: AppButton(
+                          label: l10n.kitchBtnSaveMenu,
+                          icon: Icons.save_outlined,
+                          onPressed: blocBusy ? null : _save,
+                        ),
+                      ),
+                    ],
+                  );
+                },
               ),
             ],
           ),
@@ -432,8 +481,15 @@ class _MenuEditorBodyState extends State<_MenuEditorBody> {
 }
 
 class _DishDropdown extends StatelessWidget {
-  const _DishDropdown({required this.label, required this.value, required this.dishes, required this.onChanged});
+  const _DishDropdown({
+    required this.dayKey,
+    required this.label,
+    required this.value,
+    required this.dishes,
+    required this.onChanged,
+  });
 
+  final String dayKey;
   final String label;
   final KitchenMenuMealItem? value;
   final List<KitchenDish> dishes;
@@ -443,6 +499,7 @@ class _DishDropdown extends StatelessWidget {
   Widget build(BuildContext context) {
     final currentId = dishes.any((d) => d.id == value?.dishId) ? value?.dishId : null;
     return DropdownButtonFormField<String?>(
+      key: ValueKey('$dayKey-$label-${currentId ?? ''}'),
       initialValue: currentId,
       isExpanded: true,
       decoration: InputDecoration(labelText: label),

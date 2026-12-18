@@ -71,10 +71,16 @@ class ConversationsView extends StatefulWidget {
 class _ConversationsViewState extends State<ConversationsView> {
   final _searchController = TextEditingController();
   late final AppLifecycleListener _lifecycleListener;
+  bool _showSearch = false;
 
   @override
   void initState() {
     super.initState();
+    final initialQuery = context.read<ConversationsBloc>().state.query;
+    if (initialQuery.isNotEmpty) {
+      _searchController.text = initialQuery;
+      _showSearch = true;
+    }
     _lifecycleListener = AppLifecycleListener(
       onResume: () {
         if (!mounted) return;
@@ -82,6 +88,17 @@ class _ConversationsViewState extends State<ConversationsView> {
         refreshUnreadBadges(context);
       },
     );
+  }
+
+  void _closeSearch() {
+    setState(() => _showSearch = false);
+    if (_searchController.text.isNotEmpty) {
+      _searchController.clear();
+    }
+    final bloc = context.read<ConversationsBloc>();
+    if (bloc.state.query.isNotEmpty) {
+      bloc.add(const ConversationsSearchChanged(''));
+    }
   }
 
   @override
@@ -137,192 +154,240 @@ class _ConversationsViewState extends State<ConversationsView> {
     final role = context.select<AuthBloc, UserRole>((b) => b.state.role ?? UserRole.parent);
     final unreadBloc = _maybeUnreadBloc(context);
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.navMessages),
-        actions: [
-          IconButton(
-            tooltip: l10n.chatSafetyAction,
-            onPressed: () => showChatSafetyDialog(context),
-            icon: const Icon(Icons.shield_outlined),
-          ),
-        ],
-      ),
-      floatingActionButton: FloatingActionButton.extended(
-        tooltip: l10n.chatNewMessage,
-        isExtended: MediaQuery.sizeOf(context).width >= 360 && MediaQuery.textScalerOf(context).scale(1) < 1.5,
-        onPressed: () => _openRoute(context, ChatPaths.contactsFor(role)),
-        icon: const Icon(Icons.edit_outlined),
-        label: Text(l10n.chatNewMessage),
-      ),
-      body: MultiBlocListener(
-        listeners: [
-          BlocListener<ConversationsBloc, ConversationsState>(
-            listenWhen: (a, b) =>
-                (b.failure != null && b.failure != a.failure && b.status.hasContent) ||
-                (b.actionFailure != null && b.actionFailure != a.actionFailure) ||
-                (b.actionFailure != null && b.actionTick != a.actionTick),
-            listener: (context, state) {
-              final err = state.actionFailure ?? state.failure;
-              if (err == null) return;
-              ScaffoldMessenger.of(context)
-                ..hideCurrentSnackBar()
-                ..showSnackBar(SnackBar(content: Text(failureMessage(l10n, err))));
-            },
-          ),
-          BlocListener<ConversationsBloc, ConversationsState>(
-            listenWhen: (a, b) => a.archiveSuccessTick != b.archiveSuccessTick,
-            listener: (context, state) {
-              refreshUnreadBadges(context);
-              final notice = state.lastArchivedState == false ? l10n.rdChatUnarchivedNotice : l10n.chatArchivedSuccess;
-              ScaffoldMessenger.of(context)
-                ..hideCurrentSnackBar()
-                ..showSnackBar(SnackBar(content: Text(notice)));
-            },
-          ),
-          if (unreadBloc != null)
-            BlocListener<UnreadBadgesBloc, UnreadBadgesState>(
-              bloc: unreadBloc,
-              listenWhen: (a, b) => a.chatChangeTick != b.chatChangeTick,
-              listener: (context, _) {
-                final convBloc = context.read<ConversationsBloc>();
-                if (!convBloc.state.status.isBusy) {
-                  convBloc.add(const ConversationsRefreshed());
+    final hasActiveSearch = context.select<ConversationsBloc, bool>((b) => b.state.query.trim().isNotEmpty);
+    final showArchived = context.select<ConversationsBloc, bool>((b) => b.state.showArchived);
+    final searchOpen = _showSearch || hasActiveSearch;
+
+    return PopScope(
+      canPop: !searchOpen,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop && searchOpen) {
+          _closeSearch();
+        }
+      },
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text(l10n.navMessages),
+          actions: [
+            IconButton(
+              tooltip: l10n.commonSearch,
+              onPressed: () {
+                if (searchOpen) {
+                  _closeSearch();
+                } else {
+                  setState(() => _showSearch = true);
                 }
               },
+              icon: Icon(searchOpen ? Icons.close_rounded : Icons.search_rounded),
             ),
-        ],
-        child: BlocBuilder<ConversationsBloc, ConversationsState>(
-          builder: (context, state) {
-            final bloc = context.read<ConversationsBloc>();
-            final childNames = role == UserRole.parent
-                ? _readParentChildrenNames(context, state.availableStudentNames)
-                : const <String>[];
-            final teacherClasses = role == UserRole.teacher ? state.availableClasses : const <String>[];
-            final unreadConvCount = state.unreadConversationsCount;
+            IconButton(
+              tooltip: showArchived ? l10n.rdChatFilterInbox : l10n.rdChatFilterArchived,
+              onPressed: () => context.read<ConversationsBloc>().add(ConversationsArchiveFilterChanged(!showArchived)),
+              icon: Icon(showArchived ? Icons.inbox_rounded : Icons.inventory_2_outlined),
+            ),
+            IconButton(
+              tooltip: l10n.chatSafetyAction,
+              onPressed: () => showChatSafetyDialog(context),
+              icon: const Icon(Icons.shield_outlined),
+            ),
+          ],
+        ),
+        floatingActionButton: FloatingActionButton.extended(
+          tooltip: l10n.chatNewMessage,
+          isExtended: MediaQuery.sizeOf(context).width >= 360 && MediaQuery.textScalerOf(context).scale(1) < 1.5,
+          onPressed: () => _openRoute(context, ChatPaths.contactsFor(role)),
+          icon: const Icon(Icons.edit_outlined),
+          label: Text(l10n.chatNewMessage),
+        ),
+        body: MultiBlocListener(
+          listeners: [
+            BlocListener<ConversationsBloc, ConversationsState>(
+              listenWhen: (a, b) =>
+                  (b.failure != null && b.failure != a.failure && b.status.hasContent) ||
+                  (b.actionFailure != null && b.actionFailure != a.actionFailure) ||
+                  (b.actionFailure != null && b.actionTick != a.actionTick),
+              listener: (context, state) {
+                final err = state.actionFailure ?? state.failure;
+                if (err == null) return;
+                ScaffoldMessenger.of(context)
+                  ..hideCurrentSnackBar()
+                  ..showSnackBar(SnackBar(content: Text(failureMessage(l10n, err))));
+              },
+            ),
+            BlocListener<ConversationsBloc, ConversationsState>(
+              listenWhen: (a, b) => a.archiveSuccessTick != b.archiveSuccessTick,
+              listener: (context, state) {
+                refreshUnreadBadges(context);
+                final notice = state.lastArchivedState == false
+                    ? l10n.rdChatUnarchivedNotice
+                    : l10n.chatArchivedSuccess;
+                ScaffoldMessenger.of(context)
+                  ..hideCurrentSnackBar()
+                  ..showSnackBar(SnackBar(content: Text(notice)));
+              },
+            ),
+            if (unreadBloc != null)
+              BlocListener<UnreadBadgesBloc, UnreadBadgesState>(
+                bloc: unreadBloc,
+                listenWhen: (a, b) => a.chatChangeTick != b.chatChangeTick,
+                listener: (context, _) {
+                  final convBloc = context.read<ConversationsBloc>();
+                  if (!convBloc.state.status.isBusy) {
+                    convBloc.add(const ConversationsRefreshed());
+                  }
+                },
+              ),
+          ],
+          child: BlocBuilder<ConversationsBloc, ConversationsState>(
+            builder: (context, state) {
+              final bloc = context.read<ConversationsBloc>();
+              final childNames = role == UserRole.parent
+                  ? _readParentChildrenNames(context, state.availableStudentNames)
+                  : const <String>[];
+              final teacherClasses = role == UserRole.teacher ? state.availableClasses : const <String>[];
+              final unreadConvCount = state.unreadConversationsCount;
 
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                const PushPermissionBanner(),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.xs, AppSpacing.md, AppSpacing.xs),
-                  child: AppSearchBar(
-                    controller: _searchController,
-                    hint: l10n.chatSearchHint,
-                    onChanged: (q) => bloc.add(ConversationsSearchChanged(q)),
-                  ),
-                ),
-                SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.xxs),
-                  child: Row(
-                    children: [
-                      AppFilterChip(
-                        label: l10n.rdChatFilterInbox,
-                        selected: !state.showArchived && !state.unreadOnly,
-                        onSelected: (_) {
-                          if (state.showArchived) {
-                            bloc.add(const ConversationsArchiveFilterChanged(false));
-                          } else if (state.unreadOnly) {
-                            bloc.add(const ConversationsUnreadOnlyChanged(false));
-                          }
+              final showFilterStrip =
+                  state.items.isNotEmpty ||
+                  state.showArchived ||
+                  state.lastArchivedState != null ||
+                  state.unreadOnly ||
+                  state.studentFilter != null ||
+                  state.classFilter != null ||
+                  state.query.trim().isNotEmpty;
+
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const PushPermissionBanner(),
+                  if (_showSearch || state.query.trim().isNotEmpty)
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.xs, AppSpacing.md, AppSpacing.xs),
+                      child: AppSearchBar(
+                        controller: _searchController,
+                        hint: l10n.chatSearchHint,
+                        onChanged: (q) => bloc.add(ConversationsSearchChanged(q)),
+                      ),
+                    ),
+                  if (showFilterStrip)
+                    SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.xxs),
+                      child: Row(
+                        children: [
+                          AppFilterChip(
+                            label: l10n.rdChatFilterInbox,
+                            selected: !state.showArchived && !state.unreadOnly,
+                            onSelected: (_) {
+                              if (state.showArchived) {
+                                bloc.add(const ConversationsArchiveFilterChanged(false));
+                              } else if (state.unreadOnly) {
+                                bloc.add(const ConversationsUnreadOnlyChanged(false));
+                              }
+                            },
+                          ),
+                          if (!state.showArchived && (unreadConvCount > 0 || state.unreadOnly)) ...[
+                            const SizedBox(width: AppSpacing.xs),
+                            AppFilterChip(
+                              label: l10n.chatFilterUnread(unreadConvCount),
+                              selected: state.unreadOnly,
+                              onSelected: (_) => bloc.add(ConversationsUnreadOnlyChanged(!state.unreadOnly)),
+                            ),
+                          ],
+                          const SizedBox(width: AppSpacing.xs),
+                          AppFilterChip(
+                            label: l10n.rdChatFilterArchived,
+                            selected: state.showArchived,
+                            onSelected: (_) => bloc.add(const ConversationsArchiveFilterChanged(true)),
+                          ),
+                        ],
+                      ),
+                    ),
+                  if (role == UserRole.parent && childNames.length > 1)
+                    SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.xxs),
+                      child: Row(
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.only(right: AppSpacing.xs),
+                            child: AppFilterChip(
+                              label: l10n.rdChatFilterAllChildren,
+                              selected: state.studentFilter == null,
+                              onSelected: (_) => bloc.add(const ConversationsStudentFilterChanged(null)),
+                            ),
+                          ),
+                          for (final childName in childNames)
+                            Padding(
+                              padding: const EdgeInsets.only(right: AppSpacing.xs),
+                              child: AppFilterChip(
+                                label: childName,
+                                selected: state.studentFilter == childName,
+                                onSelected: (_) => bloc.add(ConversationsStudentFilterChanged(childName)),
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                  if (role == UserRole.teacher && teacherClasses.isNotEmpty)
+                    SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.xxs),
+                      child: Row(
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.only(right: AppSpacing.xs),
+                            child: AppFilterChip(
+                              label: l10n.rdChatFilterAllClasses,
+                              selected: state.classFilter == null,
+                              onSelected: (_) => bloc.add(const ConversationsClassFilterChanged(null)),
+                            ),
+                          ),
+                          for (final cls in teacherClasses)
+                            Padding(
+                              padding: const EdgeInsets.only(right: AppSpacing.xs),
+                              child: AppFilterChip(
+                                label: cls,
+                                selected: state.classFilter == cls,
+                                onSelected: (_) => bloc.add(ConversationsClassFilterChanged(cls)),
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                  Expanded(
+                    child: AsyncContent(
+                      status: state.status,
+                      failure: state.failure,
+                      emptyTitle: state.showArchived ? l10n.rdChatEmptyArchivedTitle : l10n.chatEmptyTitle,
+                      emptyMessage: state.showArchived ? null : l10n.chatEmptyMessage,
+                      emptyIcon: state.showArchived ? Icons.inventory_2_outlined : Icons.chat_bubble_outline_rounded,
+                      emptyIllustrationAsset: state.showArchived ? null : AppAssets.illustrationEmptyChat,
+                      onRetry: () => bloc.add(const ConversationsRefreshed()),
+                      onRefresh: () => _refresh(context),
+                      builder: (_) => _ConversationList(
+                        state: state,
+                        role: role,
+                        onOpenThread: (id) => _openRoute(context, ChatPaths.threadFor(role, id)),
+                        onOpenContacts: () => _openRoute(context, ChatPaths.contactsFor(role)),
+                        onArchive: (id) => _confirmArchive(context, id),
+                        onUnarchive: (id) => _unarchive(context, id),
+                        onOpenSafety: () => showChatSafetyDialog(context),
+                        onLoadMore: () => bloc.add(const ConversationsMoreRequested()),
+                        onClearFilters: () {
+                          _searchController.clear();
+                          if (state.query.isNotEmpty) bloc.add(const ConversationsSearchChanged(''));
+                          if (state.unreadOnly) bloc.add(const ConversationsUnreadOnlyChanged(false));
+                          if (state.studentFilter != null) bloc.add(const ConversationsStudentFilterChanged(null));
+                          if (state.classFilter != null) bloc.add(const ConversationsClassFilterChanged(null));
                         },
                       ),
-                      if (!state.showArchived && (unreadConvCount > 0 || state.unreadOnly)) ...[
-                        const SizedBox(width: AppSpacing.xs),
-                        AppFilterChip(
-                          label: l10n.chatFilterUnread(unreadConvCount),
-                          selected: state.unreadOnly,
-                          onSelected: (_) => bloc.add(ConversationsUnreadOnlyChanged(!state.unreadOnly)),
-                        ),
-                      ],
-                      const SizedBox(width: AppSpacing.xs),
-                      AppFilterChip(
-                        label: l10n.rdChatFilterArchived,
-                        selected: state.showArchived,
-                        onSelected: (_) => bloc.add(const ConversationsArchiveFilterChanged(true)),
-                      ),
-                    ],
-                  ),
-                ),
-                if (role == UserRole.parent && childNames.length > 1)
-                  SingleChildScrollView(
-                    scrollDirection: Axis.horizontal,
-                    padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.xxs),
-                    child: Row(
-                      children: [
-                        Padding(
-                          padding: const EdgeInsets.only(right: AppSpacing.xs),
-                          child: AppFilterChip(
-                            label: l10n.rdChatFilterAllChildren,
-                            selected: state.studentFilter == null,
-                            onSelected: (_) => bloc.add(const ConversationsStudentFilterChanged(null)),
-                          ),
-                        ),
-                        for (final childName in childNames)
-                          Padding(
-                            padding: const EdgeInsets.only(right: AppSpacing.xs),
-                            child: AppFilterChip(
-                              label: childName,
-                              selected: state.studentFilter == childName,
-                              onSelected: (_) => bloc.add(ConversationsStudentFilterChanged(childName)),
-                            ),
-                          ),
-                      ],
                     ),
                   ),
-                if (role == UserRole.teacher && teacherClasses.isNotEmpty)
-                  SingleChildScrollView(
-                    scrollDirection: Axis.horizontal,
-                    padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.xxs),
-                    child: Row(
-                      children: [
-                        Padding(
-                          padding: const EdgeInsets.only(right: AppSpacing.xs),
-                          child: AppFilterChip(
-                            label: l10n.rdChatFilterAllClasses,
-                            selected: state.classFilter == null,
-                            onSelected: (_) => bloc.add(const ConversationsClassFilterChanged(null)),
-                          ),
-                        ),
-                        for (final cls in teacherClasses)
-                          Padding(
-                            padding: const EdgeInsets.only(right: AppSpacing.xs),
-                            child: AppFilterChip(
-                              label: cls,
-                              selected: state.classFilter == cls,
-                              onSelected: (_) => bloc.add(ConversationsClassFilterChanged(cls)),
-                            ),
-                          ),
-                      ],
-                    ),
-                  ),
-                Expanded(
-                  child: AsyncContent(
-                    status: state.status,
-                    failure: state.failure,
-                    emptyTitle: state.showArchived ? l10n.rdChatEmptyArchivedTitle : l10n.chatEmptyTitle,
-                    emptyMessage: state.showArchived ? null : l10n.chatEmptyMessage,
-                    emptyIcon: state.showArchived ? Icons.inventory_2_outlined : Icons.chat_bubble_outline_rounded,
-                    emptyIllustrationAsset: state.showArchived ? null : AppAssets.illustrationEmptyChat,
-                    onRetry: () => bloc.add(const ConversationsRefreshed()),
-                    onRefresh: () => _refresh(context),
-                    builder: (_) => _ConversationList(
-                      state: state,
-                      role: role,
-                      onOpenThread: (id) => _openRoute(context, ChatPaths.threadFor(role, id)),
-                      onOpenContacts: () => _openRoute(context, ChatPaths.contactsFor(role)),
-                      onArchive: (id) => _confirmArchive(context, id),
-                      onUnarchive: (id) => _unarchive(context, id),
-                      onOpenSafety: () => showChatSafetyDialog(context),
-                      onLoadMore: () => bloc.add(const ConversationsMoreRequested()),
-                    ),
-                  ),
-                ),
-              ],
-            );
-          },
+                ],
+              );
+            },
+          ),
         ),
       ),
     );
@@ -353,6 +418,7 @@ class _ConversationList extends StatelessWidget {
     required this.onUnarchive,
     required this.onOpenSafety,
     required this.onLoadMore,
+    required this.onClearFilters,
   });
 
   final ConversationsState state;
@@ -363,6 +429,7 @@ class _ConversationList extends StatelessWidget {
   final ValueChanged<String> onUnarchive;
   final VoidCallback onOpenSafety;
   final VoidCallback onLoadMore;
+  final VoidCallback onClearFilters;
 
   List<_ConversationListEntry> _buildEntries(List<Conversation> visible) {
     if (role != UserRole.teacher) {
@@ -405,7 +472,32 @@ class _ConversationList extends StatelessWidget {
             message: (hasFilter || state.showArchived) ? null : l10n.chatEmptyMessage,
             icon: state.showArchived ? Icons.inventory_2_outlined : Icons.chat_bubble_outline_rounded,
             illustrationAsset: state.showArchived ? null : AppAssets.illustrationEmptyChat,
-            action: (hasFilter || state.showArchived)
+            action: hasFilter
+                ? Wrap(
+                    spacing: AppSpacing.xs,
+                    runSpacing: AppSpacing.xs,
+                    alignment: WrapAlignment.center,
+                    children: [
+                      AppButton(
+                        label: l10n.commonClearFilter,
+                        icon: Icons.filter_alt_off_outlined,
+                        variant: AppButtonVariant.outlined,
+                        onPressed: onClearFilters,
+                        expand: false,
+                      ),
+                      // Bộ lọc chạy trên dữ liệu đã tải: cho tải thêm trang cũ để không bỏ sót hội thoại.
+                      if (state.hasMore)
+                        AppButton(
+                          label: l10n.rdAnnLoadMore,
+                          icon: Icons.expand_more_rounded,
+                          variant: AppButtonVariant.tonal,
+                          loading: state.loadingMore,
+                          onPressed: state.loadingMore ? null : onLoadMore,
+                          expand: false,
+                        ),
+                    ],
+                  )
+                : state.showArchived
                 ? null
                 : AppButton(
                     label: l10n.chatNewMessage,

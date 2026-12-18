@@ -172,7 +172,26 @@ class _ParentCareBookViewState extends State<ParentCareBookView> {
         ),
       ],
       child: Scaffold(
-        appBar: AppBar(title: Text(l10n.dailyCareParentTitle)),
+        appBar: AppBar(
+          title: Text(l10n.dailyCareParentTitle),
+          actions: [
+            if (isTenantModuleEnabled(context, TenantModules.chat))
+              BlocBuilder<ChildSelectorBloc, ChildSelectorState>(
+                buildWhen: (a, b) => a.selectedId != b.selectedId || a.selected?.fullName != b.selected?.fullName,
+                builder: (ctx, cs) {
+                  final selected = cs.selected;
+                  if (selected == null || GoRouter.maybeOf(ctx) == null) return const SizedBox.shrink();
+                  return IconButton(
+                    tooltip: l10n.ptFastMessageTeacher,
+                    icon: const Icon(Icons.chat_bubble_outline_rounded),
+                    onPressed: () => ctx.push(
+                      '${ChatPaths.parentContacts}?studentId=${Uri.encodeComponent(selected.id)}&studentName=${Uri.encodeComponent(selected.fullName)}',
+                    ),
+                  );
+                },
+              ),
+          ],
+        ),
         body: BlocBuilder<ChildSelectorBloc, ChildSelectorState>(
           builder: (context, childState) {
             final child = childState.selected;
@@ -320,7 +339,7 @@ class _CareBookList extends StatelessWidget {
                   ),
                   const SizedBox(height: AppSpacing.xs),
                 ],
-                if (days.isNotEmpty) ...[
+                if (days.isNotEmpty && days.first.personal?.content.isEmpty == false) ...[
                   _buildMeter(context, days.first, locale),
                   const SizedBox(height: AppSpacing.md),
                 ],
@@ -434,7 +453,7 @@ class _CareBookList extends StatelessWidget {
           children: [
             AppStatusChip(
               label: l10n.ptUpCarePersonalCountBadge(personalCount),
-              tone: personalCount > 0 ? StatusTone.info : StatusTone.neutral,
+              tone: StatusTone.info,
               icon: Icons.child_care_outlined,
               dense: true,
             ),

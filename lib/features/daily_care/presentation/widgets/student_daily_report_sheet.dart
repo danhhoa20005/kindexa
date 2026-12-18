@@ -19,13 +19,13 @@ import '../../domain/entities/care_entities.dart';
 import '../bloc/student_daily_report_bloc.dart';
 import 'care_allergy_callout.dart';
 import 'care_content_card.dart';
-import 'care_quick_chips.dart';
+import 'care_sent_banner.dart';
 import 'sleep_time_helper.dart';
 
 /// Mở bottom sheet soạn & lưu nhật ký riêng của một trẻ (`PUT /students/:id/daily-reports`).
 ///
 /// Có `PopScope` chống mất nháp, danh tính đầy đủ (`Name • StudentCode • Class • Date`),
-/// cảnh báo dị ứng riêng của bé trên mục Bữa ăn, chip gợi ý nhập nhanh cá nhân + chọn giờ ngủ,
+/// cảnh báo dị ứng riêng của bé trên mục Bữa ăn, chọn giờ ngủ,
 /// trạng thái đã lưu (`sentAt` / `recordedByName`), bước Xem trước gửi phụ huynh và đối soát `AppUnknownWriteState`.
 Future<String?> showStudentDailyReportSheet(
   BuildContext context, {
@@ -147,6 +147,9 @@ class _StudentDailyReportSheetState extends State<_StudentDailyReportSheet> {
     }
     if (_reconciling) {
       _reconciling = false;
+      if (_previewing) {
+        setState(() => _previewing = false);
+      }
       if (existing != null && existing.content.trimmed != _baseline.trimmed) {
         _applyContent(existing.content);
       }
@@ -240,9 +243,8 @@ class _StudentDailyReportSheetState extends State<_StudentDailyReportSheet> {
       },
       builder: (context, state) {
         final submitting = state.submitStatus == SubmitStatus.submitting;
-        final hasUnknownWrite =
-            state.submitStatus == SubmitStatus.failure &&
-            (state.submitFailure is TimeoutFailure || state.submitFailure is NetworkFailure);
+        final hasUnknownWrite = state.hasUnknownWrite;
+        final writeLocked = submitting || hasUnknownWrite;
         final submitError =
             !hasUnknownWrite && state.submitStatus == SubmitStatus.failure && state.submitFailure != null
             ? careFailureMessage(l10n, state.submitFailure!)
@@ -251,9 +253,14 @@ class _StudentDailyReportSheetState extends State<_StudentDailyReportSheet> {
         final existing = state.existing;
 
         return PopScope(
-          canPop: !_isDirty && !submitting,
+          canPop: !_previewing && !_isDirty && !writeLocked,
           onPopInvokedWithResult: (didPop, _) {
-            if (!didPop && !submitting) _handleClose(context, submitting);
+            if (didPop || writeLocked) return;
+            if (_previewing) {
+              setState(() => _previewing = false);
+              return;
+            }
+            _handleClose(context, writeLocked);
           },
           child: Padding(
             padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
@@ -363,11 +370,6 @@ class _StudentDailyReportSheetState extends State<_StudentDailyReportSheet> {
                                 ),
                                 const SizedBox(height: AppSpacing.sm),
                               ],
-                              Text(
-                                l10n.ptUpCareQuickLabel,
-                                style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-                              ),
-                              const SizedBox(height: AppSpacing.xs),
                               for (final field in CareField.values) ...[
                                 if (field == CareField.meals && showMealCallout) ...[
                                   ChildDietaryAlertCallout(
@@ -394,23 +396,16 @@ class _StudentDailyReportSheetState extends State<_StudentDailyReportSheet> {
                                       ),
                                     ),
                                   ),
-                                CareQuickChips(
-                                  field: field,
-                                  scope: CareQuickScope.personal,
-                                  controller: _controllerOf(field),
-                                  enabled: !submitting,
-                                ),
                                 Builder(
                                   builder: (ctx) {
                                     final (icon, label) = careFieldMeta(l10n, field);
                                     return AppTextField(
                                       label: label,
-                                      hint: l10n.dailyCareFieldHint,
                                       controller: _controllerOf(field),
                                       prefixIcon: icon,
                                       maxLines: 3,
                                       maxLength: kCareFieldMaxLength,
-                                      enabled: !submitting,
+                                      enabled: !writeLocked,
                                     );
                                   },
                                 ),

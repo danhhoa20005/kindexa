@@ -9,6 +9,7 @@ import '../../domain/entities/student.dart';
 abstract final class StudentMapper {
   static const int _maxDataUriLength = 2800000;
   static final RegExp _dataUriImagePrefix = RegExp(r'^data:image/(?:jpeg|jpg|png|webp);base64,', caseSensitive: false);
+  static final RegExp _yearMonthPattern = RegExp(r'^(\d{4})-(0[1-9]|1[0-2])$');
 
   /// Chuẩn hóa đường dẫn ảnh khuôn mặt học sinh từ trường `avatar` của backend:
   /// - Chấp nhận HTTPS hợp lệ, ảnh nhúng `data:image/...;base64,...` (<= ~2MB) hoặc đường dẫn
@@ -79,8 +80,7 @@ abstract final class StudentMapper {
       diseaseInfo: diseaseInfo,
       conditions: conditions,
       notes: json.strOr('notes'),
-      growthRecords: json.objList('growthRecords').map(_growth).toList(growable: false)
-        ..sort((a, b) => (a.date ?? DateTime(0)).compareTo(b.date ?? DateTime(0))),
+      growthRecords: json.objList('growthRecords').map(_growth).toList(growable: false)..sort(_compareGrowthRecords),
       vaccinations: json.strictObjList('vaccinations').map(_vaccination).toList(growable: false),
       authorizedPickers: json
           .strictObjList('authorizedPickers')
@@ -109,7 +109,7 @@ abstract final class StudentMapper {
     return AuthorizedPicker(
       id: json.id('_id') ?? json.strOr('pickerId'),
       fullName: json.strOr('fullName'),
-      phone: json.strOr('phone'),
+      phone: json.strOr('phone').trim(),
       relationship: json.strOr('relationship'),
       hasIdentityCard: json.boolOr('hasIdentityCard') || json.strOr('identityCard').trim().isNotEmpty,
       photoUrl: resolveAvatarUrl(json.str('photoURL') ?? json.str('photoUrl'), baseOrigin: baseOrigin),
@@ -175,6 +175,20 @@ abstract final class StudentMapper {
       return AllergySafetyParser.parseStrictAllergenStrings(json, 'disease');
     }
     return diseaseInfo?.parts ?? const [];
+  }
+
+  static int _compareGrowthRecords(GrowthRecord a, GrowthRecord b) {
+    final keyCmp = _growthChronologicalKey(a).compareTo(_growthChronologicalKey(b));
+    if (keyCmp != 0) return keyCmp;
+    return (a.date?.toUtc() ?? DateTime.utc(0)).compareTo(b.date?.toUtc() ?? DateTime.utc(0));
+  }
+
+  static DateTime _growthChronologicalKey(GrowthRecord record) {
+    final match = _yearMonthPattern.firstMatch(record.month.trim());
+    if (match != null) {
+      return DateTime.utc(int.parse(match.group(1)!), int.parse(match.group(2)!), 1);
+    }
+    return record.date?.toUtc() ?? DateTime.utc(0);
   }
 
   static GrowthRecord _growth(JsonMap json) {

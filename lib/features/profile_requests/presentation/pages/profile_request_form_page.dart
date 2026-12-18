@@ -22,17 +22,24 @@ import '../widgets/profile_request_form_fields.dart';
 
 /// Màn hình gửi yêu cầu cập nhật hồ sơ (`/parent/profile-requests/new`).
 class ProfileRequestFormPage extends StatelessWidget {
-  const ProfileRequestFormPage({super.key});
+  const ProfileRequestFormPage({super.key, this.focusPickers = false});
+
+  final bool focusPickers;
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(create: (_) => sl<ProfileRequestFormBloc>(), child: const ProfileRequestFormView());
+    return BlocProvider(
+      create: (_) => sl<ProfileRequestFormBloc>(),
+      child: ProfileRequestFormView(focusPickers: focusPickers),
+    );
   }
 }
 
 /// Nội dung biểu mẫu cập nhật hồ sơ (tách riêng cho widget test).
 class ProfileRequestFormView extends StatefulWidget {
-  const ProfileRequestFormView({super.key});
+  const ProfileRequestFormView({super.key, this.focusPickers = false});
+
+  final bool focusPickers;
 
   @override
   State<ProfileRequestFormView> createState() => _ProfileRequestFormViewState();
@@ -157,7 +164,10 @@ class _ProfileRequestFormViewState extends State<ProfileRequestFormView> {
     final nextBlood = ProfileChangeWhitelist.validBloodTypes.contains(blood) ? blood : '';
     final nextEthnicity = detail.ethnicity.trim();
     final nextAllergies = detail.resolvedAllergyItems;
-    final nextPickers = detail.authorizedPickers.map(EditablePickerInput.fromEntity).toList(growable: false);
+    final nextPickers = detail.authorizedPickers
+        .where((p) => p.isActive)
+        .map(EditablePickerInput.fromEntity)
+        .toList(growable: false);
     if (notifyState && mounted) {
       setState(() {
         _birthDateIso = nextBirthDate;
@@ -251,7 +261,11 @@ class _ProfileRequestFormViewState extends State<ProfileRequestFormView> {
     final l10n = context.l10n;
     final formBloc = context.read<ProfileRequestFormBloc>();
     final formState = formBloc.state;
-    if (formState.submitStatus == SubmitStatus.submitting || formState.submitStatus == SubmitStatus.success) return;
+    if (formState.submitStatus == SubmitStatus.submitting ||
+        formState.submitStatus == SubmitStatus.success ||
+        formState.hasUnknownWrite) {
+      return;
+    }
 
     final baseline = formState.studentId == studentId ? formState.baseline : null;
     final trimmedFullName = _fullName.text.trim();
@@ -292,112 +306,117 @@ class _ProfileRequestFormViewState extends State<ProfileRequestFormView> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return BlocSelector<ProfileRequestFormBloc, ProfileRequestFormState, SubmitStatus>(
-      selector: (state) => state.submitStatus,
-      builder: (context, submitStatus) => PopScope(
-        canPop: !_dirty || submitStatus == SubmitStatus.success,
-        onPopInvokedWithResult: (didPop, _) {
-          if (!didPop && submitStatus != SubmitStatus.submitting) _confirmDiscard();
-        },
-        child: MultiBlocListener(
-          listeners: [
-            BlocListener<ChildSelectorBloc, ChildSelectorState>(
-              listenWhen: (a, b) => a.selectedId != null && b.selectedId == null,
-              listener: (_, _) => _clearFormFields(),
-            ),
-            BlocListener<ProfileRequestFormBloc, ProfileRequestFormState>(
-              listenWhen: (a, b) => b.baseline != null && a.baseline != b.baseline,
-              listener: (context, state) {
-                final activeId = context.read<ChildSelectorBloc>().state.selectedId;
-                final detail = state.baseline;
-                if (detail == null || (activeId != null && detail.summary.id != activeId)) return;
-                _applyBaseline(detail);
-              },
-            ),
-            BlocListener<ProfileRequestFormBloc, ProfileRequestFormState>(
-              listenWhen: (a, b) => a.submitStatus != b.submitStatus,
-              listener: (context, state) {
-                if (state.submitStatus == SubmitStatus.success) {
-                  ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.profileReqSubmitSuccess)));
-                  _popRoute(true);
-                } else if (state.submitStatus == SubmitStatus.failure &&
-                    state.submitFailure != null &&
-                    !ProfileRequestFormState.isUnknownWriteFailure(state.submitFailure)) {
-                  ScaffoldMessenger.of(context)
-                      .showSnackBar(SnackBar(content: Text(_submitError(context, state.submitFailure!))));
-                }
-              },
-            ),
-          ],
-          child: Scaffold(
-            appBar: AppBar(title: Text(l10n.profileReqCreateTitle)),
-            body: SafeArea(
-              child: ChildScope(
-                onChanged: (child) => _resetForChild(child.id),
-                builder: (context, child) => BlocBuilder<ProfileRequestFormBloc, ProfileRequestFormState>(
-                  builder: (context, state) {
-                    if (state.prefillStatus == LoadStatus.loading && state.baseline == null) {
-                      return const Padding(padding: AppSpacing.page, child: AppSkeleton());
-                    }
-                    final hasUnknownWrite = state.hasUnknownWrite;
-                    return ProfileRequestFormFields(
-                      studentId: child.id,
-                      prefillStatus: state.prefillStatus,
-                      baseline: state.baseline,
-                      busy: state.submitStatus == SubmitStatus.submitting,
-                      hasUnknownWrite: hasUnknownWrite,
-                      onReconcileUnknownWrite: () => context.read<ProfileRequestFormBloc>().add(
-                        ProfileRequestFormReconcileRequested(child.id, input: _buildFormInput()),
-                      ),
-                      fullNameController: _fullName,
-                      birthDateIso: _birthDateIso,
-                      gender: _gender,
-                      addressController: _address,
-                      nationalityController: _nationality,
-                      ethnicity: _ethnicity,
-                      birthPlaceController: _birthPlace,
-                      healthInsuranceController: _healthInsurance,
-                      allergiesController: _allergies,
-                      diseaseController: _disease,
-                      emergencyNameController: _emergencyName,
-                      emergencyPhoneController: _emergencyPhone,
-                      emergencyRelationController: _emergencyRelation,
-                      bloodType: _bloodType,
-                      allergyItems: _allergyItems,
-                      pickers: _pickers,
-                      onBirthDateChanged: (v) => setState(() {
-                        _birthDateIso = v;
-                        _syncDirty();
-                      }),
-                      onGenderChanged: (v) => setState(() {
-                        _gender = v;
-                        _syncDirty();
-                      }),
-                      onEthnicityChanged: (v) => setState(() {
-                        _ethnicity = v;
-                        _syncDirty();
-                      }),
-                      onBloodTypeChanged: (v) => setState(() {
-                        _bloodType = v;
-                        _syncDirty();
-                      }),
-                      onAllergiesChanged: (updated) => setState(() {
-                        _allergyItems = updated;
-                        _syncDirty();
-                      }),
-                      onPickersChanged: (updated) => setState(() {
-                        _pickers = updated;
-                        _syncDirty();
-                      }),
-                      onSubmit: () => _handlePreviewAndSubmit(child.id),
-                    );
-                  },
+    return BlocSelector<ProfileRequestFormBloc, ProfileRequestFormState, (SubmitStatus, bool)>(
+      selector: (state) => (state.submitStatus, state.hasUnknownWrite),
+      builder: (context, submitInfo) {
+        final (submitStatus, hasUnknownWrite) = submitInfo;
+        final writeLocked = submitStatus == SubmitStatus.submitting || hasUnknownWrite;
+        return PopScope(
+          canPop: !writeLocked && (!_dirty || submitStatus == SubmitStatus.success),
+          onPopInvokedWithResult: (didPop, _) {
+            if (!didPop && !writeLocked) _confirmDiscard();
+          },
+          child: MultiBlocListener(
+            listeners: [
+              BlocListener<ChildSelectorBloc, ChildSelectorState>(
+                listenWhen: (a, b) => a.selectedId != null && b.selectedId == null,
+                listener: (_, _) => _clearFormFields(),
+              ),
+              BlocListener<ProfileRequestFormBloc, ProfileRequestFormState>(
+                listenWhen: (a, b) => b.baseline != null && a.baseline != b.baseline,
+                listener: (context, state) {
+                  final activeId = context.read<ChildSelectorBloc>().state.selectedId;
+                  final detail = state.baseline;
+                  if (detail == null || (activeId != null && detail.summary.id != activeId)) return;
+                  _applyBaseline(detail);
+                },
+              ),
+              BlocListener<ProfileRequestFormBloc, ProfileRequestFormState>(
+                listenWhen: (a, b) => a.submitStatus != b.submitStatus,
+                listener: (context, state) {
+                  if (state.submitStatus == SubmitStatus.success) {
+                    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.profileReqSubmitSuccess)));
+                    _popRoute(true);
+                  } else if (state.submitStatus == SubmitStatus.failure &&
+                      state.submitFailure != null &&
+                      !ProfileRequestFormState.isUnknownWriteFailure(state.submitFailure)) {
+                    ScaffoldMessenger.of(context)
+                        .showSnackBar(SnackBar(content: Text(_submitError(context, state.submitFailure!))));
+                  }
+                },
+              ),
+            ],
+            child: Scaffold(
+              appBar: AppBar(title: Text(l10n.profileReqCreateTitle)),
+              body: SafeArea(
+                child: ChildScope(
+                  onChanged: (child) => _resetForChild(child.id),
+                  builder: (context, child) => BlocBuilder<ProfileRequestFormBloc, ProfileRequestFormState>(
+                    builder: (context, state) {
+                      if (state.prefillStatus == LoadStatus.loading && state.baseline == null) {
+                        return const Padding(padding: AppSpacing.page, child: AppSkeleton());
+                      }
+                      final hasUnknownWrite = state.hasUnknownWrite;
+                      return ProfileRequestFormFields(
+                        studentId: child.id,
+                        focusPickers: widget.focusPickers,
+                        prefillStatus: state.prefillStatus,
+                        baseline: state.baseline,
+                        busy: state.submitStatus == SubmitStatus.submitting,
+                        hasUnknownWrite: hasUnknownWrite,
+                        onReconcileUnknownWrite: () => context.read<ProfileRequestFormBloc>().add(
+                          ProfileRequestFormReconcileRequested(child.id, input: _buildFormInput()),
+                        ),
+                        fullNameController: _fullName,
+                        birthDateIso: _birthDateIso,
+                        gender: _gender,
+                        addressController: _address,
+                        nationalityController: _nationality,
+                        ethnicity: _ethnicity,
+                        birthPlaceController: _birthPlace,
+                        healthInsuranceController: _healthInsurance,
+                        allergiesController: _allergies,
+                        diseaseController: _disease,
+                        emergencyNameController: _emergencyName,
+                        emergencyPhoneController: _emergencyPhone,
+                        emergencyRelationController: _emergencyRelation,
+                        bloodType: _bloodType,
+                        allergyItems: _allergyItems,
+                        pickers: _pickers,
+                        onBirthDateChanged: (v) => setState(() {
+                          _birthDateIso = v;
+                          _syncDirty();
+                        }),
+                        onGenderChanged: (v) => setState(() {
+                          _gender = v;
+                          _syncDirty();
+                        }),
+                        onEthnicityChanged: (v) => setState(() {
+                          _ethnicity = v;
+                          _syncDirty();
+                        }),
+                        onBloodTypeChanged: (v) => setState(() {
+                          _bloodType = v;
+                          _syncDirty();
+                        }),
+                        onAllergiesChanged: (updated) => setState(() {
+                          _allergyItems = updated;
+                          _syncDirty();
+                        }),
+                        onPickersChanged: (updated) => setState(() {
+                          _pickers = updated;
+                          _syncDirty();
+                        }),
+                        onSubmit: () => _handlePreviewAndSubmit(child.id),
+                      );
+                    },
+                  ),
                 ),
               ),
             ),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 }

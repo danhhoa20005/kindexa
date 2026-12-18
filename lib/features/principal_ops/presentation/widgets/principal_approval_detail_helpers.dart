@@ -32,7 +32,10 @@ abstract final class PrincipalApprovalDetailSheets {
       rows: [
         (l10n.prinFieldDepartment, item.departmentName.isEmpty ? l10n.prinNoDepartment : item.departmentName),
         (l10n.prinFieldPayrollRole, PrincipalApprovalLabels.roleLabel(item.payrollRole)),
-        (l10n.prinFieldActualWorkdays, l10n.prinWorkdaysRatioValue(item.actualWorkDays, item.standardWorkDays)),
+        (
+          l10n.prinFieldActualWorkdays,
+          l10n.prinWorkdaysRatioValue(item.formattedActualWorkDays, item.standardWorkDays),
+        ),
         (l10n.prinFieldCurrentStatus, PrincipalApprovalLabels.payrollStatus(item.status)),
       ],
       maskedGrossSalary: item.grossSalary,
@@ -100,6 +103,7 @@ abstract final class PrincipalApprovalDetailSheets {
   static Future<void> staffLeave(
     BuildContext context, {
     required StaffLeaveApprovalItem item,
+    bool isSelf = false,
     required bool busy,
     required VoidCallback onApprove,
     required VoidCallback onReject,
@@ -110,8 +114,8 @@ abstract final class PrincipalApprovalDetailSheets {
       title: l10n.prinDetailStaffLeaveTitle(item.employeeName),
       subtitle: '${item.employeeCode} · ${item.departmentName}',
       statusChip: AppStatusChip(
-        label: PrincipalApprovalLabels.staffLeaveType(item.leaveType),
-        tone: StatusTone.info,
+        label: isSelf ? l10n.prinSelfCreatedTag : PrincipalApprovalLabels.staffLeaveType(item.leaveType),
+        tone: isSelf ? StatusTone.danger : StatusTone.info,
         dense: true,
       ),
       rows: [
@@ -119,9 +123,10 @@ abstract final class PrincipalApprovalDetailSheets {
         (l10n.prinFieldLeaveDays, l10n.prinDaysCount(item.totalDays)),
         (l10n.prinFieldReason, item.reason),
       ],
+      footerWarning: isSelf ? l10n.prinNoSelfApproveRequest : null,
       approveLabel: l10n.prinApproveLeaveBtn,
-      onApprove: busy ? null : onApprove,
-      onReject: busy ? null : onReject,
+      onApprove: (busy || isSelf) ? null : onApprove,
+      onReject: (busy || isSelf) ? null : onReject,
     );
   }
 

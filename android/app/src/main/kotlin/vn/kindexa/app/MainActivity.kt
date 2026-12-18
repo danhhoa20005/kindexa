@@ -42,6 +42,7 @@ class MainActivity : FlutterActivity() {
   private val externalLinksChannelName = "vn.kindexa.app/external_links"
 
   private var notificationsChannel: MethodChannel? = null
+  private var appInstallerChannel: MethodChannel? = null
   private var pendingPermissionResult: MethodChannel.Result? = null
   private var pendingInitialRoute: String? = null
   private var pendingInstallRequest: PendingInstallRequest? = null
@@ -108,16 +109,51 @@ class MainActivity : FlutterActivity() {
       val capturedEpoch = installVerificationEpoch
       apkVerificationInFlight = true
       apkVerifyExecutor.execute {
-        val verifiedPath =
-          runCatching { verifyApkFileForInstall(File(req.canonicalPath), req.expectedSha256) }.getOrNull()
+        var verifiedPath: String? = null
+        var errCode: String? = null
+        var errMsg: String? = null
+        try {
+          verifiedPath = verifyApkFileForInstall(File(req.canonicalPath), req.expectedSha256)
+        } catch (e: ApkVerificationException) {
+          errCode = e.code
+          errMsg = e.message
+        } catch (t: Throwable) {
+          errCode = "APK_VERIFY_FAILED"
+          errMsg = t.message ?: "APK verification failed"
+        }
         runOnUiThread {
           apkVerificationInFlight = false
-          if (verifiedPath != null &&
-            capturedEpoch == installVerificationEpoch &&
+          if (capturedEpoch == installVerificationEpoch &&
             !isFinishing &&
             !isDestroyed
           ) {
-            runCatching { launchPackageInstaller(File(verifiedPath)) }
+            if (verifiedPath != null) {
+              try {
+                launchPackageInstaller(File(verifiedPath))
+                appInstallerChannel?.invokeMethod(
+                  "onPendingInstallResult",
+                  mapOf("status" to "launched"),
+                )
+              } catch (launchErr: Throwable) {
+                appInstallerChannel?.invokeMethod(
+                  "onPendingInstallResult",
+                  mapOf(
+                    "status" to "failed",
+                    "code" to "INSTALLER_LAUNCH_FAILED",
+                    "message" to (launchErr.message ?: "Could not launch PackageInstaller"),
+                  ),
+                )
+              }
+            } else {
+              appInstallerChannel?.invokeMethod(
+                "onPendingInstallResult",
+                mapOf(
+                  "status" to "failed",
+                  "code" to (errCode ?: "APK_VERIFY_FAILED"),
+                  "message" to (errMsg ?: "APK verification failed"),
+                ),
+              )
+            }
           }
         }
       }
@@ -128,6 +164,7 @@ class MainActivity : FlutterActivity() {
     installVerificationEpoch++
     pendingInstallRequest = null
     apkVerificationInFlight = false
+    appInstallerChannel = null
     apkVerifyExecutor.shutdownNow()
     super.onDestroy()
   }
@@ -180,8 +217,10 @@ class MainActivity : FlutterActivity() {
       }
 
     if (BuildConfig.SELF_UPDATE_INSTALLER_ENABLED) {
-      MethodChannel(flutterEngine.dartExecutor.binaryMessenger, appInstallerChannelName)
-        .setMethodCallHandler { call, result -> handleAppInstallerCall(call, result) }
+      appInstallerChannel =
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, appInstallerChannelName).also { ch ->
+          ch.setMethodCallHandler { call, result -> handleAppInstallerCall(call, result) }
+        }
     }
   }
 
@@ -472,7 +511,7 @@ class MainActivity : FlutterActivity() {
       }
       "cancelByTag" -> {
         val tag = call.argument<String>("tag")
-        val id = call.argument<Int>("id") ?: (tag?.hashCode() ?: 0)
+        val id = call.argument<Number>("id")?.toInt() ?: (tag?.hashCode() ?: 0)
         val manager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         if (!tag.isNullOrBlank()) {
           manager.cancel(tag, id)
@@ -623,7 +662,7 @@ class MainActivity : FlutterActivity() {
     val body = (call.argument<String>("body") ?: "").trim()
     if (title.isEmpty() && body.isEmpty()) return
     val tag = call.argument<String>("tag")?.takeIf { it.isNotBlank() }
-    val id = call.argument<Int>("id") ?: (tag?.hashCode() ?: title.hashCode())
+    val id = call.argument<Number>("id")?.toInt() ?: (tag?.hashCode() ?: title.hashCode())
     val route = call.argument<String>("route")?.trim()
 
     val tapIntent =

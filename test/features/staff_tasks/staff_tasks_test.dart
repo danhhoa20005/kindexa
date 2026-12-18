@@ -58,6 +58,30 @@ void main() {
 
       final res = await repoImpl.getMyTasks(priority: 'urgent');
       expect(res.isSuccess, isTrue);
+
+      when(
+        () => api.post(
+          ApiEndpoints.principalTasks,
+          body: {
+            'title': 'Kiểm tra kho',
+            'description': '',
+            'department': 'chef',
+            'priority': 'normal',
+            'deduplicationKey': 'dedup-123',
+          },
+        ),
+      ).thenAnswer(
+        (_) async => {
+          'data': {'_id': 't2', 'title': 'Kiểm tra kho', 'department': 'chef', 'status': 'pending_acceptance'},
+        },
+      );
+      final created = await repoImpl.createTask(
+        title: 'Kiểm tra kho',
+        department: 'chef',
+        deduplicationKey: 'dedup-123',
+      );
+      expect(created.isSuccess, isTrue);
+      expect(created.valueOrNull?.id, 't2');
     });
   });
 

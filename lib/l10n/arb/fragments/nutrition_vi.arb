@@ -20,8 +20,8 @@
     }
   },
   "nutritionEmptyTitle": "Chưa có thực đơn",
-  "nutritionEmptyMessage": "Nhà trường chưa công bố thực đơn cho lớp này.",
-  "nutritionEmptyDays": "Thực đơn tuần này chưa có chi tiết món ăn theo ngày.",
+  "nutritionEmptyMessage": "Lớp chưa có thực đơn công bố.",
+  "nutritionEmptyDays": "Chưa có món ăn theo ngày.",
   "nutritionCalories": "{calories} kcal",
   "@nutritionCalories": {
     "placeholders": {
@@ -57,7 +57,7 @@
       }
     }
   },
-  "nutritionDietaryAlertsNone": "Không có học sinh nào khai báo dị ứng hoặc chế độ y tế đặc biệt.",
+  "nutritionDietaryAlertsNone": "Chưa ghi nhận dị ứng hoặc chế độ ăn y tế.",
   "nutritionBlockedAllergens": "Dị nguyên cần tránh",
   "nutritionMedicalReviewBadge": "Cần lưu ý y tế",
   "nutritionSeverityMild": "Nhẹ",
@@ -101,7 +101,7 @@
     }
   },
   "nutritionServingWaitingKitchen": "Bếp chưa giao suất ăn cho lớp hôm nay.",
-  "nutritionServingReadyConfirm": "Bếp đã giao suất — chờ giáo viên xác nhận.",
+  "nutritionServingReadyConfirm": "Bếp đã giao, chờ giáo viên xác nhận.",
   "nutritionServingConfirmedBadge": "Đã xác nhận nhận suất",
   "nutritionServingConfirmAction": "Xác nhận nhận suất",
   "nutritionServingCountLabel": "Số suất thực nhận",
@@ -114,11 +114,11 @@
     }
   },
   "nutritionServingNoteLabel": "Ghi chú (bắt buộc nếu lệch số suất)",
-  "nutritionServingNoteRequired": "Vui lòng nhập lý do khi số suất nhận khác số bếp giao",
+  "nutritionServingNoteRequired": "Nêu lý do nếu số suất nhận khác số bếp giao.",
   "nutritionServingConfirmSuccess": "Đã xác nhận nhận suất ăn cho lớp.",
   "nutritionServingTodayOnly": "Chỉ xác nhận nhận suất cho ngày hôm nay.",
   "nutritionAlertsRefreshErrorTitle": "Không cập nhật được cảnh báo dị ứng",
-  "nutritionAlertsRefreshErrorMessage": "{reason} — Đang hiển thị dữ liệu cũ, vui lòng thử lại trước khi chia suất.",
+  "nutritionAlertsRefreshErrorMessage": "{reason}. Dữ liệu cũ. Tải lại trước khi chia suất.",
   "@nutritionAlertsRefreshErrorMessage": {
     "placeholders": {
       "reason": {
@@ -138,7 +138,7 @@
     }
   },
   "nutritionSpecialDietMessage": "Thực đơn đã được điều chỉnh phù hợp chế độ dinh dưỡng/dị ứng của lớp.",
-  "nutritionNewAllergyHint": "Nếu bé có dị ứng món ăn mới, phụ huynh hãy cập nhật mục Sức khỏe hoặc nhắn cô giáo.",
+  "nutritionNewAllergyHint": "Nếu bé có dị ứng mới, hãy cập nhật Sức khỏe hoặc nhắn giáo viên.",
   "rdNutrAllDays": "Cả tuần",
   "rdNutrTodayBadge": "Hôm nay",
   "rdNutrDayNoDishes": "Ngày này không có món ăn trong thực đơn.",
@@ -197,7 +197,7 @@
     }
   },
   "rdNutrServingHistoryTitle": "Lịch sử giao nhận suất ăn",
-  "rdNutrServingHistoryEmpty": "Chưa có nhật ký giao nhận suất ăn cho ngày đã chọn.",
+  "rdNutrServingHistoryEmpty": "Ngày này chưa có giao nhận.",
   "rdNutrHistoryCooked": "Bếp đã nấu: {count} suất",
   "@rdNutrHistoryCooked": {
     "placeholders": {

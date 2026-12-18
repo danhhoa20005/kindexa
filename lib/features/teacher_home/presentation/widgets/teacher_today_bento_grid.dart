@@ -208,7 +208,7 @@ class _AttendanceHeroAndMeter extends StatelessWidget {
     final semantic = context.semantic;
     final tone = context.activityColors.learning;
     final showProgressRing =
-        MediaQuery.sizeOf(context).width >= 310 && MediaQuery.textScalerOf(context).scale(1) < 1.65;
+        MediaQuery.sizeOf(context).width >= 350 && MediaQuery.textScalerOf(context).scale(16) <= 20;
 
     return TeacherSectionFrame<ClassOverview>(
       slice: slice,
@@ -225,13 +225,6 @@ class _AttendanceHeroAndMeter extends StatelessWidget {
             : null;
 
         final chips = <Widget>[
-          if (data.hasExactHeadcount && data.totalStudents > 0)
-            AppStatusChip(
-              label: l10n.teacherHomeStudentsFraction(data.recordedCount, data.totalStudents),
-              tone: allDone ? StatusTone.success : StatusTone.neutral,
-              icon: Icons.fact_check_outlined,
-              dense: true,
-            ),
           if (absentTotal > 0)
             AppStatusChip(
               label: '${l10n.statusAbsent}: $absentTotal',
@@ -248,18 +241,11 @@ class _AttendanceHeroAndMeter extends StatelessWidget {
             ),
         ];
 
-        final isDark = theme.brightness == Brightness.dark;
+        // Điểm danh đang thực hiện là tiến độ công việc. Giữ màu đỏ cho cảnh báo và trạng thái vắng.
         final needsAttention = data.hasExactHeadcount && data.totalStudents > 0 && !allDone;
-        final Color heroCardColor = allDone
-            ? Color.lerp(scheme.surface, semantic.successContainer, isDark ? 0.32 : 0.48)!
-            : needsAttention
-            ? Color.lerp(scheme.surface, semantic.dangerContainer, isDark ? 0.24 : 0.34)!
-            : Color.lerp(scheme.surface, tone.container, 0.75)!;
-        final Color heroBorderColor = allDone
-            ? semantic.success
-            : needsAttention
-            ? semantic.danger
-            : Color.lerp(tone.container, tone.foreground, 0.18)!;
+        final accent = allDone ? semantic.success : tone.foreground;
+        final heroCardColor = Color.lerp(scheme.surface, allDone ? semantic.successContainer : tone.container, 0.52)!;
+        final heroBorderColor = Color.lerp(heroCardColor, accent, 0.22)!;
 
         return AppCard(
           color: heroCardColor,
@@ -283,11 +269,7 @@ class _AttendanceHeroAndMeter extends StatelessWidget {
                                 child: AppReadableText(
                                   l10n.teacherHomeTodayAttendanceEyebrow.toUpperCase(),
                                   style: theme.textTheme.labelSmall?.copyWith(
-                                    color: allDone
-                                        ? semantic.success
-                                        : needsAttention
-                                        ? semantic.danger
-                                        : tone.foreground,
+                                    color: accent,
                                     fontWeight: FontWeight.w800,
                                     letterSpacing: 0.7,
                                     fontSize: 12,
@@ -339,6 +321,13 @@ class _AttendanceHeroAndMeter extends StatelessWidget {
                               style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
                               preferSingleLine: false,
                             ),
+                          if (data.hasExactHeadcount && data.totalStudents > 0) ...[
+                            const SizedBox(height: AppSpacing.xxs),
+                            AppReadableText(
+                              l10n.teacherHomeStudentsFraction(data.recordedCount, data.totalStudents),
+                              style: theme.textTheme.bodyMedium?.copyWith(color: accent, fontWeight: FontWeight.w700),
+                            ),
+                          ],
                           if (heroSubtitle != null) ...[
                             const SizedBox(height: 2),
                             AppReadableText(
@@ -355,19 +344,26 @@ class _AttendanceHeroAndMeter extends StatelessWidget {
                     ),
                     if (showProgressRing) ...[
                       const SizedBox(width: AppSpacing.xs),
-                      ExcludeSemantics(
-                        child: _AttendanceProgressRing(
-                          recordedCount: data.recordedCount,
-                          totalStudents: data.totalStudents,
-                          hasExactHeadcount: data.hasExactHeadcount,
-                          allDone: allDone,
-                          needsAttention: needsAttention,
-                          accentColor: allDone
-                              ? semantic.success
-                              : needsAttention
-                              ? semantic.danger
-                              : tone.foreground,
-                        ),
+                      Column(
+                        children: [
+                          ExcludeSemantics(
+                            child: _AttendanceProgressRing(
+                              recordedCount: data.recordedCount,
+                              totalStudents: data.totalStudents,
+                              hasExactHeadcount: data.hasExactHeadcount,
+                              allDone: allDone,
+                              needsAttention: needsAttention,
+                              accentColor: accent,
+                            ),
+                          ),
+                          if (needsAttention) ...[
+                            const SizedBox(height: AppSpacing.xxs),
+                            Text(
+                              l10n.teacherHomeOpenAttendance,
+                              style: theme.textTheme.labelSmall?.copyWith(color: accent, fontWeight: FontWeight.w700),
+                            ),
+                          ],
+                        ],
                       ),
                     ],
                   ],
@@ -561,7 +557,7 @@ class _TeacherDailyChecklist extends StatelessWidget {
         title: l10n.teacherHomeChecklistAttendanceTitle,
         completed: done,
         tag: done ? l10n.teacherHomeTagDone : l10n.teacherHomeTagRemaining(overview.notRecordedCount),
-        tagColor: done ? semantic.success : semantic.danger,
+        tagColor: done ? semantic.success : semantic.warning,
         onTap: onTap,
       ),
     );
@@ -607,7 +603,7 @@ class _TeacherDailyChecklist extends StatelessWidget {
         subtitle: done && care.sentAt != null ? Formatters.time(care.sentAt) : null,
         completed: done,
         tag: done ? l10n.teacherHomeTagDone : l10n.teacherHomeTagTodo,
-        tagColor: done ? semantic.success : semantic.danger,
+        tagColor: done ? semantic.success : semantic.warning,
         onTap: onTap,
       ),
     );
@@ -679,8 +675,9 @@ class _TeacherDailyChecklist extends StatelessWidget {
           id: 'pickup',
           title: l10n.teacherHomeChecklistPickupTitle,
           completed: false,
-          tag: l10n.ptUpTeacherTagUnmarked(pickup.unmarkedCount),
-          tagColor: semantic.danger,
+          subtitle: l10n.teacherHomeNotRecordedCount(pickup.unmarkedCount),
+          tag: pickup.waitingCount > 0 ? l10n.teacherHomeTagWaiting(pickup.waitingCount) : l10n.teacherHomeTagOpen,
+          tagColor: semantic.warning,
           onTap: onTap,
         ),
       );

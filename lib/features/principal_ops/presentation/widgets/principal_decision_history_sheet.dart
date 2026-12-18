@@ -50,12 +50,13 @@ class _DecisionHistoryBodyState extends State<_DecisionHistoryBody> {
   String _selectedType = 'all';
   _DecisionTimeRange _timeRange = _DecisionTimeRange.days30;
 
-  static const _financeTypes = {'payroll', 'expense', 'refund'};
+  static const _financeTypes = {'payroll', 'expense', 'refund', 'recruitment'};
 
   List<(String, String)> _typeOptions(AppLocalizations l10n) => [
     ('all', l10n.prinFilterAll),
     if (!widget.isVicePrincipal) ('payroll', l10n.prinTypePayrollShort),
     ('leave', l10n.prinTabLeaves),
+    if (!widget.isVicePrincipal) ('recruitment', PrincipalApprovalLabels.decisionType('recruitment')),
     if (!widget.isVicePrincipal) ('expense', l10n.prinFilterExpense),
     if (!widget.isVicePrincipal) ('refund', l10n.prinFilterRefund),
     ('profile', l10n.prinTypeProfileShort),

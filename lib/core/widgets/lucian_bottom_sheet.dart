@@ -82,41 +82,58 @@ class _LucianDetentSheetShellState extends State<_LucianDetentSheetShell> {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  // Tay cầm Lucian #336: vùng chạm >= 48dp kèm Semantics & Tooltip cho TalkBack/VoiceOver.
-                  Builder(
-                    builder: (ctx) {
-                      final l10n = Localizations.of<AppLocalizations>(ctx, AppLocalizations);
-                      final handleLabel = _expanded
-                          ? (l10n?.commonSheetCollapse ?? PureL10n.pCoreSheetCollapse())
-                          : (l10n?.commonSheetExpand ?? PureL10n.pCoreSheetExpand());
-                      return Semantics(
-                        button: true,
-                        toggled: _expanded,
-                        label: handleLabel,
-                        child: Tooltip(
-                          message: handleLabel,
-                          child: GestureDetector(
-                            behavior: HitTestBehavior.opaque,
-                            onTap: _toggleDetent,
-                            child: SizedBox(
-                              height: AppSizes.minTouch,
-                              child: Center(
-                                child: AnimatedContainer(
-                                  duration: reducedMotion ? AppDurations.reducedMotion : AppDurations.fast,
-                                  width: _expanded ? 46 : 38,
-                                  height: 5,
-                                  decoration: BoxDecoration(
-                                    color: tactile.outlineInteractive.withValues(alpha: 0.55),
-                                    borderRadius: AppRadius.chip,
+                  // Tay cầm Lucian #336: chỉ gắn Semantics(button: true) khi expandable == true.
+                  if (!widget.expandable)
+                    ExcludeSemantics(
+                      child: SizedBox(
+                        height: AppSpacing.lg,
+                        child: Center(
+                          child: Container(
+                            width: 38,
+                            height: 5,
+                            decoration: BoxDecoration(
+                              color: tactile.outlineInteractive.withValues(alpha: 0.55),
+                              borderRadius: AppRadius.chip,
+                            ),
+                          ),
+                        ),
+                      ),
+                    )
+                  else
+                    Builder(
+                      builder: (ctx) {
+                        final l10n = Localizations.of<AppLocalizations>(ctx, AppLocalizations);
+                        final handleLabel = _expanded
+                            ? (l10n?.commonSheetCollapse ?? PureL10n.pCoreSheetCollapse())
+                            : (l10n?.commonSheetExpand ?? PureL10n.pCoreSheetExpand());
+                        return Semantics(
+                          button: true,
+                          toggled: _expanded,
+                          label: handleLabel,
+                          child: Tooltip(
+                            message: handleLabel,
+                            child: GestureDetector(
+                              behavior: HitTestBehavior.opaque,
+                              onTap: _toggleDetent,
+                              child: SizedBox(
+                                height: AppSizes.minTouch,
+                                child: Center(
+                                  child: AnimatedContainer(
+                                    duration: reducedMotion ? AppDurations.reducedMotion : AppDurations.fast,
+                                    width: _expanded ? 46 : 38,
+                                    height: 5,
+                                    decoration: BoxDecoration(
+                                      color: tactile.outlineInteractive.withValues(alpha: 0.55),
+                                      borderRadius: AppRadius.chip,
+                                    ),
                                   ),
                                 ),
                               ),
                             ),
                           ),
-                        ),
-                      );
-                    },
-                  ),
+                        );
+                      },
+                    ),
                   Flexible(child: widget.child),
                 ],
               ),

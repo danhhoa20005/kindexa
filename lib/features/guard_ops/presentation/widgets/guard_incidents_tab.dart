@@ -91,7 +91,9 @@ class _GuardIncidentsTabState extends State<GuardIncidentsTab> {
           label: l10n.guardIncidentCreateNewBtn,
           icon: Icons.add_alert_rounded,
           loading: state.isSubmitting,
-          onPressed: state.isSubmitting ? null : () => showGuardCreateIncidentSheet(context, bloc: bloc),
+          onPressed: (state.isSubmitting || state.unknownOutcome)
+              ? null
+              : () => showGuardCreateIncidentSheet(context, bloc: bloc),
         ),
         const SizedBox(height: AppSpacing.sm),
         Wrap(
@@ -142,7 +144,7 @@ class _GuardIncidentsTabState extends State<GuardIncidentsTab> {
           )
         else
           for (final incident in visible) ...[
-            _IncidentCard(incident: incident, busy: state.isSubmitting, bloc: bloc),
+            _IncidentCard(incident: incident, busy: state.isSubmitting || state.unknownOutcome, bloc: bloc),
             const SizedBox(height: AppSpacing.xs),
           ],
       ],

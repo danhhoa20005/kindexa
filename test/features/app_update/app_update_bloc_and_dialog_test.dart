@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:bloc_test/bloc_test.dart';
@@ -309,11 +310,27 @@ void main() {
           fallbackCacheDirPath: tempDir.path,
           isAndroidOverride: true,
         );
+        addTearDown(repo.dispose);
 
         const apkUrl = 'https://github.com/danhhoa20005/kindexa/releases/download/v0.2.2/kindexa-v0.2.2.apk';
         const cdnUrl = 'https://objects.githubusercontent.com/github-production-release-asset/kindexa-v0.2.2.apk';
         final validZipPayload = Uint8List.fromList(<int>[0x50, 0x4B, 0x03, 0x04, 0x01, 0x02, 0x03, 0x04]);
         final validZipSha256 = Sha256Hasher.hexOfBytes(validZipPayload);
+        final checksumPayload = Uint8List.fromList(utf8.encode('$validZipSha256  kindexa-v0.2.2.apk\n'));
+
+        when(
+          () => dio.getUri<ResponseBody>(
+            Uri.parse('$apkUrl.sha256'),
+            cancelToken: any(named: 'cancelToken'),
+            options: any(named: 'options'),
+          ),
+        ).thenAnswer(
+          (_) async => Response<ResponseBody>(
+            requestOptions: RequestOptions(path: '$apkUrl.sha256'),
+            statusCode: 200,
+            data: ResponseBody(Stream<Uint8List>.fromIterable([checksumPayload]), 200),
+          ),
+        );
 
         when(
           () => dio.get<Object?>(
@@ -429,6 +446,53 @@ void main() {
         );
         final blockedRedirect = await repo.downloadReleaseApk(untrustedRelease);
         expect(blockedRedirect.failureOrNull, isA<MalformedResponseFailure>());
+
+        // Sidecar checksums.txt bất đồng với inline digest -> fail-closed (hasDirectApk == false).
+        final tamperedChecksum = Uint8List.fromList(
+          utf8.encode('e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  kindexa-v0.2.2.apk\n'),
+        );
+        when(
+          () => dio.getUri<ResponseBody>(
+            Uri.parse('$apkUrl.sha256'),
+            cancelToken: any(named: 'cancelToken'),
+            options: any(named: 'options'),
+          ),
+        ).thenAnswer(
+          (_) async => Response<ResponseBody>(
+            requestOptions: RequestOptions(path: '$apkUrl.sha256'),
+            statusCode: 200,
+            data: ResponseBody(Stream<Uint8List>.fromIterable([tamperedChecksum]), 200),
+          ),
+        );
+        final conflictCheck = await repo.checkLatestRelease();
+        expect(conflictCheck.valueOrNull?.hasDirectApk, isFalse);
+
+        // Callback onPendingInstallResult từ MainActivity.onResume chuyển BLoC sang installerLaunched / failed.
+        final bloc = AppUpdateBloc(repository: repo);
+        addTearDown(bloc.close);
+        final savedRelease = AppReleaseInfo(
+          tagName: 'v0.2.2',
+          version: '0.2.2',
+          releaseNotes: '',
+          htmlUrl: 'https://github.com/danhhoa20005/kindexa/releases/tag/v0.2.2',
+          apkDownloadUrl: apkUrl,
+          apkFileName: 'kindexa-v0.2.2.apk',
+          apkSizeBytes: validZipPayload.length,
+          apkSha256: validZipSha256,
+        );
+        nextNativeStatus = 'permission_required';
+        bloc.add(AppUpdateInstallRequested(savedRelease));
+        await Future<void>.delayed(const Duration(milliseconds: 30));
+        expect(bloc.state.installStatus, AppUpdateInstallStatus.permissionRequired);
+
+        const codec = StandardMethodCodec();
+        await TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.handlePlatformMessage(
+          AppUpdateRepositoryImpl.installerChannelName,
+          codec.encodeMethodCall(const MethodCall('onPendingInstallResult', <String, Object?>{'status': 'launched'})),
+          (_) {},
+        );
+        await Future<void>.delayed(Duration.zero);
+        expect(bloc.state.installStatus, AppUpdateInstallStatus.installerLaunched);
       },
     );
   });

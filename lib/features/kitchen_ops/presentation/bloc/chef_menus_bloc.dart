@@ -122,11 +122,22 @@ class ChefMenusBloc extends Bloc<ChefMenusEvent, ChefMenusState> {
     final dishesFail = dishesRes.failureOrNull;
     final recordDishesFail = dishesFail != null && dishesFail is! CancelledFailure;
 
+    final loadedDishes = dishesRes.valueOrNull;
+    final nextCatalog = loadedDishes != null
+        ? (state.dishSearch.trim().isEmpty && state.dishCategory == null
+              ? loadedDishes
+              : <String, KitchenDish>{
+                  for (final d in state.catalogDishes) d.id: d,
+                  for (final d in loadedDishes) d.id: d,
+                }.values.toList(growable: false))
+        : state.catalogDishes;
+
     emit(
       state.copyWith(
         classrooms: classes,
         selectedClassroomId: selectedId,
-        dishes: dishesRes.valueOrNull ?? state.dishes,
+        dishes: loadedDishes ?? state.dishes,
+        catalogDishes: nextCatalog,
         dishesFailure: recordDishesFail ? dishesFail : null,
         clearDishesFailure: !recordDishesFail,
       ),
@@ -200,13 +211,33 @@ class ChefMenusBloc extends Bloc<ChefMenusEvent, ChefMenusState> {
       cancellation: c,
     );
     if (emit.isDone || c.isCancelled || gen != _dishesGen) return;
-    res.fold((f) {
-      if (f is CancelledFailure) return;
-      emit(state.copyWith(dishesFailure: f));
-    }, (dishes) => emit(state.copyWith(dishes: dishes, clearDishesFailure: true, lastUpdated: DateTime.now())));
+    res.fold(
+      (f) {
+        if (f is CancelledFailure) return;
+        emit(state.copyWith(dishesFailure: f));
+      },
+      (dishes) {
+        final isUnfiltered = event.search.trim().isEmpty && event.category == null;
+        final nextCatalog = isUnfiltered
+            ? dishes
+            : <String, KitchenDish>{
+                for (final d in state.catalogDishes) d.id: d,
+                for (final d in dishes) d.id: d,
+              }.values.toList(growable: false);
+        emit(
+          state.copyWith(
+            dishes: dishes,
+            catalogDishes: nextCatalog,
+            clearDishesFailure: true,
+            lastUpdated: DateTime.now(),
+          ),
+        );
+      },
+    );
   }
 
   Future<void> _onAllergiesChecked(ChefMenuAllergiesChecked event, Emitter<ChefMenusState> emit) async {
+    if (state.submitStatus == SubmitStatus.submitting) return;
     emit(state.copyWith(submitStatus: SubmitStatus.submitting, clearSubmitFailure: true, clearFeedback: true));
     final res = await _repo.checkMenuAllergies(classroomId: event.classroomId, days: event.days);
     if (emit.isDone) return;
@@ -231,6 +262,7 @@ class ChefMenusBloc extends Bloc<ChefMenusEvent, ChefMenusState> {
     String successMessage, {
     bool reloadDishes = false,
   }) async {
+    if (state.submitStatus == SubmitStatus.submitting) return;
     if (_isKitchenHelper) {
       emit(state.copyWith(submitStatus: SubmitStatus.failure, submitFailure: const ForbiddenFailure()));
       return;

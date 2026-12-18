@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/assets/app_assets.dart';
 import '../../../../core/assets/app_svg.dart';
 import '../../../../core/formatting/formatters.dart';
 import '../../../../core/localization/l10n.dart';
+import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_status_chip.dart';
 import '../../../../core/widgets/status_presentation.dart';
@@ -71,12 +73,31 @@ class TuitionSummaryCard extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: AppSpacing.xs),
-                if (hasDue)
+                if (hasDue) ...[
                   Text(
                     l10n.tuitionSummaryUnpaidCount(unpaidCount),
                     style: theme.textTheme.bodyMedium?.copyWith(color: scheme.onPrimaryContainer),
-                  )
-                else
+                  ),
+                  const SizedBox(height: AppSpacing.xs),
+                  AppButton(
+                    label: l10n.ptFastCopyAmount,
+                    icon: Icons.copy_rounded,
+                    variant: AppButtonVariant.tonal,
+                    expand: false,
+                    onPressed: () async {
+                      try {
+                        await Clipboard.setData(ClipboardData(text: '$totalRemaining'));
+                      } on Object {
+                        return;
+                      }
+                      if (!context.mounted) return;
+                      final formatted = Formatters.money(totalRemaining, locale);
+                      ScaffoldMessenger.maybeOf(context)
+                        ?..hideCurrentSnackBar()
+                        ..showSnackBar(SnackBar(content: Text(l10n.ptFastCopiedAmount(formatted))));
+                    },
+                  ),
+                ] else
                   AppStatusChip(
                     label: l10n.tuitionSummaryAllPaid,
                     tone: StatusTone.success,

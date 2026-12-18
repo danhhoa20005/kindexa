@@ -255,7 +255,7 @@ void main() {
       // 1. Tiêu đề thanh tiến độ gắn đúng ngày 29/11/2026 và CHỈ đếm 1/4 mục cá nhân (không đếm 4 mục lớp!).
       expect(find.text('Ghi nhận ngày 29/11/2026'), findsOneWidget);
       expect(find.text('Nhật ký riêng: 1/4 mục'), findsOneWidget);
-      expect(find.text('Đã có sổ chung của lớp'), findsOneWidget);
+      expect(find.text('Đã có sổ lớp'), findsOneWidget);
       expect(find.text('4/4 mục'), findsNothing);
 
       // 2. Cuộn ảo hóa bằng CustomScrollView + SliverList kèm ValueKey(day.dateKey).
@@ -269,10 +269,10 @@ void main() {
       expect(noteY, lessThan(personalY));
 
       final scroll = find.byType(Scrollable).last;
-      await tester.scrollUntilVisible(find.text('Thông tin chung của lớp'), 150, scrollable: scroll);
+      await tester.scrollUntilVisible(find.text('Sổ lớp'), 150, scrollable: scroll);
       await tester.pumpAndSettle();
       final personalAfterScrollY = tester.getTopLeft(find.text('Nhật ký riêng của bé')).dy;
-      final classAfterScrollY = tester.getTopLeft(find.text('Thông tin chung của lớp')).dy;
+      final classAfterScrollY = tester.getTopLeft(find.text('Sổ lớp')).dy;
       expect(personalAfterScrollY, lessThan(classAfterScrollY));
       expect(find.textContaining('Cô Mai gửi lúc'), findsOneWidget);
     },

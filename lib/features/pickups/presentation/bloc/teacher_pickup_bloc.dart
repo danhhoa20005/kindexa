@@ -17,6 +17,8 @@ import '../../domain/usecases/pickup_usecases.dart';
 part 'teacher_pickup_event.dart';
 part 'teacher_pickup_state.dart';
 
+enum _PendingPickupResolution { none, unresolved, committed, notCommitted }
+
 /// Màn bàn giao trả trẻ của giáo viên (`/teacher/pickups`, `KX-02`, `KX-03`).
 ///
 /// SECURITY:
@@ -48,6 +50,7 @@ class TeacherPickupBloc extends Bloc<TeacherPickupEvent, TeacherPickupState> {
     on<TeacherPickupHandoverSubmitted>(_onHandoverSubmitted, transformer: droppable());
     on<TeacherPickupAbsentConfirmationDismissed>(_onAbsentConfirmationDismissed);
     on<TeacherPickupUndoRequested>(_onUndoRequested, transformer: droppable());
+    on<TeacherPickupPendingWriteAcknowledged>(_onPendingWriteAcknowledged, transformer: droppable());
   }
 
   final GetPickupClassRoster _getRoster;
@@ -100,6 +103,8 @@ class TeacherPickupBloc extends Bloc<TeacherPickupEvent, TeacherPickupState> {
         pendingAbsentRequest: () => null,
         absentConflictMessage: () => null,
         conflictReloaded: false,
+        pendingWriteReadSucceeded: false,
+        reconciledWriteNotCommitted: false,
       ),
     );
     await _load(emit);
@@ -130,6 +135,8 @@ class TeacherPickupBloc extends Bloc<TeacherPickupEvent, TeacherPickupState> {
         pendingAbsentRequest: () => null,
         absentConflictMessage: () => null,
         conflictReloaded: false,
+        pendingWriteReadSucceeded: false,
+        reconciledWriteNotCommitted: false,
       ),
     );
     await _load(emit);
@@ -138,7 +145,12 @@ class TeacherPickupBloc extends Bloc<TeacherPickupEvent, TeacherPickupState> {
   Future<void> _onRefreshed(TeacherPickupRefreshed event, Emitter<TeacherPickupState> emit) async {
     await _hydratePendingMarkerOnce(emit);
     if (emit.isDone || isClosed || state.classroomId == null) return;
-    emit(state.copyWith(status: state.status.hasContent ? LoadStatus.refreshing : LoadStatus.loading));
+    emit(
+      state.copyWith(
+        status: state.status.hasContent ? LoadStatus.refreshing : LoadStatus.loading,
+        reconciledWriteNotCommitted: false,
+      ),
+    );
     await _load(emit);
   }
 
@@ -172,29 +184,43 @@ class TeacherPickupBloc extends Bloc<TeacherPickupEvent, TeacherPickupState> {
           );
           return;
         }
-        final reconciled = await _resolvePendingVerification(viewedRoster: roster, cancellation: cancellation);
+        final resolution = await _resolvePendingVerification(viewedRoster: roster, cancellation: cancellation);
         if (emit.isDone || isClosed || cancellation.isCancelled || _loadGeneration != loadGen) return;
+        final committed = resolution == _PendingPickupResolution.committed;
+        final legacyNoMarkerCleared = resolution == _PendingPickupResolution.notCommitted && state.pendingWrite == null;
+        final autoUnlock = committed || legacyNoMarkerCleared;
+        final readOkUnverified = resolution == _PendingPickupResolution.notCommitted && state.pendingWrite != null;
         emit(
           state.copyWith(
             status: roster.roster.isEmpty ? LoadStatus.empty : LoadStatus.success,
             classRoster: () => roster,
             failure: () => null,
             lastUpdated: _now(),
-            pendingWrite: reconciled ? () => null : null,
-            needsVerificationReload: reconciled ? false : state.needsVerificationReload,
+            pendingWrite: autoUnlock ? () => null : null,
+            needsVerificationReload: autoUnlock ? false : state.needsVerificationReload,
+            pendingWriteReadSucceeded: autoUnlock ? false : (readOkUnverified ? true : state.pendingWriteReadSucceeded),
+            actionStatus: autoUnlock ? SubmitStatus.idle : state.actionStatus,
+            actionFailure: autoUnlock ? () => null : null,
+            reconciledWriteNotCommitted: legacyNoMarkerCleared,
           ),
         );
       },
     );
   }
 
-  Future<bool> _resolvePendingVerification({
+  Future<_PendingPickupResolution> _resolvePendingVerification({
     required PickupClassRoster viewedRoster,
     required Cancellation cancellation,
   }) async {
     final pending = state.pendingWrite;
-    if (pending == null) return true;
-    if (pending.classroomId.isEmpty) return false;
+    if (pending == null) {
+      return state.needsVerificationReload ? _PendingPickupResolution.notCommitted : _PendingPickupResolution.none;
+    }
+    if (pending.classroomId.isEmpty) {
+      return !identical(pending, state.pendingWrite)
+          ? _PendingPickupResolution.unresolved
+          : _PendingPickupResolution.notCommitted;
+    }
     PickupClassRoster? targetRoster;
     if (viewedRoster.classroomId == pending.classroomId && viewedRoster.pickupDate == pending.pickupDate) {
       targetRoster = viewedRoster;
@@ -209,12 +235,38 @@ class TeacherPickupBloc extends Bloc<TeacherPickupEvent, TeacherPickupState> {
         targetRoster = loaded;
       }
     }
-    if (targetRoster == null || !identical(pending, state.pendingWrite)) return false;
+    if (targetRoster == null || !identical(pending, state.pendingWrite)) {
+      return _PendingPickupResolution.unresolved;
+    }
     final verified = _isPendingPostConditionMet(targetRoster, pending);
     if (verified) {
       await _pendingTracker?.clear(PendingWriteDomain.teacherPickup);
+      return _PendingPickupResolution.committed;
     }
-    return verified;
+    return _PendingPickupResolution.notCommitted;
+  }
+
+  Future<void> _onPendingWriteAcknowledged(
+    TeacherPickupPendingWriteAcknowledged event,
+    Emitter<TeacherPickupState> emit,
+  ) async {
+    if (_writeInFlight || state.actionStatus == SubmitStatus.submitting || !state.hasPendingWrite) return;
+    final canAck =
+        state.pendingWriteReadSucceeded ||
+        (state.pendingWrite != null && state.pendingWrite!.classroomId.isEmpty && state.status.hasContent);
+    if (!canAck) return;
+    await _pendingTracker?.clear(PendingWriteDomain.teacherPickup);
+    if (emit.isDone || isClosed) return;
+    emit(
+      state.copyWith(
+        pendingWrite: () => null,
+        needsVerificationReload: false,
+        pendingWriteReadSucceeded: false,
+        actionStatus: SubmitStatus.idle,
+        actionFailure: () => null,
+        reconciledWriteNotCommitted: true,
+      ),
+    );
   }
 
   bool _isPendingPostConditionMet(PickupClassRoster roster, TeacherPendingPickupWrite pending) {
@@ -312,6 +364,8 @@ class TeacherPickupBloc extends Bloc<TeacherPickupEvent, TeacherPickupState> {
         pendingAbsentRequest: () => null,
         absentConflictMessage: () => null,
         conflictReloaded: false,
+        pendingWriteReadSucceeded: false,
+        reconciledWriteNotCommitted: false,
       ),
     );
 
@@ -447,6 +501,8 @@ class TeacherPickupBloc extends Bloc<TeacherPickupEvent, TeacherPickupState> {
         actionFailure: () => null,
         actionMessage: () => null,
         conflictReloaded: false,
+        pendingWriteReadSucceeded: false,
+        reconciledWriteNotCommitted: false,
       ),
     );
     try {

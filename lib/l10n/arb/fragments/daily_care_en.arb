@@ -34,7 +34,6 @@
   "dailyCareNoClass": "Your child is not assigned to a class yet, so there is no class report.",
   "dailyCareMediaNotice": "Activity photos are currently available on the school web portal only.",
   "dailyCareFormDate": "Report date",
-  "dailyCareFieldHint": "Enter content (max 1000 characters)",
   "dailyCareStudentNotesTitle": "Private notes per child",
   "dailyCareStudentNotesHelp": "A private note is sent only to that child's parents.",
   "dailyCareAddNote": "Add note",
@@ -58,7 +57,7 @@
     }
   },
   "dailyCarePersonalSaved": "Personal log saved",
-  "dailyCarePreview": "Review before sending",
+  "dailyCarePreview": "Preview",
   "dailyCarePreviewTitle": "Review care report",
   "dailyCareSubmit": "Send report",
   "dailyCareConfirmTitle": "Send care report?",
@@ -84,7 +83,7 @@
     }
   },
   "dailyCareNotSentYet": "No report sent for this day",
-  "dailyCareDiscardChanges": "Undo changes",
+  "dailyCareDiscardChanges": "Undo",
   "dailyCareErrorEmpty": "Enter a general comment or at least one private note.",
   "dailyCareErrorTooLong": "Each field allows up to 1000 characters.",
   "dailyCareErrorFuture": "Cannot write a report for a future date.",

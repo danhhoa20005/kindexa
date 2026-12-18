@@ -33,7 +33,8 @@ class HrShiftsReplacementsTab extends StatelessWidget {
     final overview = state.overview;
     final shifts = overview?.shifts ?? const <StaffShiftItem>[];
     final replacements = overview?.replacements ?? const <StaffReplacementItem>[];
-    final uncoveredCount = shifts.where((s) => s.uncovered).length;
+    final shiftUncovered = shifts.where((s) => s.uncovered).length;
+    final uncoveredCount = shiftUncovered > 0 ? shiftUncovered : (overview?.uncoveredShifts ?? 0);
     final busy = state.submitStatus == SubmitStatus.submitting;
     final dateKey = SchoolTime.dateKey(state.date);
 

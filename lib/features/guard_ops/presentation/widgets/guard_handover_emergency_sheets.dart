@@ -180,7 +180,7 @@ class _AcceptHandoverSheetBodyState extends State<_AcceptHandoverSheetBody> {
             message: l10n.guardAcceptHandoverAlertMsg(handover.visitorsRemaining, handover.openIncidents),
           ),
           const SizedBox(height: AppSpacing.sm),
-          AppTextField(label: l10n.guardAcceptHandoverNoteField, controller: _noteCtrl, maxLines: 2, maxLength: 1000),
+          AppTextField(label: l10n.guardAcceptHandoverNoteField, controller: _noteCtrl, maxLines: 2, maxLength: 500),
           const SizedBox(height: AppSpacing.md),
           LucianSlideConfirm(
             label: l10n.guardSlideAcceptHandoverLabel,

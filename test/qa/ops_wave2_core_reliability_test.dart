@@ -319,10 +319,10 @@ void main() {
 
   group('OPS-05 AppBuildInfo Provenance & Hex SHA Sanitization', () {
     test('OPS-NEW-009: AppBuildInfo exposes synchronized fullVersion and rejects non-hex gitSha payloads', () {
-      expect(AppBuildInfo.appVersion, '0.3.2');
-      expect(AppBuildInfo.buildNumber, 10);
-      expect(AppBuildInfo.fullVersion, '0.3.2+10');
-      expect(AppBuildInfo.displayVersion, 'v0.3.2');
+      expect(AppBuildInfo.appVersion, '0.3.3');
+      expect(AppBuildInfo.buildNumber, 11);
+      expect(AppBuildInfo.fullVersion, '0.3.3+11');
+      expect(AppBuildInfo.displayVersion, 'v0.3.3');
       expect(
         AppBuildInfo.sanitizeGitSha('688D8591609866381B2C524E6D5AE0FEA8189BFD'),
         '688d8591609866381b2c524e6d5ae0fea8189bfd',

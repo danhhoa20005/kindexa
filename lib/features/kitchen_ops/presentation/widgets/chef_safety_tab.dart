@@ -39,7 +39,7 @@ class ChefSafetyTab extends StatelessWidget {
     final selectedDate = SchoolTime.parseDateKey(state.dateKey) ?? SchoolTime.now(clockNow);
     final isToday = state.dateKey == todayKey;
     final safetyDay = state.safetyDay;
-    final busy = state.submitStatus == SubmitStatus.submitting;
+    final busy = state.submitStatus == SubmitStatus.submitting || state.hasUnknownWrite;
 
     final readyMeals = KitchenMealSlot.values.where((slot) => safetyDay?.inspectionFor(slot)?.stage == 'ready').length;
     final lockedSamples = state.foodSamples.where((s) => s.isActiveForAction && !s.canDisposeNormal(clockNow)).length;

@@ -242,8 +242,15 @@ void main() {
       expect(find.text('Thông báo nội bộ'), findsOneWidget);
       expect(find.text('Thông báo'), findsOneWidget);
 
-      // 4. Chấm công & chế độ cá nhân.
-      await tester.scrollUntilVisible(find.text('Chấm công & chế độ cá nhân'), 200);
+      // 4. Chấm công & chế độ cá nhân mặc định đóng gọn trên Menu Giáo viên, bấm mới trải xuống đủ 5 mục.
+      final personalHrHeader = find.text('Chấm công & chế độ cá nhân');
+      await tester.scrollUntilVisible(personalHrHeader, 200);
+      await tester.ensureVisible(personalHrHeader);
+      await tester.pumpAndSettle();
+      expect(find.text('Chấm công giáo viên'), findsNothing);
+      await tester.tap(personalHrHeader);
+      await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(find.text('Phiếu lương'), 200);
       expect(find.text('Chấm công giáo viên'), findsOneWidget);
       expect(find.text('Lịch làm việc'), findsOneWidget);
       expect(find.text('Bảng công cần xác nhận'), findsOneWidget);

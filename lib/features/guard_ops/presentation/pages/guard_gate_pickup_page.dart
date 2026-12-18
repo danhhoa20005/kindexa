@@ -113,7 +113,13 @@ class _GuardGatePickupViewState extends State<GuardGatePickupView> with WidgetsB
       child: Scaffold(
         body: BlocBuilder<GuardGatePickupBloc, GuardGatePickupState>(
           builder: (context, state) {
-            final readOnly = !state.canMutate();
+            final readOnlyRoster = !state.canMutate();
+            final readOnlyGate = !state.canMutateGate();
+            final canAckUnknown =
+                state.pendingWriteReadSucceeded ||
+                state.pendingWrite == null ||
+                state.pendingWrite?.kind == GuardPendingWriteKind.otp ||
+                (state.pendingWrite?.classroomId.isEmpty ?? false);
             return Column(
               children: [
                 HnManagementTopBar(title: l10n.guardGatePickupTitle, showBrandLogo: false),
@@ -132,19 +138,36 @@ class _GuardGatePickupViewState extends State<GuardGatePickupView> with WidgetsB
                 if (state.unknownOutcome)
                   Padding(
                     padding: EdgeInsets.fromLTRB(gutter, 0, gutter, AppSpacing.xs),
-                    child: AppNoticeBanner(
-                      tone: StatusTone.warning,
-                      icon: Icons.help_outline_rounded,
-                      title: l10n.guardUnknownOutcomeTitle,
-                      message: state.pendingWrite?.kind == GuardPendingWriteKind.otp
-                          ? l10n.guardUnknownOtpOutcomeHint
-                          : state.unknownOutcomeMessage ?? l10n.guardUnknownOutcomeFallback,
-                      actionLabel: state.pendingWrite?.kind == GuardPendingWriteKind.otp
-                          ? null
-                          : l10n.guardReloadStatusBtn,
-                      onAction: state.pendingWrite?.kind == GuardPendingWriteKind.otp
-                          ? null
-                          : () => context.read<GuardGatePickupBloc>().add(const GuardGateRefreshed()),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        AppNoticeBanner(
+                          tone: StatusTone.warning,
+                          icon: Icons.help_outline_rounded,
+                          title: l10n.guardUnknownOutcomeTitle,
+                          message: state.pendingWrite?.kind == GuardPendingWriteKind.otp
+                              ? l10n.guardUnknownOtpOutcomeHint
+                              : state.unknownOutcomeMessage ?? l10n.guardUnknownOutcomeFallback,
+                          actionLabel: state.pendingWrite?.kind == GuardPendingWriteKind.otp
+                              ? l10n.acctConfirmLedgerReconciled
+                              : l10n.guardReloadStatusBtn,
+                          onAction: () => context.read<GuardGatePickupBloc>().add(
+                            state.pendingWrite?.kind == GuardPendingWriteKind.otp
+                                ? const GuardGatePendingWriteAcknowledged()
+                                : const GuardGateRefreshed(),
+                          ),
+                        ),
+                        if (canAckUnknown && state.pendingWrite?.kind != GuardPendingWriteKind.otp)
+                          Align(
+                            alignment: Alignment.centerRight,
+                            child: TextButton.icon(
+                              onPressed: () =>
+                                  context.read<GuardGatePickupBloc>().add(const GuardGatePendingWriteAcknowledged()),
+                              icon: const Icon(Icons.fact_check_outlined, size: 16),
+                              label: Text(l10n.acctConfirmLedgerReconciled),
+                            ),
+                          ),
+                      ],
                     ),
                   ),
                 if (state.isReadOnlyDate() && state.dateKey.isNotEmpty)
@@ -168,9 +191,9 @@ class _GuardGatePickupViewState extends State<GuardGatePickupView> with WidgetsB
                       await awaitBlocIdle(bloc, (s) => s.status.isBusy);
                     },
                     builder: (_) => switch (state.segment) {
-                      GuardGateSegment.classroomRoster => GuardPickupRosterTab(state: state, readOnly: readOnly),
-                      GuardGateSegment.gateArrival => GuardArrivalTab(state: state, readOnly: readOnly),
-                      GuardGateSegment.qrAndOtp => GuardQrOtpTab(state: state, readOnly: readOnly),
+                      GuardGateSegment.classroomRoster => GuardPickupRosterTab(state: state, readOnly: readOnlyRoster),
+                      GuardGateSegment.gateArrival => GuardArrivalTab(state: state, readOnly: readOnlyGate),
+                      GuardGateSegment.qrAndOtp => GuardQrOtpTab(state: state, readOnly: readOnlyGate),
                     },
                   ),
                 ),

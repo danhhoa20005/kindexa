@@ -115,7 +115,7 @@
   "settingsMenuQuickSettings": "Quick settings",
   "settingsMenuSearchOpen": "Search Menu",
   "settingsMenuSearchClose": "Close search",
-  "settingsMenuSearchHint": "Search features, tools...",
+  "settingsMenuSearchHint": "Search features",
   "settingsMenuClearQuery": "Clear search",
   "settingsViewPersonalProfile": "View personal profile",
   "menuGroupDaily": "Daily",
@@ -321,7 +321,7 @@
   "settingsUpdateCancelDownload": "Cancel download",
   "settingsUpdateInstallNowAction": "Install update",
   "settingsUpdateRetryAction": "Retry update",
-  "settingsUpdateDownloadingProgress": "Downloading update... {percent}%",
+  "settingsUpdateDownloadingProgress": "Downloading update {percent}%",
   "@settingsUpdateDownloadingProgress": {
     "placeholders": {
       "percent": {
@@ -329,8 +329,8 @@
       }
     }
   },
-  "settingsUpdateDownloadingIndeterminate": "Downloading update package from official server...",
-  "settingsUpdateVerifying": "Verifying update package integrity and signature...",
+  "settingsUpdateDownloadingIndeterminate": "Downloading from the official server",
+  "settingsUpdateVerifying": "Verifying update integrity and signature",
   "settingsUpdateCancelled": "Update download cancelled.",
   "settingsUpdatePermissionRequired": "Please allow installing updates from Kindexa in the Settings screen that opened. Installation will resume automatically when you return.",
   "settingsUpdateInstallerLaunched": "System installer opened. Tap \"Update\" on the Android prompt to finish.",

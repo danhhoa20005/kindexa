@@ -10,12 +10,12 @@
   "staffTasksStaffTopBar": "Nhiệm vụ Ban Giám hiệu",
   "staffTasksEmptyTitle": "Chưa có nhiệm vụ nào",
   "staffTasksEmptyExecutiveMessage": "Nhấn \"Giao việc\" để tạo nhiệm vụ mới cho bộ phận.",
-  "staffTasksEmptyStaffMessage": "Hiện tại bộ phận của bạn chưa có công việc mới cần xử lý.",
+  "staffTasksEmptyStaffMessage": "Bộ phận chưa có việc mới.",
   "staffTasksHeroEyebrow": "CÔNG VIỆC NỘI BỘ",
   "staffTasksHeroExecutiveTitle": "Điều phối nhiệm vụ bộ phận",
   "staffTasksHeroStaffTitle": "Nhiệm vụ từ Ban Giám hiệu",
   "staffTasksHeroExecutiveSubtitle": "Theo dõi tiến độ xử lý, giao việc mới và yêu cầu xem lại khi cần.",
-  "staffTasksHeroStaffSubtitle": "Tiếp nhận công việc được giao và cập nhật báo cáo kết quả thực hiện.",
+  "staffTasksHeroStaffSubtitle": "Nhận việc và báo cáo kết quả",
   "staffTasksFilterAllCount": "Tất cả ({count})",
   "@staffTasksFilterAllCount": {
     "placeholders": {
@@ -90,7 +90,7 @@
   "staffTasksChecklistTitle": "Danh sách đầu việc ưu tiên",
   "staffTasksChecklistDetailSubtitle": "Chạm vào đầu việc bất kỳ để xem chi tiết, lịch sử xử lý và cập nhật tiến độ",
   "staffTasksChecklistExecutiveSubtitle": "Theo dõi trạng thái hoàn tất của các bộ phận",
-  "staffTasksChecklistStaffSubtitle": "Chạm đầu việc đang xử lý để tiếp nhận hoặc báo cáo hoàn tất",
+  "staffTasksChecklistStaffSubtitle": "Mở công việc để nhận hoặc báo hoàn tất.",
   "staffTasksChecklistAllDone": "Tất cả đầu việc trong danh sách đã hoàn thành",
   "staffTasksDueShort": "Hạn {date}",
   "@staffTasksDueShort": {

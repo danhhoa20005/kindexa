@@ -62,6 +62,31 @@ void main() {
     );
   });
 
+  testWidgets('Giáo viên có thể tải lại sau khi mất kết nối ở 320 px, chữ 200%', (tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(320, 568);
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    final bloc = _MockTimekeepingBloc();
+    when(() => bloc.state).thenReturn(
+      const MyTimekeepingState(
+        status: LoadStatus.success,
+        submitStatus: SubmitStatus.failure,
+        submitFailure: TimeoutFailure(isMutation: true),
+      ),
+    );
+    await tester.pumpWidget(_app(BlocProvider<MyTimekeepingBloc>.value(value: bloc, child: const TimekeepingView())));
+    await tester.pumpAndSettle();
+    final retry = find.text('Tải lại trạng thái');
+    await tester.ensureVisible(retry);
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    await tester.tap(retry);
+    verify(() => bloc.add(const MyTimekeepingRefreshed())).called(1);
+  });
+
   testWidgets('TimekeepingView hiển thị lịch sử chấm công, chạm mở Chi tiết ngày công và lối tắt bù công', (
     tester,
   ) async {

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -38,14 +39,19 @@ import 'package:school_mobile/features/auth/domain/repositories/auth_repository.
 import 'package:school_mobile/features/auth/domain/usecases/auth_usecases.dart';
 import 'package:school_mobile/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:school_mobile/features/auth/presentation/widgets/login_form.dart';
+import 'package:school_mobile/features/chat/presentation/bloc/conversations_bloc.dart';
+import 'package:school_mobile/features/chat/presentation/pages/conversations_page.dart';
 import 'package:school_mobile/features/classrooms/domain/entities/classroom.dart';
 import 'package:school_mobile/features/classrooms/domain/repositories/classroom_repository.dart';
 import 'package:school_mobile/features/classrooms/presentation/bloc/class_selector_bloc.dart';
 import 'package:school_mobile/features/classrooms/presentation/bloc/class_students_bloc.dart';
 import 'package:school_mobile/features/classrooms/presentation/pages/class_students_page.dart';
+import 'package:school_mobile/features/classrooms/presentation/widgets/class_switcher.dart';
+import 'package:school_mobile/features/classrooms/presentation/widgets/student_detail_sections.dart';
 import 'package:school_mobile/features/daily_care/domain/entities/care_entities.dart';
 import 'package:school_mobile/features/daily_care/presentation/bloc/teacher_care_bloc.dart';
 import 'package:school_mobile/features/daily_care/presentation/pages/teacher_care_page.dart';
+import 'package:school_mobile/features/daily_care/presentation/widgets/student_note_sheet.dart';
 import 'package:school_mobile/features/hr_ops/domain/entities/hr_directory_entities.dart';
 import 'package:school_mobile/features/hr_ops/presentation/bloc/hr_directory_bloc.dart';
 import 'package:school_mobile/features/hr_ops/presentation/widgets/hr_employees_tab.dart';
@@ -59,19 +65,35 @@ import 'package:school_mobile/features/kitchen_ops/presentation/bloc/chef_daily_
 import 'package:school_mobile/features/kitchen_ops/presentation/bloc/chef_safety_inventory_bloc.dart';
 import 'package:school_mobile/features/kitchen_ops/presentation/pages/chef_home_page.dart';
 import 'package:school_mobile/features/kitchen_ops/presentation/pages/chef_inventory_safety_page.dart';
+import 'package:school_mobile/features/leave_requests/presentation/bloc/leave_request_form_bloc.dart';
+import 'package:school_mobile/features/leave_requests/presentation/pages/leave_request_form_page.dart';
+import 'package:school_mobile/features/parent_home/domain/entities/parent_home_entities.dart';
+import 'package:school_mobile/features/parent_home/presentation/bloc/parent_home_bloc.dart';
+import 'package:school_mobile/features/parent_home/presentation/widgets/parent_home_today_ribbon.dart';
 import 'package:school_mobile/features/pickups/domain/entities/pickup_entities.dart';
+import 'package:school_mobile/features/pickups/domain/repositories/pickup_repository.dart';
+import 'package:school_mobile/features/pickups/domain/usecases/pickup_usecases.dart';
+import 'package:school_mobile/features/pickups/presentation/bloc/create_pickup_bloc.dart';
+import 'package:school_mobile/features/pickups/presentation/bloc/parent_pickup_bloc.dart';
 import 'package:school_mobile/features/pickups/presentation/bloc/pickup_otp_reconciliation_memory.dart';
 import 'package:school_mobile/features/pickups/presentation/bloc/teacher_pickup_bloc.dart';
 import 'package:school_mobile/features/pickups/presentation/pages/teacher_pickup_page.dart';
 import 'package:school_mobile/features/pickups/presentation/widgets/handover_verification_sheet.dart';
+import 'package:school_mobile/features/pickups/presentation/widgets/parent_pickup_sections.dart';
 import 'package:school_mobile/features/pickups/presentation/widgets/teacher_roster_tile.dart';
 import 'package:school_mobile/features/principal_ops/domain/entities/principal_operations_entities.dart';
 import 'package:school_mobile/features/principal_ops/domain/repositories/principal_ops_repository.dart';
 import 'package:school_mobile/features/principal_ops/presentation/bloc/principal_operations_bloc.dart';
+import 'package:school_mobile/features/settings/presentation/bloc/settings_bloc.dart';
+import 'package:school_mobile/features/settings/presentation/pages/account_page.dart';
 import 'package:school_mobile/features/students/domain/entities/student.dart';
 import 'package:school_mobile/features/students/domain/repositories/student_repository.dart';
 import 'package:school_mobile/features/students/domain/usecases/student_usecases.dart';
 import 'package:school_mobile/features/students/presentation/bloc/child_selector_bloc.dart';
+import 'package:school_mobile/features/teacher_home/presentation/widgets/teacher_home_quick_actions.dart';
+import 'package:school_mobile/features/tuition/domain/entities/tuition_entities.dart';
+import 'package:school_mobile/features/tuition/presentation/widgets/tuition_cards.dart';
+import 'package:school_mobile/features/tuition/presentation/widgets/tuition_detail_sections.dart';
 import 'package:school_mobile/l10n/gen/app_localizations.dart';
 
 class _MockAuthBloc extends MockBloc<AuthEvent, AuthState> implements AuthBloc {}
@@ -958,5 +980,594 @@ void main() {
         );
       },
     );
+
+    test('12a. CreatePickupBloc tự chọn sẵn người đón đầu tiên & TeacherAttendanceBloc gắn đơn xin nghỉ vào dòng điểm danh', () async {
+      final stuRepo = _MockStudentRepo();
+      final pickRepo = _MockPickupRepoForCreate();
+      when(() => stuRepo.getStudentDetail('s1', cancellation: any(named: 'cancellation'))).thenAnswer(
+        (_) async => const Result.success(
+          StudentDetail(
+            summary: StudentSummary(id: 's1', fullName: 'Bé Minh Anh'),
+            authorizedPickers: [
+              AuthorizedPicker(id: 'pk-first', fullName: 'Ông Nội', relationship: 'Ông'),
+              AuthorizedPicker(id: 'pk-second', fullName: 'Bà Ngoại', relationship: 'Bà'),
+            ],
+          ),
+        ),
+      );
+      final createBloc = CreatePickupBloc(
+        getStudentDetail: GetStudentDetail(stuRepo),
+        createPickup: CreatePickup(pickRepo),
+        today: () => '2026-12-17',
+      )..add(const CreatePickupStarted(studentId: 's1'));
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      expect(createBloc.state.selectedPickerId, 'pk-first');
+      expect(createBloc.state.isDirty, isFalse);
+      await createBloc.close();
+
+      final attRepo = _MockAttendanceRepo();
+      when(
+        () => stuRepo.getClassStudents(
+          classroomId: 'c1',
+          page: 1,
+          cancellation: any(named: 'cancellation'),
+        ),
+      ).thenAnswer(
+        (_) async => const Result.success(
+          StudentPage(
+            items: [StudentSummary(id: 's1', fullName: 'Bé Minh Anh')],
+            page: 1,
+            hasMore: false,
+            total: 1,
+          ),
+        ),
+      );
+      when(
+        () => attRepo.getClassAttendance(
+          'c1',
+          dateKey: '2026-12-17',
+          cancellation: any(named: 'cancellation'),
+        ),
+      ).thenAnswer((_) async => const Result.success([]));
+
+      final attBloc = TeacherAttendanceBloc(
+        getClassStudents: GetClassStudents(stuRepo),
+        getClassAttendance: GetClassAttendance(attRepo),
+        saveClassAttendance: SaveClassAttendance(attRepo),
+        clock: () => DateTime.utc(2026, 12, 17, 1),
+        leaveLookup: ({required classroomId, required dateKey, cancellation}) async => const {
+          's1': AttendanceLeaveNotice(studentId: 's1', status: 'pending', reason: 'Bé sốt nhẹ'),
+        },
+      )..add(const TeacherAttendanceScopeChanged(classroomId: 'c1', dateKey: '2026-12-17'));
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      expect(attBloc.state.rows.single.leaveNotice?.reason, 'Bé sốt nhẹ');
+      await attBloc.close();
+    });
+
+    testWidgets('12b. Parent & Teacher Friction Busters UI: nhập lý do nghỉ và lưu ý riêng, '
+        'đối chiếu đơn nghỉ trên thẻ điểm danh, nhắc nháp chưa lưu & sao chép tiền/SĐT 1 chạm', (tester) async {
+      await sl.reset();
+      addTearDown(sl.reset);
+
+      final copiedTexts = <String>[];
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        (call) async {
+          if (call.method == 'Clipboard.setData') {
+            final args = call.arguments;
+            if (args is Map && args['text'] is String) {
+              copiedTexts.add(args['text'] as String);
+            }
+          }
+          return null;
+        },
+      );
+      addTearDown(() {
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(
+          SystemChannels.platform,
+          null,
+        );
+      });
+
+      // 1. Thẻ điểm danh hiển thị đơn xin nghỉ & thanh đáy nhắc rõ bản nháp chưa lưu
+      final classBloc = _MockClassSelectorBloc();
+      when(() => classBloc.state).thenReturn(
+        const ClassSelectorState(
+          status: LoadStatus.success,
+          classrooms: [Classroom(id: 'c1', name: 'Mầm 1', studentCount: 1)],
+          selectedId: 'c1',
+        ),
+      );
+      final attBloc = _MockTeacherAttendanceBloc();
+      final dirtyRow = AttendanceRow.fromServer(
+        const StudentSummary(id: 's1', fullName: 'Bé Minh Anh'),
+        null,
+        leaveNotice: const AttendanceLeaveNotice(studentId: 's1', status: 'pending', reason: 'Bé sốt nhẹ'),
+      ).withDraft(status: AttendanceStatus.present);
+      when(() => attBloc.state).thenReturn(
+        TeacherAttendanceState(classroomId: 'c1', dateKey: '2026-12-17', status: LoadStatus.success, rows: [dirtyRow]),
+      );
+      await tester.pumpWidget(
+        _wrap(
+          MultiBlocProvider(
+            providers: [
+              BlocProvider<ClassSelectorBloc>.value(value: classBloc),
+              BlocProvider<TeacherAttendanceBloc>.value(value: attBloc),
+            ],
+            child: TeacherAttendanceView(clock: () => DateTime.utc(2026, 12, 17, 1)),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Đơn nghỉ chờ duyệt: Bé sốt nhẹ'), findsOneWidget);
+      expect(find.textContaining('Chưa lưu · 1 bé'), findsOneWidget);
+
+      // 2. TuitionSummaryCard, TuitionBreakdownCard & StudentParentsSection có nút sao chép 1 chạm
+      await tester.pumpWidget(
+        _wrap(
+          const SingleChildScrollView(
+            child: Column(
+              children: [
+                TuitionSummaryCard(totalRemaining: 2290000, unpaidCount: 1),
+                TuitionBreakdownCard(
+                  invoice: TuitionInvoice(
+                    id: 'inv-1',
+                    studentId: 's1',
+                    period: '2026-12',
+                    status: 'unpaid',
+                    tuitionBase: 2000000,
+                    mealFee: 290000,
+                    totalAmount: 2290000,
+                    paidAmount: 0,
+                  ),
+                ),
+                StudentParentsSection(
+                  parents: [StudentParentContact(fullName: 'Chị Ngọc', relationship: 'mother', phone: '0901234567')],
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Sao chép số tiền'), findsNWidgets(2));
+      expect(find.byTooltip('Sao chép số điện thoại'), findsOneWidget);
+      await tester.tap(find.text('Sao chép số tiền').first);
+      await tester.pump();
+      expect(find.textContaining('Đã sao chép số tiền'), findsOneWidget);
+      await tester.ensureVisible(find.byTooltip('Sao chép số điện thoại'));
+      await tester.tap(find.byTooltip('Sao chép số điện thoại'));
+      await tester.pump();
+      expect(copiedTexts, ['2290000', '0901234567']);
+
+      // 3. LeaveRequestFormPage & showStudentNoteSheet chỉ ghi nhận nội dung tự nhập
+      final leaveFormBloc = _MockLeaveFormBlocForFast();
+      when(() => leaveFormBloc.state).thenReturn(const LeaveRequestFormState());
+      sl.registerFactory<LeaveRequestFormBloc>(() => leaveFormBloc);
+      final childBloc = _MockChildSelectorBloc();
+      when(() => childBloc.state).thenReturn(
+        const ChildSelectorState(
+          status: LoadStatus.success,
+          children: [StudentSummary(id: 's1', fullName: 'Bé Minh Anh', className: 'Lớp Mầm 1')],
+          selectedId: 's1',
+        ),
+      );
+      await tester.pumpWidget(
+        _wrap(BlocProvider<ChildSelectorBloc>.value(value: childBloc, child: const LeaveRequestFormPage())),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Nghỉ hôm nay'), findsOneWidget);
+      expect(find.text('Bé sốt / mệt, xin nghỉ ở nhà theo dõi'), findsNothing);
+      await tester.enterText(find.byType(TextField), 'Bé sốt / mệt, xin nghỉ ở nhà theo dõi');
+      await tester.pump();
+      expect(
+        tester.widget<TextField>(find.byType(TextField)).controller?.text,
+        'Bé sốt / mệt, xin nghỉ ở nhà theo dõi',
+      );
+
+      String? savedNote;
+      await tester.pumpWidget(
+        _wrap(
+          Builder(
+            builder: (ctx) => TextButton(
+              onPressed: () async {
+                savedNote = await showStudentNoteSheet(ctx, studentName: 'Bé Minh Anh', initialNote: '');
+              },
+              child: const Text('OPEN_NOTE'),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('OPEN_NOTE'));
+      await tester.pumpAndSettle();
+      expect(find.text('Bé ăn ngon miệng, hết suất'), findsNothing);
+      await tester.enterText(find.byType(TextField), 'Bé ăn ngon miệng, hết suất');
+      await tester.pump();
+      await tester.tap(find.text('Lưu'));
+      await tester.pumpAndSettle();
+      expect(savedNote, 'Bé ăn ngon miệng, hết suất');
+    });
+
+    testWidgets('13. Chống ngợp người dùng mới (cỡ chữ tiêu chuẩn): gợi ý đăng nhập rõ, không lặp Điểm danh ở cuối '
+        'TeacherHome, gom 1 thẻ chăm sóc riêng êm dịu, thu gọn danh sách lớp đông, ẩn lọc rỗng ở Chat & Đón trẻ', (
+      tester,
+    ) async {
+      final authBloc = _MockAuthBloc();
+      when(() => authBloc.state).thenReturn(
+        const AuthState(
+          status: AuthStatus.authenticated,
+          session: AuthSession(
+            user: AuthUser(id: 't1', username: 'gv1', role: UserRole.teacher, rawRole: 'teacher', fullName: 'Cô Lan'),
+            tenant: Tenant(id: 'tn1', code: 'HN', name: 'Kindexa', status: 'active'),
+          ),
+        ),
+      );
+
+      // 13a. LoginForm hiển thị gợi ý nhập SĐT/tài khoản và mật khẩu bàn giao
+      await tester.pumpWidget(
+        BlocProvider<AuthBloc>.value(
+          value: authBloc,
+          child: _wrap(const SingleChildScrollView(child: LoginForm())),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Số điện thoại hoặc tài khoản trường cấp'), findsOneWidget);
+      expect(find.text('Nhập mật khẩu được bàn giao'), findsOneWidget);
+
+      // 13b. TeacherQuickActionsSection bỏ ô Điểm danh lặp lần 4, chỉ giữ 2 ô bổ trợ gọn
+      await tester.pumpWidget(
+        BlocProvider<AuthBloc>.value(value: authBloc, child: _wrap(const TeacherQuickActionsSection())),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Điểm danh'), findsNothing);
+      expect(find.text('Sổ chăm sóc'), findsOneWidget);
+      expect(find.text('Thông báo lớp'), findsOneWidget);
+
+      // 13c. ParentTodayRibbonSection khi chưa có ghi nhận riêng chỉ hiện 1 thẻ êm dịu thay vì 4 hộp rỗng
+      await tester.pumpWidget(
+        _wrap(
+          ParentTodayRibbonSection(
+            attendance: const HomeSectionState(
+              status: LoadStatus.success,
+              data: TodayAttendance(status: 'present'),
+            ),
+            personalCare: const HomeSectionState(status: LoadStatus.empty),
+            classCare: const HomeSectionState(
+              status: LoadStatus.success,
+              data: TodayClassCare(dateKey: '2026-12-17', meals: 'Lớp ăn hết suất'),
+            ),
+            showAttendance: true,
+            showCare: true,
+            showAttendanceBadge: false,
+            onSeeDetail: () {},
+            onAttendanceTap: () {},
+            onCareTap: () {},
+            onRetryAttendance: () {},
+          ),
+          role: RoleTheme.parent,
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('parent_personal_care_calm_empty')), findsOneWidget);
+      expect(find.text('Chưa có ghi nhận riêng cho bé'), findsOneWidget);
+
+      // 13d. TeacherCareView khi lớp đông (> 6 bé) thu gọn danh sách học sinh sau 3 bé đầu + nút mở rộng 1 chạm
+      final classBloc = _MockClassSelectorBloc();
+      when(() => classBloc.state).thenReturn(
+        const ClassSelectorState(
+          status: LoadStatus.success,
+          classrooms: [Classroom(id: 'c1', name: 'Mầm 1', studentCount: 8)],
+          selectedId: 'c1',
+        ),
+      );
+      final careBloc = _MockTeacherCareBloc();
+      when(() => careBloc.state).thenReturn(
+        TeacherCareState(
+          classroomId: 'c1',
+          dateKey: '2026-12-17',
+          status: LoadStatus.success,
+          students: [for (var i = 1; i <= 8; i++) StudentSummary(id: 's$i', fullName: 'Bé Thứ $i')],
+          draft: const CareReportDraft(classroomId: 'c1', dateKey: '2026-12-17'),
+          baseline: const CareReportDraft(classroomId: 'c1', dateKey: '2026-12-17'),
+        ),
+      );
+      await tester.pumpWidget(
+        _wrap(
+          MultiBlocProvider(
+            providers: [
+              BlocProvider<ClassSelectorBloc>.value(value: classBloc),
+              BlocProvider<TeacherCareBloc>.value(value: careBloc),
+            ],
+            child: const TeacherCareView(),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Nhận xét cả lớp'), findsOneWidget);
+      expect(find.textContaining('gợi ý nhanh'), findsNothing);
+      final careScroll = find.descendant(of: find.byType(CustomScrollView), matching: find.byType(Scrollable)).first;
+      await tester.scrollUntilVisible(
+        find.byKey(const ValueKey('teacher_care_toggle_students')),
+        220,
+        scrollable: careScroll,
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Xem danh sách (5 bé)'), findsOneWidget);
+      expect(find.text('Bé Thứ 8'), findsNothing);
+      await tester.tap(find.byKey(const ValueKey('teacher_care_toggle_students')));
+      await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(find.text('Bé Thứ 8'), 220, scrollable: careScroll);
+      expect(find.text('Bé Thứ 8'), findsOneWidget);
+
+      // 13e. ConversationsView mới tinh (0 hội thoại) ẩn thanh tìm kiếm & chip lọc thừa; bấm kính lúp mới mở
+      final convBloc = _MockConversationsBlocForCalm();
+      when(() => convBloc.state).thenReturn(const ConversationsState(status: LoadStatus.empty));
+      await tester.pumpWidget(
+        MultiBlocProvider(
+          providers: [
+            BlocProvider<AuthBloc>.value(value: authBloc),
+            BlocProvider<ConversationsBloc>.value(value: convBloc),
+          ],
+          child: _wrap(const ConversationsView()),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byType(AppSearchBar), findsNothing);
+      expect(find.text('Đã lưu trữ'), findsNothing);
+      await tester.tap(find.byTooltip('Tìm kiếm'));
+      await tester.pumpAndSettle();
+      expect(find.byType(AppSearchBar), findsOneWidget);
+
+      // 13f. ParentPickupSections mới tinh (0 bản ghi) ẩn 4 chip lọc ngày & hộp lịch sử rỗng
+      await tester.pumpWidget(
+        BlocProvider<AuthBloc>.value(
+          value: authBloc,
+          child: _wrap(
+            ParentPickupSections(
+              state: const ParentPickupState(
+                studentId: 's1',
+                todayKey: '2026-12-17',
+                status: LoadStatus.success,
+                authorizedPickers: [AuthorizedPicker(id: 'p1', fullName: 'Mẹ Bé', relationship: 'mother')],
+              ),
+              onRequestChangePickers: () {},
+              onDateChanged: (_) {},
+              onPickDate: () {},
+              onCancelPickup: (_) {},
+              onRetry: () {},
+              onSchedulePickup: () {},
+            ),
+            role: RoleTheme.parent,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Chọn ngày'), findsNothing);
+      expect(find.text('Lịch sử bàn giao gần đây'), findsNothing);
+      expect(find.text('Đăng ký người đón'), findsOneWidget);
+      expect(find.text('Người được phép đón'), findsOneWidget);
+    });
+
+    testWidgets(
+      '14. Deep Bug Audit Regressions: lịch điểm danh trên màn < 500dp & vuốt Back đóng tìm kiếm, '
+      'chip xin nghỉ tối Chủ nhật chuẩn Thứ Hai, đổi lớp đón trả < 440dp khi lớp trống, lọc SĐT bị che & giữ dấu câu ghi chú',
+      (tester) async {
+        await sl.reset();
+        addTearDown(sl.reset);
+
+        final copiedTexts = <String>[];
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(
+          SystemChannels.platform,
+          (call) async {
+            if (call.method == 'Clipboard.setData') {
+              final args = call.arguments;
+              if (args is Map && args['text'] is String) {
+                copiedTexts.add(args['text'] as String);
+              }
+            }
+            return null;
+          },
+        );
+        addTearDown(() {
+          TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(
+            SystemChannels.platform,
+            null,
+          );
+        });
+
+        // 14a. Điện thoại < 500dp (390x844): TeacherAttendanceView luôn hiển thị AppDateSelector trên hôm nay
+        // và vuốt Back đóng ô tìm kiếm trước thay vì thoát trang hay bật hộp thoại hủy nháp.
+        tester.view.physicalSize = const Size(390, 844);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+
+        final authBloc = _MockAuthBloc();
+        when(() => authBloc.state).thenReturn(
+          const AuthState(
+            status: AuthStatus.authenticated,
+            session: AuthSession(
+              user: AuthUser(id: 't1', username: 'gv1', role: UserRole.teacher, rawRole: 'teacher', fullName: 'Cô Lan'),
+              tenant: Tenant(id: 'tn1', code: 'HN', name: 'Kindexa', status: 'active'),
+            ),
+          ),
+        );
+
+        final classBloc = _MockClassSelectorBloc();
+        when(() => classBloc.state).thenReturn(
+          const ClassSelectorState(
+            status: LoadStatus.success,
+            classrooms: [
+              Classroom(id: 'c1', name: 'Mầm 1', studentCount: 0),
+              Classroom(id: 'c2', name: 'Mầm 2', studentCount: 15),
+            ],
+            selectedId: 'c1',
+          ),
+        );
+
+        final attBloc = _MockTeacherAttendanceBloc();
+        final dirtyRow = AttendanceRow.fromServer(
+          const StudentSummary(id: 's1', fullName: 'Bé Minh Anh'),
+          null,
+        ).withDraft(status: AttendanceStatus.present);
+        when(() => attBloc.state).thenReturn(
+          TeacherAttendanceState(
+            classroomId: 'c1',
+            dateKey: '2026-12-17',
+            status: LoadStatus.success,
+            rows: [dirtyRow],
+          ),
+        );
+
+        await tester.pumpWidget(
+          _wrap(
+            MultiBlocProvider(
+              providers: [
+                BlocProvider<ClassSelectorBloc>.value(value: classBloc),
+                BlocProvider<TeacherAttendanceBloc>.value(value: attBloc),
+              ],
+              child: TeacherAttendanceView(clock: () => DateTime.utc(2026, 12, 17, 1)),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(find.byType(AppDateSelector), findsOneWidget);
+
+        await tester.tap(find.byTooltip('Tìm kiếm'));
+        await tester.pumpAndSettle();
+        expect(find.byType(AppSearchBar), findsOneWidget);
+
+        await tester.binding.handlePopRoute();
+        await tester.pumpAndSettle();
+        expect(find.byType(AppSearchBar), findsNothing);
+        expect(find.text('Bỏ thay đổi chưa lưu?'), findsNothing);
+
+        // 14b. TeacherPickupView ở màn < 440dp khi lớp hiện tại trống vẫn hiển thị ClassSwitcher để đổi sang lớp khác
+        final pickupBloc = _MockTeacherPickupBloc();
+        when(() => pickupBloc.state).thenReturn(const TeacherPickupState(classroomId: 'c1', status: LoadStatus.empty));
+        await tester.pumpWidget(
+          _wrap(
+            MultiBlocProvider(
+              providers: [
+                BlocProvider<AuthBloc>.value(value: authBloc),
+                BlocProvider<ClassSelectorBloc>.value(value: classBloc),
+                BlocProvider<TeacherPickupBloc>.value(value: pickupBloc),
+              ],
+              child: TeacherPickupView(clock: () => DateTime.utc(2026, 12, 17, 8)),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(find.byType(ClassSwitcher), findsOneWidget);
+
+        // 14c. Tối Chủ nhật (20/12/2026): LeaveRequestFormPage ẩn chip "Nghỉ hôm nay", chip "Ngày mai" chọn đúng Thứ Hai 21/12/2026
+        final leaveFormBloc = _MockLeaveFormBlocForFast();
+        when(() => leaveFormBloc.state).thenReturn(const LeaveRequestFormState());
+        sl.registerFactory<LeaveRequestFormBloc>(() => leaveFormBloc);
+        final childBloc = _MockChildSelectorBloc();
+        when(() => childBloc.state).thenReturn(
+          const ChildSelectorState(
+            status: LoadStatus.success,
+            children: [StudentSummary(id: 's1', fullName: 'Bé Minh Anh', className: 'Lớp Mầm 1')],
+            selectedId: 's1',
+          ),
+        );
+        // 2026-12-20 13:00 UTC = 20:00 ICT tối Chủ nhật
+        await tester.pumpWidget(
+          _wrap(
+            BlocProvider<ChildSelectorBloc>.value(
+              value: childBloc,
+              child: LeaveRequestFormPage(clock: () => DateTime.utc(2026, 12, 20, 13)),
+            ),
+            role: RoleTheme.parent,
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(find.text('Nghỉ hôm nay'), findsNothing);
+        expect(find.text('Ngày mai'), findsOneWidget);
+        await tester.tap(find.text('Ngày mai'));
+        await tester.pumpAndSettle();
+        expect(find.text('21/12/2026'), findsNWidgets(2));
+        expect(find.text('22/12/2026'), findsNothing);
+
+        // 14d. StudentParentsSection ẩn nút sao chép khi SĐT bị che (090****567) / khoảng trắng, và chuẩn hóa SĐT có dấu cách
+        await tester.pumpWidget(
+          _wrap(
+            const SingleChildScrollView(
+              child: StudentParentsSection(
+                parents: [
+                  StudentParentContact(fullName: 'Mẹ Đã Che', relationship: 'mother', phone: '090****567'),
+                  StudentParentContact(fullName: 'Bố Rỗng', relationship: 'father', phone: '   '),
+                  StudentParentContact(fullName: 'Bố Số Thật', relationship: 'father', phone: '090 123-4567'),
+                ],
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(find.byTooltip('Sao chép số điện thoại'), findsOneWidget);
+        await tester.tap(find.byTooltip('Sao chép số điện thoại'));
+        await tester.pump();
+        expect(copiedTexts, ['0901234567']);
+
+        // 14e. showStudentNoteSheet giữ nguyên dấu câu khi lưu lại
+        String? finalNote;
+        await tester.pumpWidget(
+          _wrap(
+            Builder(
+              builder: (ctx) => TextButton(
+                onPressed: () async {
+                  finalNote = await showStudentNoteSheet(
+                    ctx,
+                    studentName: 'Bé Minh Anh',
+                    initialNote: 'Sáng nay bé ngoan.',
+                  );
+                },
+                child: const Text('OPEN_SHEET'),
+              ),
+            ),
+          ),
+        );
+        await tester.tap(find.text('OPEN_SHEET'));
+        await tester.pumpAndSettle();
+        expect(find.text('Bé ăn ngon miệng, hết suất'), findsNothing);
+        expect(find.text('Sáng nay bé ngoan.'), findsOneWidget);
+        await tester.tap(find.text('Lưu'));
+        await tester.pumpAndSettle();
+        expect(finalNote, 'Sáng nay bé ngoan.');
+
+        // 14f. AccountPage khi tìm kiếm tìm thấy mục Hỗ trợ/Chẩn đoán và ẩn nút Đăng xuất bên dưới kết quả
+        final settingsBloc = _MockSettingsBlocForAudit();
+        when(() => settingsBloc.state).thenReturn(const SettingsState());
+        await tester.pumpWidget(
+          MultiBlocProvider(
+            providers: [
+              BlocProvider<AuthBloc>.value(value: authBloc),
+              BlocProvider<SettingsBloc>.value(value: settingsBloc),
+            ],
+            child: _wrap(const AccountPage()),
+          ),
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(find.byTooltip('Tìm trong Menu'));
+        await tester.pumpAndSettle();
+        await tester.enterText(find.byType(TextField), 'chẩn đoán');
+        await tester.pumpAndSettle();
+        expect(find.text('Mã chẩn đoán hỗ trợ'), findsOneWidget);
+        expect(find.text('Đăng xuất'), findsNothing);
+      },
+    );
   });
 }
+
+class _MockPickupRepoForCreate extends Mock implements PickupRepository {}
+
+class _MockLeaveFormBlocForFast extends MockBloc<LeaveRequestFormEvent, LeaveRequestFormState>
+    implements LeaveRequestFormBloc {}
+
+class _MockChildSelectorBloc extends MockBloc<ChildSelectorEvent, ChildSelectorState> implements ChildSelectorBloc {}
+
+class _MockConversationsBlocForCalm extends MockBloc<ConversationsEvent, ConversationsState>
+    implements ConversationsBloc {}
+
+class _MockSettingsBlocForAudit extends MockBloc<SettingsEvent, SettingsState> implements SettingsBloc {}

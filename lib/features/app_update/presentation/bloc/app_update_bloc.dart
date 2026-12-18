@@ -33,12 +33,17 @@ class AppUpdateBloc extends Bloc<AppUpdateEvent, AppUpdateState> {
     // của lượt đang tải; Cancel giải phóng ownership ngay để Retry không chờ cleanup socket cũ.
     on<AppUpdateInstallRequested>(_onInstallRequested, transformer: concurrent());
     on<AppUpdateInstallCancelled>(_onInstallCancelled);
+    on<AppUpdatePendingInstallCompleted>(_onPendingInstallCompleted);
+    _pendingInstallSub = _repository.pendingInstallResults.listen((result) {
+      if (!isClosed) add(AppUpdatePendingInstallCompleted(result));
+    });
   }
 
   static const Duration autoCheckThrottle = Duration(hours: 6);
 
   final AppUpdateRepository _repository;
   final DateTime Function() _now;
+  StreamSubscription<Result<ApkInstallOutcome>>? _pendingInstallSub;
   Cancellation? _activeCancellation;
   Cancellation? _downloadCancellation;
   int _installOpSeq = 0;
@@ -73,16 +78,47 @@ class AppUpdateBloc extends Bloc<AppUpdateEvent, AppUpdateState> {
         await _repository.markAutoChecked(checkedAt);
         if (cancellation.isCancelled || emit.isDone) return;
         if (value == null || !value.isNewerThan(_repository.currentVersion)) {
-          if (state.availableRelease != null) {
-            emit(state.copyWith(clearAvailableRelease: true));
+          if (state.availableRelease != null ||
+              state.installStatus != AppUpdateInstallStatus.idle ||
+              state.downloadedApkPath != null ||
+              state.installFailure != null) {
+            _downloadCancellation?.cancel();
+            _downloadCancellation = null;
+            _installOpSeq++;
+            unawaited(_repository.cancelPendingInstall());
+            emit(
+              state.copyWith(
+                clearAvailableRelease: true,
+                installStatus: AppUpdateInstallStatus.idle,
+                downloadReceivedBytes: 0,
+                downloadTotalBytes: -1,
+                clearDownloadedApkPath: true,
+                clearInstallFailure: true,
+              ),
+            );
           }
           return;
+        }
+        final sameVersion = state.availableRelease?.version == value.version;
+        if (!sameVersion) {
+          _downloadCancellation?.cancel();
+          _downloadCancellation = null;
+          _installOpSeq++;
+          unawaited(_repository.cancelPendingInstall());
         }
         final dismissed = _repository.dismissedVersion;
         if (dismissed != null &&
             AppReleaseInfo.normalizeVersion(dismissed) == AppReleaseInfo.normalizeVersion(value.version)) {
-          if (state.availableRelease != value || state.dismissedVersion != dismissed) {
-            emit(state.copyWith(availableRelease: value, dismissedVersion: dismissed));
+          if (state.availableRelease != value || state.dismissedVersion != dismissed || !sameVersion) {
+            emit(
+              state.copyWith(
+                availableRelease: value,
+                dismissedVersion: dismissed,
+                installStatus: sameVersion ? state.installStatus : AppUpdateInstallStatus.idle,
+                clearDownloadedApkPath: !sameVersion,
+                clearInstallFailure: !sameVersion,
+              ),
+            );
           }
           return;
         }
@@ -90,6 +126,10 @@ class AppUpdateBloc extends Bloc<AppUpdateEvent, AppUpdateState> {
           state.copyWith(
             availableRelease: value,
             dismissedVersion: dismissed,
+            clearDismissedVersion: dismissed == null,
+            installStatus: sameVersion ? state.installStatus : AppUpdateInstallStatus.idle,
+            clearDownloadedApkPath: !sameVersion,
+            clearInstallFailure: !sameVersion,
             autoPromptTick: state.autoPromptTick + 1,
           ),
         );
@@ -279,8 +319,24 @@ class AppUpdateBloc extends Bloc<AppUpdateEvent, AppUpdateState> {
     }
   }
 
+  void _onPendingInstallCompleted(AppUpdatePendingInstallCompleted event, Emitter<AppUpdateState> emit) {
+    if (state.installStatus != AppUpdateInstallStatus.permissionRequired) return;
+    event.result.fold(
+      (failure) => emit(state.copyWith(installStatus: AppUpdateInstallStatus.failed, installFailure: failure)),
+      (outcome) => emit(
+        state.copyWith(
+          installStatus: outcome == ApkInstallOutcome.permissionRequired
+              ? AppUpdateInstallStatus.permissionRequired
+              : AppUpdateInstallStatus.installerLaunched,
+          clearInstallFailure: true,
+        ),
+      ),
+    );
+  }
+
   @override
-  Future<void> close() {
+  Future<void> close() async {
+    await _pendingInstallSub?.cancel();
     _activeCancellation?.cancel();
     _downloadCancellation?.cancel();
     unawaited(_repository.cancelPendingInstall());

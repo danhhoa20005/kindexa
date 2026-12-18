@@ -43,15 +43,39 @@ class StaffLeaveFormView extends StatefulWidget {
 
 class _StaffLeaveFormViewState extends State<StaffLeaveFormView> {
   StaffLeaveType _leaveType = StaffLeaveType.annual;
-  DateTime _startDate = SchoolTime.now();
-  DateTime _endDate = SchoolTime.now();
+  late DateTime _startDate = _defaultWorkDay(SchoolTime.now());
+  late DateTime _endDate = _startDate;
   final _reason = TextEditingController();
   String? _localReasonError;
   bool _metaDirty = false;
 
-  int get _totalDays {
-    final s = DateTime(_startDate.year, _startDate.month, _startDate.day);
-    final e = DateTime(_endDate.year, _endDate.month, _endDate.day);
+  static DateTime _defaultWorkDay(DateTime base) {
+    final day = DateTime(base.year, base.month, base.day);
+    if (day.weekday == DateTime.saturday) return DateTime(day.year, day.month, day.day + 2);
+    if (day.weekday == DateTime.sunday) return DateTime(day.year, day.month, day.day + 1);
+    return day;
+  }
+
+  static int _countScheduledWeekdays(DateTime start, DateTime end) {
+    final s = DateTime.utc(start.year, start.month, start.day);
+    final e = DateTime.utc(end.year, end.month, end.day);
+    if (e.isBefore(s)) return 0;
+    final total = e.difference(s).inDays + 1;
+    final fullWeeks = total ~/ 7;
+    var count = fullWeeks * 5;
+    final rem = total % 7;
+    for (var i = 0; i < rem; i++) {
+      final wd = DateTime.utc(s.year, s.month, s.day + fullWeeks * 7 + i).weekday;
+      if (wd >= DateTime.monday && wd <= DateTime.friday) count++;
+    }
+    return count;
+  }
+
+  int get _scheduledWorkdays => _countScheduledWeekdays(_startDate, _endDate);
+
+  int get _calendarSpanDays {
+    final s = DateTime.utc(_startDate.year, _startDate.month, _startDate.day);
+    final e = DateTime.utc(_endDate.year, _endDate.month, _endDate.day);
     final diff = e.difference(s).inDays + 1;
     return diff < 1 ? 1 : diff;
   }
@@ -110,6 +134,8 @@ class _StaffLeaveFormViewState extends State<StaffLeaveFormView> {
   }
 
   Future<void> _reviewAndSubmit(String locale) async {
+    final blocState = context.read<StaffLeaveFormBloc>().state;
+    if (blocState.submitStatus == SubmitStatus.submitting || blocState.hasUnknownWrite) return;
     final l10n = context.l10n;
     final cleanReason = _reason.text.trim();
     if (cleanReason.length < 5 || cleanReason.length > 500) {
@@ -120,13 +146,24 @@ class _StaffLeaveFormViewState extends State<StaffLeaveFormView> {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.staffLeaveDateOrderError)));
       return;
     }
+    final workdays = _scheduledWorkdays;
+    final role = (blocState.employee?.payrollRole ?? blocState.employee?.position ?? '').trim().toLowerCase();
+    final mayHaveSaturdayShift = role == 'chef' || role == 'guard';
+    final isSundayOnly =
+        _calendarSpanDays == 1 &&
+        DateTime(_startDate.year, _startDate.month, _startDate.day).weekday == DateTime.sunday;
+    if (workdays == 0 && (!mayHaveSaturdayShift || isSundayOnly)) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.leaveRequestsNoSchoolDayError)));
+      return;
+    }
+    final previewDays = workdays > 0 ? workdays : 1;
     final confirmed = await showLucianBottomSheet<bool>(
       context,
       expandable: false,
       builder: (ctx) => _StaffLeaveReviewSheet(
         leaveTypeLabel: staffLeaveTypeLabel(ctx, _leaveType),
         dateRange: '${Formatters.date(_startDate, locale)} – ${Formatters.date(_endDate, locale)}',
-        totalDays: _totalDays,
+        totalDays: previewDays,
         reason: cleanReason,
       ),
     );
@@ -160,7 +197,7 @@ class _StaffLeaveFormViewState extends State<StaffLeaveFormView> {
           ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.staffLeaveSubmitSuccess)));
           if (context.canPop()) context.pop(true);
         } else if (state.submitStatus == SubmitStatus.failure && state.submitFailure != null) {
-          if (state.submitFailure is TimeoutFailure || state.submitFailure is NetworkFailure) return;
+          if (state.hasUnknownWrite) return;
           ScaffoldMessenger.of(context)
               .showSnackBar(SnackBar(content: Text(_errorMessage(context, state.submitFailure!))));
         }
@@ -183,9 +220,8 @@ class _StaffLeaveFormViewState extends State<StaffLeaveFormView> {
                   );
                 }
                 final busy = state.submitStatus == SubmitStatus.submitting;
-                final isUnknownWrite =
-                    state.submitStatus == SubmitStatus.failure &&
-                    (state.submitFailure is TimeoutFailure || state.submitFailure is NetworkFailure);
+                final isUnknownWrite = state.hasUnknownWrite;
+                final locked = busy || isUnknownWrite;
                 final reasonError =
                     _localReasonError ??
                     (state.submitStatus == SubmitStatus.failure &&
@@ -202,26 +238,21 @@ class _StaffLeaveFormViewState extends State<StaffLeaveFormView> {
                         title: l10n.acctUnknownWriteTitle,
                         message: l10n.acctUnknownWriteFallback,
                         reconcileLabel: l10n.attendanceReloadStatus,
-                        onReconcile: () {
-                          context.read<StaffLeaveFormBloc>().add(const StaffLeaveFormUnknownCleared());
-                          final router = GoRouter.maybeOf(context);
-                          if (router != null && router.canPop()) {
-                            router.pop(true);
-                          } else if (Navigator.of(context).canPop()) {
-                            Navigator.of(context).pop(true);
-                          }
-                        },
+                        onReconcile: () => context.read<StaffLeaveFormBloc>().add(const StaffLeaveFormUnknownCleared()),
                       ),
                       const SizedBox(height: AppSpacing.md),
                     ],
                     DropdownButtonFormField<StaffLeaveType>(
+                      isExpanded: true,
+                      itemHeight: null,
+                      key: ValueKey(_leaveType),
                       initialValue: _leaveType,
                       decoration: InputDecoration(labelText: l10n.staffLeaveTypeLabel),
                       items: [
                         for (final type in StaffLeaveType.selectableValues)
                           DropdownMenuItem(value: type, child: Text(staffLeaveTypeLabel(context, type))),
                       ],
-                      onChanged: busy
+                      onChanged: locked
                           ? null
                           : (v) {
                               if (v != null) {
@@ -238,7 +269,7 @@ class _StaffLeaveFormViewState extends State<StaffLeaveFormView> {
                         Expanded(
                           child: OutlinedButton.icon(
                             style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(AppSizes.minTouch)),
-                            onPressed: busy ? null : _pickStart,
+                            onPressed: locked ? null : _pickStart,
                             icon: const Icon(Icons.calendar_today_outlined, size: AppSizes.iconSm),
                             label: Text('${l10n.staffLeaveStartDate}: ${Formatters.date(_startDate, locale)}'),
                           ),
@@ -251,7 +282,7 @@ class _StaffLeaveFormViewState extends State<StaffLeaveFormView> {
                         Expanded(
                           child: OutlinedButton.icon(
                             style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(AppSizes.minTouch)),
-                            onPressed: busy ? null : _pickEnd,
+                            onPressed: locked ? null : _pickEnd,
                             icon: const Icon(Icons.event_outlined, size: AppSizes.iconSm),
                             label: Text('${l10n.staffLeaveEndDate}: ${Formatters.date(_endDate, locale)}'),
                           ),
@@ -261,9 +292,8 @@ class _StaffLeaveFormViewState extends State<StaffLeaveFormView> {
                     const SizedBox(height: AppSpacing.sm),
                     AppTextField(
                       label: l10n.staffLeaveReason,
-                      hint: l10n.staffLeaveReasonHint,
                       controller: _reason,
-                      enabled: !busy,
+                      enabled: !locked,
                       maxLines: 4,
                       maxLength: 500,
                       errorText: reasonError,

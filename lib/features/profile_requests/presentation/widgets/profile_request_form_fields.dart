@@ -10,6 +10,7 @@ import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_inputs.dart';
 import '../../../../core/widgets/app_states.dart';
 import '../../../../core/widgets/app_text_field.dart';
+import '../../../../core/widgets/hn_management_layout.dart';
 import '../../../students/domain/entities/student.dart';
 import '../../../students/presentation/widgets/child_switcher.dart';
 import '../../domain/entities/profile_change_request.dart';
@@ -24,6 +25,7 @@ class ProfileRequestFormFields extends StatelessWidget {
     required this.prefillStatus,
     required this.baseline,
     required this.busy,
+    this.focusPickers = false,
     this.hasUnknownWrite = false,
     this.onReconcileUnknownWrite,
     required this.fullNameController,
@@ -55,6 +57,7 @@ class ProfileRequestFormFields extends StatelessWidget {
   final LoadStatus prefillStatus;
   final StudentDetail? baseline;
   final bool busy;
+  final bool focusPickers;
   final bool hasUnknownWrite;
   final VoidCallback? onReconcileUnknownWrite;
   final TextEditingController fullNameController;
@@ -155,136 +158,77 @@ class ProfileRequestFormFields extends StatelessWidget {
                 l10n.profileReqFormIntro,
                 style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
               ),
-              const SizedBox(height: AppSpacing.md),
-              AppTextField(
-                label: l10n.rdProfReqFieldFullName,
-                controller: fullNameController,
-                enabled: !locked,
-                textCapitalization: TextCapitalization.words,
-                maxLength: ProfileChangeWhitelist.maxFullNameLength,
-              ),
-              const SizedBox(height: AppSpacing.sm),
-              Semantics(
-                button: true,
-                label: '${l10n.rdProfReqFieldBirthDate}: $birthDateDisplay',
-                child: InkWell(
-                  borderRadius: AppRadius.input,
-                  onTap: locked ? null : () => _pickBirthDate(context),
-                  child: InputDecorator(
-                    decoration: InputDecoration(
-                      labelText: l10n.rdProfReqFieldBirthDate,
-                      suffixIcon: const Icon(Icons.calendar_today_outlined),
-                    ),
-                    child: Text(birthDateDisplay, style: theme.textTheme.bodyLarge),
+              if (focusPickers) ...[
+                AppSectionHeader(title: l10n.profileReqPickersSection),
+                PickersEditorSection(pickers: pickers, enabled: !locked, onChanged: onPickersChanged),
+                AppSectionHeader(title: l10n.profileReqEmergencySection),
+                AppTextField(
+                  label: l10n.profileReqEmergencyName,
+                  controller: emergencyNameController,
+                  enabled: !locked,
+                  textCapitalization: TextCapitalization.words,
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                AppTextField(
+                  label: l10n.profileReqEmergencyPhone,
+                  controller: emergencyPhoneController,
+                  enabled: !locked,
+                  keyboardType: TextInputType.phone,
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                AppTextField(
+                  label: l10n.profileReqPickerRelation,
+                  controller: emergencyRelationController,
+                  enabled: !locked,
+                ),
+                const SizedBox(height: AppSpacing.md),
+                HnCollapsibleSection(
+                  title: l10n.ptFastProfileAdminSection,
+                  icon: Icons.badge_outlined,
+                  child: _buildIdentityAndHealthFields(
+                    context,
+                    theme: theme,
+                    locale: locale,
+                    locked: locked,
+                    birthDateDisplay: birthDateDisplay,
+                    genderOptions: genderOptions,
+                    ethnicityOptions: ethnicityOptions,
                   ),
                 ),
-              ),
-              const SizedBox(height: AppSpacing.sm),
-              DropdownButtonFormField<String>(
-                key: ValueKey('gender-$studentId-$gender'),
-                initialValue: gender,
-                decoration: InputDecoration(labelText: l10n.rdProfReqFieldGender),
-                items: [
-                  for (final g in genderOptions)
-                    DropdownMenuItem(
-                      value: g,
-                      child: Text(switch (g) {
-                        '' => l10n.commonNotSelected,
-                        'male' => l10n.healthGenderMale,
-                        'female' => l10n.healthGenderFemale,
-                        _ => l10n.healthGenderOther,
-                      }),
-                    ),
-                ],
-                onChanged: locked ? null : (v) => onGenderChanged(v ?? ''),
-              ),
-              const SizedBox(height: AppSpacing.sm),
-              AppTextField(label: l10n.profileReqAddress, controller: addressController, enabled: !locked, maxLines: 2),
-              const SizedBox(height: AppSpacing.sm),
-              AppTextField(
-                label: l10n.rdProfReqFieldNationality,
-                controller: nationalityController,
-                enabled: !locked,
-                textCapitalization: TextCapitalization.words,
-              ),
-              const SizedBox(height: AppSpacing.sm),
-              DropdownButtonFormField<String>(
-                key: ValueKey('ethnicity-$studentId-$ethnicity'),
-                initialValue: ethnicity,
-                decoration: InputDecoration(labelText: l10n.rdProfReqFieldEthnicity),
-                items: [
-                  for (final eth in ethnicityOptions)
-                    DropdownMenuItem(
-                      value: eth,
-                      child: Text(eth.isEmpty ? l10n.commonNotSelected : PreschoolEnums.ethnicityLabel(eth, locale)),
-                    ),
-                ],
-                onChanged: locked ? null : (v) => onEthnicityChanged(v ?? ''),
-              ),
-              const SizedBox(height: AppSpacing.sm),
-              AppTextField(
-                label: l10n.rdProfReqFieldBirthPlace,
-                controller: birthPlaceController,
-                enabled: !locked,
-                textCapitalization: TextCapitalization.words,
-              ),
-              const SizedBox(height: AppSpacing.sm),
-              DropdownButtonFormField<String>(
-                key: ValueKey('blood-$studentId-$bloodType'),
-                initialValue: bloodType,
-                decoration: InputDecoration(labelText: l10n.profileReqBloodType),
-                items: [
-                  for (final bt in ProfileChangeWhitelist.validBloodTypes)
-                    DropdownMenuItem(value: bt, child: Text(bt.isEmpty ? l10n.profileReqBloodTypeUnset : bt)),
-                ],
-                onChanged: locked ? null : (v) => onBloodTypeChanged(v ?? ''),
-              ),
-              const SizedBox(height: AppSpacing.sm),
-              AllergiesEditorSection(
-                items: allergyItems,
-                pendingController: allergiesController,
-                enabled: !locked,
-                baselineItems: baseline?.resolvedAllergyItems ?? const [],
-                onChanged: onAllergiesChanged,
-              ),
-              const SizedBox(height: AppSpacing.sm),
-              AppTextField(
-                label: l10n.profileReqDisease,
-                hint: l10n.profileReqDiseaseHint,
-                helperText: _preservedDiseaseHelper(),
-                controller: diseaseController,
-                enabled: !locked,
-                maxLines: 2,
-              ),
-              const SizedBox(height: AppSpacing.sm),
-              AppTextField(
-                label: l10n.profileReqFieldHealthInsuranceCode,
-                controller: healthInsuranceController,
-                enabled: !locked,
-                textCapitalization: TextCapitalization.characters,
-              ),
-              AppSectionHeader(title: l10n.profileReqEmergencySection),
-              AppTextField(
-                label: l10n.profileReqEmergencyName,
-                controller: emergencyNameController,
-                enabled: !locked,
-                textCapitalization: TextCapitalization.words,
-              ),
-              const SizedBox(height: AppSpacing.sm),
-              AppTextField(
-                label: l10n.profileReqEmergencyPhone,
-                controller: emergencyPhoneController,
-                enabled: !locked,
-                keyboardType: TextInputType.phone,
-              ),
-              const SizedBox(height: AppSpacing.sm),
-              AppTextField(
-                label: l10n.profileReqPickerRelation,
-                controller: emergencyRelationController,
-                enabled: !locked,
-              ),
-              AppSectionHeader(title: l10n.profileReqPickersSection),
-              PickersEditorSection(pickers: pickers, enabled: !locked, onChanged: onPickersChanged),
+              ] else ...[
+                const SizedBox(height: AppSpacing.md),
+                _buildIdentityAndHealthFields(
+                  context,
+                  theme: theme,
+                  locale: locale,
+                  locked: locked,
+                  birthDateDisplay: birthDateDisplay,
+                  genderOptions: genderOptions,
+                  ethnicityOptions: ethnicityOptions,
+                ),
+                AppSectionHeader(title: l10n.profileReqEmergencySection),
+                AppTextField(
+                  label: l10n.profileReqEmergencyName,
+                  controller: emergencyNameController,
+                  enabled: !locked,
+                  textCapitalization: TextCapitalization.words,
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                AppTextField(
+                  label: l10n.profileReqEmergencyPhone,
+                  controller: emergencyPhoneController,
+                  enabled: !locked,
+                  keyboardType: TextInputType.phone,
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                AppTextField(
+                  label: l10n.profileReqPickerRelation,
+                  controller: emergencyRelationController,
+                  enabled: !locked,
+                ),
+                AppSectionHeader(title: l10n.profileReqPickersSection),
+                PickersEditorSection(pickers: pickers, enabled: !locked, onChanged: onPickersChanged),
+              ],
               const SizedBox(height: AppSpacing.lg),
               AppButton(
                 label: l10n.profileReqSubmit,
@@ -296,6 +240,135 @@ class ProfileRequestFormFields extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+
+  Widget _buildIdentityAndHealthFields(
+    BuildContext context, {
+    required ThemeData theme,
+    required String locale,
+    required bool locked,
+    required String birthDateDisplay,
+    required List<String> genderOptions,
+    required List<String> ethnicityOptions,
+  }) {
+    final l10n = context.l10n;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        AppTextField(
+          label: l10n.rdProfReqFieldFullName,
+          controller: fullNameController,
+          enabled: !locked,
+          textCapitalization: TextCapitalization.words,
+          maxLength: ProfileChangeWhitelist.maxFullNameLength,
+        ),
+        const SizedBox(height: AppSpacing.sm),
+        Semantics(
+          button: true,
+          label: '${l10n.rdProfReqFieldBirthDate}: $birthDateDisplay',
+          child: InkWell(
+            borderRadius: AppRadius.input,
+            onTap: locked ? null : () => _pickBirthDate(context),
+            child: InputDecorator(
+              decoration: InputDecoration(
+                labelText: l10n.rdProfReqFieldBirthDate,
+                suffixIcon: const Icon(Icons.calendar_today_outlined),
+              ),
+              child: Text(birthDateDisplay, style: theme.textTheme.bodyLarge),
+            ),
+          ),
+        ),
+        const SizedBox(height: AppSpacing.sm),
+        DropdownButtonFormField<String>(
+          isExpanded: true,
+          itemHeight: null,
+          key: ValueKey('gender-$studentId-$gender'),
+          initialValue: gender,
+          decoration: InputDecoration(labelText: l10n.rdProfReqFieldGender),
+          items: [
+            for (final g in genderOptions)
+              DropdownMenuItem(
+                value: g,
+                child: Text(switch (g) {
+                  '' => l10n.commonNotSelected,
+                  'male' => l10n.healthGenderMale,
+                  'female' => l10n.healthGenderFemale,
+                  _ => l10n.healthGenderOther,
+                }),
+              ),
+          ],
+          onChanged: locked ? null : (v) => onGenderChanged(v ?? ''),
+        ),
+        const SizedBox(height: AppSpacing.sm),
+        AppTextField(label: l10n.profileReqAddress, controller: addressController, enabled: !locked, maxLines: 2),
+        const SizedBox(height: AppSpacing.sm),
+        AppTextField(
+          label: l10n.rdProfReqFieldNationality,
+          controller: nationalityController,
+          enabled: !locked,
+          textCapitalization: TextCapitalization.words,
+        ),
+        const SizedBox(height: AppSpacing.sm),
+        DropdownButtonFormField<String>(
+          isExpanded: true,
+          itemHeight: null,
+          key: ValueKey('ethnicity-$studentId-$ethnicity'),
+          initialValue: ethnicity,
+          decoration: InputDecoration(labelText: l10n.rdProfReqFieldEthnicity),
+          items: [
+            for (final eth in ethnicityOptions)
+              DropdownMenuItem(
+                value: eth,
+                child: Text(eth.isEmpty ? l10n.commonNotSelected : PreschoolEnums.ethnicityLabel(eth, locale)),
+              ),
+          ],
+          onChanged: locked ? null : (v) => onEthnicityChanged(v ?? ''),
+        ),
+        const SizedBox(height: AppSpacing.sm),
+        AppTextField(
+          label: l10n.rdProfReqFieldBirthPlace,
+          controller: birthPlaceController,
+          enabled: !locked,
+          textCapitalization: TextCapitalization.words,
+        ),
+        const SizedBox(height: AppSpacing.sm),
+        DropdownButtonFormField<String>(
+          isExpanded: true,
+          itemHeight: null,
+          key: ValueKey('blood-$studentId-$bloodType'),
+          initialValue: bloodType,
+          decoration: InputDecoration(labelText: l10n.profileReqBloodType),
+          items: [
+            for (final bt in ProfileChangeWhitelist.validBloodTypes)
+              DropdownMenuItem(value: bt, child: Text(bt.isEmpty ? l10n.profileReqBloodTypeUnset : bt)),
+          ],
+          onChanged: locked ? null : (v) => onBloodTypeChanged(v ?? ''),
+        ),
+        const SizedBox(height: AppSpacing.sm),
+        AllergiesEditorSection(
+          items: allergyItems,
+          pendingController: allergiesController,
+          enabled: !locked,
+          baselineItems: baseline?.resolvedAllergyItems ?? const [],
+          onChanged: onAllergiesChanged,
+        ),
+        const SizedBox(height: AppSpacing.sm),
+        AppTextField(
+          label: l10n.profileReqDisease,
+          helperText: _preservedDiseaseHelper(),
+          controller: diseaseController,
+          enabled: !locked,
+          maxLines: 2,
+        ),
+        const SizedBox(height: AppSpacing.sm),
+        AppTextField(
+          label: l10n.profileReqFieldHealthInsuranceCode,
+          controller: healthInsuranceController,
+          enabled: !locked,
+          textCapitalization: TextCapitalization.characters,
+        ),
+      ],
     );
   }
 }

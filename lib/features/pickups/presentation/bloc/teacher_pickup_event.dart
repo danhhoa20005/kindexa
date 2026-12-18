@@ -131,3 +131,8 @@ final class TeacherPickupUndoRequested extends TeacherPickupEvent {
   @override
   List<Object?> get props => [pickupId, reason];
 }
+
+/// Giáo viên xác nhận tường minh đã kiểm tra thực tế sau khi sổ lớp tải lại thành công (`KX-03`).
+final class TeacherPickupPendingWriteAcknowledged extends TeacherPickupEvent {
+  const TeacherPickupPendingWriteAcknowledged();
+}

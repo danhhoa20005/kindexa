@@ -8,15 +8,13 @@ import '../../domain/usecases/chat_usecases.dart';
 import '../bloc/chat_draft_memory.dart';
 
 /// Ô nhập và gửi tin nhắn ở đáy luồng trò chuyện: hỗ trợ lưu nháp trong RAM theo phiên,
-/// gợi ý nhắn nhanh theo vai trò (Phụ huynh / Giáo viên), chỉnh sửa trực tiếp và bộ đếm ký tự.
+/// chỉnh sửa trực tiếp và bộ đếm ký tự.
 class ChatComposer extends StatefulWidget {
   const ChatComposer({
     super.key,
     required this.sending,
     required this.onSubmit,
     this.conversationId = '',
-    this.isParent = true,
-    this.showQuickRepliesInitially = false,
     this.editingMessageId,
     this.editingInitialBody,
     this.onSubmitEdit,
@@ -26,8 +24,6 @@ class ChatComposer extends StatefulWidget {
   final bool sending;
   final ValueChanged<String> onSubmit;
   final String conversationId;
-  final bool isParent;
-  final bool showQuickRepliesInitially;
   final String? editingMessageId;
   final String? editingInitialBody;
   final void Function(String messageId, String body)? onSubmitEdit;
@@ -40,7 +36,6 @@ class ChatComposer extends StatefulWidget {
 class _ChatComposerState extends State<ChatComposer> {
   late final TextEditingController _controller;
   final FocusNode _focusNode = FocusNode();
-  late bool _quickRepliesOpen;
   late int _draftGeneration;
 
   bool get _isEditing => widget.editingMessageId != null && widget.editingMessageId!.isNotEmpty;
@@ -49,7 +44,6 @@ class _ChatComposerState extends State<ChatComposer> {
   void initState() {
     super.initState();
     _draftGeneration = ChatDraftMemory.generation;
-    _quickRepliesOpen = widget.showQuickRepliesInitially;
     final initialText = _isEditing ? (widget.editingInitialBody ?? '') : ChatDraftMemory.read(widget.conversationId);
     _controller = TextEditingController(text: initialText);
   }
@@ -95,21 +89,6 @@ class _ChatComposerState extends State<ChatComposer> {
     setState(() {});
   }
 
-  void _insertQuickReply(String template) {
-    final current = _controller.text.trim();
-    final next = current.isEmpty ? template : '$current $template';
-    if (next.length > ChatRules.maxBody) return;
-    _controller.value = TextEditingValue(
-      text: next,
-      selection: TextSelection.collapsed(offset: next.length),
-    );
-    if (!_isEditing) {
-      ChatDraftMemory.write(widget.conversationId, next, expectedGeneration: _draftGeneration);
-    }
-    _focusNode.requestFocus();
-    setState(() {});
-  }
-
   void _send() {
     final text = _controller.text;
     if (!ChatRules.isValidBody(text) || widget.sending) return;
@@ -136,9 +115,6 @@ class _ChatComposerState extends State<ChatComposer> {
     final trimmedLen = _controller.text.trim().length;
     final rawLen = _controller.text.length;
     final canSend = !widget.sending && trimmedLen > 0 && rawLen <= ChatRules.maxBody;
-    final quickTemplates = widget.isParent
-        ? <String>[l10n.chatQuickParent1, l10n.chatQuickParent2, l10n.chatQuickParent3, l10n.chatQuickParent4]
-        : <String>[l10n.chatQuickTeacher1, l10n.chatQuickTeacher2, l10n.chatQuickTeacher3, l10n.chatQuickTeacher4];
 
     return Material(
       color: scheme.surface,
@@ -178,37 +154,11 @@ class _ChatComposerState extends State<ChatComposer> {
                     ],
                   ),
                 ),
-              if (_quickRepliesOpen && !_isEditing)
-                SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  padding: const EdgeInsets.fromLTRB(AppSpacing.sm, AppSpacing.xs, AppSpacing.sm, 2),
-                  child: Row(
-                    children: [
-                      for (var i = 0; i < quickTemplates.length; i++) ...[
-                        if (i > 0) const SizedBox(width: AppSpacing.xs),
-                        ActionChip(
-                          avatar: Icon(Icons.bolt_rounded, size: 15, color: scheme.primary),
-                          label: Text(quickTemplates[i], style: theme.textTheme.labelMedium),
-                          onPressed: widget.sending ? null : () => _insertQuickReply(quickTemplates[i]),
-                        ),
-                      ],
-                    ],
-                  ),
-                ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(AppSpacing.xs, AppSpacing.xs, AppSpacing.xs, AppSpacing.xs),
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
-                    if (!_isEditing)
-                      IconButton(
-                        tooltip: l10n.chatQuickRepliesToggle,
-                        onPressed: () => setState(() => _quickRepliesOpen = !_quickRepliesOpen),
-                        icon: Icon(
-                          _quickRepliesOpen ? Icons.keyboard_hide_outlined : Icons.auto_awesome_outlined,
-                          color: _quickRepliesOpen ? scheme.primary : scheme.onSurfaceVariant,
-                        ),
-                      ),
                     Expanded(
                       child: Column(
                         mainAxisSize: MainAxisSize.min,

@@ -182,5 +182,52 @@ void main() {
       expect: () => const <StaffLeaveFormState>[],
       verify: (_) => verifyNever(() => repo.createLeaveRequest(any(), cancellation: any(named: 'cancellation'))),
     );
+
+    test('unknownWrite (MalformedResponseFailure/NetworkFailure) giữ khóa khi offline và mở khóa/success khi đối soát server', () async {
+      when(() => repo.createLeaveRequest(any(), cancellation: any(named: 'cancellation')))
+          .thenAnswer((_) async => const Result.failure(MalformedResponseFailure()));
+
+      final bloc = build();
+      addTearDown(bloc.close);
+      bloc.emit(const StaffLeaveFormState(employeeStatus: LoadStatus.success, employee: _emp));
+
+      bloc.add(
+        StaffLeaveFormSubmitted(
+          leaveType: StaffLeaveType.sick,
+          startDate: DateTime(2026, 12, 2),
+          endDate: DateTime(2026, 12, 3),
+          reason: 'Nghỉ khám bệnh theo lịch hẹn bác sĩ',
+        ),
+      );
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      expect(bloc.state.hasUnknownWrite, isTrue);
+
+      // Chặn gửi lặp trong khi chưa đối soát.
+      bloc.add(
+        StaffLeaveFormSubmitted(
+          leaveType: StaffLeaveType.sick,
+          startDate: DateTime(2026, 12, 2),
+          endDate: DateTime(2026, 12, 3),
+          reason: 'Nghỉ khám bệnh theo lịch hẹn bác sĩ',
+        ),
+      );
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      verify(() => repo.createLeaveRequest(any(), cancellation: any(named: 'cancellation'))).called(1);
+
+      // Đối soát khi vẫn offline -> giữ nguyên khóa hasUnknownWrite.
+      when(() => repo.getMyLeaveRequests(cancellation: any(named: 'cancellation')))
+          .thenAnswer((_) async => const Result.failure(NetworkFailure()));
+      bloc.add(const StaffLeaveFormUnknownCleared());
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      expect(bloc.state.hasUnknownWrite, isTrue);
+
+      // Đối soát khi online và server xác nhận chưa có đơn -> mở khóa về idle để giữ nguyên dữ liệu form.
+      when(() => repo.getMyLeaveRequests(cancellation: any(named: 'cancellation')))
+          .thenAnswer((_) async => const Result.success(MyStaffLeaveData(employee: _emp, requests: [])));
+      bloc.add(const StaffLeaveFormUnknownCleared());
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      expect(bloc.state.hasUnknownWrite, isFalse);
+      expect(bloc.state.submitStatus, SubmitStatus.idle);
+    });
   });
 }

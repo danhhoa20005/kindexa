@@ -112,12 +112,19 @@ class AccountingExpensesDatasource {
     int page = 1,
     Cancellation? cancellation,
   }) async {
+    final cleanStatus = status.trim().toLowerCase();
+    // Backend `operatingExpenseController.js:28-29` chỉ nhận `active` hoặc `all`.
+    final wireStatus = cleanStatus == 'all' ? 'all' : 'active';
     final body = await _client.get(
       ApiEndpoints.operatingExpenseRequests,
-      query: {'status': status, 'page': page},
+      query: {'status': wireStatus, 'page': page},
       cancellation: cancellation,
     );
-    return requireDataList(body).map(ExpensePayrollMapper.operatingRequestFromJson).toList(growable: false);
+    final items = requireDataList(body).map(ExpensePayrollMapper.operatingRequestFromJson).toList(growable: false);
+    if (cleanStatus != 'all' && cleanStatus != 'active' && cleanStatus.isNotEmpty) {
+      return items.where((e) => e.status == cleanStatus).toList(growable: false);
+    }
+    return items;
   }
 
   /// SECURITY: Luôn gửi header `Idempotency-Key` (ghim cố định theo phiên modal) trên `POST /finance/operating-expense-requests`.

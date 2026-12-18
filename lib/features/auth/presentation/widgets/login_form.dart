@@ -152,6 +152,7 @@ class _LoginFormState extends State<LoginForm> {
               children: [
                 AppTextField(
                   label: l10n.authUsername,
+                  hint: l10n.ptCalmAuthUsernameHint,
                   controller: _username,
                   hasErrorOverride: _usernameError != null,
                   prefixIcon: Icons.person_outline_rounded,
@@ -175,6 +176,7 @@ class _LoginFormState extends State<LoginForm> {
                 const SizedBox(height: AppSpacing.sm + 2),
                 AppTextField(
                   label: l10n.authPassword,
+                  hint: l10n.ptCalmAuthPasswordHint,
                   controller: _password,
                   hasErrorOverride: _passwordError != null,
                   focusNode: _passwordFocus,

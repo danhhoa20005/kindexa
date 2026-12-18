@@ -105,7 +105,11 @@ final class TeacherAttendanceState extends Equatable {
   TeacherAttendanceRowSlice? rowSliceFor(String studentId) {
     for (final r in rows) {
       if (r.studentId == studentId) {
-        return TeacherAttendanceRowSlice(row: r, enabled: !isSubmitting, rowResult: rowResults[studentId]);
+        return TeacherAttendanceRowSlice(
+          row: r,
+          enabled: !isSubmitting && !(outcome?.hasUnknown ?? false),
+          rowResult: rowResults[studentId],
+        );
       }
     }
     return null;

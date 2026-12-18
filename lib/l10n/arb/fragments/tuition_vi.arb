@@ -11,9 +11,9 @@
       }
     }
   },
-  "tuitionReadOnlyNotice": "Thông tin học phí chỉ để theo dõi. Vui lòng liên hệ văn phòng nhà trường khi cần đóng phí.",
+  "tuitionReadOnlyNotice": "Liên hệ văn phòng để đóng phí. Ứng dụng chỉ hỗ trợ tra cứu.",
   "tuitionEmptyTitle": "Chưa có hóa đơn học phí",
-  "tuitionEmptyMessage": "Hóa đơn học phí của bé sẽ hiển thị tại đây khi nhà trường phát hành.",
+  "tuitionEmptyMessage": "Chưa có hóa đơn cho bé.",
   "tuitionPeriod": "Kỳ {period}",
   "@tuitionPeriod": {
     "placeholders": {
@@ -56,7 +56,7 @@
   "tuitionStatusOverdue": "Quá hạn",
   "tuitionHeroEyebrow": "Tài chính học đường",
   "tuitionHeroTitle": "Tổng quan học phí",
-  "tuitionHeroSubtitle": "Tra cứu hóa đơn từng kỳ và biên lai đã xác nhận",
+  "tuitionHeroSubtitle": "Còn lại theo bộ lọc",
   "tuitionHeroNeedsReconcile": "Học phí cần đối soát",
   "tuitionHeroSettled": "Hoàn tất học phí",
   "tuitionStatTotal": "Tổng hóa đơn",
@@ -88,7 +88,7 @@
   },
   "tuitionInvoiceListHeader": "Danh sách hóa đơn",
   "tuitionEmptyFilterTitle": "Không có hóa đơn phù hợp bộ lọc",
-  "tuitionEmptyFilterMessage": "Thử chọn trạng thái khác hoặc xóa bộ lọc để xem toàn bộ hóa đơn.",
+  "tuitionEmptyFilterMessage": "Chọn trạng thái khác hoặc xóa bộ lọc.",
   "tuitionGuideSectionHeader": "Hướng dẫn & cơ cấu phí",
   "tuitionBreakdownAccordionTitle": "Cơ cấu khoản thu ({period})",
   "@tuitionBreakdownAccordionTitle": {
@@ -107,10 +107,10 @@
     }
   },
   "tuitionPaymentGuideTitle": "Hướng dẫn thanh toán & biên lai",
-  "tuitionPaymentGuideSubtitle": "Tra cứu chỉ đọc, đối soát trực tiếp với kế toán",
+  "tuitionPaymentGuideSubtitle": "Đối soát trực tiếp với kế toán",
   "tuitionDueDateNoteTitle": "Lưu ý hạn đóng & biên lai điện tử",
-  "tuitionDueDateNoteSubtitle": "Tự động cập nhật sau khi nhà trường xác nhận thu",
-  "tuitionDueDateNoteBody": "Chạm vào từng hóa đơn trong danh sách để xem đầy đủ lịch sử giao dịch, khoản điều chỉnh và biên lai thu tiền chính thức.",
+  "tuitionDueDateNoteSubtitle": "Tự cập nhật sau khi nhà trường xác nhận thu",
+  "tuitionDueDateNoteBody": "Mở hóa đơn để xem giao dịch, điều chỉnh và biên lai.",
   "tuitionCopyReceiptNumber": "Sao chép số biên lai",
   "tuitionCopyTxnRef": "Sao chép mã giao dịch",
   "rdTuitionAllPeriods": "Tất cả kỳ",

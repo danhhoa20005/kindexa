@@ -1,5 +1,6 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -88,6 +89,55 @@ void main() {
     expect(find.text('Cô Lan'), findsOneWidget);
   });
 
+  testWidgets('Tên lớp và tiêu đề điểm danh không bị cắt ở 320dp khi phóng chữ 200%', (tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(320, 844);
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final teacher = _MockTeacherAttendanceBloc();
+    final classes = _MockClassSelectorBloc();
+    const name = 'Mầm 1';
+    when(() => classes.state).thenReturn(
+      const ClassSelectorState(
+        status: LoadStatus.success,
+        classrooms: [Classroom(id: 'c1', name: name, studentCount: 1)],
+        selectedId: 'c1',
+      ),
+    );
+    when(() => teacher.state).thenReturn(
+      const TeacherAttendanceState(
+        classroomId: 'c1',
+        dateKey: '2026-11-30',
+        status: LoadStatus.success,
+        rows: [
+          AttendanceRow(
+            student: StudentSummary(id: 's1', fullName: 'Bé An'),
+          ),
+        ],
+      ),
+    );
+    await tester.pumpWidget(
+      _wrap(
+        MultiBlocProvider(
+          providers: [
+            BlocProvider<ClassSelectorBloc>.value(value: classes),
+            BlocProvider<TeacherAttendanceBloc>.value(value: teacher),
+          ],
+          child: const MediaQuery(
+            data: MediaQueryData(size: Size(320, 844), textScaler: TextScaler.linear(2)),
+            child: TeacherAttendanceView(),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    for (final label in ['Điểm danh lớp', name]) {
+      final paragraph = tester.renderObject<RenderParagraph>(find.text(label));
+      expect(paragraph.didExceedMaxLines, isFalse, reason: label);
+    }
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('TeacherAttendanceView hiển thị danh sách, nút Có mặt tất cả, dòng lỗi và cảnh báo khi thoát lúc dirty', (
     tester,
   ) async {
@@ -155,7 +205,7 @@ void main() {
     );
     expect(arrivedCard.borderColor, sem.success);
     expect(tester.getTopLeft(find.text('Bé Minh Khôi')).dy, lessThan(tester.getTopLeft(find.text('Bé Gia Hân')).dy));
-    expect(find.textContaining('hết thời gian chờ'), findsOneWidget);
+    expect(find.textContaining('Quá thời gian chờ'), findsOneWidget);
 
     await tester.scrollUntilVisible(find.text('Đánh dấu Có mặt (1 bé chưa ghi)'), -180, scrollable: scrollable);
     await tester.tap(find.text('Đánh dấu Có mặt (1 bé chưa ghi)'));

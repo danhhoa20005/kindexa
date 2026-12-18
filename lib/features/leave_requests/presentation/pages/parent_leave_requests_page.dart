@@ -98,13 +98,15 @@ class _ParentLeaveRequestsView extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n.leaveRequestsTitle)),
-      floatingActionButton: hasChild
-          ? FloatingActionButton.extended(
-              tooltip: l10n.leaveRequestsNewAction,
-              isExtended: MediaQuery.sizeOf(context).width >= 360 && MediaQuery.textScalerOf(context).scale(1) < 1.5,
-              onPressed: () => _create(context),
-              icon: const Icon(Icons.add_rounded),
-              label: Text(l10n.leaveRequestsNewAction),
+      bottomNavigationBar: hasChild
+          ? SafeArea(
+              top: false,
+              minimum: EdgeInsets.fromLTRB(gutter, AppSpacing.xs, gutter, AppSpacing.md),
+              child: AppButton(
+                label: l10n.leaveRequestsNewAction,
+                icon: Icons.add_rounded,
+                onPressed: () => _create(context),
+              ),
             )
           : null,
       body: ChildScope(
@@ -112,7 +114,11 @@ class _ParentLeaveRequestsView extends StatelessWidget {
         builder: (context, selectedChild) => MultiBlocListener(
           listeners: [
             BlocListener<LeaveRequestListBloc, LeaveRequestListState>(
-              listenWhen: (a, b) => b.failure != null && a.failure != b.failure && b.status == LoadStatus.success,
+              listenWhen: (a, b) =>
+                  b.failure != null &&
+                  a.failure != b.failure &&
+                  (b.status == LoadStatus.success ||
+                      (b.status == LoadStatus.empty && (b.allItems.isNotEmpty || b.lastUpdated != null))),
               listener: (context, state) =>
                   ScaffoldMessenger.of(context)
                       .showSnackBar(SnackBar(content: Text(failureMessage(l10n, state.failure!)))),
@@ -128,7 +134,8 @@ class _ParentLeaveRequestsView extends StatelessWidget {
                   a.cancelTick != b.cancelTick &&
                   b.cancelFailure != null &&
                   b.cancelFailure is! TimeoutFailure &&
-                  b.cancelFailure is! NetworkFailure,
+                  b.cancelFailure is! NetworkFailure &&
+                  b.cancelFailure is! MalformedResponseFailure,
               listener: (context, state) => ScaffoldMessenger.of(context)
                 ..hideCurrentSnackBar()
                 ..showSnackBar(SnackBar(content: Text(leaveCancelFailureMessage(l10n, state.cancelFailure!)))),
@@ -192,17 +199,17 @@ class _LeaveRequestList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final sem = context.semantic;
     final items = state.visibleItems;
-    final approved = state.countFor('approved');
-    final pending = state.countFor('pending');
     final months = state.availableMonths;
 
-    final hasUnknownCancel = state.cancelFailure is TimeoutFailure || state.cancelFailure is NetworkFailure;
+    final hasUnknownCancel =
+        state.cancelFailure is TimeoutFailure ||
+        state.cancelFailure is NetworkFailure ||
+        state.cancelFailure is MalformedResponseFailure;
 
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
-      padding: AppSpacing.page.copyWith(bottom: AppSpacing.xxl * 3),
+      padding: AppSpacing.page,
       children: [
         if (hasUnknownCancel) ...[
           AppUnknownWriteState(
@@ -213,12 +220,6 @@ class _LeaveRequestList extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.sm),
         ],
-        HnPageHeading(
-          eyebrow: l10n.leaveRequestsHeroEyebrow,
-          title: l10n.leaveRequestsHeroTitle,
-          subtitle: l10n.leaveRequestsHeroSubtitle,
-          padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-        ),
         LucianInlineAlert(
           title: l10n.leaveRequestsCutoffTitle,
           message: l10n.leaveRequestsCutoffMessage,
@@ -226,38 +227,29 @@ class _LeaveRequestList extends StatelessWidget {
           icon: Icons.schedule_rounded,
           dismissible: true,
         ),
-        const SizedBox(height: AppSpacing.sm),
-        HnStatStrip(
-          items: [
-            HnStatItem(label: l10n.leaveRequestsStatTotal, value: '${state.allItems.length}'),
-            HnStatItem(label: l10n.statusApproved, value: '$approved', accentColor: sem.success),
-            HnStatItem(label: l10n.statusPending, value: '$pending', accentColor: sem.warning),
-          ],
-        ),
         const SizedBox(height: AppSpacing.xs),
         LastUpdatedLabel(time: state.lastUpdated),
         const SizedBox(height: AppSpacing.xs),
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: Row(
-            children: [
-              for (final (String? key, String label) in [
-                (null, '${l10n.leaveRequestsFilterAll} (${state.countFor(null)})'),
-                ('pending', '${l10n.statusPending} (${state.countFor('pending')})'),
-                ('approved', '${l10n.statusApproved} (${state.countFor('approved')})'),
-                ('rejected', '${l10n.statusRejected} (${state.countFor('rejected')})'),
-                ('cancelled', '${l10n.rdLeaveFilterCancelled} (${state.countFor('cancelled')})'),
-              ])
-                Padding(
-                  padding: const EdgeInsets.only(right: AppSpacing.xs),
-                  child: AppFilterChip(
-                    label: label,
-                    selected: state.statusFilter == key,
-                    onSelected: (_) => context.read<LeaveRequestListBloc>().add(LeaveRequestStatusFilterChanged(key)),
-                  ),
+        Wrap(
+          runSpacing: AppSpacing.xxs,
+          children: [
+            for (final (String? key, String label) in [
+              (null, '${l10n.leaveRequestsFilterAll} (${state.countFor(null)})'),
+              ('pending', '${l10n.statusPending} (${state.countFor('pending')})'),
+              ('approved', '${l10n.statusApproved} (${state.countFor('approved')})'),
+              ('rejected', '${l10n.statusRejected} (${state.countFor('rejected')})'),
+              ('cancelled', '${l10n.rdLeaveFilterCancelled} (${state.countFor('cancelled')})'),
+            ])
+              Padding(
+                padding: const EdgeInsets.only(right: AppSpacing.xs),
+                child: AppFilterChip(
+                  compact: true,
+                  label: label,
+                  selected: state.statusFilter == key,
+                  onSelected: (_) => context.read<LeaveRequestListBloc>().add(LeaveRequestStatusFilterChanged(key)),
                 ),
-            ],
-          ),
+              ),
+          ],
         ),
         if (months.isNotEmpty) ...[
           const SizedBox(height: AppSpacing.xs),
@@ -268,6 +260,7 @@ class _LeaveRequestList extends StatelessWidget {
                 Padding(
                   padding: const EdgeInsets.only(right: AppSpacing.xs),
                   child: AppFilterChip(
+                    compact: true,
                     label: l10n.rdLeaveFilterAllMonths,
                     selected: state.monthFilter == null,
                     onSelected: (_) =>
@@ -278,6 +271,7 @@ class _LeaveRequestList extends StatelessWidget {
                   Padding(
                     padding: const EdgeInsets.only(right: AppSpacing.xs),
                     child: AppFilterChip(
+                      compact: true,
                       label: Formatters.period(month),
                       selected: state.monthFilter == month,
                       onSelected: (_) =>
@@ -310,7 +304,9 @@ class _LeaveRequestList extends StatelessWidget {
                   cancelling: state.cancellingId == item.id,
                   showContactSchoolNotice: !state.canCancelPendingLeave && item.status == 'pending',
                   onCancel:
-                      (state.canCancelPendingLeave &&
+                      (!hasUnknownCancel &&
+                          state.cancellingId == null &&
+                          state.canCancelPendingLeave &&
                           item.status == 'pending' &&
                           (item.requesterId.isEmpty || item.requesterId == currentUserId))
                       ? () => onCancelRequest(item)

@@ -20,7 +20,6 @@ import '../../../../core/widgets/hn_management_layout.dart';
 import '../../../../core/widgets/lucian_bell_button.dart';
 import '../../../auth/domain/entities/auth_entities.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
-import '../../domain/entities/principal_dashboard_entities.dart';
 import '../bloc/principal_dashboard_bloc.dart';
 import '../widgets/internal_directive_sheet.dart';
 import '../widgets/principal_alerts_sheet.dart';
@@ -126,23 +125,23 @@ class PrincipalHomeView extends StatelessWidget {
     );
   }
 
-  int _pendingApprovalsCount(PrincipalDashboardState state, bool isVicePrincipal) {
-    final counters = isVicePrincipal
-        ? (state.summary?.academicCareApprovals ?? const <ApprovalCounterItem>[])
-        : (state.summary?.executiveApprovals ?? const <ApprovalCounterItem>[]);
-    if (counters.isNotEmpty) return counters.fold<int>(0, (sum, item) => sum + item.count);
+  int _pendingApprovalsCount(BuildContext context, PrincipalDashboardState state, bool isVicePrincipal) {
     final work = state.workCounts;
-    if (work != null) return isVicePrincipal ? work.totalVicePrincipal : work.totalExecutive;
-    final hr = state.summary?.hr;
-    if (hr == null) return 0;
-    return hr.pendingLeaveCount + (isVicePrincipal ? 0 : (hr.payrollPendingCount ?? 0));
+    final counters = PrincipalApprovalsAndAlertsSection.countersFor(
+      context,
+      isVicePrincipal: isVicePrincipal,
+      summary: state.summary,
+      workCounts: work,
+    );
+    if (counters.isEmpty && work != null) return isVicePrincipal ? work.totalVicePrincipal : work.totalExecutive;
+    return counters.fold<int>(0, (sum, item) => sum + item.count);
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final user = _readUser(context);
-    final hrInternalEnabled = isTenantModuleEnabled(context, TenantModules.hr);
+    final hrInternalEnabled = isAnyTenantModuleEnabled(context, TenantModules.hrInternalAnyOf);
     final notificationUnread = watchNotificationUnreadCount(context);
     final gutter = AppSpacing.screenGutter(MediaQuery.sizeOf(context).width);
 
@@ -165,7 +164,7 @@ class PrincipalHomeView extends StatelessWidget {
         final actorName = state.summary?.actorName.isNotEmpty == true
             ? state.summary!.actorName
             : (user?.displayName ?? l10n.prinRoleSchoolBoard);
-        final pendingTotal = _pendingApprovalsCount(state, isVp);
+        final pendingTotal = _pendingApprovalsCount(context, state, isVp);
         final summary = state.summary;
         final headingSubtitle = isVp
             ? l10n.prinVpWorkspaceSubtitle

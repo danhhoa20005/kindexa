@@ -90,12 +90,12 @@ class _QuickTileCard extends StatelessWidget {
             child: Icon(item.icon, size: 22, color: fg),
           );
 
-    final face = Color.lerp(scheme.surface, bg, isDark ? 0.65 : 0.52)!;
+    final face = Color.lerp(scheme.surface, bg, isDark ? 0.38 : 0.20)!;
     final count = item.badge;
     final hasCount = count != null && count.isNotEmpty;
     final label = AppReadableText(
       item.label,
-      style: theme.textTheme.labelMedium?.copyWith(fontWeight: FontWeight.w800, color: fg),
+      style: theme.textTheme.labelMedium?.copyWith(fontWeight: FontWeight.w700, color: scheme.onSurface),
       textAlign: horizontal ? TextAlign.start : TextAlign.center,
     );
     // Để số đếm tham gia bố cục thật, kể cả khi tăng cỡ chữ hoặc có hàng trăm đơn.
@@ -123,7 +123,7 @@ class _QuickTileCard extends StatelessWidget {
     return AppCard(
       onTap: item.onTap,
       color: face,
-      borderColor: Color.lerp(face, fg, 0.23),
+      borderColor: Color.lerp(scheme.outlineVariant, bg, 0.35),
       semanticLabel: hasCount ? '${item.label}, $count' : item.label,
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs, vertical: AppSpacing.sm),
       child: ExcludeSemantics(
@@ -139,7 +139,7 @@ class _QuickTileCard extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   symbol,
-                  const SizedBox(height: AppSpacing.xs),
+                  const SizedBox(height: AppSpacing.xxs),
                   label,
                 ],
               ),
@@ -215,6 +215,8 @@ class HnGroupedRow extends StatelessWidget {
     final fg = tintForeground ?? scheme.onPrimaryContainer;
     final isDark = theme.brightness == Brightness.dark;
 
+    // Nhãn trạng thái dài cần hàng riêng khi phóng chữ để không lấn tên chức năng.
+    final stackTrailing = trailing != null && MediaQuery.textScalerOf(context).scale(16) >= 22;
     final resolvedLeading =
         leading ??
         (imageAsset != null
@@ -271,10 +273,11 @@ class HnGroupedRow extends StatelessWidget {
                           preferSingleLine: false,
                         ),
                       ],
+                      if (stackTrailing) ...[const SizedBox(height: AppSpacing.xxs), trailing!],
                     ],
                   ),
                 ),
-                if (trailing != null) ...[const SizedBox(width: AppSpacing.xs), trailing!],
+                if (!stackTrailing && trailing != null) ...[const SizedBox(width: AppSpacing.xs), trailing!],
                 if (showChevron) ...[
                   const SizedBox(width: AppSpacing.xxs),
                   Icon(Icons.chevron_right_rounded, size: 20, color: scheme.onSurfaceVariant),

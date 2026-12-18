@@ -45,7 +45,16 @@ class AccountantPendingQueueBloc extends Bloc<AccountantPendingQueueEvent, Accou
   }
 
   Future<void> _onLoaded(AccountantPendingQueueLoaded event, Emitter<AccountantPendingQueueState> emit) async {
-    emit(state.copyWith(month: event.month, status: LoadStatus.loading, failedSources: const [], clearFailure: true));
+    final clearPeriod = event.month != state.month;
+    emit(
+      state.copyWith(
+        month: event.month,
+        status: LoadStatus.loading,
+        clearPeriodInfo: clearPeriod,
+        failedSources: const [],
+        clearFailure: true,
+      ),
+    );
     _loadCancel?.cancel();
     final c = _loadCancel = Cancellation();
     final m = event.month;
@@ -113,6 +122,7 @@ class AccountantPendingQueueBloc extends Bloc<AccountantPendingQueueEvent, Accou
       transactions: List.unmodifiable(txs),
       alerts: List.unmodifiable(alerts),
       periodInfo: periodRes.valueOrNull,
+      clearPeriodInfo: !periodRes.isSuccess,
       failedSources: List.unmodifiable(failed),
       clearFailure: true,
       lastUpdated: DateTime.now(),

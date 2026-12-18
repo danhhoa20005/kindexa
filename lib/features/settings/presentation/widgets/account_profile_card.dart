@@ -58,6 +58,46 @@ class _AccountProfileCardState extends State<AccountProfileCard> {
         ? AppPalette.featherGreen.withValues(alpha: 0.45)
         : AppPalette.featherGreen.withValues(alpha: 0.50);
 
+    // Dành trọn chiều ngang cho họ tên khi hàng trên có cả nút riêng tư và điều hướng.
+    final stackIdentity =
+        MediaQuery.textScalerOf(context).scale(1) >= 1.35 ||
+        MediaQuery.sizeOf(context).width < AppBreakpoints.compactMax;
+    final identity = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        AppReadableText(user.displayName, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
+        const SizedBox(height: 3),
+        LayoutBuilder(
+          builder: (context, chipBounds) => Wrap(
+            spacing: AppSpacing.xs,
+            runSpacing: AppSpacing.xxs,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              AppStatusChip(label: roleLabel, tone: StatusTone.primary, icon: roleIcon, dense: true),
+              ConstrainedBox(
+                constraints: BoxConstraints(maxWidth: chipBounds.maxWidth),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(Icons.alternate_email_rounded, size: 13, color: scheme.onSurfaceVariant),
+                    const SizedBox(width: 2),
+                    Flexible(
+                      child: Text(
+                        user.username,
+                        style: theme.textTheme.labelSmall?.copyWith(
+                          color: scheme.onSurfaceVariant,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
     return AppCard(
       onTap: widget.onTap,
       padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.sm + 2, AppSpacing.sm + 2, AppSpacing.sm + 2),
@@ -68,47 +108,7 @@ class _AccountProfileCardState extends State<AccountProfileCard> {
             children: [
               AppAvatar(name: user.displayName, size: 46),
               const SizedBox(width: AppSpacing.sm + 2),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    AppReadableText(
-                      user.displayName,
-                      style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
-                    ),
-                    const SizedBox(height: 3),
-                    LayoutBuilder(
-                      builder: (context, chipBounds) => Wrap(
-                        spacing: AppSpacing.xs,
-                        runSpacing: AppSpacing.xxs,
-                        crossAxisAlignment: WrapCrossAlignment.center,
-                        children: [
-                          AppStatusChip(label: roleLabel, tone: StatusTone.primary, icon: roleIcon, dense: true),
-                          ConstrainedBox(
-                            constraints: BoxConstraints(maxWidth: chipBounds.maxWidth),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(Icons.alternate_email_rounded, size: 13, color: scheme.onSurfaceVariant),
-                                const SizedBox(width: 2),
-                                Flexible(
-                                  child: Text(
-                                    user.username,
-                                    style: theme.textTheme.labelSmall?.copyWith(
-                                      color: scheme.onSurfaceVariant,
-                                      fontWeight: FontWeight.w700,
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
+              if (stackIdentity) const Spacer() else Expanded(child: identity),
               if (hasSensitive)
                 PrivacyRevealButton(
                   revealed: _revealed,
@@ -126,6 +126,7 @@ class _AccountProfileCardState extends State<AccountProfileCard> {
               ),
             ],
           ),
+          if (stackIdentity) ...[const SizedBox(height: AppSpacing.xs), identity],
           const SizedBox(height: AppSpacing.sm),
           Container(
             width: double.infinity,

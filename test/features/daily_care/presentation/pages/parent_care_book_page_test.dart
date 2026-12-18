@@ -127,10 +127,10 @@ void main() {
     expect(find.text('Hôm qua'), findsOneWidget);
     expect(find.text('Chọn ngày'), findsOneWidget);
     expect(find.text('Lịch sử'), findsOneWidget);
-    expect(find.text('Hôm nay chưa có ghi nhận chăm sóc cho bé'), findsOneWidget);
+    expect(find.text('Hôm nay chưa có sổ'), findsOneWidget);
     expect(find.text('Bữa ăn hôm qua'), findsNothing);
 
-    await tester.tap(find.text('Xem lịch sử các ngày trước'));
+    await tester.tap(find.text('Xem lịch sử'));
     verify(() => careBloc.add(const ParentCareFilterChanged(null))).called(1);
   });
 }

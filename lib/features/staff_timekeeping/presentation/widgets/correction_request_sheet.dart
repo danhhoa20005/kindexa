@@ -66,13 +66,19 @@ class _CorrectionRequestFormState extends State<_CorrectionRequestForm> {
     final rawDate = editing?.workDate ?? widget.initialDate ?? SchoolTime.now();
     _workDate = rawDate.isUtc ? SchoolTime.toSchool(rawDate) : rawDate;
     _adjustmentType = editing?.adjustmentType ?? widget.initialAdjustmentType ?? 'MISSING_CHECK_IN';
-    _requestedDayOffset = editing?.requestedDayOffset ?? 0;
-    _requestedTime =
-        _parseTimeOfDay(editing?.requestedTime) ??
-        (_adjustmentType == 'MISSING_CHECK_OUT'
-            ? const TimeOfDay(hour: 17, minute: 0)
-            : const TimeOfDay(hour: 7, minute: 30));
+    _requestedDayOffset = _adjustmentType == 'MISSING_CHECK_IN' ? 0 : (editing?.requestedDayOffset ?? 0);
+    _requestedTime = _parseTimeOfDay(editing?.requestedTime) ?? _defaultTimeFor(_adjustmentType, _workDate);
     _reason = TextEditingController(text: editing?.reason ?? '');
+  }
+
+  static TimeOfDay _defaultTimeFor(String adjustmentType, DateTime workDate) {
+    if (adjustmentType != 'MISSING_CHECK_OUT') return const TimeOfDay(hour: 7, minute: 30);
+    final now = SchoolTime.now();
+    final isToday = SchoolTime.dateKey(workDate) == SchoolTime.dateKey(now);
+    if (isToday && (now.hour < 17 || (now.hour == 17 && now.minute == 0))) {
+      return TimeOfDay(hour: now.hour, minute: now.minute);
+    }
+    return const TimeOfDay(hour: 17, minute: 0);
   }
 
   static TimeOfDay? _parseTimeOfDay(String? raw) {
@@ -193,7 +199,12 @@ class _CorrectionRequestFormState extends State<_CorrectionRequestForm> {
         final inlineError = _submittedFromSheet && state.submitStatus == SubmitStatus.failure
             ? state.submitFailure
             : null;
-        final isUnknownWrite = inlineError is TimeoutFailure || inlineError is NetworkFailure;
+        final isUnknownWrite =
+            state.hasUnknownWrite ||
+            inlineError is TimeoutFailure ||
+            inlineError is NetworkFailure ||
+            inlineError is MalformedResponseFailure;
+        final locked = submitting || isUnknownWrite;
         return SafeArea(
           child: SingleChildScrollView(
             padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.xs, AppSpacing.md, AppSpacing.lg),
@@ -212,14 +223,13 @@ class _CorrectionRequestFormState extends State<_CorrectionRequestForm> {
                     HnSegmentOption<String>(value: 'MISSING_CHECK_OUT', label: l10n.timekeepingMissingCheckOut),
                   ],
                   selected: _adjustmentType,
-                  onChanged: submitting
+                  onChanged: locked
                       ? null
                       : (next) {
                           setState(() {
                             _adjustmentType = next;
-                            _requestedTime = _adjustmentType == 'MISSING_CHECK_OUT'
-                                ? const TimeOfDay(hour: 17, minute: 0)
-                                : const TimeOfDay(hour: 7, minute: 30);
+                            if (next == 'MISSING_CHECK_IN') _requestedDayOffset = 0;
+                            _requestedTime = _defaultTimeFor(_adjustmentType, _workDate);
                           });
                         },
                 ),
@@ -228,7 +238,7 @@ class _CorrectionRequestFormState extends State<_CorrectionRequestForm> {
                   children: [
                     Expanded(
                       child: OutlinedButton.icon(
-                        onPressed: submitting ? null : _pickDate,
+                        onPressed: locked ? null : _pickDate,
                         icon: const Icon(Icons.calendar_today_outlined, size: AppSizes.iconSm),
                         label: Text('${l10n.timekeepingCorrectionDate}: ${Formatters.date(_workDate, locale)}'),
                       ),
@@ -240,7 +250,7 @@ class _CorrectionRequestFormState extends State<_CorrectionRequestForm> {
                   children: [
                     Expanded(
                       child: OutlinedButton.icon(
-                        onPressed: submitting ? null : _pickTime,
+                        onPressed: locked ? null : _pickTime,
                         icon: const Icon(Icons.access_time_rounded, size: AppSizes.iconSm),
                         label: Text('${l10n.timekeepingRequestedTime}: ${_formatTime(_requestedTime)}'),
                       ),
@@ -250,9 +260,8 @@ class _CorrectionRequestFormState extends State<_CorrectionRequestForm> {
                 const SizedBox(height: AppSpacing.sm),
                 AppTextField(
                   label: l10n.timekeepingCorrectionReason,
-                  hint: l10n.timekeepingCorrectionReasonHint,
                   controller: _reason,
-                  enabled: !submitting,
+                  enabled: !locked,
                   maxLines: 3,
                   maxLength: 500,
                   errorText: _showReasonError ? l10n.commonRequiredField : null,

@@ -56,7 +56,7 @@
   "tuitionStatusOverdue": "Overdue",
   "tuitionHeroEyebrow": "School finance",
   "tuitionHeroTitle": "Tuition overview",
-  "tuitionHeroSubtitle": "Review period invoices and verified payment receipts",
+  "tuitionHeroSubtitle": "Remaining on filtered invoices",
   "tuitionHeroNeedsReconcile": "Balance due",
   "tuitionHeroSettled": "All settled",
   "tuitionStatTotal": "Total invoices",

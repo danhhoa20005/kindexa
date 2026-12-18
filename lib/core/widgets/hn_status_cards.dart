@@ -19,6 +19,7 @@ class HnStatusHeroCard extends StatelessWidget {
     required this.eyebrow,
     required this.headline,
     this.headlineWidget,
+    this.progress,
     this.subtitle,
     this.badge,
     this.mascotAsset,
@@ -30,6 +31,9 @@ class HnStatusHeroCard extends StatelessWidget {
   final String eyebrow;
   final String headline;
   final Widget? headlineWidget;
+
+  /// Chỉ vẽ khi có mẫu số hợp lệ và phần chữ đã mô tả cùng chỉ số.
+  final double? progress;
   final String? subtitle;
   final Widget? badge;
   final String? mascotAsset;
@@ -41,14 +45,15 @@ class HnStatusHeroCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final sem = context.semantic;
-    final (bg, ink) = switch (tone) {
+    final (container, ink) = switch (tone) {
       HnHeroTone.mint => (sem.successContainer, sem.success),
       HnHeroTone.warm => (sem.warningContainer, sem.warning),
       HnHeroTone.danger => (sem.dangerContainer, sem.danger),
       HnHeroTone.info => (sem.infoContainer, sem.info),
     };
+    final bg = tone == HnHeroTone.danger ? container : Color.lerp(theme.colorScheme.surface, container, 0.78)!;
     final border = Color.lerp(bg, ink, 0.22)!;
-    final lip = Color.lerp(bg, ink, 0.36)!;
+    final lip = Color.lerp(bg, ink, 0.25)!;
     final showMascot =
         mascotAsset != null &&
         context.showMascots &&
@@ -60,7 +65,7 @@ class HnStatusHeroCard extends StatelessWidget {
         color: bg,
         borderRadius: AppRadius.dialog,
         border: Border.all(color: border, width: AppSizes.borderWidth),
-        boxShadow: [BoxShadow(color: lip, offset: const Offset(0, AppSizes.buttonDepth))],
+        boxShadow: [BoxShadow(color: lip, offset: const Offset(0, AppSizes.borderWidth))],
       ),
       child: Material(
         color: Colors.transparent,
@@ -114,7 +119,7 @@ class HnStatusHeroCard extends StatelessWidget {
                             const SizedBox(height: AppSpacing.xxs),
                             AppReadableText(
                               subtitle!,
-                              style: theme.textTheme.bodySmall?.copyWith(
+                              style: theme.textTheme.bodyMedium?.copyWith(
                                 color: ink,
                                 fontWeight: FontWeight.w600,
                                 height: 1.35,
@@ -133,6 +138,18 @@ class HnStatusHeroCard extends StatelessWidget {
                     ],
                   ],
                 ),
+                if (progress case final value?) ...[
+                  const SizedBox(height: AppSpacing.sm),
+                  ExcludeSemantics(
+                    child: LinearProgressIndicator(
+                      value: value.clamp(0.0, 1.0),
+                      minHeight: 7,
+                      borderRadius: BorderRadius.circular(AppSpacing.xs),
+                      color: ink,
+                      backgroundColor: ink.withValues(alpha: 0.14),
+                    ),
+                  ),
+                ],
                 if (footer != null) ...[Divider(height: AppSpacing.xl, color: border), footer!],
               ],
             ),
@@ -188,7 +205,7 @@ class HnStatStrip extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               for (var i = 0; i < items.length; i++) ...[
-                if (i > 0) const SizedBox(width: 10),
+                if (i > 0) const SizedBox(width: AppSpacing.xs),
                 Expanded(
                   child: _StatTile(item: items[i], theme: theme, scheme: scheme, horizontal: false),
                 ),
@@ -212,7 +229,7 @@ class _StatTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final valueStyle = theme.textTheme.titleLarge?.copyWith(
-      fontSize: 21,
+      fontSize: 22,
       fontWeight: FontWeight.w800,
       color: item.accentColor ?? scheme.onSurface,
       letterSpacing: -0.5,
@@ -220,7 +237,7 @@ class _StatTile extends StatelessWidget {
     );
     final labelWidget = AppReadableText(
       item.label,
-      style: theme.textTheme.labelSmall?.copyWith(color: scheme.onSurfaceVariant, fontWeight: FontWeight.w700),
+      style: theme.textTheme.labelMedium?.copyWith(color: scheme.onSurfaceVariant, fontWeight: FontWeight.w600),
       textAlign: horizontal ? TextAlign.start : TextAlign.center,
       preferSingleLine: !horizontal,
     );
@@ -233,8 +250,8 @@ class _StatTile extends StatelessWidget {
     return AppCard(
       onTap: item.onTap,
       color: tinted ? Color.lerp(scheme.surface, accent, 0.07) : null,
-      borderColor: tinted ? Color.lerp(scheme.surface, accent, 0.26) : null,
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: AppSpacing.sm),
+      borderColor: tinted ? Color.lerp(scheme.surface, accent, 0.18) : null,
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs, vertical: AppSpacing.xs),
       child: stackCompactVertically
           ? Column(
               crossAxisAlignment: CrossAxisAlignment.start,

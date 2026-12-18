@@ -136,6 +136,18 @@ class _HealthBody extends StatelessWidget {
   final DateTime? lastUpdated;
   final VoidCallback onRetryTodayHealth;
 
+  static final RegExp _validYearMonthRe = RegExp(r'^(\d{4})-(0[1-9]|1[0-2])$');
+
+  static String? _resolveGrowthMeasuredLabel(GrowthRecord? latest, String locale) {
+    if (latest == null) return null;
+    final trimmedMonth = latest.month.trim();
+    if (_validYearMonthRe.hasMatch(trimmedMonth) && SchoolTime.parseDateKey('$trimmedMonth-01') != null) {
+      return Formatters.period(trimmedMonth);
+    }
+    if (latest.date != null) return Formatters.date(latest.date, locale);
+    return trimmedMonth.isNotEmpty ? Formatters.period(trimmedMonth) : null;
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -147,11 +159,7 @@ class _HealthBody extends StatelessWidget {
     final latest = detail.growthRecords.isEmpty ? null : detail.growthRecords.last;
     final heightText = latest?.heightCm != null ? l10n.healthCmValue(latest!.heightCm!.toStringAsFixed(1)) : '—';
     final weightText = latest?.weightKg != null ? l10n.healthKgValue(latest!.weightKg!.toStringAsFixed(1)) : '—';
-    final latestMeasuredLabel = latest == null
-        ? null
-        : (latest.date != null
-              ? Formatters.date(latest.date, locale)
-              : (latest.month.trim().isNotEmpty ? Formatters.period(latest.month) : null));
+    final latestMeasuredLabel = _resolveGrowthMeasuredLabel(latest, locale);
 
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),

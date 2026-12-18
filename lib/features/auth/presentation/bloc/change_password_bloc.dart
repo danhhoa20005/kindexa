@@ -19,13 +19,18 @@ class ChangePasswordBloc extends Bloc<ChangePasswordEvent, ChangePasswordState> 
 
   final ChangePasswordUseCase _changePassword;
 
+  bool get _hasUnknownWrite =>
+      state.status == SubmitStatus.failure &&
+      (state.failure is TimeoutFailure || state.failure is NetworkFailure || state.failure is MalformedResponseFailure);
+
   void _onUnknownCleared(ChangePasswordUnknownCleared event, Emitter<ChangePasswordState> emit) {
-    if (state.status == SubmitStatus.failure && (state.failure is TimeoutFailure || state.failure is NetworkFailure)) {
+    if (_hasUnknownWrite) {
       emit(const ChangePasswordState());
     }
   }
 
   Future<void> _onSubmitted(ChangePasswordSubmitted event, Emitter<ChangePasswordState> emit) async {
+    if (_hasUnknownWrite) return;
     if (event.newPassword != event.confirmPassword) {
       emit(
         const ChangePasswordState(

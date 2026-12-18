@@ -40,7 +40,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Chưa xác minh'), findsOneWidget);
-    expect(find.text('Không tải được nhật ký hôm nay — vui lòng thử lại'), findsOneWidget);
+    expect(find.text('Không tải được nhật ký. Vui lòng thử lại.'), findsOneWidget);
     expect(find.text('Chưa ghi'), findsNothing);
 
     await tester.tap(find.text('Thử lại'));

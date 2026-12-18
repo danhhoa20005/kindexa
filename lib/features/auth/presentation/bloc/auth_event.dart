@@ -29,6 +29,11 @@ final class AuthSessionRevalidated extends AuthEvent {
   const AuthSessionRevalidated();
 }
 
+/// Đối soát `/auth/me` sau khi lệnh đổi mật khẩu rơi vào trạng thái chưa rõ kết quả (`unknownWrite`).
+final class AuthPasswordReconcileRequested extends AuthEvent {
+  const AuthPasswordReconcileRequested();
+}
+
 /// Nhóm sự kiện kết thúc phiên — xử lý tuần tự trong cùng một bucket để
 /// logout thủ công và 401/403 thu hồi phiên không đua nhau.
 sealed class AuthSessionEndEvent extends AuthEvent {

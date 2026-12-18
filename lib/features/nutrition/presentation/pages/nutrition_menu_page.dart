@@ -71,6 +71,8 @@ class NutritionMenuView extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final gutter = AppSpacing.screenGutter(MediaQuery.sizeOf(context).width);
+    final textSize = MediaQuery.textScalerOf(context).scale(16);
+    final separateClass = isTeacher && (MediaQuery.sizeOf(context).width < 395 || textSize > 19);
     return MultiBlocListener(
       listeners: [
         BlocListener<NutritionBloc, NutritionState>(
@@ -87,9 +89,10 @@ class NutritionMenuView extends StatelessWidget {
       ],
       child: Scaffold(
         appBar: AppBar(
-          title: Text(l10n.nutritionTitle),
+          toolbarHeight: textSize > 22 ? textSize * 2.8 : kToolbarHeight,
+          title: Text(l10n.nutritionTitle, maxLines: 3),
           actions: [
-            if (isTeacher)
+            if (isTeacher && !separateClass)
               const Padding(
                 padding: EdgeInsets.only(right: AppSpacing.sm),
                 child: ClassSwitcher(),
@@ -116,9 +119,19 @@ class NutritionMenuView extends StatelessWidget {
 
   Widget _buildScopedContent(BuildContext context, double gutter) {
     final l10n = context.l10n;
+    final separateClass =
+        isTeacher && (MediaQuery.sizeOf(context).width < 395 || MediaQuery.textScalerOf(context).scale(16) > 19);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        if (separateClass)
+          Padding(
+            padding: EdgeInsets.fromLTRB(gutter, AppSpacing.xxs, gutter, 0),
+            child: const Align(
+              alignment: Alignment.centerLeft,
+              child: IntrinsicWidth(child: ClassSwitcher(maxWidth: null)),
+            ),
+          ),
         if (!isTeacher)
           Padding(
             padding: EdgeInsets.fromLTRB(gutter, AppSpacing.xs, gutter, AppSpacing.xs),

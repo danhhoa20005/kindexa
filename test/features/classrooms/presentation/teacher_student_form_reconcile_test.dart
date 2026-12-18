@@ -346,7 +346,7 @@ void main() {
 
         expect(bloc.state.hasUnknownWrite, isTrue);
         expect(bloc.state.reconcileCandidates, [twinCandidate]);
-        expect(find.text('Phát hiện hồ sơ cùng họ tên và ngày sinh trong lớp'), findsOneWidget);
+        expect(find.text('Trùng họ tên và ngày sinh'), findsOneWidget);
         expect(find.textContaining('HS-AUTO-01'), findsOneWidget);
         expect(tester.widget<AppButton>(find.widgetWithText(AppButton, 'Lưu')).onPressed, isNull);
 

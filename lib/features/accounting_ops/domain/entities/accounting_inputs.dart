@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 
 import 'cashbook_audit_entities.dart';
+import 'tuition_schedule_refund_entities.dart';
 
 /// Đầu vào ghi nhận thanh toán học phí (`POST /finance/payment`).
 class RecordPaymentInput extends Equatable {
@@ -53,6 +54,7 @@ class FeeScheduleInput extends Equatable {
     required this.mealFee,
     required this.busFee,
     required this.extraFee,
+    this.additionalItems = const [],
     required this.discount,
     required this.dueDateKey,
     this.note = '',
@@ -64,12 +66,24 @@ class FeeScheduleInput extends Equatable {
   final int mealFee;
   final int busFee;
   final int extraFee;
+  final List<FeeItemLine> additionalItems;
   final int discount;
   final String dueDateKey;
   final String note;
 
   @override
-  List<Object?> get props => [classroomId, period, tuitionBase, mealFee, busFee, extraFee, discount, dueDateKey, note];
+  List<Object?> get props => [
+    classroomId,
+    period,
+    tuitionBase,
+    mealFee,
+    busFee,
+    extraFee,
+    additionalItems,
+    discount,
+    dueDateKey,
+    note,
+  ];
 }
 
 /// Đầu vào xem trước / lập hóa đơn hàng loạt theo lớp (`POST /finance/tuition/bulk*`).

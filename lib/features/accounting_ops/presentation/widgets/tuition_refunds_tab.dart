@@ -34,7 +34,8 @@ class TuitionRefundsTab extends StatelessWidget {
     final theme = Theme.of(context);
     final semantic = context.semantic;
     final isClosed = state.isPeriodClosed;
-    final canCreate = state.refundableInvoices.isNotEmpty;
+    final canMutate = state.canMutate;
+    final canCreate = state.refundableInvoices.isNotEmpty && !isClosed && canMutate;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -72,6 +73,7 @@ class TuitionRefundsTab extends StatelessWidget {
             _RefundCard(
               refund: refund,
               isPeriodClosed: isClosed,
+              canMutate: canMutate,
               semantic: semantic,
               onPay: () => onPayRefund(refund),
               onTap: onTapRefund == null ? null : () => onTapRefund!(refund),
@@ -87,6 +89,7 @@ class _RefundCard extends StatelessWidget {
   const _RefundCard({
     required this.refund,
     required this.isPeriodClosed,
+    this.canMutate = true,
     required this.semantic,
     required this.onPay,
     this.onTap,
@@ -94,6 +97,7 @@ class _RefundCard extends StatelessWidget {
 
   final TuitionRefundEntry refund;
   final bool isPeriodClosed;
+  final bool canMutate;
   final SemanticColors semantic;
   final VoidCallback onPay;
   final VoidCallback? onTap;
@@ -103,8 +107,8 @@ class _RefundCard extends StatelessWidget {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final (label, tone, icon) = AccountingStatusHelpers.requestStatus(refund.status);
-    // SECURITY: Nút chi trả CHỈ bật khi Ban Giám hiệu đã phê duyệt (`approved`) và kỳ đang mở.
-    final canPayNow = refund.canPay && !isPeriodClosed;
+    // SECURITY: Nút chi trả CHỈ bật khi Ban Giám hiệu đã phê duyệt (`approved`), kỳ đang mở và không kẹt đối soát.
+    final canPayNow = refund.canPay && !isPeriodClosed && canMutate;
 
     return AppCard(
       onTap: onTap,

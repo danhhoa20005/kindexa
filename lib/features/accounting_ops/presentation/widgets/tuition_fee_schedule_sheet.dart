@@ -87,6 +87,7 @@ class _FeeScheduleFormState extends State<_FeeScheduleForm> {
         mealFee: meal!,
         busFee: bus!,
         extraFee: extra!,
+        additionalItems: widget.initial?.additionalItems ?? const [],
         discount: discount!,
         dueDateKey: _dueCtrl.text.trim(),
         note: _noteCtrl.text.trim(),

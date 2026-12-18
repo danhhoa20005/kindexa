@@ -331,12 +331,15 @@ class _ParentDayCard extends StatelessWidget {
     final theme = Theme.of(context);
     final act = context.activityColors;
     final label = NutritionDayHelpers.dayLabel(context, day.dayOfWeek);
+    String withNotes(List<String> dishes, String notes) =>
+        [if (dishes.isNotEmpty) dishes.join(' · '), if (notes.trim().isNotEmpty) notes.trim()].join(' · ');
     final lunchLines = [
       if (day.lunch.mainDishes.isNotEmpty) '${l.nutritionLunchMain}: ${day.lunch.mainDishes.join(', ')}',
       if (day.lunch.stirFryDishes.isNotEmpty) '${l.nutritionLunchStirFry}: ${day.lunch.stirFryDishes.join(', ')}',
       if (day.lunch.soupDishes.isNotEmpty) '${l.nutritionLunchSoup}: ${day.lunch.soupDishes.join(', ')}',
       if (day.lunch.desserts.isNotEmpty) '${l.nutritionLunchDessert}: ${day.lunch.desserts.join(', ')}',
       if (day.lunch.extraDishes.isNotEmpty) day.lunch.extraDishes.join(' · '),
+      if (day.lunch.notes.trim().isNotEmpty) day.lunch.notes.trim(),
     ];
 
     final allDayHits = <(String, List<String>)>[
@@ -435,11 +438,16 @@ class _ParentDayCard extends StatelessWidget {
           )
         else ...[
           if (!day.breakfast.isEmpty)
-            mealRow(l.nutritionMealBreakfast, day.breakfast.dishes.join(' · '), Icons.wb_sunny_outlined, act.meal),
+            mealRow(
+              l.nutritionMealBreakfast,
+              withNotes(day.breakfast.dishes, day.breakfast.notes),
+              Icons.wb_sunny_outlined,
+              act.meal,
+            ),
           if (!day.morningSnack.isEmpty)
             mealRow(
               l.nutritionMealMorningSnack,
-              day.morningSnack.dishes.join(' · '),
+              withNotes(day.morningSnack.dishes, day.morningSnack.notes),
               Icons.coffee_outlined,
               act.learning,
             ),
@@ -454,7 +462,7 @@ class _ParentDayCard extends StatelessWidget {
           if (!day.afternoonSnack.isEmpty)
             mealRow(
               l.nutritionMealAfternoonSnack,
-              day.afternoonSnack.dishes.join(' · '),
+              withNotes(day.afternoonSnack.dishes, day.afternoonSnack.notes),
               Icons.bakery_dining_outlined,
               act.sleep,
             ),

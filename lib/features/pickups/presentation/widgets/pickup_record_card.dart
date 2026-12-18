@@ -79,10 +79,17 @@ String pickupFailureMessage(AppLocalizations l10n, Failure failure) {
 ///
 /// SECURITY: TUYỆT ĐỐI không hiển thị QR, OTP hay `pickupCode`.
 class PickupRecordCard extends StatelessWidget {
-  const PickupRecordCard({super.key, required this.record, this.cancelling = false, this.onCancel});
+  const PickupRecordCard({
+    super.key,
+    required this.record,
+    this.cancelling = false,
+    this.cancelEnabled = true,
+    this.onCancel,
+  });
 
   final PickupRecord record;
   final bool cancelling;
+  final bool cancelEnabled;
   final VoidCallback? onCancel;
 
   @override
@@ -198,7 +205,7 @@ class PickupRecordCard extends StatelessWidget {
               icon: Icons.cancel_outlined,
               variant: AppButtonVariant.outlined,
               loading: cancelling,
-              onPressed: onCancel,
+              onPressed: (!cancelEnabled || cancelling) ? null : onCancel,
             ),
           ],
         ],

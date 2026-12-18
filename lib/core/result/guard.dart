@@ -22,6 +22,9 @@ Future<Result<T>> guardResult<T>(Future<T> Function() run) async {
     return const Result.failure(MalformedResponseFailure());
   } on FormatException {
     return const Result.failure(MalformedResponseFailure());
+  } on Exception catch (e, st) {
+    RedactedLogger.log('Unexpected data exception: ${e.runtimeType}', name: 'data', error: e, stackTrace: st);
+    return const Result.failure(UnknownFailure());
   } on Error catch (e, st) {
     RedactedLogger.log('Unexpected data mapping error', name: 'data', error: e.runtimeType, stackTrace: st);
     return const Result.failure(MalformedResponseFailure());

@@ -123,10 +123,12 @@ class LucianChecklistCard extends StatelessWidget {
             _ChecklistRow(
               item: item,
               reducedMotion: reducedMotion,
-              onPressed: () {
-                AppHaptics.selection();
-                (item.onTap ?? () => onToggle?.call(item))();
-              },
+              onPressed: (item.onTap == null && onToggle == null)
+                  ? null
+                  : () {
+                      AppHaptics.selection();
+                      (item.onTap ?? () => onToggle?.call(item))();
+                    },
             ),
         ],
       ),
@@ -228,7 +230,7 @@ class _ChecklistRow extends StatelessWidget {
 
   final LucianChecklistItem item;
   final bool reducedMotion;
-  final VoidCallback onPressed;
+  final VoidCallback? onPressed;
 
   @override
   Widget build(BuildContext context) {
@@ -246,7 +248,7 @@ class _ChecklistRow extends StatelessWidget {
         color: Colors.transparent,
         child: Semantics(
           checked: done,
-          button: true,
+          button: onPressed != null,
           child: InkWell(
             onTap: onPressed,
             borderRadius: BorderRadius.circular(12),

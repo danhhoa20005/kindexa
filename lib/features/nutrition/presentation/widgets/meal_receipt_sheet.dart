@@ -123,152 +123,164 @@ class _MealReceiptSheetState extends State<_MealReceiptSheet> {
         final classNameLabel = _resolveClassName(state, l10n.commonNotAvailable);
         final dateLabel = Formatters.dateKeyDisplay(widget.record.dateKey);
 
-        return SafeArea(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.xs, AppSpacing.md, AppSpacing.lg),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  _isPreviewing ? l10n.rdNutrReceiptPreviewTitle : l10n.nutritionServingConfirmAction,
-                  style: theme.textTheme.titleLarge,
-                ),
-                const SizedBox(height: AppSpacing.xxs),
-                Text(
-                  l10n.nutritionServingDelivered(delivered),
-                  style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-                ),
-                if (isUnknownWrite) ...[
-                  const SizedBox(height: AppSpacing.sm),
-                  AppUnknownWriteState(
-                    title: l10n.acctUnknownWriteTitle,
-                    message: failureMessage(l10n, failure!),
-                    reconcileLabel: l10n.commonRetry,
-                    onReconcile: () {
-                      context.read<NutritionBloc>().add(NutritionMealServingRefreshed(dateKey: widget.record.dateKey));
-                    },
+        return PopScope(
+          canPop: !isSubmitting && !isUnknownWrite && !_isPreviewing,
+          onPopInvokedWithResult: (didPop, _) {
+            if (didPop || isSubmitting || isUnknownWrite) return;
+            if (_isPreviewing) {
+              context.read<NutritionBloc>().add(const NutritionMealReceiptStatusCleared());
+              setState(() => _isPreviewing = false);
+            }
+          },
+          child: SafeArea(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.xs, AppSpacing.md, AppSpacing.lg),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    _isPreviewing ? l10n.rdNutrReceiptPreviewTitle : l10n.nutritionServingConfirmAction,
+                    style: theme.textTheme.titleLarge,
                   ),
-                ] else if (serverError != null && serverError.isNotEmpty) ...[
-                  const SizedBox(height: AppSpacing.sm),
-                  Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.all(AppSpacing.sm),
-                    decoration: BoxDecoration(
-                      color: theme.colorScheme.errorContainer,
-                      borderRadius: BorderRadius.circular(AppRadius.sm),
-                    ),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Icon(Icons.error_outline, size: AppSizes.iconSm, color: theme.colorScheme.onErrorContainer),
-                        const SizedBox(width: AppSpacing.xs),
-                        Expanded(
-                          child: Text(
-                            serverError,
-                            style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onErrorContainer),
-                          ),
-                        ),
-                      ],
-                    ),
+                  const SizedBox(height: AppSpacing.xxs),
+                  Text(
+                    l10n.nutritionServingDelivered(delivered),
+                    style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                   ),
-                ],
-                const SizedBox(height: AppSpacing.md),
-                if (_isPreviewing) ...[
-                  AppCard(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          l10n.rdNutrReceiptPreviewBody(classNameLabel, dateLabel, '$delivered', '$_previewCount'),
-                          style: theme.textTheme.bodyMedium,
-                        ),
-                        if (_previewNote.isNotEmpty) ...[
-                          const Divider(height: AppSpacing.md),
-                          Text(
-                            '${l10n.commonNote}: $_previewNote',
-                            style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                  if (isUnknownWrite) ...[
+                    const SizedBox(height: AppSpacing.sm),
+                    AppUnknownWriteState(
+                      title: l10n.acctUnknownWriteTitle,
+                      message: failureMessage(l10n, failure!),
+                      reconcileLabel: l10n.commonRetry,
+                      onReconcile: () {
+                        context.read<NutritionBloc>().add(
+                          NutritionMealServingRefreshed(dateKey: widget.record.dateKey),
+                        );
+                      },
+                    ),
+                  ] else if (serverError != null && serverError.isNotEmpty) ...[
+                    const SizedBox(height: AppSpacing.sm),
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.all(AppSpacing.sm),
+                      decoration: BoxDecoration(
+                        color: theme.colorScheme.errorContainer,
+                        borderRadius: BorderRadius.circular(AppRadius.sm),
+                      ),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Icon(Icons.error_outline, size: AppSizes.iconSm, color: theme.colorScheme.onErrorContainer),
+                          const SizedBox(width: AppSpacing.xs),
+                          Expanded(
+                            child: Text(
+                              serverError,
+                              style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onErrorContainer),
+                            ),
                           ),
                         ],
+                      ),
+                    ),
+                  ],
+                  const SizedBox(height: AppSpacing.md),
+                  if (_isPreviewing) ...[
+                    AppCard(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            l10n.rdNutrReceiptPreviewBody(classNameLabel, dateLabel, '$delivered', '$_previewCount'),
+                            style: theme.textTheme.bodyMedium,
+                          ),
+                          if (_previewNote.isNotEmpty) ...[
+                            const Divider(height: AppSpacing.md),
+                            Text(
+                              '${l10n.commonNote}: $_previewNote',
+                              style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.md),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: AppButton(
+                            label: l10n.commonBack,
+                            variant: AppButtonVariant.outlined,
+                            onPressed: isSubmitting || isUnknownWrite
+                                ? null
+                                : () {
+                                    context.read<NutritionBloc>().add(const NutritionMealReceiptStatusCleared());
+                                    setState(() => _isPreviewing = false);
+                                  },
+                          ),
+                        ),
+                        const SizedBox(width: AppSpacing.sm),
+                        Expanded(
+                          child: AppButton(
+                            label: l10n.commonConfirmSend,
+                            loading: isSubmitting,
+                            onPressed: isUnknownWrite ? null : _confirmSubmit,
+                          ),
+                        ),
                       ],
                     ),
-                  ),
-                  const SizedBox(height: AppSpacing.md),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: AppButton(
-                          label: l10n.commonBack,
-                          variant: AppButtonVariant.outlined,
-                          onPressed: isSubmitting || isUnknownWrite
-                              ? null
-                              : () {
-                                  context.read<NutritionBloc>().add(const NutritionMealReceiptStatusCleared());
-                                  setState(() => _isPreviewing = false);
-                                },
+                  ] else ...[
+                    AppTextField(
+                      label: l10n.nutritionServingCountLabel,
+                      controller: _countController,
+                      keyboardType: TextInputType.number,
+                      enabled: !isSubmitting && !isUnknownWrite,
+                      errorText: _countError,
+                      onChanged: (_) {
+                        if (_countError != null || _noteError != null) {
+                          setState(() {
+                            _countError = null;
+                            _noteError = null;
+                          });
+                        }
+                      },
+                    ),
+                    const SizedBox(height: AppSpacing.sm),
+                    AppTextField(
+                      label: l10n.nutritionServingNoteLabel,
+                      controller: _noteController,
+                      maxLines: 3,
+                      maxLength: MealServingRecord.noteMaxLength,
+                      enabled: !isSubmitting && !isUnknownWrite,
+                      errorText: _noteError,
+                      textCapitalization: TextCapitalization.sentences,
+                      onChanged: (_) {
+                        if (_noteError != null) setState(() => _noteError = null);
+                      },
+                    ),
+                    const SizedBox(height: AppSpacing.md),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: AppButton(
+                            label: l10n.commonCancel,
+                            variant: AppButtonVariant.outlined,
+                            onPressed: isSubmitting ? null : () => Navigator.of(context).pop(),
+                          ),
                         ),
-                      ),
-                      const SizedBox(width: AppSpacing.sm),
-                      Expanded(
-                        child: AppButton(
-                          label: l10n.commonConfirmSend,
-                          loading: isSubmitting,
-                          onPressed: isUnknownWrite ? null : _confirmSubmit,
+                        const SizedBox(width: AppSpacing.sm),
+                        Expanded(
+                          child: AppButton(
+                            label: l10n.commonConfirm,
+                            loading: isSubmitting,
+                            onPressed: isSubmitting || isUnknownWrite ? null : _proceedToPreview,
+                          ),
                         ),
-                      ),
-                    ],
-                  ),
-                ] else ...[
-                  AppTextField(
-                    label: l10n.nutritionServingCountLabel,
-                    controller: _countController,
-                    keyboardType: TextInputType.number,
-                    enabled: !isSubmitting && !isUnknownWrite,
-                    errorText: _countError,
-                    onChanged: (_) {
-                      if (_countError != null || _noteError != null) {
-                        setState(() {
-                          _countError = null;
-                          _noteError = null;
-                        });
-                      }
-                    },
-                  ),
-                  const SizedBox(height: AppSpacing.sm),
-                  AppTextField(
-                    label: l10n.nutritionServingNoteLabel,
-                    controller: _noteController,
-                    maxLines: 3,
-                    maxLength: MealServingRecord.noteMaxLength,
-                    enabled: !isSubmitting && !isUnknownWrite,
-                    errorText: _noteError,
-                    textCapitalization: TextCapitalization.sentences,
-                    onChanged: (_) {
-                      if (_noteError != null) setState(() => _noteError = null);
-                    },
-                  ),
-                  const SizedBox(height: AppSpacing.md),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: AppButton(
-                          label: l10n.commonCancel,
-                          variant: AppButtonVariant.outlined,
-                          onPressed: isSubmitting ? null : () => Navigator.of(context).pop(),
-                        ),
-                      ),
-                      const SizedBox(width: AppSpacing.sm),
-                      Expanded(
-                        child: AppButton(
-                          label: l10n.commonConfirm,
-                          loading: isSubmitting,
-                          onPressed: isSubmitting || isUnknownWrite ? null : _proceedToPreview,
-                        ),
-                      ),
-                    ],
-                  ),
+                      ],
+                    ),
+                  ],
                 ],
-              ],
+              ),
             ),
           ),
         );

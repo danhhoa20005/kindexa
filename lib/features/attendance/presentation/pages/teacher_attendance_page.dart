@@ -6,12 +6,14 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../app/di/injector.dart';
 import '../../../../app/shell/selection_scope.dart';
+import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/bloc/load_status.dart';
 import '../../../../core/formatting/formatters.dart';
 import '../../../../core/localization/l10n.dart';
 import '../../../../core/widgets/app_dialogs.dart';
 import '../../../../core/widgets/app_inputs.dart';
+import '../../../../core/widgets/app_readable_text.dart';
 import '../../../../core/widgets/app_states.dart';
 import '../../../../core/widgets/app_status_chip.dart';
 import '../../../../core/widgets/async_content.dart';
@@ -80,6 +82,7 @@ class TeacherAttendanceView extends StatefulWidget {
 class _TeacherAttendanceViewState extends State<TeacherAttendanceView> with WidgetsBindingObserver {
   static const Duration _bulkUndoBannerDuration = Duration(seconds: 6);
 
+  final _searchController = TextEditingController();
   String _observedTodayKey = '';
   bool _crossedMidnight = false;
   bool _showSearch = false;
@@ -95,6 +98,11 @@ class _TeacherAttendanceViewState extends State<TeacherAttendanceView> with Widg
   void initState() {
     super.initState();
     _observedTodayKey = _todayKey();
+    final initialQuery = context.read<TeacherAttendanceBloc>().state.searchQuery;
+    if (initialQuery.isNotEmpty) {
+      _searchController.text = initialQuery;
+      _showSearch = true;
+    }
     WidgetsBinding.instance.addObserver(this);
   }
 
@@ -114,8 +122,20 @@ class _TeacherAttendanceViewState extends State<TeacherAttendanceView> with Widg
   @override
   void dispose() {
     _bulkUndoTimer?.cancel();
+    _searchController.dispose();
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
+  }
+
+  void _closeSearch(BuildContext context) {
+    setState(() => _showSearch = false);
+    if (_searchController.text.isNotEmpty) {
+      _searchController.clear();
+    }
+    final bloc = context.read<TeacherAttendanceBloc>();
+    if (bloc.state.searchQuery.isNotEmpty) {
+      bloc.add(const TeacherAttendanceSearchChanged(''));
+    }
   }
 
   void _dismissBulkUndoBanner() {
@@ -131,6 +151,8 @@ class _TeacherAttendanceViewState extends State<TeacherAttendanceView> with Widg
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final textSize = MediaQuery.textScalerOf(context).scale(18);
+    final separateClass = MediaQuery.sizeOf(context).width < 360 || textSize > 20;
     return MultiBlocListener(
       listeners: [
         BlocListener<TeacherAttendanceBloc, TeacherAttendanceState>(
@@ -154,7 +176,12 @@ class _TeacherAttendanceViewState extends State<TeacherAttendanceView> with Widg
               a.classroomId != b.classroomId ||
               a.dateKey != b.dateKey ||
               (a.bulkUndoSnapshot != null && b.bulkUndoSnapshot == null),
-          listener: (_, _) => _dismissBulkUndoBanner(),
+          listener: (_, s) {
+            _dismissBulkUndoBanner();
+            if (s.searchQuery.isEmpty && _searchController.text.isNotEmpty) {
+              _searchController.clear();
+            }
+          },
         ),
         BlocListener<TeacherAttendanceBloc, TeacherAttendanceState>(
           listenWhen: (a, b) => b.failure != null && a.failure != b.failure && b.status.hasContent,
@@ -168,69 +195,88 @@ class _TeacherAttendanceViewState extends State<TeacherAttendanceView> with Widg
           hasContent: s.status.hasContent,
           isDirty: s.isDirty,
           isSubmitting: s.isSubmitting,
+          hasActiveSearch: s.searchQuery.trim().isNotEmpty,
         ),
-        builder: (context, shell) => PopScope(
-          canPop: !shell.isDirty && !shell.isSubmitting,
-          onPopInvokedWithResult: (didPop, _) async {
-            if (didPop || shell.isSubmitting) return;
-            if (await _confirmDiscard(context) && context.mounted) Navigator.of(context).pop();
-          },
-          child: Scaffold(
-            appBar: AppBar(
-              title: Text(l10n.attendanceTeacherTitle),
-              actions: [
-                if (shell.hasClassroom && shell.hasContent)
-                  IconButton(
-                    tooltip: l10n.commonSearch,
-                    icon: Icon(_showSearch ? Icons.close_rounded : Icons.search_rounded),
-                    onPressed: () {
-                      setState(() => _showSearch = !_showSearch);
-                      if (!_showSearch) {
-                        final bloc = context.read<TeacherAttendanceBloc>();
-                        if (bloc.state.searchQuery.isNotEmpty) {
-                          bloc.add(const TeacherAttendanceSearchChanged(''));
+        builder: (context, shell) {
+          final searchOpen = _showSearch || shell.hasActiveSearch;
+          final hideAppBarCalendar = textSize > 22 || MediaQuery.sizeOf(context).width < 500;
+          return PopScope(
+            canPop: !searchOpen && !shell.isDirty && !shell.isSubmitting,
+            onPopInvokedWithResult: (didPop, _) async {
+              if (didPop) return;
+              if (searchOpen) {
+                _closeSearch(context);
+                return;
+              }
+              if (shell.isSubmitting) return;
+              if (await _confirmDiscard(context) && context.mounted) Navigator.of(context).pop();
+            },
+            child: Scaffold(
+              appBar: AppBar(
+                toolbarHeight: textSize > 22 ? textSize * 2.8 : kToolbarHeight,
+                title: Text(l10n.attendanceTeacherTitle, maxLines: 3),
+                actions: [
+                  if (shell.hasClassroom && shell.hasContent)
+                    IconButton(
+                      tooltip: l10n.commonSearch,
+                      icon: Icon(searchOpen ? Icons.close_rounded : Icons.search_rounded),
+                      onPressed: () {
+                        if (searchOpen) {
+                          _closeSearch(context);
+                        } else {
+                          setState(() => _showSearch = true);
                         }
-                      }
-                    },
-                  ),
-                if (shell.hasClassroom)
-                  BlocBuilder<TeacherAttendanceBloc, TeacherAttendanceState>(
-                    buildWhen: (a, b) => a.dateKey != b.dateKey || a.isSubmitting != b.isSubmitting,
-                    builder: (ctx, s) {
-                      final nowSchool = SchoolTime.now(_nowInstant());
-                      final todayDate = DateTime(nowSchool.year, nowSchool.month, nowSchool.day);
-                      final selectedDate = SchoolTime.parseDateKey(s.dateKey) ?? todayDate;
-                      return IconButton(
-                        tooltip: Formatters.date(selectedDate),
-                        icon: const Icon(Icons.calendar_month_outlined),
-                        onPressed: s.isSubmitting
-                            ? null
-                            : () async {
-                                final picked = await pickAppDate(
-                                  ctx,
-                                  initial: selectedDate.isAfter(todayDate) ? todayDate : selectedDate,
-                                  first: DateTime(todayDate.year - 1),
-                                  last: todayDate,
-                                );
-                                if (picked != null && ctx.mounted) {
-                                  await _onDateChanged(ctx, s, picked);
-                                }
-                              },
-                      );
-                    },
-                  ),
-                const ClassSwitcher(maxWidth: 140),
-              ],
+                      },
+                    ),
+                  if (shell.hasClassroom && !hideAppBarCalendar)
+                    BlocBuilder<TeacherAttendanceBloc, TeacherAttendanceState>(
+                      buildWhen: (a, b) => a.dateKey != b.dateKey || a.isSubmitting != b.isSubmitting,
+                      builder: (ctx, s) {
+                        final nowSchool = SchoolTime.now(_nowInstant());
+                        final todayDate = DateTime(nowSchool.year, nowSchool.month, nowSchool.day);
+                        final selectedDate = SchoolTime.parseDateKey(s.dateKey) ?? todayDate;
+                        return IconButton(
+                          tooltip: Formatters.date(selectedDate),
+                          icon: const Icon(Icons.calendar_month_outlined),
+                          onPressed: s.isSubmitting
+                              ? null
+                              : () async {
+                                  final picked = await pickAppDate(
+                                    ctx,
+                                    initial: selectedDate.isAfter(todayDate) ? todayDate : selectedDate,
+                                    first: DateTime(todayDate.year - 1),
+                                    last: todayDate,
+                                  );
+                                  if (picked != null && ctx.mounted) {
+                                    await _onDateChanged(ctx, s, picked);
+                                  }
+                                },
+                        );
+                      },
+                    ),
+                  if (!separateClass) const ClassSwitcher(maxWidth: 140),
+                ],
+              ),
+              body: separateClass && shell.hasClassroom
+                  ? Column(
+                      children: [
+                        const Padding(
+                          padding: EdgeInsets.symmetric(vertical: AppSpacing.xxs),
+                          child: ClassSwitcher(maxWidth: null),
+                        ),
+                        Expanded(child: _buildBody(context, shell, showDateOnToday: hideAppBarCalendar)),
+                      ],
+                    )
+                  : _buildBody(context, shell, showDateOnToday: hideAppBarCalendar),
+              bottomNavigationBar: shell.hasContent ? const _TeacherAttendanceSaveBar() : null,
             ),
-            body: _buildBody(context, shell),
-            bottomNavigationBar: shell.hasContent ? const _TeacherAttendanceSaveBar() : null,
-          ),
-        ),
+          );
+        },
       ),
     );
   }
 
-  Widget _buildBody(BuildContext context, _ScaffoldShellSlice shell) {
+  Widget _buildBody(BuildContext context, _ScaffoldShellSlice shell, {required bool showDateOnToday}) {
     if (!shell.hasClassroom) return const ClassScopeFallback();
     final nowSchool = SchoolTime.now(_nowInstant());
     final todayDate = DateTime(nowSchool.year, nowSchool.month, nowSchool.day);
@@ -242,7 +288,7 @@ class _TeacherAttendanceViewState extends State<TeacherAttendanceView> with Widg
           final bloc = context.read<TeacherAttendanceBloc>();
           return Column(
             children: [
-              _HeadingAndDateBar(state: state, today: todayDate),
+              _HeadingAndDateBar(state: state, today: todayDate, showOnToday: showDateOnToday),
               Expanded(
                 child: AsyncContent(
                   status: state.status,
@@ -295,9 +341,10 @@ class _TeacherAttendanceViewState extends State<TeacherAttendanceView> with Widg
                 return Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    _HeadingAndDateBar(state: state, today: todayDate),
+                    _HeadingAndDateBar(state: state, today: todayDate, showOnToday: showDateOnToday),
                     if (showStaleMidnightNotice)
                       Padding(
+                        key: const ValueKey('teacher_att_midnight_notice'),
                         padding: EdgeInsets.fromLTRB(gutter, AppSpacing.xs, gutter, 0),
                         child: AppNoticeBanner(
                           tone: StatusTone.warning,
@@ -316,10 +363,12 @@ class _TeacherAttendanceViewState extends State<TeacherAttendanceView> with Widg
                         onReconcile: () => bloc.add(const TeacherAttendanceRefreshed()),
                       ),
                     Padding(
+                      key: const ValueKey('teacher_att_overview'),
                       padding: EdgeInsets.symmetric(horizontal: gutter),
                       child: TeacherAttendanceOverview(
                         state: state,
                         showSearch: _showSearch || state.searchQuery.trim().isNotEmpty,
+                        searchController: _searchController,
                         onMarkAllPresent: () => _onMarkAllPresent(context, bloc, state),
                         onUndoBulkDraft: () {
                           _dismissBulkUndoBanner();
@@ -401,18 +450,23 @@ class _TeacherAttendanceViewState extends State<TeacherAttendanceView> with Widg
 }
 
 class _HeadingAndDateBar extends StatelessWidget {
-  const _HeadingAndDateBar({required this.state, required this.today});
+  const _HeadingAndDateBar({required this.state, required this.today, this.showOnToday = false});
 
   final TeacherAttendanceState state;
   final DateTime today;
+  final bool showOnToday;
 
   @override
   Widget build(BuildContext context) {
     final todayKey = SchoolTime.dateKey(today);
     final selectedKey = state.dateKey ?? todayKey;
-    if (selectedKey == todayKey) return const SizedBox.shrink();
+    if (!showOnToday && selectedKey == todayKey) return const SizedBox.shrink();
     final selectedDate = SchoolTime.parseDateKey(selectedKey) ?? today;
-    return AppDateSelector(date: selectedDate, last: today, onChanged: (d) => _onDateChanged(context, state, d));
+    final gutter = AppSpacing.screenGutter(MediaQuery.sizeOf(context).width);
+    return Padding(
+      padding: EdgeInsets.fromLTRB(gutter, AppSpacing.xs, gutter, 0),
+      child: AppDateSelector(date: selectedDate, last: today, onChanged: (d) => _onDateChanged(context, state, d)),
+    );
   }
 }
 
@@ -464,23 +518,76 @@ class _TeacherAttendanceSaveBar extends StatelessWidget {
       buildWhen: (a, b) =>
           a.isDirty != b.isDirty ||
           a.dirtyCount != b.dirtyCount ||
+          a.unmarkedCount != b.unmarkedCount ||
+          a.rows.length != b.rows.length ||
           a.submitStatus != b.submitStatus ||
           a.outcome != b.outcome,
       builder: (context, state) {
         final l10n = context.l10n;
+        final sem = context.semantic;
+        final theme = Theme.of(context);
         final label = state.isDirty ? l10n.attendanceSaveCount(state.dirtyCount) : l10n.attendanceNoChanges;
         final phase = _resolveSubmitPhase(state);
+        final allSaved = !state.isDirty && state.rows.isNotEmpty && state.unmarkedCount == 0;
         return SafeArea(
           top: false,
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.xs, AppSpacing.md, AppSpacing.xs),
-            child: LucianMorphActionButton(
-              label: label,
-              icon: Icons.save_outlined,
-              phase: phase,
-              onPressed: (state.isDirty && !(state.lastOutcome?.hasUnknown ?? false))
-                  ? () => _confirmAndSubmit(context)
-                  : null,
+            padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.xxs, AppSpacing.md, AppSpacing.xs),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (state.isDirty)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: AppSpacing.xxs),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(Icons.edit_note_rounded, size: AppSizes.iconSm, color: sem.warning),
+                        const SizedBox(width: AppSpacing.xxs),
+                        Flexible(
+                          child: AppReadableText(
+                            l10n.ptFastAttUnsavedHint(state.dirtyCount),
+                            style: theme.textTheme.labelMedium?.copyWith(
+                              color: sem.warning,
+                              fontWeight: FontWeight.w800,
+                            ),
+                            preferSingleLine: false,
+                          ),
+                        ),
+                      ],
+                    ),
+                  )
+                else if (allSaved)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: AppSpacing.xxs),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(Icons.check_circle_rounded, size: AppSizes.iconSm, color: sem.success),
+                        const SizedBox(width: AppSpacing.xxs),
+                        Flexible(
+                          child: AppReadableText(
+                            l10n.ptFastAttAllSavedHint,
+                            style: theme.textTheme.labelMedium?.copyWith(
+                              color: sem.success,
+                              fontWeight: FontWeight.w800,
+                            ),
+                            preferSingleLine: true,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                LucianMorphActionButton(
+                  label: label,
+                  icon: Icons.save_outlined,
+                  phase: phase,
+                  onPressed: (state.isDirty && !(state.lastOutcome?.hasUnknown ?? false))
+                      ? () => _confirmAndSubmit(context)
+                      : null,
+                ),
+              ],
             ),
           ),
         );
@@ -495,15 +602,17 @@ final class _ScaffoldShellSlice extends Equatable {
     required this.hasContent,
     required this.isDirty,
     required this.isSubmitting,
+    this.hasActiveSearch = false,
   });
 
   final bool hasClassroom;
   final bool hasContent;
   final bool isDirty;
   final bool isSubmitting;
+  final bool hasActiveSearch;
 
   @override
-  List<Object?> get props => [hasClassroom, hasContent, isDirty, isSubmitting];
+  List<Object?> get props => [hasClassroom, hasContent, isDirty, isSubmitting, hasActiveSearch];
 }
 
 final class _VisibleStudentIds extends Equatable {
@@ -546,7 +655,9 @@ Future<void> _onRefresh(BuildContext context) async {
   final bloc = context.read<TeacherAttendanceBloc>();
   final state = bloc.state;
   if (state.isSubmitting) return;
-  if (state.isDirty && (!(await _confirmDiscard(context)) || !context.mounted)) return;
+  // Đang có lần lưu chưa rõ kết quả: tải lại để đối soát, không hỏi "hủy thay đổi" gây hiểu nhầm.
+  final hasUnknown = state.lastOutcome?.hasUnknown ?? false;
+  if (!hasUnknown && state.isDirty && (!(await _confirmDiscard(context)) || !context.mounted)) return;
   bloc.add(const TeacherAttendanceRefreshed());
   await awaitBlocIdle(bloc, (s) => s.status.isBusy);
 }

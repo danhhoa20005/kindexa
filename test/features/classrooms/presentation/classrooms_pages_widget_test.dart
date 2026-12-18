@@ -580,9 +580,9 @@ void main() {
     await tester.enterText(find.byType(TextField).at(0), '2026-11');
     await tester.enterText(find.byType(TextField).at(1), '1');
     await tester.enterText(find.byType(TextField).at(2), '200');
-    await tester.ensureVisible(find.text('Xem lại trước khi gửi'));
+    await tester.ensureVisible(find.text('Xem trước'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Xem lại trước khi gửi'));
+    await tester.tap(find.text('Xem trước'));
     await tester.pumpAndSettle();
     expect(find.textContaining('BMI hợp lệ'), findsOneWidget);
 
@@ -592,9 +592,9 @@ void main() {
     await tester.ensureVisible(find.byType(TextField).at(2));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField).at(2), '99');
-    await tester.ensureVisible(find.text('Xem lại trước khi gửi'));
+    await tester.ensureVisible(find.text('Xem trước'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Xem lại trước khi gửi'));
+    await tester.tap(find.text('Xem trước'));
     await tester.pumpAndSettle();
     expect(find.text('Xác nhận lưu chỉ số cân đo'), findsOneWidget);
     await tester.ensureVisible(find.text('Lưu'));
@@ -608,9 +608,9 @@ void main() {
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField).at(0), 'Sởi - Quai bị - Rubella');
     await tester.enterText(find.byType(TextField).at(1), '2');
-    await tester.ensureVisible(find.text('Xem lại trước khi gửi'));
+    await tester.ensureVisible(find.text('Xem trước'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Xem lại trước khi gửi'));
+    await tester.tap(find.text('Xem trước'));
     await tester.pumpAndSettle();
     expect(find.text('Xác nhận lưu mũi tiêm cho bé Bé Gia Hân'), findsOneWidget);
     await tester.ensureVisible(find.text('Lưu'));

@@ -134,12 +134,16 @@ class PendingExpenseWriteCard extends StatelessWidget {
                     ? () => bloc.add(const AccountantExpensesPendingWriteRetried())
                     : null,
               ),
-            ] else if (pending == null && restored != null && !restored.storageCorrupted) ...[
+            ] else if ((pending != null && !pending.supportsSafeReplay) ||
+                (pending == null && restored != null && !restored.storageCorrupted)) ...[
               const SizedBox(height: AppSpacing.xs),
               AppButton(
                 key: const ValueKey<String>('accounting.ackRestoredExpense'),
                 label: l10n.acctConfirmLedgerReconciled,
-                onPressed: state.restoredMarkerReadSucceeded && !submitting && !loading
+                onPressed:
+                    ((pending != null ? state.pendingWriteReadSucceeded : state.restoredMarkerReadSucceeded) &&
+                        !submitting &&
+                        !loading)
                     ? () => bloc.add(const AccountantExpensesRestoredMarkerReconciled())
                     : null,
               ),

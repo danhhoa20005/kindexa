@@ -206,7 +206,7 @@ void main() {
     expect(find.text('Ảnh người đón đã đăng ký'), findsOneWidget);
     expect(find.byType(Image), findsOneWidget);
     // Trong test binding không có HTTP thật, errorBuilder hiển thị hướng dẫn đối chiếu giấy tờ tùy thân.
-    expect(find.text('Không tải được ảnh — vui lòng đối chiếu giấy tờ tùy thân.'), findsOneWidget);
+    expect(find.text('Không tải được ảnh. Hãy đối chiếu giấy tờ tùy thân.'), findsOneWidget);
 
     await tester.scrollUntilVisible(
       find.text('Đã đối chiếu ảnh người đón'),
@@ -262,7 +262,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Chưa có ảnh đăng ký — đối chiếu giấy tờ tùy thân.'), findsNothing);
+    expect(find.text('Chưa có ảnh. Hãy đối chiếu giấy tờ tùy thân.'), findsNothing);
     expect(find.text('Đã đối chiếu ảnh người đón'), findsNothing);
 
     await tester.scrollUntilVisible(

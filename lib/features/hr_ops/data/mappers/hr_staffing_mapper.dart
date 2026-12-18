@@ -9,7 +9,35 @@ abstract final class HrStaffingMapper {
     final summary = data.obj('summary');
     final classrooms = data.objList('classrooms').map(classroomStaffingFromJson).toList(growable: false);
     final duties = data.objList('duties').map(shiftFromJson).toList(growable: false);
-    final shifts = data.objList('shifts').map(shiftFromJson).toList(growable: false);
+    final dutiesById = <String, StaffShiftItem>{
+      for (final d in duties)
+        if (d.id.isNotEmpty) d.id: d,
+    };
+    final shifts = data
+        .objList('shifts')
+        .map((raw) {
+          final parsed = shiftFromJson(raw);
+          final duty = dutiesById[parsed.id];
+          if (duty == null) return parsed;
+          return StaffShiftItem(
+            id: parsed.id,
+            employeeId: parsed.employeeId,
+            employeeName: parsed.employeeName,
+            employeeCode: parsed.employeeCode,
+            role: parsed.role,
+            name: parsed.name,
+            startTime: parsed.startTime,
+            endTime: parsed.endTime,
+            weekdays: parsed.weekdays,
+            validFrom: parsed.validFrom,
+            validUntil: parsed.validUntil,
+            status: parsed.status,
+            absent: parsed.absent || duty.absent,
+            uncovered: parsed.uncovered || duty.uncovered,
+            replacementName: parsed.replacementName ?? duty.replacementName,
+          );
+        })
+        .toList(growable: false);
     final replacements = data.objList('replacements').map(replacementFromJson).toList(growable: false);
 
     return StaffingOverview(

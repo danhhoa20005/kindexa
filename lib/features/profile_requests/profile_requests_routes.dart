@@ -9,5 +9,8 @@ export '../../app/router/app_paths.dart' show ProfileRequestsPaths;
 /// Route toàn màn hình của feature `profile_requests`.
 List<RouteBase> profileRequestsRoutes() => [
   GoRoute(path: ProfileRequestsPaths.list, builder: (_, _) => const ProfileRequestsPage()),
-  GoRoute(path: ProfileRequestsPaths.create, builder: (_, _) => const ProfileRequestFormPage()),
+  GoRoute(
+    path: ProfileRequestsPaths.create,
+    builder: (_, state) => ProfileRequestFormPage(focusPickers: state.uri.queryParameters['section'] == 'pickers'),
+  ),
 ];

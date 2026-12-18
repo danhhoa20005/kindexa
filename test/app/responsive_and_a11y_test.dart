@@ -16,6 +16,7 @@ import 'package:school_mobile/core/widgets/lucian_inline_alert.dart';
 import 'package:school_mobile/core/widgets/lucian_segmented_meter.dart';
 import 'package:school_mobile/core/widgets/status_presentation.dart';
 import 'package:school_mobile/features/settings/presentation/widgets/facebook_menu_cards.dart';
+import 'package:school_mobile/features/settings/presentation/widgets/facebook_menu_catalog.dart';
 import 'package:school_mobile/l10n/gen/app_localizations.dart';
 
 class _FakeNetworkInfo implements NetworkInfo {
@@ -55,6 +56,51 @@ Widget _app(
 }
 
 void main() {
+  testWidgets('Menu quản lý giữ hàng ngang dễ đọc và chuyển cột theo khoảng trống thực', (tester) async {
+    var taps = 0;
+    for (final (width, scale, split) in [
+      (358.0, 1.0, false),
+      (760.0, 1.0, true),
+      (592.0, 1.0, true),
+      (760.0, 2.0, false),
+      (288.0, 2.0, false),
+    ]) {
+      await tester.pumpWidget(
+        _app(
+          Center(
+            child: SizedBox(
+              width: width,
+              child: FacebookShortcutCardGrid(
+                items: [
+                  for (final name in ['Điểm danh lớp', 'Đơn xin nghỉ học sinh'])
+                    FacebookMenuShortcut(
+                      title: name,
+                      group: 'Lớp',
+                      icon: Icons.book,
+                      accentColor: Colors.blue,
+                      onTap: () => taps++,
+                    ),
+                ],
+              ),
+            ),
+          ),
+          scale: scale,
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      final first = find.text('Điểm danh lớp');
+      final other = find.text('Đơn xin nghỉ học sinh');
+      final row = find.ancestor(of: first, matching: find.byType(InkWell)).first;
+      final secondRow = find.ancestor(of: other, matching: find.byType(InkWell)).first;
+      expect(tester.getTopLeft(row).dy == tester.getTopLeft(secondRow).dy, split);
+      expect(tester.getSize(row).height, greaterThanOrEqualTo(48));
+      await tester.tap(first);
+      await tester.pumpAndSettle();
+    }
+    expect(taps, 5);
+  });
+
   testWidgets('Phê duyệt ở 320dp và chữ 200% không chồng số chờ lên biểu tượng', (tester) async {
     var taps = 0;
     await tester.pumpWidget(

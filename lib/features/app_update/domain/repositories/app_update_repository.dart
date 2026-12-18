@@ -35,4 +35,7 @@ abstract class AppUpdateRepository {
 
   /// Xóa yêu cầu cài đặt đang chờ quyền (`pendingInstallRequest`) ở tầng native khi người dùng hủy hoặc đăng xuất.
   Future<void> cancelPendingInstall() async {}
+
+  /// Luồng kết quả tự xác minh và mở trình cài đặt từ `MainActivity.onResume` sau khi cấp quyền hệ thống.
+  Stream<Result<ApkInstallOutcome>> get pendingInstallResults => const Stream<Result<ApkInstallOutcome>>.empty();
 }

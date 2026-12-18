@@ -20,6 +20,7 @@ abstract interface class StaffTasksRepository {
     String? assignedTo,
     DateTime? dueDate,
     PrincipalTaskPriority priority = PrincipalTaskPriority.normal,
+    String? deduplicationKey,
   });
 
   Future<Result<PrincipalTask>> updateTaskStatus({

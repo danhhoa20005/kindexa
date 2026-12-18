@@ -1110,7 +1110,8 @@ void main() {
       // ChatContactsEvent, ConversationsEvent & StaffTimekeeping entities props
       const contact = ChatContact(userId: 'u1', fullName: 'Cô Lan', studentId: 's1', studentName: 'Bé Hân');
       expect(contact.key, 'u1:s1');
-      expect(const ChatContactsStarted().props, isEmpty);
+      expect(const ChatContactsStarted().props, ['']);
+      expect(const ChatContactsStarted(initialQuery: 'Hân').props, ['Hân']);
       expect(const ChatContactsSearchChanged('Lan').props, ['Lan']);
       expect(const ChatContactOpened(contact).props, [contact]);
       expect(const ChatContactsClassFilterChanged('Mầm 1').props, ['Mầm 1']);
@@ -1514,6 +1515,8 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.text('Mẹ Gia Hân'), findsOneWidget);
+      await tester.tap(find.byTooltip('Tìm kiếm'));
+      await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextField).first, 'Gia Hân');
       await tester.pump();
     });

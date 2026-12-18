@@ -203,7 +203,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Chưa có người đón trong danh sách?'), findsOneWidget);
-      expect(find.text('Gửi yêu cầu đăng ký người đón mới'), findsOneWidget);
+      expect(find.text('Yêu cầu thêm người đón'), findsOneWidget);
     });
 
     testWidgets('TeacherPickupView ở ngày quá khứ hiện banner chỉ đọc và ẩn nút bàn giao/hoàn tác', (tester) async {
@@ -250,7 +250,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('Đang xem lịch sử đón trả — chỉ bàn giao/hoàn tác trong ngày hôm nay.'), findsOneWidget);
+      expect(find.text('Đang xem lịch sử. Chỉ bàn giao hoặc hoàn tác trong hôm nay.'), findsOneWidget);
       expect(find.text('Bàn giao'), findsNothing);
       expect(find.text('Hoàn tác'), findsNothing);
     });
@@ -383,8 +383,8 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        final y1 = tester.getTopLeft(find.text('Lịch đón & bàn giao hôm nay')).dy;
-        final y2 = tester.getTopLeft(find.text('Đăng ký người đón hộ')).dy;
+        final y1 = tester.getTopLeft(find.text('Lịch đón và bàn giao')).dy;
+        final y2 = tester.getTopLeft(find.text('Đăng ký người đón')).dy;
         final y3 = tester.getTopLeft(find.text('Lịch sử bàn giao gần đây')).dy;
         final y4 = tester.getTopLeft(find.text('Người được phép đón')).dy;
         expect(y1, lessThan(y2));

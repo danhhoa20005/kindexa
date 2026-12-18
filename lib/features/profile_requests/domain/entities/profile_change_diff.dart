@@ -138,9 +138,12 @@ Map<String, Object?> buildProfileChangesDiff({required ProfileChangeFormInput in
     };
   }
 
-  final pickers = input.authorizedPickers.map((p) => p.normalized()).toList(growable: false);
+  final pickers = input.authorizedPickers.where((p) => p.isActive).map((p) => p.normalized()).toList(growable: false);
   final basePickers =
-      baseline?.authorizedPickers.map(EditablePickerInput.fromEntity).toList(growable: false) ??
+      baseline?.authorizedPickers
+          .where((p) => p.isActive)
+          .map(EditablePickerInput.fromEntity)
+          .toList(growable: false) ??
       const <EditablePickerInput>[];
   if (baseline != null ? !_listEquals(pickers, basePickers) : pickers.isNotEmpty) {
     changes['authorizedPickers'] = pickers.map((p) => p.toJson()).toList(growable: false);

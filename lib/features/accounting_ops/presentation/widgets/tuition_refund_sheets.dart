@@ -161,6 +161,7 @@ class _PayRefundFormState extends State<_PayRefundForm> {
   String _method = 'bank_transfer';
   String? _error;
   int _slideReset = 0;
+  bool _hasSubmittedOnce = false;
 
   bool get _canConfirm {
     if (SchoolTime.parseDateKey(_dateCtrl.text.trim()) == null) return false;
@@ -217,6 +218,7 @@ class _PayRefundFormState extends State<_PayRefundForm> {
       transactionRef: ref,
       idempotencyKey: _idempotencySlot.resolveForPayload('${widget.refund.id}|$paidDate|$_method|$doc|$ref'),
     );
+    _hasSubmittedOnce = true;
     final bloc = widget.bloc;
     if (bloc != null) {
       bloc.add(AccountantTuitionRefundPaid(input));
@@ -225,79 +227,85 @@ class _PayRefundFormState extends State<_PayRefundForm> {
     }
   }
 
-  Widget _buildBody(BuildContext context, {bool submitting = false}) {
+  Widget _buildBody(BuildContext context, {bool submitting = false, bool locked = false}) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
-    return Padding(
-      padding: EdgeInsets.fromLTRB(
-        AppSpacing.lg,
-        AppSpacing.xs,
-        AppSpacing.lg,
-        MediaQuery.viewInsetsOf(context).bottom + AppSpacing.xl,
-      ),
-      child: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(
-              l10n.acctPayTuitionRefundTitle,
-              style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
-            ),
-            Text(
-              '${widget.refund.studentName} · ${Formatters.money(widget.refund.amount)}',
-              style: theme.textTheme.bodySmall,
-            ),
-            const SizedBox(height: AppSpacing.sm),
-            LucianInlineAlert(
-              tone: LucianAlertTone.warning,
-              icon: Icons.currency_exchange_rounded,
-              title: l10n.acctConfirmRefundPayoutTitle,
-              message: l10n.acctIdempotentRetryMsg,
-            ),
-            const SizedBox(height: AppSpacing.sm),
-            AppTextField(label: l10n.acctActualPaidDateField, controller: _dateCtrl),
-            const SizedBox(height: AppSpacing.sm),
-            Wrap(
-              spacing: AppSpacing.xs,
-              children: [
-                for (final m in const ['cash', 'bank_transfer'])
-                  AppFilterChip(
-                    label: AccountingStatusHelpers.paymentMethodLabel(m),
-                    selected: _method == m,
-                    onSelected: (_) => setState(() {
-                      _method = m;
-                      _error = null;
-                    }),
-                  ),
-              ],
-            ),
-            const SizedBox(height: AppSpacing.sm),
-            AppTextField(label: l10n.acctExpenseVoucherRequiredField, controller: _docCtrl),
-            if (_method == 'bank_transfer') ...[
-              const SizedBox(height: AppSpacing.sm),
-              AppTextField(label: l10n.acctBankRefRequiredField, controller: _refCtrl),
-            ],
-            if (_error != null) ...[
-              const SizedBox(height: AppSpacing.xs),
-              AppInlineErrorText(message: _error!),
-            ] else if (!_canConfirm) ...[
-              const SizedBox(height: AppSpacing.xs),
+    final disabled = submitting || locked;
+    return PopScope(
+      canPop: !submitting,
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(
+          AppSpacing.lg,
+          AppSpacing.xs,
+          AppSpacing.lg,
+          MediaQuery.viewInsetsOf(context).bottom + AppSpacing.xl,
+        ),
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
               Text(
-                _method == 'bank_transfer' ? l10n.acctSlideUnlockRefundRefHint : l10n.acctSlideUnlockRefundHint,
-                style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                l10n.acctPayTuitionRefundTitle,
+                style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
+              ),
+              Text(
+                '${widget.refund.studentName} · ${Formatters.money(widget.refund.amount)}',
+                style: theme.textTheme.bodySmall,
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              LucianInlineAlert(
+                tone: LucianAlertTone.warning,
+                icon: Icons.currency_exchange_rounded,
+                title: l10n.acctConfirmRefundPayoutTitle,
+                message: l10n.acctIdempotentRetryMsg,
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              AppTextField(label: l10n.acctActualPaidDateField, controller: _dateCtrl, enabled: !disabled),
+              const SizedBox(height: AppSpacing.sm),
+              Wrap(
+                spacing: AppSpacing.xs,
+                children: [
+                  for (final m in const ['cash', 'bank_transfer'])
+                    AppFilterChip(
+                      label: AccountingStatusHelpers.paymentMethodLabel(m),
+                      selected: _method == m,
+                      onSelected: disabled
+                          ? null
+                          : (_) => setState(() {
+                              _method = m;
+                              _error = null;
+                            }),
+                    ),
+                ],
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              AppTextField(label: l10n.acctExpenseVoucherRequiredField, controller: _docCtrl, enabled: !disabled),
+              if (_method == 'bank_transfer') ...[
+                const SizedBox(height: AppSpacing.sm),
+                AppTextField(label: l10n.acctBankRefRequiredField, controller: _refCtrl, enabled: !disabled),
+              ],
+              if (_error != null) ...[
+                const SizedBox(height: AppSpacing.xs),
+                AppInlineErrorText(message: _error!),
+              ] else if (!_canConfirm) ...[
+                const SizedBox(height: AppSpacing.xs),
+                Text(
+                  _method == 'bank_transfer' ? l10n.acctSlideUnlockRefundRefHint : l10n.acctSlideUnlockRefundHint,
+                  style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                ),
+              ],
+              const SizedBox(height: AppSpacing.md),
+              LucianSlideConfirm(
+                key: ValueKey('refund-slide-$_slideReset'),
+                label: l10n.acctSlideConfirmRefund,
+                confirmedLabel: l10n.acctSlideSubmittingRefund,
+                destructive: true,
+                enabled: _canConfirm && !disabled,
+                onConfirmed: _submit,
               ),
             ],
-            const SizedBox(height: AppSpacing.md),
-            LucianSlideConfirm(
-              key: ValueKey('refund-slide-$_slideReset'),
-              label: l10n.acctSlideConfirmRefund,
-              confirmedLabel: l10n.acctSlideSubmittingRefund,
-              destructive: true,
-              enabled: _canConfirm && !submitting,
-              onConfirmed: _submit,
-            ),
-          ],
+          ),
         ),
       ),
     );
@@ -305,6 +313,7 @@ class _PayRefundFormState extends State<_PayRefundForm> {
 
   @override
   Widget build(BuildContext context) {
+    _hasSubmittedOnce = true;
     final bloc = widget.bloc;
     if (bloc == null) return _buildBody(context);
     return BlocConsumer<AccountantTuitionBloc, AccountantTuitionState>(
@@ -323,7 +332,15 @@ class _PayRefundFormState extends State<_PayRefundForm> {
           );
         }
       },
-      builder: (context, state) => _buildBody(context, submitting: state.submitStatus == SubmitStatus.submitting),
+      builder: (context, state) => _buildBody(
+        context,
+        submitting: state.submitStatus == SubmitStatus.submitting,
+        locked:
+            (state.periodInfo?.isClosed ?? false) ||
+            state.pendingPayment != null ||
+            state.restoredPendingMarker != null ||
+            (state.writeRecoveryFailure != null && !_hasSubmittedOnce),
+      ),
     );
   }
 }

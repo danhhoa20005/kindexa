@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -14,13 +15,23 @@ Future<void> showSafeDiagnosticsSheet(
   String? rawRoute,
   String? channelOverride,
 }) {
-  const envChannel = String.fromEnvironment('APP_CHANNEL', defaultValue: 'store');
+  const rawChannel = String.fromEnvironment('APP_CHANNEL');
+  const rawEnv = String.fromEnvironment('APP_ENV');
+  final defaultChannel = switch (rawChannel.trim().toLowerCase()) {
+    final c when c.isNotEmpty => c,
+    _ when kReleaseMode => 'store',
+    _ => switch (rawEnv.trim().toLowerCase()) {
+      'prod' || 'production' => 'store',
+      'staging' => 'internal',
+      _ => 'dev',
+    },
+  };
   final modalRouteName = ModalRoute.of(context)?.settings.name;
   final fallbackModalRoute = (modalRouteName == null || modalRouteName == '/') ? null : modalRouteName;
   final summary = SafeDiagnosticSummary.fromContext(
     failure: failure,
     rawRoute: rawRoute ?? (failure != null ? modalRouteName : fallbackModalRoute),
-    channel: channelOverride ?? envChannel,
+    channel: channelOverride ?? defaultChannel,
   );
   return showAppBottomSheet<void>(context, builder: (_) => SafeDiagnosticsSheet(summary: summary));
 }
@@ -77,12 +88,21 @@ class SafeDiagnosticsSheet extends StatelessWidget {
             child: FilledButton.icon(
               key: const ValueKey<String>('diagnostics.copy'),
               onPressed: () async {
-                await Clipboard.setData(ClipboardData(text: report));
+                final messenger = ScaffoldMessenger.maybeOf(context);
+                var copied = false;
+                try {
+                  await Clipboard.setData(ClipboardData(text: report));
+                  copied = true;
+                } on Object {
+                  copied = false;
+                }
                 if (!context.mounted) return;
                 Navigator.of(context).pop();
-                ScaffoldMessenger.maybeOf(context)
-                  ?..hideCurrentSnackBar()
-                  ..showSnackBar(SnackBar(content: Text(l10n.diagnosticsCopiedToast)));
+                if (copied) {
+                  messenger
+                    ?..hideCurrentSnackBar()
+                    ..showSnackBar(SnackBar(content: Text(l10n.diagnosticsCopiedToast)));
+                }
               },
               icon: const Icon(Icons.copy_rounded),
               label: Text(l10n.diagnosticsCopyAction),

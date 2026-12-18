@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 
+import '../../../../app/shell/tenant_module_gate.dart';
 import '../../../../core/assets/hoa_nang_kit_assets.dart';
 import '../../../../core/formatting/formatters.dart';
 import '../../../../core/localization/l10n.dart';
+import '../../../../core/session/tenant_modules.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_status_chip.dart';
@@ -163,22 +165,24 @@ class PrincipalQuickActionsRow extends StatelessWidget {
           tintForeground: iFg,
           onTap: onOpenReports!,
         ),
-      HnQuickTileItem(
-        label: l10n.prinQuickAssignTasks,
-        icon: Icons.assignment_ind_rounded,
-        imageAsset: HoaNangKitAssets.moduleTasks,
-        tintContainer: pBg,
-        tintForeground: pFg,
-        onTap: onOpenTasks,
-      ),
-      HnQuickTileItem(
-        label: l10n.prinQuickClassNotices,
-        icon: Icons.campaign_rounded,
-        imageAsset: HoaNangKitAssets.moduleAnnouncements,
-        tintContainer: iBg,
-        tintForeground: iFg,
-        onTap: onOpenClassAnnouncements,
-      ),
+      if (isTenantModuleEnabled(context, TenantModules.reports))
+        HnQuickTileItem(
+          label: l10n.prinQuickAssignTasks,
+          icon: Icons.assignment_ind_rounded,
+          imageAsset: HoaNangKitAssets.moduleTasks,
+          tintContainer: pBg,
+          tintForeground: pFg,
+          onTap: onOpenTasks,
+        ),
+      if (isAnyTenantModuleEnabled(context, TenantModules.announcementsAnyOf))
+        HnQuickTileItem(
+          label: l10n.prinQuickClassNotices,
+          icon: Icons.campaign_rounded,
+          imageAsset: HoaNangKitAssets.moduleAnnouncements,
+          tintContainer: iBg,
+          tintForeground: iFg,
+          onTap: onOpenClassAnnouncements,
+        ),
       if (showInternalDirective)
         HnQuickTileItem(
           label: l10n.prinQuickInternalDirective,
@@ -188,7 +192,7 @@ class PrincipalQuickActionsRow extends StatelessWidget {
           tintForeground: dFg,
           onTap: onSendDirective,
         )
-      else
+      else if (isTenantModuleEnabled(context, TenantModules.notifications))
         HnQuickTileItem(
           label: l10n.prinQuickNotifications,
           icon: Icons.notifications_active_rounded,

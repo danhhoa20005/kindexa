@@ -57,7 +57,7 @@ class PrincipalModuleDrilldownBloc extends Bloc<PrincipalModuleDrilldownEvent, P
     ClassAttendanceDetailLoaded e,
     Emitter<PrincipalModuleDrilldownState> emit,
   ) async {
-    emit(state.copyWith(detailStatus: LoadStatus.loading, clearDetailFailure: true));
+    emit(state.copyWith(detailStatus: LoadStatus.loading, clearClassAttendance: true, clearDetailFailure: true));
     final res = await _drilldownRepo.getClassAttendanceReport(classroomId: e.classroomId, date: e.date);
     if (emit.isDone) return;
     res.fold(
@@ -184,7 +184,7 @@ class PrincipalModuleDrilldownBloc extends Bloc<PrincipalModuleDrilldownEvent, P
   }
 
   Future<void> _onSavedReportDetail(SavedReportDetailLoaded e, Emitter<PrincipalModuleDrilldownState> emit) async {
-    emit(state.copyWith(detailStatus: LoadStatus.loading, clearDetailFailure: true));
+    emit(state.copyWith(detailStatus: LoadStatus.loading, clearSavedReportDetail: true, clearDetailFailure: true));
     final res = await _drilldownRepo.getSavedReportDetail(e.reportId);
     if (emit.isDone) return;
     res.fold(

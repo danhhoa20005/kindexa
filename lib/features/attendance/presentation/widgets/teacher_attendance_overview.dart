@@ -2,9 +2,10 @@ import 'package:flutter/material.dart';
 
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/localization/l10n.dart';
+import '../../../../core/utils/app_haptics.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_inputs.dart';
-import '../../../../core/widgets/app_status_chip.dart';
+import '../../../../core/widgets/hn_card_grid.dart';
 import '../../domain/entities/attendance_entities.dart';
 import '../bloc/teacher_attendance_bloc.dart';
 
@@ -18,6 +19,7 @@ class TeacherAttendanceOverview extends StatelessWidget {
     required this.onSearchChanged,
     required this.onFilterChanged,
     this.showSearch = false,
+    this.searchController,
   });
 
   final TeacherAttendanceState state;
@@ -26,10 +28,12 @@ class TeacherAttendanceOverview extends StatelessWidget {
   final ValueChanged<String> onSearchChanged;
   final ValueChanged<TeacherAttendanceFilter> onFilterChanged;
   final bool showSearch;
+  final TextEditingController? searchController;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final scheme = Theme.of(context).colorScheme;
     var present = 0;
     var late = 0;
     var absent = 0;
@@ -63,25 +67,42 @@ class TeacherAttendanceOverview extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: Row(
-            children: [
-              for (var i = 0; i < filterSpecs.length; i++) ...[
-                if (i > 0) const SizedBox(width: AppSpacing.xs),
-                AppFilterChip(
-                  label: filterSpecs[i].$2,
-                  count: filterSpecs[i].$3,
-                  selected: state.filter == filterSpecs[i].$1,
-                  onSelected: (_) => onFilterChanged(filterSpecs[i].$1),
+        const SizedBox(height: AppSpacing.xs),
+        HnCardGrid(
+          columns: MediaQuery.sizeOf(context).width >= 800 ? 4 : 2,
+          compactWidth: 280,
+          compactTextScale: 1.45,
+          spacing: AppSpacing.xs,
+          runSpacing: AppSpacing.xs,
+          children: [
+            for (final (filter, label, count) in filterSpecs)
+              Semantics(
+                selected: state.filter == filter,
+                child: OutlinedButton(
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size(0, AppSizes.minTouch),
+                    padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs, vertical: AppSpacing.xxs),
+                    backgroundColor: state.filter == filter ? scheme.primaryContainer : scheme.surface,
+                    foregroundColor: state.filter == filter ? scheme.onPrimaryContainer : scheme.onSurface,
+                    side: BorderSide(
+                      color: state.filter == filter ? scheme.primary : scheme.outlineVariant,
+                      width: state.filter == filter ? 2 : 1,
+                    ),
+                    shape: const RoundedRectangleBorder(borderRadius: AppRadius.row),
+                    textStyle: Theme.of(context).textTheme.labelMedium?.copyWith(fontWeight: FontWeight.w800),
+                  ),
+                  onPressed: () {
+                    AppHaptics.selection();
+                    onFilterChanged(filter);
+                  },
+                  child: Text(count == null ? label : '$label ($count)', textAlign: TextAlign.center),
                 ),
-              ],
-            ],
-          ),
+              ),
+          ],
         ),
         if (showSearch) ...[
           const SizedBox(height: AppSpacing.xxs),
-          AppSearchBar(hint: l10n.ptUpAttSearchHint, onChanged: onSearchChanged),
+          AppSearchBar(controller: searchController, hint: l10n.ptUpAttSearchHint, onChanged: onSearchChanged),
         ],
         if (state.unmarkedCount > 0 || hasUndo) ...[
           const SizedBox(height: AppSpacing.xxs),
@@ -95,7 +116,7 @@ class TeacherAttendanceOverview extends StatelessWidget {
                   icon: Icons.done_all_rounded,
                   variant: AppButtonVariant.tonal,
                   expand: false,
-                  onPressed: !state.isSubmitting ? onMarkAllPresent : null,
+                  onPressed: !state.isSubmitting && !(state.lastOutcome?.hasUnknown ?? false) ? onMarkAllPresent : null,
                 ),
               if (hasUndo)
                 AppButton(

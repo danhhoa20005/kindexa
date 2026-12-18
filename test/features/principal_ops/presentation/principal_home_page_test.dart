@@ -100,6 +100,29 @@ Widget _pumpApp({required AuthBloc authBloc, required PrincipalDashboardBloc das
 );
 
 void main() {
+  for (final vp in [false, true]) {
+    testWidgets('Hàng đợi khớp tổng dự phòng nhân sự, phó hiệu trưởng = $vp', (tester) async {
+      final auth = _MockAuthBloc();
+      final dashboard = _MockDashboardBloc();
+      when(() => auth.state).thenReturn(const AuthState());
+      when(() => dashboard.state).thenReturn(
+        PrincipalDashboardState(
+          status: LoadStatus.success,
+          summary: _summaryFor(isVp: vp),
+        ),
+      );
+      await tester.pumpWidget(_pumpApp(authBloc: auth, dashBloc: dashboard));
+      await tester.pumpAndSettle();
+      expect(find.text('Hiện không có hồ sơ tồn đọng cần phê duyệt.'), findsNothing);
+      expect(find.text('Đơn nghỉ phép nhân sự'), findsOneWidget);
+      expect(find.text('Bảng lương chờ duyệt'), vp ? findsNothing : findsOneWidget);
+      expect(find.text('2 hồ sơ'), findsOneWidget);
+      expect(find.text('3 hồ sơ'), vp ? findsNothing : findsOneWidget);
+      expect(find.text('93%'), findsOneWidget);
+      expect(find.text('Chờ đón'), findsOneWidget);
+    });
+  }
+
   testWidgets('PrincipalHomeView shows executive finance KPIs and active emergency banner for Principal', (
     tester,
   ) async {

@@ -68,7 +68,7 @@ class ReportsSecurityAuditSection extends StatelessWidget {
             items: [
               for (final entry in hrAudit.take(15))
                 LucianAccordionItem(
-                  title: entry.action,
+                  title: PrincipalApprovalLabels.auditAction(entry.action),
                   subtitle:
                       '${entry.actorName} (${PrincipalApprovalLabels.roleLabel(entry.actorRole)})'
                       '${entry.occurredAt != null ? ' · ${Formatters.dateTime(entry.occurredAt)}' : ''}',

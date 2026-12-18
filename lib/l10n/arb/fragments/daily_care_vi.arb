@@ -1,6 +1,6 @@
 {
   "dailyCareParentTitle": "Sổ bé",
-  "dailyCareTeacherTitle": "Sổ chăm sóc lớp",
+  "dailyCareTeacherTitle": "Sổ chăm sóc",
   "dailyCareFilterAll": "Tất cả",
   "dailyCareActivities": "Hoạt động",
   "dailyCareMeals": "Ăn uống",
@@ -8,7 +8,7 @@
   "dailyCareHealth": "Sức khỏe",
   "dailyCareClassReport": "Sổ chung của lớp",
   "dailyCarePersonalReport": "Nhật ký riêng của bé",
-  "dailyCarePrivateNote": "Lưu ý riêng cho bé",
+  "dailyCarePrivateNote": "Lưu ý riêng",
   "dailyCareRecordedBy": "Người ghi: {name}",
   "@dailyCareRecordedBy": {
     "placeholders": {
@@ -27,16 +27,15 @@
   },
   "dailyCareNotRecorded": "Chưa ghi",
   "dailyCareEmptyTitle": "Chưa có sổ chăm sóc",
-  "dailyCareEmptyMessage": "Khi cô giáo gửi sổ trong ngày, nội dung sẽ hiển thị tại đây.",
-  "dailyCareEmptyFiltered": "Không có sổ chăm sóc trong ngày đã chọn.",
+  "dailyCareEmptyMessage": "Sổ sẽ hiện khi giáo viên gửi.",
+  "dailyCareEmptyFiltered": "Ngày này chưa có sổ.",
   "dailyCareClassSourceError": "Không tải được sổ chung của lớp",
   "dailyCarePersonalSourceError": "Không tải được nhật ký riêng của bé",
   "dailyCareNoClass": "Bé chưa được xếp lớp nên chưa có sổ chung của lớp.",
-  "dailyCareMediaNotice": "Ảnh hoạt động hiện chỉ xem được trên cổng web của trường.",
+  "dailyCareMediaNotice": "Xem ảnh hoạt động trên web của trường.",
   "dailyCareFormDate": "Ngày ghi sổ",
-  "dailyCareFieldHint": "Nhập nội dung (tối đa 1000 ký tự)",
-  "dailyCareStudentNotesTitle": "Lưu ý riêng từng trẻ",
-  "dailyCareStudentNotesHelp": "Lưu ý riêng chỉ gửi tới phụ huynh của đúng bé đó.",
+  "dailyCareStudentNotesTitle": "Lưu ý từng bé",
+  "dailyCareStudentNotesHelp": "Chỉ phụ huynh của bé nhận được lưu ý này.",
   "dailyCareAddNote": "Thêm lưu ý",
   "dailyCareEditNote": "Sửa lưu ý",
   "dailyCareNoteFor": "Lưu ý riêng cho {name}",
@@ -58,8 +57,8 @@
     }
   },
   "dailyCarePersonalSaved": "Đã lưu nhật ký riêng của bé",
-  "dailyCarePreview": "Xem lại trước khi gửi",
-  "dailyCarePreviewTitle": "Xem lại sổ chăm sóc",
+  "dailyCarePreview": "Xem trước",
+  "dailyCarePreviewTitle": "Xem trước sổ",
   "dailyCareSubmit": "Gửi sổ",
   "dailyCareConfirmTitle": "Gửi sổ chăm sóc?",
   "dailyCareConfirmMessage": "Sổ chung sẽ được gửi tới phụ huynh của lớp {className}. Lưu ý riêng chỉ gửi tới phụ huynh của bé đó.",
@@ -71,7 +70,7 @@
     }
   },
   "dailyCareSubmitSuccess": "Đã gửi sổ chăm sóc",
-  "dailyCareUnsaved": "Có thay đổi chưa gửi",
+  "dailyCareUnsaved": "Bản nháp chưa gửi",
   "dailyCareSentInfo": "Đã gửi lúc {time} · {name}",
   "@dailyCareSentInfo": {
     "placeholders": {
@@ -83,12 +82,12 @@
       }
     }
   },
-  "dailyCareNotSentYet": "Chưa gửi sổ cho ngày này",
-  "dailyCareDiscardChanges": "Hoàn tác thay đổi",
-  "dailyCareErrorEmpty": "Vui lòng nhập nhận xét chung hoặc ít nhất một lưu ý riêng.",
+  "dailyCareNotSentYet": "Chưa gửi",
+  "dailyCareDiscardChanges": "Hoàn tác",
+  "dailyCareErrorEmpty": "Nhập nhận xét chung hoặc lưu ý riêng.",
   "dailyCareErrorTooLong": "Mỗi mục tối đa 1000 ký tự.",
   "dailyCareErrorFuture": "Không thể ghi sổ cho ngày tương lai.",
-  "dailyCareHistoryTitle": "Các ngày đã gửi gần đây",
+  "dailyCareHistoryTitle": "Sổ đã gửi",
   "dailyCareStudentsError": "Không tải được danh sách học sinh của lớp",
   "dailyCareNoStudents": "Lớp chưa có học sinh.",
   "dailyCareNotesCount": "{count, plural, =0{Chưa có lưu ý riêng} other{{count} lưu ý riêng}}",
@@ -101,21 +100,21 @@
   },
   "dailyCareNoClassAssigned": "Bạn chưa được phân công lớp nào.",
   "dailyCareChangeDateTitle": "Đổi ngày khi chưa gửi?",
-  "dailyCareChangeDateMessage": "Bản nháp của ngày hiện tại vẫn được giữ tạm trong phiên làm việc này nhưng CHƯA được gửi tới phụ huynh.",
+  "dailyCareChangeDateMessage": "Bản nháp chưa gửi chỉ được giữ trong phiên này.",
   "dailyCareLeaveTitle": "Rời trang khi chưa gửi sổ?",
-  "dailyCareLeaveMessage": "Nội dung bạn vừa nhập chưa được gửi tới phụ huynh.",
-  "dailyCareCommonSection": "Nhận xét chung của lớp",
+  "dailyCareLeaveMessage": "Nội dung vừa nhập chưa gửi phụ huynh.",
+  "dailyCareCommonSection": "Nhận xét cả lớp",
   "dailyCareChangeClassTitle": "Đổi lớp khi chưa gửi?",
-  "dailyCareChangeClassMessage": "Bản nháp của lớp hiện tại sẽ được giữ tạm trong phiên này nhưng CHƯA được gửi tới phụ huynh.",
+  "dailyCareChangeClassMessage": "Bản nháp chưa gửi chỉ được giữ trong phiên này.",
   "dailyCarePickDate": "Chọn ngày",
   "dailyCareYesterday": "Hôm qua",
   "dailyCareClearFilter": "Xem tất cả ngày",
   "dailyCareOpenToEdit": "Mở ngày này để sửa",
   "dailyCareHistoryEmpty": "Lớp chưa có sổ chăm sóc nào được gửi.",
   "dailyCareNoChildSelected": "Chưa có thông tin bé để hiển thị sổ chăm sóc.",
-  "dailyCareDiscardTitle": "Hoàn tác bản nháp sổ chăm sóc?",
-  "dailyCareDiscardBody": "Các nội dung bạn vừa nhập cho ngày này sẽ trở về bản đã gửi trước đó.",
-  "dailyCareTodayProgressTitle": "Mức cập nhật sổ hôm nay",
+  "dailyCareDiscardTitle": "Hoàn tác thay đổi?",
+  "dailyCareDiscardBody": "Bỏ các thay đổi chưa gửi của ngày này.",
+  "dailyCareTodayProgressTitle": "Nhật ký hôm nay",
   "dailyCareSectionsFraction": "{done}/4 mục",
   "@dailyCareSectionsFraction": {
     "placeholders": {
@@ -153,7 +152,7 @@
     }
   },
   "dailyCarePreviewAllergyUnverifiedTitle": "Chưa xác minh cảnh báo dị ứng lớp",
-  "dailyCarePreviewAllergyUnverifiedMessage": "Không tải được dữ liệu dị ứng — vui lòng kiểm tra lại hồ sơ trẻ trước khi gửi sổ.",
+  "dailyCarePreviewAllergyUnverifiedMessage": "Không tải được dị ứng. Hãy kiểm tra hồ sơ trẻ trước khi gửi sổ.",
   "dailyCarePreviewAllergyCountTitle": "Lớp có {count} trẻ cần lưu ý dị ứng/y tế",
   "@dailyCarePreviewAllergyCountTitle": {
     "placeholders": {
@@ -167,7 +166,7 @@
   "dailyCareSleepEndBeforeStartError": "Giờ thức dậy phải sau giờ bắt đầu ngủ",
   "dailyCareSleepBothRequiredError": "Vui lòng chọn cả giờ bắt đầu và giờ thức dậy",
   "dailyCareSleepSheetTitle": "Chọn giờ ngủ trưa",
-  "dailyCareSleepSheetSubtitle": "Chọn giờ bắt đầu và giờ thức dậy thực tế để chèn vào mục Giấc ngủ.",
+  "dailyCareSleepSheetSubtitle": "Chọn giờ ngủ và giờ thức thực tế.",
   "dailyCareSleepStartLabel": "Bắt đầu ngủ",
   "dailyCareSleepEndLabel": "Thức dậy",
   "dailyCareSleepInsertAction": "Chèn giờ ngủ",
@@ -184,7 +183,7 @@
       }
     }
   },
-  "dailyCareAllergyReminderMessage": "Lưu ý dị ứng thực phẩm và tình trạng sức khỏe từng bé trước khi gửi sổ.",
+  "dailyCareAllergyReminderMessage": "Lưu ý dị ứng và sức khỏe từng bé trước khi gửi sổ.",
   "rdCareStudentPreviewTitle": "Xem trước nội dung gửi phụ huynh",
   "rdCareStudentPreviewSub": "Nội dung này sẽ hiển thị trực tiếp trong Sổ bé của phụ huynh bé {studentName}.",
   "@rdCareStudentPreviewSub": {

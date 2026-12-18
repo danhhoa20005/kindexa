@@ -1,5 +1,5 @@
 {
   "studentsSwitchChild": "Chọn bé",
-  "studentsNoChildren": "Tài khoản chưa được liên kết với học sinh nào. Vui lòng liên hệ nhà trường.",
+  "studentsNoChildren": "Tài khoản chưa liên kết học sinh. Liên hệ nhà trường.",
   "studentsLoadChildrenError": "Không tải được danh sách con"
 }

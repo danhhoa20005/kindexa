@@ -78,9 +78,19 @@ class _HomeroomSheet extends StatefulWidget {
 
 class _HomeroomSheetState extends State<_HomeroomSheet> {
   late final List<TeacherCandidate> _uniqueCandidates = _dedupCandidates(widget.candidates);
-  late String? _teacherId = _uniqueCandidates.any((c) => c.userId == widget.classroom.homeroomTeacherId)
+  late String? _teacherId =
+      (widget.classroom.homeroomTeacherId != null && widget.classroom.homeroomTeacherId!.isNotEmpty)
       ? widget.classroom.homeroomTeacherId
       : null;
+
+  String _fallbackHomeroomLabel() {
+    final id = widget.classroom.homeroomTeacherId;
+    if (id == null || id.isEmpty) return '';
+    for (final a in widget.classroom.assigned) {
+      if (a.employeeId == id && a.name.isNotEmpty) return a.name;
+    }
+    return widget.classroom.assigned.isNotEmpty ? widget.classroom.assigned.first.name : id;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -102,6 +112,13 @@ class _HomeroomSheetState extends State<_HomeroomSheet> {
             decoration: InputDecoration(labelText: l10n.hrOpsHomeroomSelectLabel),
             items: [
               DropdownMenuItem<String?>(value: null, child: Text(l10n.hrOpsHomeroomUnassignOption)),
+              if (widget.classroom.homeroomTeacherId != null &&
+                  widget.classroom.homeroomTeacherId!.isNotEmpty &&
+                  !_uniqueCandidates.any((c) => c.userId == widget.classroom.homeroomTeacherId))
+                DropdownMenuItem<String?>(
+                  value: widget.classroom.homeroomTeacherId,
+                  child: Text(_fallbackHomeroomLabel()),
+                ),
               for (final c in _uniqueCandidates)
                 DropdownMenuItem<String?>(value: c.userId, child: Text(_candidateLabel(c))),
             ],
@@ -130,9 +147,20 @@ class _ClassroomStaffSheet extends StatefulWidget {
 
 class _ClassroomStaffSheetState extends State<_ClassroomStaffSheet> {
   late final List<TeacherCandidate> _uniqueCandidates = _dedupCandidates(widget.candidates);
-  late String? _homeroomId = _uniqueCandidates.any((c) => c.userId == widget.classroom.homeroomTeacherId)
+  late String? _homeroomId =
+      (widget.classroom.homeroomTeacherId != null && widget.classroom.homeroomTeacherId!.isNotEmpty)
       ? widget.classroom.homeroomTeacherId
       : null;
+
+  String _fallbackHomeroomLabel() {
+    final id = widget.classroom.homeroomTeacherId;
+    if (id == null || id.isEmpty) return '';
+    for (final a in widget.classroom.assigned) {
+      if (a.employeeId == id && a.name.isNotEmpty) return a.name;
+    }
+    return widget.classroom.assigned.isNotEmpty ? widget.classroom.assigned.first.name : id;
+  }
+
   late final Set<String> _supportIds = {...widget.classroom.supportTeacherIds};
   late int _requiredTeachers = widget.classroom.requiredTeachers.clamp(1, 5);
 
@@ -157,6 +185,13 @@ class _ClassroomStaffSheetState extends State<_ClassroomStaffSheet> {
             decoration: InputDecoration(labelText: l10n.hrOpsHomeroomLabel),
             items: [
               DropdownMenuItem<String?>(value: null, child: Text(l10n.hrOpsNotAssigned)),
+              if (widget.classroom.homeroomTeacherId != null &&
+                  widget.classroom.homeroomTeacherId!.isNotEmpty &&
+                  !_uniqueCandidates.any((c) => c.userId == widget.classroom.homeroomTeacherId))
+                DropdownMenuItem<String?>(
+                  value: widget.classroom.homeroomTeacherId,
+                  child: Text(_fallbackHomeroomLabel()),
+                ),
               for (final c in _uniqueCandidates)
                 DropdownMenuItem<String?>(value: c.userId, child: Text(_candidateLabel(c))),
             ],

@@ -89,7 +89,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(day1);
     await tester.pumpAndSettle();
-    expect(find.text('Chưa có bản ghi điểm danh cho ngày này'), findsOneWidget);
+    expect(find.text('Ngày này chưa có điểm danh.'), findsOneWidget);
     await tester.tap(find.text('Đóng'));
     await tester.pumpAndSettle();
 

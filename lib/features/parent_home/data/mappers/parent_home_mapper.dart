@@ -110,9 +110,13 @@ abstract final class ParentHomeMapper {
   }
 
   static String? _attendanceDateKeyOf(JsonMap item) {
-    final fromExplicit = _parseSchoolDateKey(item.str('attendanceDateKey'));
+    final fromExplicit =
+        _parseSchoolDateKey(item.str('attendanceDateKey')) ??
+        _parseSchoolDateKey(item.str('attendDate')) ??
+        _parseSchoolDateKey(item.str('date')) ??
+        _parseSchoolDateKey(item.str('attendanceDate'));
     if (fromExplicit != null) return fromExplicit;
-    final parsedDate = item.dateTime('date') ?? item.dateTime('attendanceDate');
+    final parsedDate = item.dateTime('attendDate') ?? item.dateTime('date') ?? item.dateTime('attendanceDate');
     return parsedDate == null ? null : SchoolTime.dateKey(parsedDate);
   }
 

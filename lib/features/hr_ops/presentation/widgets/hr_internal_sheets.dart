@@ -5,6 +5,7 @@ import '../../../../core/localization/l10n.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/utils/idempotency.dart';
 import '../../../../core/widgets/app_dialogs.dart';
+import '../../../../core/widgets/app_inputs.dart';
 import '../../../../core/widgets/app_text_field.dart';
 import '../../../../core/widgets/lucian_inline_alert.dart';
 import '../../../../core/widgets/lucian_morph_action_button.dart';
@@ -150,12 +151,13 @@ class _SendAnnouncementSheetState extends State<_SendAnnouncementSheet> {
   }
 
   Future<void> _pickEventAt() async {
-    final now = DateTime.now();
-    final date = await showDatePicker(
-      context: context,
-      initialDate: _eventAt ?? now.add(const Duration(days: 1)),
-      firstDate: now,
-      lastDate: now.add(const Duration(days: 365)),
+    final now = SchoolTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final date = await pickAppDate(
+      context,
+      initial: _eventAt ?? DateTime(today.year, today.month, today.day + 1),
+      first: today,
+      last: DateTime(today.year + 1, today.month, today.day),
     );
     if (date == null || !mounted) return;
     final time = await showTimePicker(

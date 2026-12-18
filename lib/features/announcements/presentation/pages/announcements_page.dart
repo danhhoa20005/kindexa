@@ -243,14 +243,20 @@ class AnnouncementsView extends StatelessWidget {
           );
         }
         if (!isTeacher) {
-          final hasParentSwitcher = _maybeChildBloc(context)?.state.hasMultiple ?? false;
+          final childBloc = _maybeChildBloc(context);
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              if (hasParentSwitcher)
-                const Padding(
-                  padding: EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.xs, AppSpacing.md, 0),
-                  child: ChildSwitcher(),
+              if (childBloc != null)
+                BlocSelector<ChildSelectorBloc, ChildSelectorState, bool>(
+                  bloc: childBloc,
+                  selector: (s) => s.hasMultiple,
+                  builder: (_, hasMultiple) => hasMultiple
+                      ? const Padding(
+                          padding: EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.xs, AppSpacing.md, 0),
+                          child: ChildSwitcher(),
+                        )
+                      : const SizedBox.shrink(),
                 ),
               _ParentScopeBar(filterByChildClass: state.filterByChildClass),
               Expanded(child: content),
@@ -357,7 +363,13 @@ class _PrincipalScopeBar extends StatelessWidget {
                   child: AppFilterChip(
                     label: room.name,
                     selected: selectedClassroomId == room.id,
-                    onSelected: (_) => bloc.add(AnnouncementsClassroomChanged(room.id)),
+                    onSelected: (_) {
+                      // Đồng bộ lớp đang xem với ClassSelectorBloc để nút tạo thông báo gửi đúng lớp.
+                      if (classState.selectedId != room.id) {
+                        context.read<ClassSelectorBloc>().add(ClassSelected(room.id));
+                      }
+                      bloc.add(AnnouncementsClassroomChanged(room.id));
+                    },
                   ),
                 ),
             ],

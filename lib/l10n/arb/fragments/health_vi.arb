@@ -20,7 +20,7 @@
     }
   },
   "healthGrowthSection": "Biểu đồ tăng trưởng",
-  "healthGrowthEmpty": "Chưa có dữ liệu đo chiều cao, cân nặng.",
+  "healthGrowthEmpty": "Chưa có số đo chiều cao, cân nặng.",
   "healthGrowthSeriesHeight": "Chiều cao (cm)",
   "healthGrowthSeriesWeight": "Cân nặng (kg)",
   "healthGrowthChartSemantics": "Biểu đồ tăng trưởng {metric} với {count} lần đo. {summary}",
@@ -37,7 +37,7 @@
       }
     }
   },
-  "healthGrowthSinglePointNote": "Cần từ 2 lần đo trở lên để vẽ đường xu hướng.",
+  "healthGrowthSinglePointNote": "Cần ít nhất 2 lần đo để vẽ xu hướng.",
   "healthAllergiesSection": "Dị ứng",
   "healthAllergiesEmpty": "Chưa ghi nhận dị ứng.",
   "healthConditionsSection": "Bệnh nền & lưu ý y tế",
@@ -64,7 +64,7 @@
   "healthPickersSection": "Người được phép đón",
   "healthPickersEmpty": "Chưa có danh sách người được phép đón.",
   "healthNoChildSelected": "Chưa chọn học sinh để xem thông tin.",
-  "healthRecordDisclaimer": "Số liệu được hiển thị nguyên trạng từ hồ sơ nhà trường, không thay thế tư vấn y tế.",
+  "healthRecordDisclaimer": "Số liệu lấy nguyên trạng từ hồ sơ nhà trường, không thay thế tư vấn y tế.",
   "healthVaccinationDose": "Mũi {dose}",
   "@healthVaccinationDose": {
     "placeholders": {
@@ -114,6 +114,6 @@
       }
     }
   },
-  "healthGrowthSequenceAxisNote": "Trục ngang sắp theo thứ tự lần đo do một số bản ghi chưa có ngày đo cụ thể.",
+  "healthGrowthSequenceAxisNote": "Thiếu ngày đo nên biểu đồ xếp theo thứ tự lần đo.",
   "healthGrowthDataTableHeader": "Bảng số liệu các lần đo"
 }

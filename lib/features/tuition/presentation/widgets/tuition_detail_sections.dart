@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/bloc/load_status.dart';
 import '../../../../core/formatting/formatters.dart';
 import '../../../../core/localization/l10n.dart';
+import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_skeleton.dart';
 import '../../../../core/widgets/app_states.dart';
@@ -89,6 +91,27 @@ class TuitionBreakdownCard extends StatelessWidget {
             label: l10n.tuitionRemainingAmount,
             value: Formatters.money(invoice.remainingAmount, locale),
           ),
+          if (invoice.remainingAmount > 0) ...[
+            const SizedBox(height: AppSpacing.xs),
+            AppButton(
+              label: l10n.ptFastCopyAmount,
+              icon: Icons.copy_rounded,
+              variant: AppButtonVariant.tonal,
+              expand: false,
+              onPressed: () async {
+                try {
+                  await Clipboard.setData(ClipboardData(text: '${invoice.remainingAmount}'));
+                } on Object {
+                  return;
+                }
+                if (!context.mounted) return;
+                final formatted = Formatters.money(invoice.remainingAmount, locale);
+                ScaffoldMessenger.maybeOf(context)
+                  ?..hideCurrentSnackBar()
+                  ..showSnackBar(SnackBar(content: Text(l10n.ptFastCopiedAmount(formatted))));
+              },
+            ),
+          ],
           if (invoice.dueDate != null)
             InfoRow(
               icon: Icons.event_outlined,

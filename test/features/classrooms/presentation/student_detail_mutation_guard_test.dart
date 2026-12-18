@@ -242,7 +242,7 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(find.byType(AppUnknownWriteState), findsOneWidget);
-        expect(tester.widget<AppButton>(find.widgetWithText(AppButton, 'Xem lại trước khi gửi')).onPressed, isNull);
+        expect(tester.widget<AppButton>(find.widgetWithText(AppButton, 'Xem trước')).onPressed, isNull);
         clearInteractions(detailBloc);
         await tester.tap(find.text('Tải lại trạng thái'));
         await tester.pump();

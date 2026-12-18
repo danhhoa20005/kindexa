@@ -8,6 +8,7 @@ import '../../../../core/bloc/load_status.dart';
 import '../../../../core/errors/failure.dart';
 import '../../../../core/formatting/formatters.dart';
 import '../../../../core/localization/l10n.dart';
+import '../../../../core/utils/idempotency.dart';
 import '../../../../core/widgets/app_dialogs.dart';
 import '../../../../core/widgets/app_inputs.dart';
 import '../../../../core/widgets/app_states.dart';
@@ -35,6 +36,7 @@ class _CreateTaskSheet extends StatefulWidget {
 class _CreateTaskSheetState extends State<_CreateTaskSheet> {
   final _title = TextEditingController();
   final _description = TextEditingController();
+  final _dedupSlot = IdempotencyKeySlot();
   String _department = 'teacher';
   String? _assignedTo;
   PrincipalTaskPriority _priority = PrincipalTaskPriority.normal;
@@ -88,19 +90,26 @@ class _CreateTaskSheetState extends State<_CreateTaskSheet> {
 
   void _submit() {
     final hasUnknownWrite = context.read<StaffTasksBloc>().state.hasUnknownWrite;
-    if (hasUnknownWrite || _title.text.trim().isEmpty || _phase == LucianActionButtonPhase.busy) return;
+    final cleanTitle = _title.text.trim();
+    if (hasUnknownWrite || cleanTitle.isEmpty || _phase == LucianActionButtonPhase.busy) return;
+    final cleanDesc = _description.text.trim();
+    final dueKey = _dueDate == null ? '' : SchoolTime.dateKey(_dueDate!);
+    final dedupKey = _dedupSlot.resolveForPayload(
+      '$cleanTitle|$_department|${_assignedTo ?? ''}|${_priority.name}|$dueKey|$cleanDesc',
+    );
     setState(() {
       _submitted = true;
       _phase = LucianActionButtonPhase.busy;
     });
     context.read<StaffTasksBloc>().add(
       StaffTaskCreated(
-        title: _title.text.trim(),
-        description: _description.text.trim(),
+        title: cleanTitle,
+        description: cleanDesc,
         department: _department,
         assignedTo: _assignedTo,
         dueDate: _dueDate,
         priority: _priority,
+        deduplicationKey: dedupKey,
       ),
     );
   }
@@ -119,7 +128,8 @@ class _CreateTaskSheetState extends State<_CreateTaskSheet> {
     final submitFailure = context.select<StaffTasksBloc, Failure?>((b) => b.state.submitFailure);
     final hasUnknownWrite = context.select<StaffTasksBloc, bool>((b) => b.state.hasUnknownWrite);
     final selectedAssigned = staff.any((s) => s.id == _assignedTo) ? _assignedTo : null;
-    final canSubmit = !hasUnknownWrite && _title.text.trim().isNotEmpty && _phase != LucianActionButtonPhase.busy;
+    final locked = hasUnknownWrite || _phase == LucianActionButtonPhase.busy;
+    final canSubmit = !locked && _title.text.trim().isNotEmpty;
 
     return BlocListener<StaffTasksBloc, StaffTasksState>(
       listenWhen: (a, b) => a.submitStatus != b.submitStatus,
@@ -185,10 +195,12 @@ class _CreateTaskSheetState extends State<_CreateTaskSheet> {
                   label: l10n.staffTasksCreateTitleLabel,
                   hint: l10n.staffTasksCreateTitleHint,
                   controller: _title,
+                  enabled: !locked,
                   onChanged: (_) => setState(() {}),
                 ),
                 const SizedBox(height: AppSpacing.sm),
                 DropdownButtonFormField<String>(
+                  key: ValueKey('dept-$_department'),
                   isExpanded: true,
                   initialValue: _department,
                   decoration: InputDecoration(labelText: l10n.staffTasksCreateDepartmentLabel),
@@ -196,17 +208,20 @@ class _CreateTaskSheetState extends State<_CreateTaskSheet> {
                     for (final dept in _departments)
                       DropdownMenuItem(value: dept, child: Text(PrincipalTask.departmentLabel(dept))),
                   ],
-                  onChanged: (v) {
-                    if (v == null) return;
-                    setState(() {
-                      _department = v;
-                      _assignedTo = null;
-                    });
-                    context.read<StaffTasksBloc>().add(StaffTasksDepartmentStaffLoaded(department: v));
-                  },
+                  onChanged: locked
+                      ? null
+                      : (v) {
+                          if (v == null) return;
+                          setState(() {
+                            _department = v;
+                            _assignedTo = null;
+                          });
+                          context.read<StaffTasksBloc>().add(StaffTasksDepartmentStaffLoaded(department: v));
+                        },
                 ),
                 const SizedBox(height: AppSpacing.sm),
                 DropdownButtonFormField<String?>(
+                  key: ValueKey('assignee-$_department-$selectedAssigned'),
                   isExpanded: true,
                   initialValue: selectedAssigned,
                   decoration: InputDecoration(
@@ -218,24 +233,27 @@ class _CreateTaskSheetState extends State<_CreateTaskSheet> {
                     DropdownMenuItem<String?>(value: null, child: Text(l10n.staffTasksCreateWholeDepartment)),
                     for (final item in staff) DropdownMenuItem<String?>(value: item.id, child: Text(item.displayLabel)),
                   ],
-                  onChanged: (v) => setState(() => _assignedTo = v),
+                  onChanged: locked ? null : (v) => setState(() => _assignedTo = v),
                 ),
                 const SizedBox(height: AppSpacing.sm),
                 DropdownButtonFormField<PrincipalTaskPriority>(
+                  key: ValueKey('priority-$_priority'),
                   isExpanded: true,
                   initialValue: _priority,
                   decoration: InputDecoration(labelText: l10n.staffTasksCreatePriorityLabel),
                   items: [
                     for (final p in PrincipalTaskPriority.values) DropdownMenuItem(value: p, child: Text(p.label)),
                   ],
-                  onChanged: (v) {
-                    if (v != null) setState(() => _priority = v);
-                  },
+                  onChanged: locked
+                      ? null
+                      : (v) {
+                          if (v != null) setState(() => _priority = v);
+                        },
                 ),
                 const SizedBox(height: AppSpacing.sm),
                 OutlinedButton.icon(
                   style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(AppSizes.minTouch)),
-                  onPressed: _pickDueDate,
+                  onPressed: locked ? null : _pickDueDate,
                   icon: const Icon(Icons.event_outlined, size: AppSizes.iconSm),
                   label: Text(
                     _dueDate == null
@@ -248,6 +266,7 @@ class _CreateTaskSheetState extends State<_CreateTaskSheet> {
                   label: l10n.staffTasksCreateDescriptionLabel,
                   hint: l10n.staffTasksCreateDescriptionHint,
                   controller: _description,
+                  enabled: !locked,
                   onChanged: (_) => setState(() {}),
                   maxLines: 3,
                   maxLength: 500,

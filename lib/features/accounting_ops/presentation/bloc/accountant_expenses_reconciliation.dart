@@ -296,7 +296,22 @@ extension _AccountantExpensesReconciliation on AccountantExpensesBloc {
   }
 
   Future<void> _acknowledgeRestoredMarker(Emitter<AccountantExpensesState> emit) async {
-    if (_writeInFlight || state.restoredPendingMarker == null || !state.restoredMarkerReadSucceeded) return;
+    if (_writeInFlight) return;
+    final pending = state.pendingWrite;
+    if (pending != null && !pending.supportsSafeReplay && state.pendingWriteReadSucceeded) {
+      await _pendingTracker?.clear(PendingWriteDomain.expenses);
+      if (emit.isDone) return;
+      emit(
+        state.copyWith(
+          clearPendingWrite: true,
+          pendingWriteReadSucceeded: false,
+          clearWriteRecoveryFailure: state.restoredPendingMarker == null,
+          clearSubmitFailure: true,
+        ),
+      );
+      return;
+    }
+    if (state.restoredPendingMarker == null || !state.restoredMarkerReadSucceeded) return;
     await _pendingTracker?.clear(PendingWriteDomain.expenses);
     if (emit.isDone) return;
     emit(

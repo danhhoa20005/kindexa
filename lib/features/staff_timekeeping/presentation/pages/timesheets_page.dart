@@ -4,7 +4,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../app/di/injector.dart';
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/bloc/load_status.dart';
-import '../../../../core/errors/failure.dart';
 import '../../../../core/formatting/formatters.dart';
 import '../../../../core/localization/l10n.dart';
 import '../../../../core/widgets/app_button.dart';
@@ -51,7 +50,7 @@ class TimesheetsView extends StatelessWidget {
             if (state.respondStatus == SubmitStatus.success) {
               ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.timekeepingTimesheetResponded)));
             } else if (state.respondStatus == SubmitStatus.failure && state.respondFailure != null) {
-              if (state.respondFailure is TimeoutFailure || state.respondFailure is NetworkFailure) return;
+              if (state.hasUnknownWrite) return;
               ScaffoldMessenger.of(context)
                   .showSnackBar(SnackBar(content: Text(failureMessage(l10n, state.respondFailure!))));
             }
@@ -63,9 +62,8 @@ class TimesheetsView extends StatelessWidget {
         body: SafeArea(
           child: BlocBuilder<MyTimesheetsBloc, MyTimesheetsState>(
             builder: (context, state) {
-              final isUnknownWrite =
-                  state.respondStatus == SubmitStatus.failure &&
-                  (state.respondFailure is TimeoutFailure || state.respondFailure is NetworkFailure);
+              final isUnknownWrite = state.hasUnknownWrite;
+              final writeLocked = state.respondStatus == SubmitStatus.submitting || isUnknownWrite;
               final content = AsyncContent(
                 status: state.status,
                 failure: state.failure,
@@ -98,18 +96,22 @@ class TimesheetsView extends StatelessWidget {
                     }
                     final sheet = state.items[cursor];
                     final busy = state.respondStatus == SubmitStatus.submitting && state.respondingId == sheet.id;
-                    return _TimesheetCard(sheet: sheet, busy: busy);
+                    return _TimesheetCard(sheet: sheet, busy: busy, locked: writeLocked);
                   },
                 ),
               );
               if (!isUnknownWrite) return content;
               return Column(
                 children: [
-                  AppUnknownWriteState(
-                    title: l10n.acctUnknownWriteTitle,
-                    message: l10n.acctUnknownWriteFallback,
-                    reconcileLabel: l10n.attendanceReloadStatus,
-                    onReconcile: () => context.read<MyTimesheetsBloc>().add(const MyTimesheetsRefreshed()),
+                  Flexible(
+                    child: SingleChildScrollView(
+                      child: AppUnknownWriteState(
+                        title: l10n.acctUnknownWriteTitle,
+                        message: l10n.acctUnknownWriteFallback,
+                        reconcileLabel: l10n.attendanceReloadStatus,
+                        onReconcile: () => context.read<MyTimesheetsBloc>().add(const MyTimesheetsRefreshed()),
+                      ),
+                    ),
                   ),
                   Expanded(child: content),
                 ],
@@ -123,10 +125,11 @@ class TimesheetsView extends StatelessWidget {
 }
 
 class _TimesheetCard extends StatelessWidget {
-  const _TimesheetCard({required this.sheet, required this.busy});
+  const _TimesheetCard({required this.sheet, required this.busy, this.locked = false});
 
   final MonthlyTimesheet sheet;
   final bool busy;
+  final bool locked;
 
   @override
   Widget build(BuildContext context) {
@@ -155,25 +158,16 @@ class _TimesheetCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      l10n.timekeepingTimesheetPeriod(Formatters.period(sheet.period)),
-                      style: theme.textTheme.titleMedium,
-                    ),
-                    Text(
-                      '${l10n.timekeepingTimesheetTotalDays(totalText)} · ${l10n.timekeepingTimesheetRevision(sheet.revision)}',
-                      style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-                    ),
-                  ],
-                ),
-              ),
-              statusChip,
-            ],
+          AppCardHeader(
+            title: Text(
+              l10n.timekeepingTimesheetPeriod(Formatters.period(sheet.period)),
+              style: theme.textTheme.titleMedium,
+            ),
+            subtitle: Text(
+              '${l10n.timekeepingTimesheetTotalDays(totalText)} · ${l10n.timekeepingTimesheetRevision(sheet.revision)}',
+              style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+            ),
+            trailing: statusChip,
           ),
           if (sheet.employeeNote.isNotEmpty) ...[
             const SizedBox(height: AppSpacing.sm),
@@ -210,7 +204,7 @@ class _TimesheetCard extends StatelessWidget {
                     label: l10n.timekeepingTimesheetDisputeAction,
                     variant: AppButtonVariant.outlined,
                     loading: busy,
-                    onPressed: () => _dispute(context),
+                    onPressed: locked ? null : () => _dispute(context),
                   ),
                 ),
                 const SizedBox(width: AppSpacing.sm),
@@ -218,7 +212,7 @@ class _TimesheetCard extends StatelessWidget {
                   child: AppButton(
                     label: l10n.timekeepingTimesheetConfirmAction,
                     loading: busy,
-                    onPressed: () => _confirm(context),
+                    onPressed: locked ? null : () => _confirm(context),
                   ),
                 ),
               ],

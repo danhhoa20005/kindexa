@@ -72,7 +72,7 @@ class TuitionInvoicesTab extends StatelessWidget {
               icon: Icons.library_add_outlined,
               variant: AppButtonVariant.tonal,
               expand: false,
-              onPressed: isClosed ? null : onOpenBulkCreate,
+              onPressed: (isClosed || !state.canMutate) ? null : onOpenBulkCreate,
             ),
           ],
         ),

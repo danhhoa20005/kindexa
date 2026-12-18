@@ -28,7 +28,7 @@ class GrowthChartCard extends StatefulWidget {
 }
 
 class _GrowthChartCardState extends State<GrowthChartCard> {
-  static final RegExp _yearMonthRe = RegExp(r'^(\d{4})-(\d{2})$');
+  static final RegExp _yearMonthRe = RegExp(r'^(\d{4})-(0[1-9]|1[0-2])$');
 
   _GrowthMetric _metric = _GrowthMetric.height;
 
@@ -147,33 +147,51 @@ class _GrowthChartCardState extends State<GrowthChartCard> {
 
   List<GrowthChartPoint> _extractPoints() {
     final locale = Localizations.localeOf(context).languageCode;
+    final ordered = <(int, GrowthRecord)>[for (var i = 0; i < widget.records.length; i++) (i, widget.records[i])]
+      ..sort((a, b) {
+        final tsA = _resolveTimestamp(a.$2.date, a.$2.month.trim());
+        final tsB = _resolveTimestamp(b.$2.date, b.$2.month.trim());
+        if (tsA != null && tsB != null) {
+          final cmp = tsA.compareTo(tsB);
+          if (cmp != 0) return cmp;
+        }
+        return a.$1.compareTo(b.$1);
+      });
     final result = <GrowthChartPoint>[];
     var seq = 0;
-    for (final r in widget.records) {
+    for (final entry in ordered) {
+      final r = entry.$2;
       final value = _metric == _GrowthMetric.height ? r.heightCm : r.weightKg;
       if (value == null) continue;
       seq++;
       final trimmedMonth = r.month.trim();
+      final monthDate = _parseMonthStart(trimmedMonth);
       final timestamp = _resolveTimestamp(r.date, trimmedMonth);
-      final label = r.date != null
-          ? Formatters.date(r.date, locale)
-          : (trimmedMonth.isNotEmpty ? Formatters.period(trimmedMonth) : '#$seq');
-      final shortLabel = r.date != null
-          ? '${r.date!.month}/${r.date!.year % 100}'
-          : (trimmedMonth.isNotEmpty ? _shortPeriod(trimmedMonth) : '#$seq');
+      final label = monthDate != null
+          ? Formatters.period(trimmedMonth)
+          : (r.date != null
+                ? Formatters.date(r.date, locale)
+                : (trimmedMonth.isNotEmpty ? Formatters.period(trimmedMonth) : '#$seq'));
+      final shortLabel = monthDate != null
+          ? _shortPeriod(trimmedMonth)
+          : (r.date != null
+                ? '${r.date!.month}/${r.date!.year % 100}'
+                : (trimmedMonth.isNotEmpty ? _shortPeriod(trimmedMonth) : '#$seq'));
       result.add(GrowthChartPoint(dateLabel: label, shortLabel: shortLabel, value: value, timestamp: timestamp));
     }
     return result;
   }
 
+  static DateTime? _parseMonthStart(String rawMonth) {
+    if (!_yearMonthRe.hasMatch(rawMonth)) return null;
+    return SchoolTime.parseDateKey('$rawMonth-01');
+  }
+
   static DateTime? _resolveTimestamp(DateTime? date, String rawMonth) {
+    final monthStart = _parseMonthStart(rawMonth);
+    if (monthStart != null) return DateTime.utc(monthStart.year, monthStart.month, 1);
     if (date != null) return DateTime.utc(date.year, date.month, date.day);
-    final match = _yearMonthRe.firstMatch(rawMonth);
-    if (match == null) return null;
-    final year = int.tryParse(match.group(1)!);
-    final month = int.tryParse(match.group(2)!);
-    if (year == null || month == null || month < 1 || month > 12) return null;
-    return DateTime.utc(year, month, 1);
+    return null;
   }
 
   static String _shortPeriod(String rawMonth) {

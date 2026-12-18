@@ -90,34 +90,26 @@ class LeaveRequestCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
+          Wrap(
+            spacing: AppSpacing.xs,
+            runSpacing: AppSpacing.xxs,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
+              if (showStudent && item.studentName.isNotEmpty) Text(item.studentName, style: theme.textTheme.titleSmall),
+              buildLeaveStatusChip(context, item.status),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.xs),
+          Row(
+            children: [
+              Icon(Icons.calendar_today_outlined, size: AppSizes.iconSm, color: theme.colorScheme.primary),
+              const SizedBox(width: AppSpacing.xs),
               Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    if (showStudent && item.studentName.isNotEmpty) ...[
-                      Text(item.studentName, style: theme.textTheme.titleSmall),
-                      const SizedBox(height: AppSpacing.xxs),
-                    ],
-                    Row(
-                      children: [
-                        Icon(Icons.calendar_today_outlined, size: AppSizes.iconSm, color: theme.colorScheme.primary),
-                        const SizedBox(width: AppSpacing.xs),
-                        Expanded(
-                          child: Text(
-                            formatLeaveDateRange(context, item),
-                            style: showStudent ? theme.textTheme.bodyMedium : theme.textTheme.titleSmall,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
+                child: Text(
+                  formatLeaveDateRange(context, item),
+                  style: showStudent ? theme.textTheme.bodyMedium : theme.textTheme.titleSmall,
                 ),
               ),
-              const SizedBox(width: AppSpacing.xs),
-              buildLeaveStatusChip(context, item.status),
             ],
           ),
           const SizedBox(height: AppSpacing.xs),

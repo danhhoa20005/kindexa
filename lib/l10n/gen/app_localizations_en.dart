@@ -1974,16 +1974,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get announcementsTitleLabel => 'Announcement title';
 
   @override
-  String get announcementsTitleHint => 'e.g. Weekend field trip schedule';
-
-  @override
   String get announcementsTitleError => 'Title must be between 1 and 160 characters.';
 
   @override
   String get announcementsContentLabel => 'Content';
-
-  @override
-  String get announcementsContentHint => 'Write details for all parents in the class…';
 
   @override
   String get announcementsContentError => 'Content must be between 1 and 2000 characters.';
@@ -2100,9 +2094,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get attendanceNoteHint => 'Enter attendance note (up to 500 characters)';
-
-  @override
   String get attendanceClearNote => 'Clear note';
 
   @override
@@ -2140,9 +2131,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get attendanceRowFailed => 'Could not save this student. Please review and try again.';
-
-  @override
-  String get attendanceParentSummarySubtitle => 'Attendance statistics, arrival times, and check-in history';
 
   @override
   String get attendanceMonthlyRateTitle => 'Monthly attendance rate';
@@ -2309,10 +2297,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get chatLoadOlder => 'Load older messages';
 
   @override
-  String get chatInputHint => 'Type a message…';
+  String get chatInputHint => 'Type a message';
 
   @override
-  String get chatSending => 'Sending…';
+  String get chatSending => 'Sending';
 
   @override
   String get chatSendFailed => 'Failed to send';
@@ -2459,36 +2447,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get chatArchivedThreadBanner => 'This conversation is currently archived.';
-
-  @override
-  String get chatQuickRepliesLabel => 'Quick replies';
-
-  @override
-  String get chatQuickRepliesToggle => 'Toggle quick replies';
-
-  @override
-  String get chatQuickParent1 => 'Please keep an extra eye on my child today';
-
-  @override
-  String get chatQuickParent2 => 'We will pick up a little later today';
-
-  @override
-  String get chatQuickParent3 => 'My child ate and slept well at home this morning';
-
-  @override
-  String get chatQuickParent4 => 'Received, thank you teacher';
-
-  @override
-  String get chatQuickTeacher1 => 'Received your message, thank you';
-
-  @override
-  String get chatQuickTeacher2 => 'Settled into class happily today';
-
-  @override
-  String get chatQuickTeacher3 => 'Finished lunch well and napped soundly';
-
-  @override
-  String get chatQuickTeacher4 => 'Please check today\'s Care Book for full details';
 
   @override
   String chatCharCount(int current, int max) {
@@ -2826,7 +2784,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get commonSeeAll => 'See all';
 
   @override
-  String get commonLoading => 'Loading…';
+  String get commonLoading => 'Loading';
 
   @override
   String get commonSearch => 'Search';
@@ -2918,7 +2876,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get commonReject => 'Reject';
 
   @override
-  String get commonProcessing => 'Processing…';
+  String get commonProcessing => 'Processing';
 
   @override
   String get commonApproved => 'Approved';
@@ -3446,6 +3404,83 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mobileCollapseItems => 'Collapse list';
 
   @override
+  String get ptFastLeavePresetToday => 'Today';
+
+  @override
+  String get ptFastLeavePresetTomorrow => 'Tomorrow';
+
+  @override
+  String get ptFastLeavePresetTwoDays => '2 days';
+
+  @override
+  String get ptFastPickupDateToday => 'Today';
+
+  @override
+  String get ptFastPickupDateTomorrow => 'Tomorrow';
+
+  @override
+  String get ptFastMessageTeacher => 'Message teacher';
+
+  @override
+  String get ptFastCopyAmount => 'Copy amount';
+
+  @override
+  String ptFastCopiedAmount(String amount) {
+    return 'Copied amount: $amount';
+  }
+
+  @override
+  String get ptFastCopyPhone => 'Copy phone number';
+
+  @override
+  String ptFastCopiedPhone(String phone) {
+    return 'Copied phone: $phone';
+  }
+
+  @override
+  String get ptFastProfileAdminSection => 'Other administrative info (rarely changed)';
+
+  @override
+  String ptFastAttLeaveApproved(String reason) {
+    return 'Approved leave: $reason';
+  }
+
+  @override
+  String ptFastAttLeavePending(String reason) {
+    return 'Pending leave request: $reason';
+  }
+
+  @override
+  String ptFastAttUnsavedHint(int count) {
+    return 'Unsaved draft ($count) · Tap Save below to record';
+  }
+
+  @override
+  String get ptFastAttAllSavedHint => 'All class attendance saved';
+
+  @override
+  String get ptCalmAuthUsernameHint => 'Phone number or school-issued username';
+
+  @override
+  String get ptCalmAuthPasswordHint => 'Enter your assigned password';
+
+  @override
+  String get ptCalmPersonalWithClassSub =>
+      'Teachers only add individual notes when extra attention is needed; shared class activities appear above.';
+
+  @override
+  String get ptCalmPersonalMorningSub =>
+      'Teachers will update shared class activities and any individual notes during the day.';
+
+  @override
+  String ptCalmTeacherCareExpandStudents(int count) {
+    return 'Select another child for an individual note ($count)';
+  }
+
+  @override
+  String get ptCalmTeacherCareCollapseStudents => 'Collapse student list';
+
+  @override
   String get dailyCareParentTitle => 'Care book';
 
   @override
@@ -3513,9 +3548,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dailyCareFormDate => 'Report date';
 
   @override
-  String get dailyCareFieldHint => 'Enter content (max 1000 characters)';
-
-  @override
   String get dailyCareStudentNotesTitle => 'Private notes per child';
 
   @override
@@ -3547,7 +3579,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dailyCarePersonalSaved => 'Personal log saved';
 
   @override
-  String get dailyCarePreview => 'Review before sending';
+  String get dailyCarePreview => 'Preview';
 
   @override
   String get dailyCarePreviewTitle => 'Review care report';
@@ -3578,7 +3610,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dailyCareNotSentYet => 'No report sent for this day';
 
   @override
-  String get dailyCareDiscardChanges => 'Undo changes';
+  String get dailyCareDiscardChanges => 'Undo';
 
   @override
   String get dailyCareErrorEmpty => 'Enter a general comment or at least one private note.';
@@ -5755,8 +5787,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String hrOpsHeroSubtitle(Object pct, Object departments, Object accounts) {
-    return '$pct% active profile rate · $departments departments · $accounts internal accounts';
+  String hrOpsHeroSubtitle(Object departments, Object accounts) {
+    return '$departments departments · $accounts internal accounts';
   }
 
   @override
@@ -9461,9 +9493,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get leaveRequestsReason => 'Reason';
 
   @override
-  String get leaveRequestsReasonHint => 'Example: Child has a mild fever and needs rest at home.';
-
-  @override
   String get leaveRequestsReasonError => 'Reason must be 5 to 500 characters';
 
   @override
@@ -10245,7 +10274,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pickupsRecordsLoadError => 'Could not load pickup schedules';
 
   @override
-  String get pickupsSectionUpcoming => 'Today / Upcoming';
+  String get pickupsSectionUpcoming => 'Upcoming';
 
   @override
   String get pickupsSectionHistory => 'History';
@@ -10285,9 +10314,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pickupsNoteLabel => 'Note for teacher';
-
-  @override
-  String get pickupsNoteHint => 'E.g. Pick up at main gate (max 500 characters)';
 
   @override
   String get pickupsSubmitCreate => 'Submit pickup registration';
@@ -11167,7 +11193,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get prinCloseMonthPeriodBtn => 'Close & Lock Period';
 
   @override
-  String prinPayrollWorkdaysSubtitle(String department, int actual, int standard) {
+  String prinPayrollWorkdaysSubtitle(String department, Object actual, int standard) {
     return '$department · Workdays $actual/$standard';
   }
 
@@ -11370,7 +11396,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get prinFieldActualWorkdays => 'Actual Workdays';
 
   @override
-  String prinWorkdaysRatioValue(int actual, int standard) {
+  String prinWorkdaysRatioValue(Object actual, int standard) {
     return '$actual/$standard days';
   }
 
@@ -13244,13 +13270,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileReqAllergies => 'Allergies';
 
   @override
-  String get profileReqAllergiesHint => 'Separate items with commas (e.g. Shrimp, Cow milk)';
+  String get profileReqAllergiesHint => 'Separate allergens with commas';
 
   @override
   String get profileReqDisease => 'Medical condition / note';
-
-  @override
-  String get profileReqDiseaseHint => 'Brief note if there is a condition the school should know';
 
   @override
   String get profileReqEmergencySection => 'Emergency contact';
@@ -13277,7 +13300,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileReqPickerPhone => 'Phone number';
 
   @override
-  String get profileReqPickerRelation => 'Relationship (Mother, Father…)';
+  String get profileReqPickerRelation => 'Relationship to child';
 
   @override
   String get profileReqSubmit => 'Submit for approval';
@@ -13468,10 +13491,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ptUpLeaveConfirmSubmit => 'Confirm & submit';
 
   @override
-  String get ptUpPickupSectionToday => 'Today\'s pickup & handover';
-
-  @override
-  String get ptUpPickupSectionScheduleCta => 'Schedule authorized pickup';
+  String get ptUpPickupSectionToday => 'Pickup and handover';
 
   @override
   String get ptUpPickupSectionHistory => 'Recent handover history';
@@ -13593,7 +13613,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ptUpStudentEmergencySection => 'Emergency contact & pickers';
 
   @override
-  String get ptUpAttSearchHint => 'Search by student name or code...';
+  String get ptUpAttSearchHint => 'Student name or ID';
 
   @override
   String ptUpAttFilterUnmarked(int count) {
@@ -13625,69 +13645,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get ptUpLeaveOpenClassAttendance => 'Open class attendance';
-
-  @override
-  String get ptUpCareQuickLabel => 'Quick insert chips (tap to insert, freely editable):';
-
-  @override
-  String get ptUpCareQuickClassMeals1 => 'Most children finished their meals';
-
-  @override
-  String get ptUpCareQuickClassMeals2 => 'Class ate with good appetite';
-
-  @override
-  String get ptUpCareQuickClassMeals3 => 'Slow eaters noted individually';
-
-  @override
-  String get ptUpCareQuickClassSleep1 => 'Class napped on schedule';
-
-  @override
-  String get ptUpCareQuickClassSleep2 => 'Most children slept soundly';
-
-  @override
-  String get ptUpCareQuickClassAct1 => 'Arts & crafts activity';
-
-  @override
-  String get ptUpCareQuickClassAct2 => 'Outdoor play & exercise';
-
-  @override
-  String get ptUpCareQuickClassAct3 => 'Music & storytelling';
-
-  @override
-  String get ptUpCareQuickClassHealth1 => 'Class health & energy stable';
-
-  @override
-  String get ptUpCareQuickClassHealth2 => 'Monitored temperatures during the day';
-
-  @override
-  String get ptUpCareQuickPersonalMeals1 => 'Finished full meal';
-
-  @override
-  String get ptUpCareQuickPersonalMeals2 => 'Ate less than usual';
-
-  @override
-  String get ptUpCareQuickPersonalMeals3 => 'Skipped meal / low appetite';
-
-  @override
-  String get ptUpCareQuickPersonalSleep1 => 'Slept soundly';
-
-  @override
-  String get ptUpCareQuickPersonalSleep2 => 'Took longer to fall asleep';
-
-  @override
-  String get ptUpCareQuickPersonalSleep3 => 'Slept lightly / did not nap';
-
-  @override
-  String get ptUpCareQuickPersonalAct1 => 'Participated enthusiastically';
-
-  @override
-  String get ptUpCareQuickPersonalAct2 => 'Played cooperatively with peers';
-
-  @override
-  String get ptUpCareQuickPersonalHealth1 => 'Alert and cheerful';
-
-  @override
-  String get ptUpCareQuickPersonalHealth2 => 'Needs follow-up monitoring at home';
 
   @override
   String get ptUpCareAllergyUnverifiedNotice =>
@@ -13985,7 +13942,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsMenuSearchClose => 'Close search';
 
   @override
-  String get settingsMenuSearchHint => 'Search features, tools...';
+  String get settingsMenuSearchHint => 'Search features';
 
   @override
   String get settingsMenuClearQuery => 'Clear search';
@@ -14568,14 +14525,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String settingsUpdateDownloadingProgress(int percent) {
-    return 'Downloading update... $percent%';
+    return 'Downloading update $percent%';
   }
 
   @override
-  String get settingsUpdateDownloadingIndeterminate => 'Downloading update package from official server...';
+  String get settingsUpdateDownloadingIndeterminate => 'Downloading from the official server';
 
   @override
-  String get settingsUpdateVerifying => 'Verifying update package integrity and signature...';
+  String get settingsUpdateVerifying => 'Verifying update integrity and signature';
 
   @override
   String get settingsUpdateCancelled => 'Update download cancelled.';
@@ -14917,9 +14874,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get staffLeaveReason => 'Reason';
-
-  @override
-  String get staffLeaveReasonHint => 'Enter reason (5–500 characters)';
 
   @override
   String get staffLeaveReasonLengthError => 'Reason must be between 5 and 500 characters.';
@@ -15265,9 +15219,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get timekeepingCorrectionReason => 'Reason';
-
-  @override
-  String get timekeepingCorrectionReasonHint => 'Explain why check-in/out was missed';
 
   @override
   String get timekeepingCorrectionSubmitted => 'Adjustment request submitted for approval.';
@@ -15912,7 +15863,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tuitionHeroTitle => 'Tuition overview';
 
   @override
-  String get tuitionHeroSubtitle => 'Review period invoices and verified payment receipts';
+  String get tuitionHeroSubtitle => 'Remaining on filtered invoices';
 
   @override
   String get tuitionHeroNeedsReconcile => 'Balance due';

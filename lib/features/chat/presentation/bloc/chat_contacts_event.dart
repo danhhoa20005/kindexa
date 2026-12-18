@@ -12,7 +12,12 @@ sealed class ChatContactsLoadEvent extends ChatContactsEvent {
 }
 
 final class ChatContactsStarted extends ChatContactsLoadEvent {
-  const ChatContactsStarted();
+  const ChatContactsStarted({this.initialQuery = ''});
+
+  final String initialQuery;
+
+  @override
+  List<Object?> get props => [initialQuery];
 }
 
 final class ChatContactsSearchChanged extends ChatContactsLoadEvent {

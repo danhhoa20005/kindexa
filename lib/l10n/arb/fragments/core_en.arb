@@ -8,7 +8,7 @@
   "commonClose": "Close",
   "commonBack": "Back",
   "commonSeeAll": "See all",
-  "commonLoading": "Loading…",
+  "commonLoading": "Loading",
   "commonSearch": "Search",
   "commonToday": "Today",
   "commonNote": "Note",
@@ -39,7 +39,7 @@
   "commonBannerClose": "Close banner",
   "commonApprove": "Approve",
   "commonReject": "Reject",
-  "commonProcessing": "Processing…",
+  "commonProcessing": "Processing",
   "commonApproved": "Approved",
   "commonRejected": "Rejected",
   "commonChecklistAllDone": "All tasks completed today",
@@ -233,5 +233,68 @@
       }
     }
   },
-  "mobileCollapseItems": "Collapse list"
+  "mobileCollapseItems": "Collapse list",
+  "ptFastLeavePresetToday": "Today",
+  "ptFastLeavePresetTomorrow": "Tomorrow",
+  "ptFastLeavePresetTwoDays": "2 days",
+  "ptFastPickupDateToday": "Today",
+  "ptFastPickupDateTomorrow": "Tomorrow",
+  "ptFastMessageTeacher": "Message teacher",
+  "ptFastCopyAmount": "Copy amount",
+  "ptFastCopiedAmount": "Copied amount: {amount}",
+  "@ptFastCopiedAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "ptFastCopyPhone": "Copy phone number",
+  "ptFastCopiedPhone": "Copied phone: {phone}",
+  "@ptFastCopiedPhone": {
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
+  "ptFastProfileAdminSection": "Other administrative info (rarely changed)",
+  "ptFastAttLeaveApproved": "Approved leave: {reason}",
+  "@ptFastAttLeaveApproved": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "ptFastAttLeavePending": "Pending leave request: {reason}",
+  "@ptFastAttLeavePending": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "ptFastAttUnsavedHint": "Unsaved draft ({count}) · Tap Save below to record",
+  "@ptFastAttUnsavedHint": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ptFastAttAllSavedHint": "All class attendance saved",
+  "ptCalmAuthUsernameHint": "Phone number or school-issued username",
+  "ptCalmAuthPasswordHint": "Enter your assigned password",
+  "ptCalmPersonalWithClassSub": "Teachers only add individual notes when extra attention is needed; shared class activities appear above.",
+  "ptCalmPersonalMorningSub": "Teachers will update shared class activities and any individual notes during the day.",
+  "ptCalmTeacherCareExpandStudents": "Select another child for an individual note ({count})",
+  "@ptCalmTeacherCareExpandStudents": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ptCalmTeacherCareCollapseStudents": "Collapse student list"
 }

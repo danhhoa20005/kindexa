@@ -59,14 +59,20 @@ extension _GuardGateRecovery on GuardGatePickupBloc {
     return null;
   }
 
-  bool _rejectWrite(Emitter<GuardGatePickupState> emit, String actionLabel, {String? expectedDateKey}) {
+  bool _rejectWrite(
+    Emitter<GuardGatePickupState> emit,
+    String actionLabel, {
+    String? expectedDateKey,
+    bool requireRoster = true,
+  }) {
     if (state.isSubmitting) return true;
     if (_rejectWhenOutcomeUnknown(emit, actionLabel)) return true;
     final today = SchoolTime.todayKey(_clock());
     final wrongDate =
         state.isReadOnlyDate(today) ||
         (expectedDateKey != null && (expectedDateKey != today || expectedDateKey != state.dateKey));
-    if (!wrongDate && state.canMutate(today)) return false;
+    final allowed = requireRoster ? state.canMutate(today) : state.canMutateGate(today);
+    if (!wrongDate && allowed) return false;
     emit(
       state.copyWith(
         todayKey: today,
@@ -156,11 +162,13 @@ extension _GuardGateRecovery on GuardGatePickupBloc {
     // OTP request chưa có read receipt trong contract: roster không chứng minh kết quả gửi mã.
     if (pending.kind == GuardPendingWriteKind.otp) return;
     var verified = false;
+    var readSucceeded = false;
     GuardPickupRoster? reconciledRoster;
     List<GuardPickupRecord>? reconciledPickups;
     List<GuardGateEvent>? reconciledArrivals;
     if (pending.kind == GuardPendingWriteKind.arrival) {
       final result = await _repo.getGateEvents(dateKey: pending.dateKey, cancellation: cancellation);
+      readSucceeded = result.isSuccess;
       verified =
           result.valueOrNull?.any(
             (entry) => entry.studentId == pending.studentId && entry.gateDate == pending.dateKey && entry.isArrival,
@@ -184,16 +192,34 @@ extension _GuardGateRecovery on GuardGatePickupBloc {
       if (roster != null &&
           pickupsResult.isSuccess &&
           _rosterScopeFailure(roster, pending.classroomId, pending.dateKey) == null) {
+        readSucceeded = true;
         verified = _pickupOutcomeVerified(roster, pickupsResult.valueOrNull!, pending);
         reconciledRoster = roster;
         reconciledPickups = pickupsResult.valueOrNull;
       }
+    } else {
+      final pickupsResult = await _repo.getScheduledPickups(pickupDate: pending.dateKey, cancellation: cancellation);
+      readSucceeded = pickupsResult.isSuccess;
     }
-    if (emit.isDone || cancellation.isCancelled || !identical(state.pendingWrite, pending) || !verified) return;
-    await _clearPersistedPendingWrite();
     if (emit.isDone || cancellation.isCancelled || !identical(state.pendingWrite, pending)) return;
     final sameDate = state.dateKey == pending.dateKey;
     final sameRoster = sameDate && state.selectedClassroomId == pending.classroomId;
+    if (!verified) {
+      if (readSucceeded && !state.pendingWriteReadSucceeded) {
+        emit(
+          state.copyWith(
+            pendingWriteReadSucceeded: true,
+            roster: sameRoster ? reconciledRoster : null,
+            scheduledPickups: sameRoster ? reconciledPickups : null,
+            clearRosterFailure: sameRoster && reconciledRoster != null,
+            gateEvents: sameDate ? reconciledArrivals : null,
+          ),
+        );
+      }
+      return;
+    }
+    await _clearPersistedPendingWrite();
+    if (emit.isDone || cancellation.isCancelled || !identical(state.pendingWrite, pending)) return;
     emit(
       state.copyWith(
         clearUnknownOutcome: true,

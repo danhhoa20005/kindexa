@@ -31,8 +31,14 @@ class PayrollApprovalItem extends Equatable {
   final int netSalary;
   final String status;
   final String employeeUserId;
-  final int actualWorkDays;
+  final num actualWorkDays;
   final int standardWorkDays;
+
+  String get formattedActualWorkDays {
+    final asDouble = actualWorkDays.toDouble();
+    if (asDouble == asDouble.roundToDouble()) return '${asDouble.round()}';
+    return asDouble.toStringAsFixed(1);
+  }
 
   /// Chặn tự duyệt phiếu lương của chính mình (khớp ràng buộc 403 trên server).
   bool isOwnPayroll({required String currentUserId, String currentEmployeeCode = ''}) {

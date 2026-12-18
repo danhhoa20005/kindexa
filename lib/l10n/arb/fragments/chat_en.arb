@@ -20,8 +20,8 @@
   "chatThreadEmptyTitle": "No messages yet",
   "chatThreadEmptyMessage": "Send the first message to start the conversation.",
   "chatLoadOlder": "Load older messages",
-  "chatInputHint": "Type a message…",
-  "chatSending": "Sending…",
+  "chatInputHint": "Type a message",
+  "chatSending": "Sending",
   "chatSendFailed": "Failed to send",
   "chatSendUnknown": "Delivery outcome is unknown (timed out). Refresh to verify before resending.",
   "chatCheckDelivery": "Check again",
@@ -111,16 +111,6 @@
     }
   },
   "chatArchivedThreadBanner": "This conversation is currently archived.",
-  "chatQuickRepliesLabel": "Quick replies",
-  "chatQuickRepliesToggle": "Toggle quick replies",
-  "chatQuickParent1": "Please keep an extra eye on my child today",
-  "chatQuickParent2": "We will pick up a little later today",
-  "chatQuickParent3": "My child ate and slept well at home this morning",
-  "chatQuickParent4": "Received, thank you teacher",
-  "chatQuickTeacher1": "Received your message, thank you",
-  "chatQuickTeacher2": "Settled into class happily today",
-  "chatQuickTeacher3": "Finished lunch well and napped soundly",
-  "chatQuickTeacher4": "Please check today's Care Book for full details",
   "chatCharCount": "{current}/{max}",
   "@chatCharCount": {
     "placeholders": {

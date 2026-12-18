@@ -26,6 +26,12 @@ final class MyTimesheetsState extends Equatable {
   final String? respondingId;
   final Failure? respondFailure;
 
+  bool get hasUnknownWrite =>
+      respondStatus == SubmitStatus.failure &&
+      (respondFailure is TimeoutFailure ||
+          respondFailure is NetworkFailure ||
+          respondFailure is MalformedResponseFailure);
+
   MyTimesheetsState copyWith({
     LoadStatus? status,
     List<MonthlyTimesheet>? items,

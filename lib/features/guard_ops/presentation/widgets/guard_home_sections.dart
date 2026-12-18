@@ -134,19 +134,36 @@ class GuardKpiGrid extends StatelessWidget {
     final isDark = theme.brightness == Brightness.dark;
     final heroTitleColor = isDark ? AppPalette.darkOnBrandContainer : AppPalette.onBrandContainer;
     final hasEmergency = state.activeEmergency?.isActive ?? false;
+    final needsAttention =
+        state.summary == null ||
+        state.emergencyFailure != null ||
+        state.failure != null ||
+        state.openIncidentsCount > 0 ||
+        state.verificationQueueCount > 0;
+    final (tone, label, badgeTone) = switch ((hasEmergency, needsAttention)) {
+      (true, _) => (HnHeroTone.danger, l10n.guardSeverityEmergency, StatusTone.danger),
+      (_, true) => (HnHeroTone.warm, l10n.guardHeroBadgeAttention, StatusTone.warning),
+      _ => (HnHeroTone.mint, l10n.guardHeroBadgeStable, StatusTone.success),
+    };
     final headlineText = l10n.guardHeroHeadlineVisitors(state.visitorsInsideCount);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         HnStatusHeroCard(
-          tone: hasEmergency ? HnHeroTone.danger : HnHeroTone.mint,
+          tone: tone,
           eyebrow: l10n.guardHeroEyebrow,
           headline: headlineText,
           headlineWidget: LucianRollingMetric(
             value: headlineText,
             maxLines: 3,
-            style: theme.textTheme.titleLarge?.copyWith(color: hasEmergency ? sem.danger : heroTitleColor),
+            style: theme.textTheme.titleLarge?.copyWith(
+              color: hasEmergency
+                  ? sem.danger
+                  : needsAttention
+                  ? sem.warning
+                  : heroTitleColor,
+            ),
           ),
           subtitle: l10n.guardHeroSubtitle(
             state.waitingPickupsCount,
@@ -154,15 +171,7 @@ class GuardKpiGrid extends StatelessWidget {
             state.openIncidentsCount,
             state.pendingHandoversCount,
           ),
-          badge: AppStatusChip(
-            label: state.openIncidentsCount > 0 || state.verificationQueueCount > 0
-                ? l10n.guardHeroBadgeAttention
-                : l10n.guardHeroBadgeStable,
-            tone: state.openIncidentsCount > 0 || state.verificationQueueCount > 0
-                ? StatusTone.warning
-                : StatusTone.success,
-            dense: true,
-          ),
+          badge: AppStatusChip(label: label, tone: badgeTone, dense: true),
         ),
         const SizedBox(height: AppSpacing.sm),
         HnStatStrip(
@@ -263,7 +272,7 @@ class _GuardShiftChecklistCardState extends State<GuardShiftChecklistCard> {
           completed: gateScanActive,
           tag: l10n.guardChecklistDeviceTag,
           tagColor: sem.warning,
-          onTap: () => _toggle('gate-device'),
+          onTap: widget.state.liveEvents.isNotEmpty ? null : () => _toggle('gate-device'),
         ),
         LucianChecklistItem(
           id: 'handover',
@@ -274,7 +283,7 @@ class _GuardShiftChecklistCardState extends State<GuardShiftChecklistCard> {
           completed: handoverClear,
           tag: l10n.guardChecklistHandoverTag,
           tagColor: sem.success,
-          onTap: () => _toggle('handover'),
+          onTap: widget.state.pendingHandoversCount == 0 ? null : () => _toggle('handover'),
         ),
       ],
     );

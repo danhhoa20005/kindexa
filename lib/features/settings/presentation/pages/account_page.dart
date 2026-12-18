@@ -30,6 +30,7 @@ import '../widgets/account_preferences_card.dart';
 import '../widgets/account_profile_card.dart';
 import '../widgets/facebook_menu_all_shortcuts.dart';
 import '../widgets/facebook_menu_cards.dart';
+import '../widgets/facebook_menu_catalog.dart';
 import '../widgets/facebook_menu_header.dart';
 
 typedef _K = HoaNangKitAssets;
@@ -53,6 +54,7 @@ class _AccountPageState extends State<AccountPage> {
   final ScrollController _scrollController = ScrollController();
   bool _searchOpen = false;
   String _query = '';
+  bool _personalHrExpanded = false;
   bool _prefsExpanded = false;
   bool _accountSecurityExpanded = false;
   bool _supportLegalExpanded = false;
@@ -158,44 +160,57 @@ class _AccountPageState extends State<AccountPage> {
                             );
                           },
                         ),
-                      FacebookAllShortcutsView(role: role, user: session?.user, tenant: session?.tenant, query: _query),
-                      const SizedBox(height: AppSpacing.md),
-                      FacebookExpandableSection(
-                        icon: Icons.tune_rounded,
-                        imageAsset: _K.moduleSettings,
-                        title: l10n.settingsSectionPreferences,
-                        expanded: _prefsExpanded,
-                        onToggle: () => setState(() => _prefsExpanded = !_prefsExpanded),
-                        child: BlocBuilder<SettingsBloc, SettingsState>(
-                          builder: (_, settings) => AccountPreferencesCard(settings: settings),
+                      FacebookAllShortcutsView(
+                        role: role,
+                        user: session?.user,
+                        tenant: session?.tenant,
+                        query: _query,
+                        collapseTeacherPersonalHr: true,
+                        personalHrExpanded: _personalHrExpanded,
+                        onTogglePersonalHr: () => setState(() => _personalHrExpanded = !_personalHrExpanded),
+                        extraSearchShortcuts: normalizedQuery.isEmpty
+                            ? const []
+                            : _extraAccountSearchShortcuts(context, role, session),
+                      ),
+                      if (normalizedQuery.isEmpty) ...[
+                        SizedBox(height: role == UserRole.teacher ? 0 : AppSpacing.md),
+                        FacebookExpandableSection(
+                          icon: Icons.tune_rounded,
+                          imageAsset: _K.moduleSettings,
+                          title: l10n.settingsSectionPreferences,
+                          expanded: _prefsExpanded,
+                          onToggle: () => setState(() => _prefsExpanded = !_prefsExpanded),
+                          child: BlocBuilder<SettingsBloc, SettingsState>(
+                            builder: (_, settings) => AccountPreferencesCard(settings: settings),
+                          ),
                         ),
-                      ),
-                      FacebookExpandableSection(
-                        icon: Icons.lock_outline_rounded,
-                        imageAsset: _K.modulePrivacyLegal,
-                        title: l10n.settingsSectionAccountSecurity,
-                        expanded: _accountSecurityExpanded,
-                        onToggle: () => setState(() => _accountSecurityExpanded = !_accountSecurityExpanded),
-                        child: HnGroupedCard(children: _accountSecurityRows(context, role)),
-                      ),
-                      FacebookExpandableSection(
-                        icon: Icons.help_outline_rounded,
-                        imageAsset: _K.moduleSupport,
-                        title: l10n.settingsSectionSupportLegal,
-                        expanded: _supportLegalExpanded,
-                        onToggle: () => setState(() => _supportLegalExpanded = !_supportLegalExpanded),
-                        child: HnGroupedCard(children: _supportLegalRows(context, role, session)),
-                      ),
-                      const SizedBox(height: AppSpacing.md),
-                      AppButton(
-                        label: l10n.authLogout,
-                        icon: Icons.logout_rounded,
-                        variant: AppButtonVariant.danger,
-                        loading: isSigningOut,
-                        onPressed: isSigningOut ? null : () => _confirmLogout(context),
-                      ),
-                      const SizedBox(height: AppSpacing.lg),
-                      _buildFooter(context, l10n.settingsAppVersion(AccountPage.appVersion)),
+                        FacebookExpandableSection(
+                          icon: Icons.lock_outline_rounded,
+                          imageAsset: _K.modulePrivacyLegal,
+                          title: l10n.settingsSectionAccountSecurity,
+                          expanded: _accountSecurityExpanded,
+                          onToggle: () => setState(() => _accountSecurityExpanded = !_accountSecurityExpanded),
+                          child: HnGroupedCard(children: _accountSecurityRows(context, role)),
+                        ),
+                        FacebookExpandableSection(
+                          icon: Icons.help_outline_rounded,
+                          imageAsset: _K.moduleSupport,
+                          title: l10n.settingsSectionSupportLegal,
+                          expanded: _supportLegalExpanded,
+                          onToggle: () => setState(() => _supportLegalExpanded = !_supportLegalExpanded),
+                          child: HnGroupedCard(children: _supportLegalRows(context, role, session)),
+                        ),
+                        const SizedBox(height: AppSpacing.md),
+                        AppButton(
+                          label: l10n.authLogout,
+                          icon: Icons.logout_rounded,
+                          variant: AppButtonVariant.danger,
+                          loading: isSigningOut,
+                          onPressed: isSigningOut ? null : () => _confirmLogout(context),
+                        ),
+                        const SizedBox(height: AppSpacing.lg),
+                        _buildFooter(context, l10n.settingsAppVersion(AccountPage.appVersion)),
+                      ],
                     ],
                   ),
                 ),
@@ -293,6 +308,77 @@ class _AccountPageState extends State<AccountPage> {
     showChevron: true,
     onTap: onTap,
   );
+
+  List<FacebookMenuShortcut> _extraAccountSearchShortcuts(BuildContext c, UserRole role, AuthSession? session) {
+    final l = c.l10n;
+    return [
+      FacebookMenuShortcut(
+        title: l.settingsSectionPreferences,
+        group: l.settingsSectionPreferences,
+        icon: Icons.tune_rounded,
+        imageAsset: _K.moduleSettings,
+        accentColor: AppPalette.macawBlue,
+        keywords: 'cai dat ung dung ngon ngu co chu rung phan hoi preferences language text size haptics',
+        onTap: () => setState(() {
+          _searchOpen = false;
+          _searchController.clear();
+          _query = '';
+          _prefsExpanded = true;
+        }),
+      ),
+      FacebookMenuShortcut(
+        title: l.settingsDataRightsRowTitle,
+        group: l.settingsSectionAccountSecurity,
+        subtitle: l.settingsDataRightsRowSubtitle,
+        icon: Icons.manage_accounts_outlined,
+        imageAsset: _K.modulePrivacyLegal,
+        accentColor: AppPalette.brandGreen,
+        keywords: 'quyen du lieu ca nhan xoa tai khoan data rights',
+        onTap: () => c.push(SettingsPaths.privacyFor(role)),
+      ),
+      FacebookMenuShortcut(
+        title: l.settingsSupport,
+        group: l.settingsSectionSupportLegal,
+        icon: Icons.support_agent_outlined,
+        imageAsset: _K.moduleSupport,
+        accentColor: AppPalette.orange,
+        keywords: 'ho tro lien he nha truong support contact',
+        onTap: () => _showSupportDialog(c, session?.tenant),
+      ),
+      if (!sl.isRegistered<AppConfig>() || sl<AppConfig>().enableGitHubSelfUpdate)
+        FacebookMenuShortcut(
+          title: l.settingsCheckForUpdates,
+          group: l.settingsSectionSupportLegal,
+          icon: Icons.system_update_alt_rounded,
+          imageAsset: _K.moduleAppUpdate,
+          accentColor: AppPalette.macawBlue,
+          keywords: 'kiem tra cap nhat phien ban moi app update',
+          onTap: () => _handleCheckForUpdates(c),
+        ),
+      FacebookMenuShortcut(
+        title: l.diagnosticsButtonLabel,
+        group: l.settingsSectionSupportLegal,
+        icon: Icons.fact_check_outlined,
+        imageAsset: _K.moduleDiagnostics,
+        accentColor: AppPalette.purple,
+        keywords: 'chan doan ky thuat bao loi diagnostics',
+        onTap: () => showSafeDiagnosticsSheet(
+          c,
+          rawRoute: '/${role.name}/account',
+          channelOverride: sl.isRegistered<AppConfig>() ? sl<AppConfig>().channel.name : 'store',
+        ),
+      ),
+      FacebookMenuShortcut(
+        title: l.authLogoutAllDevices,
+        group: l.settingsSectionAccountSecurity,
+        icon: Icons.devices_other_outlined,
+        imageAsset: _K.moduleDevicesLogout,
+        accentColor: AppPalette.cardinalRed,
+        keywords: 'dang xuat tat ca thiet bi logout all devices',
+        onTap: () => _confirmLogout(c, allDevices: true),
+      ),
+    ];
+  }
 
   List<Widget> _accountSecurityRows(BuildContext c, UserRole role) {
     final l = c.l10n;

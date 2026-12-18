@@ -59,7 +59,8 @@ class ClassSwitcher extends StatelessWidget {
         final screenWidth = MediaQuery.sizeOf(context).width;
         final textScale = MediaQuery.textScalerOf(context).scale(1);
         final adaptiveCap = screenWidth * (textScale >= 1.35 ? 0.36 : 0.44);
-        final effectiveMaxWidth = math.min(maxWidth ?? double.infinity, adaptiveCap);
+        // Khi có hàng riêng, tên lớp được phép xuống dòng theo toàn bộ bề rộng.
+        final effectiveMaxWidth = maxWidth == null ? screenWidth : math.min(maxWidth!, adaptiveCap);
         final constrained = Center(
           child: Padding(
             padding: const EdgeInsets.only(right: AppSpacing.xs),

@@ -68,6 +68,7 @@ abstract final class ProfileChangeDisplayHelper {
       ].where((s) => s.isNotEmpty).join(' · '),
       'authorizedPickers' =>
         student.authorizedPickers
+            .where((p) => p.isActive)
             .map(
               (p) => [
                 p.fullName.trim(),

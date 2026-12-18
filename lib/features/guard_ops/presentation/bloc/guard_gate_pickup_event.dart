@@ -43,6 +43,11 @@ final class GuardGateSegmentChanged extends GuardGateUiStateEvent {
   List<Object?> get props => [segment];
 }
 
+/// Bảo vệ xác nhận tường minh đã kiểm tra thực tế tại cổng sau khi đối soát không thấy bản ghi hoặc OTP treo (`KX-03`).
+final class GuardGatePendingWriteAcknowledged extends GuardGateUiStateEvent {
+  const GuardGatePendingWriteAcknowledged();
+}
+
 final class GuardGateClassroomSelected extends GuardGatePickupEvent {
   const GuardGateClassroomSelected(this.classroomId);
 

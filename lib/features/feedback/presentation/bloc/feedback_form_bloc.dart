@@ -20,7 +20,8 @@ class FeedbackFormBloc extends Bloc<FeedbackFormEvent, FeedbackFormState> {
   final SubmitFeedback _submit;
 
   Future<void> _onSubmitted(FeedbackSubmitted event, Emitter<FeedbackFormState> emit) async {
-    if (state.status == SubmitStatus.submitting || state.status == SubmitStatus.success) return;
+    // SAFETY: Không gửi lại khi lần trước chưa rõ kết quả để tránh tạo góp ý trùng.
+    if (state.isSubmitting || state.status == SubmitStatus.success || state.isUnknownWrite) return;
     emit(const FeedbackFormState(status: SubmitStatus.submitting));
     final result = await _submit(event.draft);
     if (emit.isDone) return;

@@ -65,6 +65,7 @@ class TeacherCareBloc extends Bloc<TeacherCareEvent, TeacherCareState> {
 
   Future<void> _onClassChanged(TeacherCareClassChanged event, Emitter<TeacherCareState> emit) async {
     if (event.classroomId == state.classroomId && state.status.hasContent) return;
+    if (state.classroomId != null && (state.submitStatus == SubmitStatus.submitting || state.hasUnknownWrite)) return;
     _loadDietaryAlerts = event.loadDietaryAlerts;
     _classGeneration++;
     _scopeGeneration++;
@@ -185,7 +186,7 @@ class TeacherCareBloc extends Bloc<TeacherCareEvent, TeacherCareState> {
   }
 
   void _onDateChanged(TeacherCareDateChanged event, Emitter<TeacherCareState> emit) {
-    if (state.submitStatus == SubmitStatus.submitting) return;
+    if (state.submitStatus == SubmitStatus.submitting || state.hasUnknownWrite) return;
     if (state.classroomId == null || event.dateKey == state.dateKey) return;
     // NOTE: không cho chọn ngày tương lai (backend trả 422).
     if (event.dateKey.compareTo(_today()) > 0) return;
@@ -199,7 +200,7 @@ class TeacherCareBloc extends Bloc<TeacherCareEvent, TeacherCareState> {
   }
 
   void _onFieldChanged(TeacherCareFieldChanged event, Emitter<TeacherCareState> emit) {
-    if (state.submitStatus == SubmitStatus.submitting) return;
+    if (state.submitStatus == SubmitStatus.submitting || state.hasUnknownWrite) return;
     final draft = state.draft;
     if (draft == null) return;
     emit(
@@ -211,7 +212,7 @@ class TeacherCareBloc extends Bloc<TeacherCareEvent, TeacherCareState> {
   }
 
   void _onNoteChanged(TeacherCareNoteChanged event, Emitter<TeacherCareState> emit) {
-    if (state.submitStatus == SubmitStatus.submitting) return;
+    if (state.submitStatus == SubmitStatus.submitting || state.hasUnknownWrite) return;
     final draft = state.draft;
     if (draft == null) return;
     // SECURITY: chỉ nhận studentId thuộc danh sách lớp đang chọn.
@@ -231,7 +232,7 @@ class TeacherCareBloc extends Bloc<TeacherCareEvent, TeacherCareState> {
   }
 
   void _onDiscarded(TeacherCareDraftDiscarded event, Emitter<TeacherCareState> emit) {
-    if (state.submitStatus == SubmitStatus.submitting) return;
+    if (state.submitStatus == SubmitStatus.submitting || state.hasUnknownWrite) return;
     emit(
       state.copyWith(
         draft: () => state.baseline,

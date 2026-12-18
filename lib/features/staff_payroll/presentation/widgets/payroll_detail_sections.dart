@@ -59,16 +59,12 @@ class PayrollDetailSections extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        employee?.fullName.isNotEmpty == true ? employee!.fullName : l10n.payrollNetSalary,
-                        style: theme.textTheme.titleSmall,
-                      ),
-                    ),
-                    AppStatusChip(label: statusLabel, tone: statusTone, dense: true),
-                  ],
+                AppCardHeader(
+                  title: Text(
+                    employee?.fullName.isNotEmpty == true ? employee!.fullName : l10n.payrollNetSalary,
+                    style: theme.textTheme.titleSmall,
+                  ),
+                  trailing: AppStatusChip(label: statusLabel, tone: statusTone, dense: true),
                 ),
                 const SizedBox(height: AppSpacing.sm),
                 Text(

@@ -41,3 +41,13 @@ final class AppUpdateInstallRequested extends AppUpdateEvent {
 final class AppUpdateInstallCancelled extends AppUpdateEvent {
   const AppUpdateInstallCancelled();
 }
+
+/// Tầng native (`MainActivity.onResume`) báo kết quả tự xác minh và mở trình cài đặt sau khi cấp quyền.
+final class AppUpdatePendingInstallCompleted extends AppUpdateEvent {
+  const AppUpdatePendingInstallCompleted(this.result);
+
+  final Result<ApkInstallOutcome> result;
+
+  @override
+  List<Object?> get props => [result];
+}

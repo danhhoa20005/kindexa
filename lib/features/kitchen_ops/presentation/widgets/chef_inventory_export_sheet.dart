@@ -71,8 +71,10 @@ class _ExportInventoryBodyState extends State<_ExportInventoryBody> {
 
   void _submit() {
     final ingId = _ingredientId;
+    final selected = _selectedIngredient;
+    final available = selected == null ? 0.0 : _availableStockFor(selected);
     final qty = double.tryParse(_qtyCtrl.text.trim());
-    if (ingId == null || qty == null || qty <= 0) {
+    if (ingId == null || qty == null || qty <= 0 || qty > available) {
       setState(() => _error = context.l10n.kitchErrExportInvalid);
       return;
     }

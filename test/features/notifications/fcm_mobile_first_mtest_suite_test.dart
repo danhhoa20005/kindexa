@@ -1048,7 +1048,6 @@ void main() {
                           const AccountPreferencesCard(settings: SettingsState()),
                           ChatComposer(
                             conversationId: 'conv-a11y',
-                            isParent: true,
                             sending: false,
                             onCancelEdit: () {},
                             onSubmitEdit: (_, _) {},

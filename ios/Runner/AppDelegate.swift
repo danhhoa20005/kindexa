@@ -114,7 +114,7 @@ final class NativeSystemNotificationManager: NSObject, UNUserNotificationCenterD
     case "cancelByTag":
       let args = call.arguments as? [String: Any] ?? [:]
       let tag = (args["tag"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-      let id = args["id"] as? Int ?? 0
+      let id = (args["id"] as? NSNumber)?.intValue ?? 0
       let identifier = tag.isEmpty ? "hn-\(id)" : tag
       let center = UNUserNotificationCenter.current()
       center.removeDeliveredNotifications(withIdentifiers: [identifier])
@@ -169,7 +169,7 @@ final class NativeSystemNotificationManager: NSObject, UNUserNotificationCenterD
         return
       }
       let tag = (args["tag"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-      let id = args["id"] as? Int ?? title.hashValue
+      let id = (args["id"] as? NSNumber)?.intValue ?? title.hashValue
       let identifier = tag.isEmpty ? "hn-\(id)" : tag
       let route = (args["route"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
 

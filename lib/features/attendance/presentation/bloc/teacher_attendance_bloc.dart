@@ -26,10 +26,12 @@ class TeacherAttendanceBloc extends Bloc<TeacherAttendanceEvent, TeacherAttendan
     required GetClassStudents getClassStudents,
     required GetClassAttendance getClassAttendance,
     required SaveClassAttendance saveClassAttendance,
+    AttendanceLeaveLookup? leaveLookup,
     DateTime Function()? clock,
   }) : _getStudents = getClassStudents,
        _getAttendance = getClassAttendance,
        _save = saveClassAttendance,
+       _leaveLookup = leaveLookup,
        _clock = clock ?? DateTime.now,
        super(const TeacherAttendanceState()) {
     on<TeacherAttendanceLoadEvent>(_onLoad, transformer: restartable());
@@ -47,6 +49,7 @@ class TeacherAttendanceBloc extends Bloc<TeacherAttendanceEvent, TeacherAttendan
   final GetClassStudents _getStudents;
   final GetClassAttendance _getAttendance;
   final SaveClassAttendance _save;
+  final AttendanceLeaveLookup? _leaveLookup;
   final DateTime Function() _clock;
   Cancellation? _cancellation;
   Cancellation? _submitCancellation;
@@ -124,12 +127,12 @@ class TeacherAttendanceBloc extends Bloc<TeacherAttendanceEvent, TeacherAttendan
   }
 
   void _onStatus(TeacherAttendanceStatusChanged event, Emitter<TeacherAttendanceState> emit) {
-    if (state.isSubmitting) return;
+    if (state.isSubmitting || (state.outcome?.hasUnknown ?? false)) return;
     emit(state.updateRow(event.studentId, (r) => r.withDraft(status: event.status), dropFromBulkUndo: true));
   }
 
   void _onNote(TeacherAttendanceNoteChanged event, Emitter<TeacherAttendanceState> emit) {
-    if (state.isSubmitting) return;
+    if (state.isSubmitting || (state.outcome?.hasUnknown ?? false)) return;
     emit(state.updateRow(event.studentId, (r) => r.withDraft(note: event.note)));
   }
 
@@ -143,7 +146,7 @@ class TeacherAttendanceBloc extends Bloc<TeacherAttendanceEvent, TeacherAttendan
 
   /// Chỉ điền "Có mặt" cho học sinh CHƯA có trạng thái trên toàn bộ `state.rows` — không ghi đè lựa chọn khác.
   void _onAllPresent(TeacherAttendanceAllPresentMarked event, Emitter<TeacherAttendanceState> emit) {
-    if (state.isSubmitting) return;
+    if (state.isSubmitting || (state.outcome?.hasUnknown ?? false)) return;
     final snapshot = <String, AttendanceStatus?>{
       for (final r in state.rows)
         if (r.draftStatus == null) r.studentId: null,
@@ -259,14 +262,32 @@ class TeacherAttendanceBloc extends Bloc<TeacherAttendanceEvent, TeacherAttendan
   LoadStatus _statusFor(List<AttendanceRow> rows) => rows.isEmpty ? LoadStatus.empty : LoadStatus.success;
 
   Future<Result<List<AttendanceRow>>> _fetchRows(String classroomId, String dateKey, Cancellation? c) async {
-    final (studentsResult, recordsResult) = await (
+    final (studentsResult, recordsResult, leaveMap) = await (
       _allStudents(classroomId, c),
       _getAttendance(classroomId, dateKey: dateKey, cancellation: c),
+      _safeLookupLeaves(classroomId, dateKey, c),
     ).wait;
     final failure = studentsResult.failureOrNull ?? recordsResult.failureOrNull;
     if (failure != null) return Result.failure(failure);
     final byStudent = {for (final r in recordsResult.valueOrNull!) r.studentId: r};
-    return Result.success([for (final s in studentsResult.valueOrNull!) AttendanceRow.fromServer(s, byStudent[s.id])]);
+    return Result.success([
+      for (final s in studentsResult.valueOrNull!)
+        AttendanceRow.fromServer(s, byStudent[s.id], leaveNotice: leaveMap[s.id]),
+    ]);
+  }
+
+  Future<Map<String, AttendanceLeaveNotice>> _safeLookupLeaves(
+    String classroomId,
+    String dateKey,
+    Cancellation? c,
+  ) async {
+    final lookup = _leaveLookup;
+    if (lookup == null) return const {};
+    try {
+      return await lookup(classroomId: classroomId, dateKey: dateKey, cancellation: c);
+    } on Object {
+      return const {};
+    }
   }
 
   /// Gom mọi trang học sinh của lớp (giới hạn [_maxPages] để không lặp vô hạn).

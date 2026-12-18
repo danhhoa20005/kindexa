@@ -12,8 +12,8 @@ import '../../../../core/widgets/hn_quick_tile_grid.dart';
 import '../../teacher_home_routes.dart';
 import 'teacher_home_sections.dart';
 
-/// Khối "Thao tác nhanh" tinh gọn 1 hàng 3 mục trên màn hình Hôm nay của Giáo viên (`T-03`),
-/// không lặp lại khối Đón trả ngay phía trên và đẩy các tiện ích phụ về Menu.
+/// Khối "Thao tác nhanh" tinh gọn 1 hàng 2 mục trên màn hình Hôm nay của Giáo viên (`T-03`),
+/// không lặp lại Điểm danh / Đón trả đã có ở đầu trang để giáo viên mới mở app không bị rối mắt.
 class TeacherQuickActionsSection extends StatelessWidget {
   const TeacherQuickActionsSection({super.key});
 
@@ -23,17 +23,6 @@ class TeacherQuickActionsSection extends StatelessWidget {
     final act = context.activityColors;
 
     final allItems = <(HnQuickTileItem, List<String>)>[
-      (
-        HnQuickTileItem(
-          label: l10n.teacherHomeQuickAttendance,
-          icon: Icons.event_available_rounded,
-          imageAsset: AppAssets.featureAttendance,
-          tintContainer: act.care.container,
-          tintForeground: act.care.foreground,
-          onTap: () => pushFromTeacherHome(context, TeacherHomePaths.attendance),
-        ),
-        const [TenantModules.attendance],
-      ),
       (
         HnQuickTileItem(
           label: l10n.teacherHomeQuickCare,
@@ -68,7 +57,7 @@ class TeacherQuickActionsSection extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         AppSectionHeader(title: l10n.teacherHomeQuickSectionTitle, topPadding: AppSpacing.sm),
-        HnQuickTileGrid(items: enabledItems, columns: 3),
+        HnQuickTileGrid(items: enabledItems, columns: enabledItems.length >= 2 ? 2 : 1),
       ],
     );
   }

@@ -25,14 +25,13 @@ class StaffLeaveFormBloc extends Bloc<StaffLeaveFormEvent, StaffLeaveFormState> 
        super(const StaffLeaveFormState()) {
     on<StaffLeaveFormStarted>(_onStarted, transformer: restartable());
     on<StaffLeaveFormSubmitted>(_onSubmitted, transformer: droppable());
-    on<StaffLeaveFormUnknownCleared>(
-      (_, emit) => emit(state.copyWith(submitStatus: SubmitStatus.idle, clearSubmitFailure: true)),
-    );
+    on<StaffLeaveFormUnknownCleared>(_onUnknownCleared, transformer: droppable());
   }
 
   final GetMyStaffLeaveRequests _getMyLeaveRequests;
   final CreateStaffLeaveRequest _createLeaveRequest;
   Cancellation? _initCancellation;
+  ({StaffLeaveType leaveType, String startKey, String endKey, String reason})? _pendingSubmission;
 
   Future<void> _onStarted(StaffLeaveFormStarted event, Emitter<StaffLeaveFormState> emit) async {
     _initCancellation?.cancel();
@@ -77,8 +76,47 @@ class StaffLeaveFormBloc extends Bloc<StaffLeaveFormEvent, StaffLeaveFormState> 
     return null;
   }
 
+  Future<void> _onUnknownCleared(StaffLeaveFormUnknownCleared event, Emitter<StaffLeaveFormState> emit) async {
+    if (!state.hasUnknownWrite) {
+      emit(state.copyWith(submitStatus: SubmitStatus.idle, clearSubmitFailure: true));
+      return;
+    }
+    final pending = _pendingSubmission;
+    final result = await _getMyLeaveRequests();
+    if (emit.isDone) return;
+    result.fold(
+      (_) {
+        // Vẫn chưa đối soát được với máy chủ -> giữ nguyên khóa unknownWrite, không hủy dữ liệu biểu mẫu.
+      },
+      (data) {
+        final matched =
+            pending != null &&
+            data.requests.any(
+              (r) =>
+                  r.leaveType == pending.leaveType &&
+                  r.startDate != null &&
+                  SchoolTime.dateKey(r.startDate!) == pending.startKey &&
+                  r.endDate != null &&
+                  SchoolTime.dateKey(r.endDate!) == pending.endKey,
+            );
+        _pendingSubmission = null;
+        emit(
+          state.copyWith(
+            employee: data.employee.id.isNotEmpty ? data.employee : null,
+            submitStatus: matched ? SubmitStatus.success : SubmitStatus.idle,
+            clearSubmitFailure: true,
+          ),
+        );
+      },
+    );
+  }
+
   Future<void> _onSubmitted(StaffLeaveFormSubmitted event, Emitter<StaffLeaveFormState> emit) async {
-    if (state.submitStatus == SubmitStatus.submitting || state.submitStatus == SubmitStatus.success) return;
+    if (state.submitStatus == SubmitStatus.submitting ||
+        state.submitStatus == SubmitStatus.success ||
+        state.hasUnknownWrite) {
+      return;
+    }
     final employeeId = state.employee?.id ?? '';
     final startKey = SchoolTime.dateKey(event.startDate);
     final endKey = SchoolTime.dateKey(event.endDate);
@@ -94,6 +132,7 @@ class StaffLeaveFormBloc extends Bloc<StaffLeaveFormEvent, StaffLeaveFormState> 
       return;
     }
 
+    _pendingSubmission = (leaveType: event.leaveType, startKey: startKey, endKey: endKey, reason: cleanReason);
     emit(state.copyWith(submitStatus: SubmitStatus.submitting, clearSubmitFailure: true));
     final result = await _createLeaveRequest(
       CreateStaffLeaveInput(
@@ -106,8 +145,15 @@ class StaffLeaveFormBloc extends Bloc<StaffLeaveFormEvent, StaffLeaveFormState> 
     );
     if (emit.isDone) return;
     result.fold(
-      (failure) => emit(state.copyWith(submitStatus: SubmitStatus.failure, submitFailure: failure)),
-      (_) => emit(state.copyWith(submitStatus: SubmitStatus.success, clearSubmitFailure: true)),
+      (failure) {
+        final isUnknown = failure is TimeoutFailure || failure is NetworkFailure || failure is MalformedResponseFailure;
+        if (!isUnknown) _pendingSubmission = null;
+        emit(state.copyWith(submitStatus: SubmitStatus.failure, submitFailure: failure));
+      },
+      (_) {
+        _pendingSubmission = null;
+        emit(state.copyWith(submitStatus: SubmitStatus.success, clearSubmitFailure: true));
+      },
     );
   }
 

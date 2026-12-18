@@ -48,7 +48,6 @@
   "staffLeaveDaysCount": "{days} workdays",
   "@staffLeaveDaysCount": {"placeholders": {"days": {"type": "String"}}},
   "staffLeaveReason": "Reason",
-  "staffLeaveReasonHint": "Enter reason (5–500 characters)",
   "staffLeaveReasonLengthError": "Reason must be between 5 and 500 characters.",
   "staffLeaveDateOrderError": "End date must be on or after start date.",
   "staffLeaveNoEmployeeError": "Linked employee record not found. Please retry or contact HR.",

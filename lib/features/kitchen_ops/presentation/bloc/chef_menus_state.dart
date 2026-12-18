@@ -10,6 +10,7 @@ class ChefMenusState extends Equatable {
     this.failedAllergyClassroomIds = const [],
     this.failedAllergyClassroomNames = const [],
     this.dishes = const [],
+    this.catalogDishes = const [],
     this.dishesFailure,
     this.dishSearch = '',
     this.dishCategory,
@@ -30,6 +31,7 @@ class ChefMenusState extends Equatable {
   final List<String> failedAllergyClassroomIds;
   final List<String> failedAllergyClassroomNames;
   final List<KitchenDish> dishes;
+  final List<KitchenDish> catalogDishes;
   final Failure? dishesFailure;
   final String dishSearch;
   final String? dishCategory;
@@ -40,6 +42,8 @@ class ChefMenusState extends Equatable {
   final Failure? submitFailure;
   final String? feedbackMessage;
   final DateTime? lastUpdated;
+
+  List<KitchenDish> get editorDishes => catalogDishes.isNotEmpty ? catalogDishes : dishes;
 
   bool get allergyLoadFailed => failedAllergyClassroomIds.isNotEmpty;
 
@@ -60,6 +64,7 @@ class ChefMenusState extends Equatable {
     List<String>? failedAllergyClassroomIds,
     List<String>? failedAllergyClassroomNames,
     List<KitchenDish>? dishes,
+    List<KitchenDish>? catalogDishes,
     Failure? dishesFailure,
     bool clearDishesFailure = false,
     String? dishSearch,
@@ -84,6 +89,7 @@ class ChefMenusState extends Equatable {
     failedAllergyClassroomIds: failedAllergyClassroomIds ?? this.failedAllergyClassroomIds,
     failedAllergyClassroomNames: failedAllergyClassroomNames ?? this.failedAllergyClassroomNames,
     dishes: dishes ?? this.dishes,
+    catalogDishes: catalogDishes ?? this.catalogDishes,
     dishesFailure: clearDishesFailure ? null : (dishesFailure ?? this.dishesFailure),
     dishSearch: dishSearch ?? this.dishSearch,
     dishCategory: clearDishCategory ? null : (dishCategory ?? this.dishCategory),
@@ -106,6 +112,7 @@ class ChefMenusState extends Equatable {
     failedAllergyClassroomIds,
     failedAllergyClassroomNames,
     dishes,
+    catalogDishes,
     dishesFailure,
     dishSearch,
     dishCategory,

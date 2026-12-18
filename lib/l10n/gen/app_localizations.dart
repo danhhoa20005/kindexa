@@ -3491,7 +3491,7 @@ abstract class AppLocalizations {
   /// No description provided for @announcementsEmptyMessage.
   ///
   /// In vi, this message translates to:
-  /// **'Các thông báo từ giáo viên chủ nhiệm sẽ hiển thị tại đây.'**
+  /// **'Thông báo mới của lớp sẽ hiện ở đây.'**
   String get announcementsEmptyMessage;
 
   /// No description provided for @announcementsTargetClass.
@@ -3506,16 +3506,10 @@ abstract class AppLocalizations {
   /// **'Tiêu đề thông báo'**
   String get announcementsTitleLabel;
 
-  /// No description provided for @announcementsTitleHint.
-  ///
-  /// In vi, this message translates to:
-  /// **'Ví dụ: Lịch dã ngoại cuối tuần'**
-  String get announcementsTitleHint;
-
   /// No description provided for @announcementsTitleError.
   ///
   /// In vi, this message translates to:
-  /// **'Vui lòng nhập tiêu đề từ 1 đến 160 ký tự.'**
+  /// **'Tiêu đề cần 1–160 ký tự.'**
   String get announcementsTitleError;
 
   /// No description provided for @announcementsContentLabel.
@@ -3524,16 +3518,10 @@ abstract class AppLocalizations {
   /// **'Nội dung'**
   String get announcementsContentLabel;
 
-  /// No description provided for @announcementsContentHint.
-  ///
-  /// In vi, this message translates to:
-  /// **'Nhập nội dung chi tiết gửi tới phụ huynh…'**
-  String get announcementsContentHint;
-
   /// No description provided for @announcementsContentError.
   ///
   /// In vi, this message translates to:
-  /// **'Vui lòng nhập nội dung từ 1 đến 2000 ký tự.'**
+  /// **'Nội dung cần 1–2.000 ký tự.'**
   String get announcementsContentError;
 
   /// No description provided for @announcementsSubmit.
@@ -3551,7 +3539,7 @@ abstract class AppLocalizations {
   /// No description provided for @announcementsConfirmMessage.
   ///
   /// In vi, this message translates to:
-  /// **'Thông báo này sẽ được gửi tới toàn bộ phụ huynh của lớp {className} và không thể thu hồi.'**
+  /// **'Gửi cho tất cả phụ huynh lớp {className}? Không thể thu hồi.'**
   String announcementsConfirmMessage(String className);
 
   /// No description provided for @announcementsCreatedSuccess.
@@ -3617,7 +3605,7 @@ abstract class AppLocalizations {
   /// No description provided for @attendanceNoChild.
   ///
   /// In vi, this message translates to:
-  /// **'Chưa có học sinh nào được liên kết với tài khoản.'**
+  /// **'Tài khoản chưa liên kết học sinh nào.'**
   String get attendanceNoChild;
 
   /// No description provided for @attendanceRequestLeave.
@@ -3641,7 +3629,7 @@ abstract class AppLocalizations {
   /// No description provided for @attendanceSummaryTitle.
   ///
   /// In vi, this message translates to:
-  /// **'Tổng hợp trong tháng'**
+  /// **'Tổng quan tháng'**
   String get attendanceSummaryTitle;
 
   /// No description provided for @attendanceCalendarTitle.
@@ -3659,7 +3647,7 @@ abstract class AppLocalizations {
   /// No description provided for @attendanceEmptyMonth.
   ///
   /// In vi, this message translates to:
-  /// **'Chưa có bản ghi điểm danh nào trong tháng này.'**
+  /// **'Tháng này chưa có điểm danh.'**
   String get attendanceEmptyMonth;
 
   /// No description provided for @attendanceShortPresent.
@@ -3713,7 +3701,7 @@ abstract class AppLocalizations {
   /// No description provided for @attendanceEmptyClass.
   ///
   /// In vi, this message translates to:
-  /// **'Lớp chưa có học sinh nào để điểm danh.'**
+  /// **'Lớp chưa có học sinh.'**
   String get attendanceEmptyClass;
 
   /// No description provided for @attendanceMarkAllPresent.
@@ -3746,12 +3734,6 @@ abstract class AppLocalizations {
   /// **'Ghi chú · {name}'**
   String attendanceNoteSheetTitle(String name);
 
-  /// No description provided for @attendanceNoteHint.
-  ///
-  /// In vi, this message translates to:
-  /// **'Nhập ghi chú điểm danh (tối đa 500 ký tự)'**
-  String get attendanceNoteHint;
-
   /// No description provided for @attendanceClearNote.
   ///
   /// In vi, this message translates to:
@@ -3773,7 +3755,7 @@ abstract class AppLocalizations {
   /// No description provided for @attendanceDiscardMessage.
   ///
   /// In vi, this message translates to:
-  /// **'Các thay đổi điểm danh bạn vừa chọn chưa được lưu và sẽ bị mất.'**
+  /// **'Thay đổi điểm danh chưa lưu sẽ bị mất.'**
   String get attendanceDiscardMessage;
 
   /// No description provided for @attendanceSaveAllSuccess.
@@ -3791,37 +3773,31 @@ abstract class AppLocalizations {
   /// No description provided for @attendanceSaveUnknown.
   ///
   /// In vi, this message translates to:
-  /// **'Chưa rõ kết quả một số bản ghi do hết thời gian chờ. Đã tải lại từ máy chủ để kiểm tra.'**
+  /// **'Một số mục quá thời gian chờ. Đã tải lại để kiểm tra.'**
   String get attendanceSaveUnknown;
 
   /// No description provided for @attendanceRowUnknown.
   ///
   /// In vi, this message translates to:
-  /// **'Chưa rõ kết quả lưu do hết thời gian chờ — hãy kiểm tra lại trạng thái mới nhất từ máy chủ.'**
+  /// **'Quá thời gian chờ. Kiểm tra lại trạng thái lưu.'**
   String get attendanceRowUnknown;
 
   /// No description provided for @attendanceRowAlreadyExists.
   ///
   /// In vi, this message translates to:
-  /// **'Học sinh đã có bản ghi điểm danh trên hệ thống — đã cập nhật dữ liệu mới nhất.'**
+  /// **'Học sinh đã có bản ghi. Đã cập nhật dữ liệu mới nhất.'**
   String get attendanceRowAlreadyExists;
 
   /// No description provided for @attendanceRowFailed.
   ///
   /// In vi, this message translates to:
-  /// **'Không lưu được bản ghi này. Vui lòng kiểm tra và lưu lại.'**
+  /// **'Lưu thất bại. Kiểm tra và thử lại.'**
   String get attendanceRowFailed;
-
-  /// No description provided for @attendanceParentSummarySubtitle.
-  ///
-  /// In vi, this message translates to:
-  /// **'Thống kê chuyên cần, giờ đến lớp và lịch sử điểm danh'**
-  String get attendanceParentSummarySubtitle;
 
   /// No description provided for @attendanceMonthlyRateTitle.
   ///
   /// In vi, this message translates to:
-  /// **'Tỷ lệ chuyên cần tháng'**
+  /// **'Tỷ lệ chuyên cần'**
   String get attendanceMonthlyRateTitle;
 
   /// No description provided for @attendanceRateSummary.
@@ -3863,7 +3839,7 @@ abstract class AppLocalizations {
   /// No description provided for @attendanceNoRecordForDay.
   ///
   /// In vi, this message translates to:
-  /// **'Chưa có bản ghi điểm danh cho ngày này'**
+  /// **'Ngày này chưa có điểm danh.'**
   String get attendanceNoRecordForDay;
 
   /// No description provided for @attendanceReviewTitle.
@@ -4049,13 +4025,13 @@ abstract class AppLocalizations {
   /// No description provided for @chatInputHint.
   ///
   /// In vi, this message translates to:
-  /// **'Nhập tin nhắn…'**
+  /// **'Tin nhắn'**
   String get chatInputHint;
 
   /// No description provided for @chatSending.
   ///
   /// In vi, this message translates to:
-  /// **'Đang gửi…'**
+  /// **'Đang gửi'**
   String get chatSending;
 
   /// No description provided for @chatSendFailed.
@@ -4322,66 +4298,6 @@ abstract class AppLocalizations {
   /// **'Cuộc trò chuyện này đang ở mục Đã lưu trữ.'**
   String get chatArchivedThreadBanner;
 
-  /// No description provided for @chatQuickRepliesLabel.
-  ///
-  /// In vi, this message translates to:
-  /// **'Gợi ý nhắn nhanh'**
-  String get chatQuickRepliesLabel;
-
-  /// No description provided for @chatQuickRepliesToggle.
-  ///
-  /// In vi, this message translates to:
-  /// **'Ẩn/hiện gợi ý nhắn nhanh'**
-  String get chatQuickRepliesToggle;
-
-  /// No description provided for @chatQuickParent1.
-  ///
-  /// In vi, this message translates to:
-  /// **'Nhờ cô lưu ý giúp bé hôm nay ạ'**
-  String get chatQuickParent1;
-
-  /// No description provided for @chatQuickParent2.
-  ///
-  /// In vi, this message translates to:
-  /// **'Hôm nay gia đình đón bé muộn một chút ạ'**
-  String get chatQuickParent2;
-
-  /// No description provided for @chatQuickParent3.
-  ///
-  /// In vi, this message translates to:
-  /// **'Sáng nay ở nhà bé ăn ngủ bình thường ạ'**
-  String get chatQuickParent3;
-
-  /// No description provided for @chatQuickParent4.
-  ///
-  /// In vi, this message translates to:
-  /// **'Gia đình đã nhận thông tin, cảm ơn cô ạ'**
-  String get chatQuickParent4;
-
-  /// No description provided for @chatQuickTeacher1.
-  ///
-  /// In vi, this message translates to:
-  /// **'Cô đã nhận thông tin của gia đình ạ'**
-  String get chatQuickTeacher1;
-
-  /// No description provided for @chatQuickTeacher2.
-  ///
-  /// In vi, this message translates to:
-  /// **'Hôm nay bé vào lớp ngoan và vui vẻ ạ'**
-  String get chatQuickTeacher2;
-
-  /// No description provided for @chatQuickTeacher3.
-  ///
-  /// In vi, this message translates to:
-  /// **'Trưa nay bé ăn hết suất và ngủ ngon ạ'**
-  String get chatQuickTeacher3;
-
-  /// No description provided for @chatQuickTeacher4.
-  ///
-  /// In vi, this message translates to:
-  /// **'Phụ huynh xem thêm Sổ bé hôm nay giúp cô nhé'**
-  String get chatQuickTeacher4;
-
   /// No description provided for @chatCharCount.
   ///
   /// In vi, this message translates to:
@@ -4511,7 +4427,7 @@ abstract class AppLocalizations {
   /// No description provided for @classroomsSearchHint.
   ///
   /// In vi, this message translates to:
-  /// **'Tìm theo tên hoặc mã học sinh'**
+  /// **'Tên hoặc mã học sinh'**
   String get classroomsSearchHint;
 
   /// No description provided for @classroomsFilterAll.
@@ -4529,13 +4445,13 @@ abstract class AppLocalizations {
   /// No description provided for @classroomsEmptySearch.
   ///
   /// In vi, this message translates to:
-  /// **'Không tìm thấy học sinh phù hợp với từ khóa.'**
+  /// **'Không có học sinh khớp từ khóa.'**
   String get classroomsEmptySearch;
 
   /// No description provided for @classroomsEmptyFilter.
   ///
   /// In vi, this message translates to:
-  /// **'Không có học sinh thuộc trạng thái đã chọn.'**
+  /// **'Không có học sinh ở trạng thái này.'**
   String get classroomsEmptyFilter;
 
   /// No description provided for @classroomsClearFilter.
@@ -4685,7 +4601,7 @@ abstract class AppLocalizations {
   /// No description provided for @classroomsNoAttendance30d.
   ///
   /// In vi, this message translates to:
-  /// **'Chưa có bản ghi điểm danh nào trong 30 ngày qua.'**
+  /// **'Chưa có điểm danh trong 30 ngày qua.'**
   String get classroomsNoAttendance30d;
 
   /// No description provided for @classroomsMessageParent.
@@ -4721,7 +4637,7 @@ abstract class AppLocalizations {
   /// No description provided for @classroomsAllergyReminderMessage.
   ///
   /// In vi, this message translates to:
-  /// **'Chạm từng bé để xem cảnh báo dị ứng nặng và người được ủy quyền đón.'**
+  /// **'Mở hồ sơ bé để xem dị ứng nặng và người được phép đón.'**
   String get classroomsAllergyReminderMessage;
 
   /// No description provided for @rdClsQuickAttendance.
@@ -4943,13 +4859,13 @@ abstract class AppLocalizations {
   /// No description provided for @clsReconcileCandidatesTitle.
   ///
   /// In vi, this message translates to:
-  /// **'Phát hiện hồ sơ cùng họ tên và ngày sinh trong lớp'**
+  /// **'Trùng họ tên và ngày sinh'**
   String get clsReconcileCandidatesTitle;
 
   /// No description provided for @clsReconcileCandidatesBody.
   ///
   /// In vi, this message translates to:
-  /// **'Hệ thống tìm thấy hồ sơ trùng họ tên/ngày sinh trên danh sách lớp. Vì hai bé sinh đôi hoặc trùng tên có thể cùng ngày sinh, vui lòng kiểm tra mã học sinh bên dưới trước khi quyết định để tránh tạo trùng hồ sơ:'**
+  /// **'Có thể là hai bé khác nhau. Kiểm tra mã học sinh trước khi tạo hồ sơ.'**
   String get clsReconcileCandidatesBody;
 
   /// No description provided for @clsReconcileConfirmExistingBtn.
@@ -5021,7 +4937,7 @@ abstract class AppLocalizations {
   /// No description provided for @commonLoading.
   ///
   /// In vi, this message translates to:
-  /// **'Đang tải…'**
+  /// **'Đang tải'**
   String get commonLoading;
 
   /// No description provided for @commonSearch.
@@ -5201,7 +5117,7 @@ abstract class AppLocalizations {
   /// No description provided for @commonProcessing.
   ///
   /// In vi, this message translates to:
-  /// **'Đang xử lý…'**
+  /// **'Đang xử lý'**
   String get commonProcessing;
 
   /// No description provided for @commonApproved.
@@ -6218,6 +6134,132 @@ abstract class AppLocalizations {
   /// **'Thu gọn danh sách'**
   String get mobileCollapseItems;
 
+  /// No description provided for @ptFastLeavePresetToday.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nghỉ hôm nay'**
+  String get ptFastLeavePresetToday;
+
+  /// No description provided for @ptFastLeavePresetTomorrow.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ngày mai'**
+  String get ptFastLeavePresetTomorrow;
+
+  /// No description provided for @ptFastLeavePresetTwoDays.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nghỉ 2 ngày'**
+  String get ptFastLeavePresetTwoDays;
+
+  /// No description provided for @ptFastPickupDateToday.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hôm nay'**
+  String get ptFastPickupDateToday;
+
+  /// No description provided for @ptFastPickupDateTomorrow.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ngày mai'**
+  String get ptFastPickupDateTomorrow;
+
+  /// No description provided for @ptFastMessageTeacher.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhắn cô giáo'**
+  String get ptFastMessageTeacher;
+
+  /// No description provided for @ptFastCopyAmount.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sao chép số tiền'**
+  String get ptFastCopyAmount;
+
+  /// No description provided for @ptFastCopiedAmount.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã sao chép số tiền: {amount}'**
+  String ptFastCopiedAmount(String amount);
+
+  /// No description provided for @ptFastCopyPhone.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sao chép số điện thoại'**
+  String get ptFastCopyPhone;
+
+  /// No description provided for @ptFastCopiedPhone.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã sao chép SĐT: {phone}'**
+  String ptFastCopiedPhone(String phone);
+
+  /// No description provided for @ptFastProfileAdminSection.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thông tin hành chính khác (ít thay đổi)'**
+  String get ptFastProfileAdminSection;
+
+  /// No description provided for @ptFastAttLeaveApproved.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đơn nghỉ đã duyệt: {reason}'**
+  String ptFastAttLeaveApproved(String reason);
+
+  /// No description provided for @ptFastAttLeavePending.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đơn nghỉ chờ duyệt: {reason}'**
+  String ptFastAttLeavePending(String reason);
+
+  /// No description provided for @ptFastAttUnsavedHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa lưu · {count} bé'**
+  String ptFastAttUnsavedHint(int count);
+
+  /// No description provided for @ptFastAttAllSavedHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã lưu điểm danh'**
+  String get ptFastAttAllSavedHint;
+
+  /// No description provided for @ptCalmAuthUsernameHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Số điện thoại hoặc tài khoản trường cấp'**
+  String get ptCalmAuthUsernameHint;
+
+  /// No description provided for @ptCalmAuthPasswordHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhập mật khẩu được bàn giao'**
+  String get ptCalmAuthPasswordHint;
+
+  /// No description provided for @ptCalmPersonalWithClassSub.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem sinh hoạt chung trong sổ lớp.'**
+  String get ptCalmPersonalWithClassSub;
+
+  /// No description provided for @ptCalmPersonalMorningSub.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giáo viên sẽ cập nhật sổ trong ngày.'**
+  String get ptCalmPersonalMorningSub;
+
+  /// No description provided for @ptCalmTeacherCareExpandStudents.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem danh sách ({count} bé)'**
+  String ptCalmTeacherCareExpandStudents(int count);
+
+  /// No description provided for @ptCalmTeacherCareCollapseStudents.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thu gọn'**
+  String get ptCalmTeacherCareCollapseStudents;
+
   /// No description provided for @dailyCareParentTitle.
   ///
   /// In vi, this message translates to:
@@ -6227,7 +6269,7 @@ abstract class AppLocalizations {
   /// No description provided for @dailyCareTeacherTitle.
   ///
   /// In vi, this message translates to:
-  /// **'Sổ chăm sóc lớp'**
+  /// **'Sổ chăm sóc'**
   String get dailyCareTeacherTitle;
 
   /// No description provided for @dailyCareFilterAll.
@@ -6275,7 +6317,7 @@ abstract class AppLocalizations {
   /// No description provided for @dailyCarePrivateNote.
   ///
   /// In vi, this message translates to:
-  /// **'Lưu ý riêng cho bé'**
+  /// **'Lưu ý riêng'**
   String get dailyCarePrivateNote;
 
   /// No description provided for @dailyCareRecordedBy.
@@ -6305,13 +6347,13 @@ abstract class AppLocalizations {
   /// No description provided for @dailyCareEmptyMessage.
   ///
   /// In vi, this message translates to:
-  /// **'Khi cô giáo gửi sổ trong ngày, nội dung sẽ hiển thị tại đây.'**
+  /// **'Sổ sẽ hiện khi giáo viên gửi.'**
   String get dailyCareEmptyMessage;
 
   /// No description provided for @dailyCareEmptyFiltered.
   ///
   /// In vi, this message translates to:
-  /// **'Không có sổ chăm sóc trong ngày đã chọn.'**
+  /// **'Ngày này chưa có sổ.'**
   String get dailyCareEmptyFiltered;
 
   /// No description provided for @dailyCareClassSourceError.
@@ -6335,7 +6377,7 @@ abstract class AppLocalizations {
   /// No description provided for @dailyCareMediaNotice.
   ///
   /// In vi, this message translates to:
-  /// **'Ảnh hoạt động hiện chỉ xem được trên cổng web của trường.'**
+  /// **'Xem ảnh hoạt động trên web của trường.'**
   String get dailyCareMediaNotice;
 
   /// No description provided for @dailyCareFormDate.
@@ -6344,22 +6386,16 @@ abstract class AppLocalizations {
   /// **'Ngày ghi sổ'**
   String get dailyCareFormDate;
 
-  /// No description provided for @dailyCareFieldHint.
-  ///
-  /// In vi, this message translates to:
-  /// **'Nhập nội dung (tối đa 1000 ký tự)'**
-  String get dailyCareFieldHint;
-
   /// No description provided for @dailyCareStudentNotesTitle.
   ///
   /// In vi, this message translates to:
-  /// **'Lưu ý riêng từng trẻ'**
+  /// **'Lưu ý từng bé'**
   String get dailyCareStudentNotesTitle;
 
   /// No description provided for @dailyCareStudentNotesHelp.
   ///
   /// In vi, this message translates to:
-  /// **'Lưu ý riêng chỉ gửi tới phụ huynh của đúng bé đó.'**
+  /// **'Chỉ phụ huynh của bé nhận được lưu ý này.'**
   String get dailyCareStudentNotesHelp;
 
   /// No description provided for @dailyCareAddNote.
@@ -6407,13 +6443,13 @@ abstract class AppLocalizations {
   /// No description provided for @dailyCarePreview.
   ///
   /// In vi, this message translates to:
-  /// **'Xem lại trước khi gửi'**
+  /// **'Xem trước'**
   String get dailyCarePreview;
 
   /// No description provided for @dailyCarePreviewTitle.
   ///
   /// In vi, this message translates to:
-  /// **'Xem lại sổ chăm sóc'**
+  /// **'Xem trước sổ'**
   String get dailyCarePreviewTitle;
 
   /// No description provided for @dailyCareSubmit.
@@ -6443,7 +6479,7 @@ abstract class AppLocalizations {
   /// No description provided for @dailyCareUnsaved.
   ///
   /// In vi, this message translates to:
-  /// **'Có thay đổi chưa gửi'**
+  /// **'Bản nháp chưa gửi'**
   String get dailyCareUnsaved;
 
   /// No description provided for @dailyCareSentInfo.
@@ -6455,19 +6491,19 @@ abstract class AppLocalizations {
   /// No description provided for @dailyCareNotSentYet.
   ///
   /// In vi, this message translates to:
-  /// **'Chưa gửi sổ cho ngày này'**
+  /// **'Chưa gửi'**
   String get dailyCareNotSentYet;
 
   /// No description provided for @dailyCareDiscardChanges.
   ///
   /// In vi, this message translates to:
-  /// **'Hoàn tác thay đổi'**
+  /// **'Hoàn tác'**
   String get dailyCareDiscardChanges;
 
   /// No description provided for @dailyCareErrorEmpty.
   ///
   /// In vi, this message translates to:
-  /// **'Vui lòng nhập nhận xét chung hoặc ít nhất một lưu ý riêng.'**
+  /// **'Nhập nhận xét chung hoặc lưu ý riêng.'**
   String get dailyCareErrorEmpty;
 
   /// No description provided for @dailyCareErrorTooLong.
@@ -6485,7 +6521,7 @@ abstract class AppLocalizations {
   /// No description provided for @dailyCareHistoryTitle.
   ///
   /// In vi, this message translates to:
-  /// **'Các ngày đã gửi gần đây'**
+  /// **'Sổ đã gửi'**
   String get dailyCareHistoryTitle;
 
   /// No description provided for @dailyCareStudentsError.
@@ -6521,7 +6557,7 @@ abstract class AppLocalizations {
   /// No description provided for @dailyCareChangeDateMessage.
   ///
   /// In vi, this message translates to:
-  /// **'Bản nháp của ngày hiện tại vẫn được giữ tạm trong phiên làm việc này nhưng CHƯA được gửi tới phụ huynh.'**
+  /// **'Bản nháp chưa gửi chỉ được giữ trong phiên này.'**
   String get dailyCareChangeDateMessage;
 
   /// No description provided for @dailyCareLeaveTitle.
@@ -6533,13 +6569,13 @@ abstract class AppLocalizations {
   /// No description provided for @dailyCareLeaveMessage.
   ///
   /// In vi, this message translates to:
-  /// **'Nội dung bạn vừa nhập chưa được gửi tới phụ huynh.'**
+  /// **'Nội dung vừa nhập chưa gửi phụ huynh.'**
   String get dailyCareLeaveMessage;
 
   /// No description provided for @dailyCareCommonSection.
   ///
   /// In vi, this message translates to:
-  /// **'Nhận xét chung của lớp'**
+  /// **'Nhận xét cả lớp'**
   String get dailyCareCommonSection;
 
   /// No description provided for @dailyCareChangeClassTitle.
@@ -6551,7 +6587,7 @@ abstract class AppLocalizations {
   /// No description provided for @dailyCareChangeClassMessage.
   ///
   /// In vi, this message translates to:
-  /// **'Bản nháp của lớp hiện tại sẽ được giữ tạm trong phiên này nhưng CHƯA được gửi tới phụ huynh.'**
+  /// **'Bản nháp chưa gửi chỉ được giữ trong phiên này.'**
   String get dailyCareChangeClassMessage;
 
   /// No description provided for @dailyCarePickDate.
@@ -6593,19 +6629,19 @@ abstract class AppLocalizations {
   /// No description provided for @dailyCareDiscardTitle.
   ///
   /// In vi, this message translates to:
-  /// **'Hoàn tác bản nháp sổ chăm sóc?'**
+  /// **'Hoàn tác thay đổi?'**
   String get dailyCareDiscardTitle;
 
   /// No description provided for @dailyCareDiscardBody.
   ///
   /// In vi, this message translates to:
-  /// **'Các nội dung bạn vừa nhập cho ngày này sẽ trở về bản đã gửi trước đó.'**
+  /// **'Bỏ các thay đổi chưa gửi của ngày này.'**
   String get dailyCareDiscardBody;
 
   /// No description provided for @dailyCareTodayProgressTitle.
   ///
   /// In vi, this message translates to:
-  /// **'Mức cập nhật sổ hôm nay'**
+  /// **'Nhật ký hôm nay'**
   String get dailyCareTodayProgressTitle;
 
   /// No description provided for @dailyCareSectionsFraction.
@@ -6665,7 +6701,7 @@ abstract class AppLocalizations {
   /// No description provided for @dailyCarePreviewAllergyUnverifiedMessage.
   ///
   /// In vi, this message translates to:
-  /// **'Không tải được dữ liệu dị ứng — vui lòng kiểm tra lại hồ sơ trẻ trước khi gửi sổ.'**
+  /// **'Không tải được dị ứng. Hãy kiểm tra hồ sơ trẻ trước khi gửi sổ.'**
   String get dailyCarePreviewAllergyUnverifiedMessage;
 
   /// No description provided for @dailyCarePreviewAllergyCountTitle.
@@ -6707,7 +6743,7 @@ abstract class AppLocalizations {
   /// No description provided for @dailyCareSleepSheetSubtitle.
   ///
   /// In vi, this message translates to:
-  /// **'Chọn giờ bắt đầu và giờ thức dậy thực tế để chèn vào mục Giấc ngủ.'**
+  /// **'Chọn giờ ngủ và giờ thức thực tế.'**
   String get dailyCareSleepSheetSubtitle;
 
   /// No description provided for @dailyCareSleepStartLabel.
@@ -6749,7 +6785,7 @@ abstract class AppLocalizations {
   /// No description provided for @dailyCareAllergyReminderMessage.
   ///
   /// In vi, this message translates to:
-  /// **'Lưu ý dị ứng thực phẩm và tình trạng sức khỏe từng bé trước khi gửi sổ.'**
+  /// **'Lưu ý dị ứng và sức khỏe từng bé trước khi gửi sổ.'**
   String get dailyCareAllergyReminderMessage;
 
   /// No description provided for @rdCareStudentPreviewTitle.
@@ -6803,7 +6839,7 @@ abstract class AppLocalizations {
   /// No description provided for @feedbackEmptyMessage.
   ///
   /// In vi, this message translates to:
-  /// **'Góp ý của bạn được gửi riêng tới ban quản lý nhà trường.'**
+  /// **'Chỉ ban quản lý nhà trường nhận được góp ý.'**
   String get feedbackEmptyMessage;
 
   /// No description provided for @feedbackCategory.
@@ -6929,7 +6965,7 @@ abstract class AppLocalizations {
   /// No description provided for @feedbackHeroSubtitle.
   ///
   /// In vi, this message translates to:
-  /// **'Trao đổi riêng tư trực tiếp với Ban quản lý nhà trường'**
+  /// **'Trao đổi riêng với Ban quản lý'**
   String get feedbackHeroSubtitle;
 
   /// No description provided for @feedbackPrivacyAlertTitle.
@@ -6941,7 +6977,7 @@ abstract class AppLocalizations {
   /// No description provided for @feedbackPrivacyAlertMessage.
   ///
   /// In vi, this message translates to:
-  /// **'Góp ý của phụ huynh được gửi riêng tư tới Ban giám hiệu và phản hồi trong 24 giờ làm việc.'**
+  /// **'Ban giám hiệu nhận góp ý riêng và phản hồi trong 24 giờ làm việc.'**
   String get feedbackPrivacyAlertMessage;
 
   /// No description provided for @feedbackStatTotal.
@@ -9509,7 +9545,7 @@ abstract class AppLocalizations {
   /// No description provided for @healthGrowthEmpty.
   ///
   /// In vi, this message translates to:
-  /// **'Chưa có dữ liệu đo chiều cao, cân nặng.'**
+  /// **'Chưa có số đo chiều cao, cân nặng.'**
   String get healthGrowthEmpty;
 
   /// No description provided for @healthGrowthSeriesHeight.
@@ -9533,7 +9569,7 @@ abstract class AppLocalizations {
   /// No description provided for @healthGrowthSinglePointNote.
   ///
   /// In vi, this message translates to:
-  /// **'Cần từ 2 lần đo trở lên để vẽ đường xu hướng.'**
+  /// **'Cần ít nhất 2 lần đo để vẽ xu hướng.'**
   String get healthGrowthSinglePointNote;
 
   /// No description provided for @healthAllergiesSection.
@@ -9695,7 +9731,7 @@ abstract class AppLocalizations {
   /// No description provided for @healthRecordDisclaimer.
   ///
   /// In vi, this message translates to:
-  /// **'Số liệu được hiển thị nguyên trạng từ hồ sơ nhà trường, không thay thế tư vấn y tế.'**
+  /// **'Số liệu lấy nguyên trạng từ hồ sơ nhà trường, không thay thế tư vấn y tế.'**
   String get healthRecordDisclaimer;
 
   /// No description provided for @healthVaccinationDose.
@@ -9809,7 +9845,7 @@ abstract class AppLocalizations {
   /// No description provided for @healthGrowthSequenceAxisNote.
   ///
   /// In vi, this message translates to:
-  /// **'Trục ngang sắp theo thứ tự lần đo do một số bản ghi chưa có ngày đo cụ thể.'**
+  /// **'Thiếu ngày đo nên biểu đồ xếp theo thứ tự lần đo.'**
   String get healthGrowthSequenceAxisNote;
 
   /// No description provided for @healthGrowthDataTableHeader.
@@ -10307,8 +10343,8 @@ abstract class AppLocalizations {
   /// No description provided for @hrOpsHeroSubtitle.
   ///
   /// In vi, this message translates to:
-  /// **'Tỷ lệ hiện diện hồ sơ {pct}% · {departments} tổ/bộ phận · {accounts} tài khoản nội bộ'**
-  String hrOpsHeroSubtitle(Object pct, Object departments, Object accounts);
+  /// **'{departments} tổ/bộ phận · {accounts} tài khoản nội bộ'**
+  String hrOpsHeroSubtitle(Object departments, Object accounts);
 
   /// No description provided for @hrOpsMeterTitle.
   ///
@@ -16565,7 +16601,7 @@ abstract class AppLocalizations {
   /// No description provided for @leaveRequestsTeacherTitle.
   ///
   /// In vi, this message translates to:
-  /// **'Đơn xin nghỉ của lớp'**
+  /// **'Đơn nghỉ của lớp'**
   String get leaveRequestsTeacherTitle;
 
   /// No description provided for @leaveRequestsNewTitle.
@@ -16589,13 +16625,13 @@ abstract class AppLocalizations {
   /// No description provided for @leaveRequestsEmptyParentMessage.
   ///
   /// In vi, this message translates to:
-  /// **'Khi bé cần nghỉ học, bạn có thể gửi đơn trực tiếp tới nhà trường.'**
+  /// **'Gửi đơn khi bé cần nghỉ học.'**
   String get leaveRequestsEmptyParentMessage;
 
   /// No description provided for @leaveRequestsEmptyTeacherMessage.
   ///
   /// In vi, this message translates to:
-  /// **'Chưa có đơn xin nghỉ phù hợp trong lớp này.'**
+  /// **'Không có đơn phù hợp.'**
   String get leaveRequestsEmptyTeacherMessage;
 
   /// No description provided for @leaveRequestsForChild.
@@ -16628,12 +16664,6 @@ abstract class AppLocalizations {
   /// **'Lý do xin nghỉ'**
   String get leaveRequestsReason;
 
-  /// No description provided for @leaveRequestsReasonHint.
-  ///
-  /// In vi, this message translates to:
-  /// **'Ví dụ: Bé bị sốt nhẹ, gia đình xin phép cho bé nghỉ ở nhà theo dõi.'**
-  String get leaveRequestsReasonHint;
-
   /// No description provided for @leaveRequestsReasonError.
   ///
   /// In vi, this message translates to:
@@ -16649,7 +16679,7 @@ abstract class AppLocalizations {
   /// No description provided for @leaveRequestsNoSchoolDayError.
   ///
   /// In vi, this message translates to:
-  /// **'Khoảng ngày cần có ít nhất một ngày học (Thứ Hai – Thứ Sáu)'**
+  /// **'Cần ít nhất một ngày học (Thứ Hai – Thứ Sáu)'**
   String get leaveRequestsNoSchoolDayError;
 
   /// No description provided for @leaveRequestsSubmit.
@@ -16673,7 +16703,7 @@ abstract class AppLocalizations {
   /// No description provided for @leaveRequestsReviewSection.
   ///
   /// In vi, this message translates to:
-  /// **'Phản hồi duyệt đơn'**
+  /// **'Phản hồi'**
   String get leaveRequestsReviewSection;
 
   /// No description provided for @leaveRequestsReviewer.
@@ -16691,7 +16721,7 @@ abstract class AppLocalizations {
   /// No description provided for @leaveRequestsTeacherReadOnlyHint.
   ///
   /// In vi, this message translates to:
-  /// **'Giáo viên xem để nắm lịch nghỉ của lớp; việc duyệt đơn do Ban giám hiệu thực hiện.'**
+  /// **'Giáo viên theo dõi lịch nghỉ. Ban giám hiệu duyệt đơn.'**
   String get leaveRequestsTeacherReadOnlyHint;
 
   /// No description provided for @leaveRequestsMaxDaysError.
@@ -16715,19 +16745,19 @@ abstract class AppLocalizations {
   /// No description provided for @leaveRequestsHeroSubtitle.
   ///
   /// In vi, this message translates to:
-  /// **'Gửi đơn trước 08:00 để cô giáo và nhà bếp chủ động sắp xếp'**
+  /// **'Gửi trước 08:00 để trường kịp sắp xếp'**
   String get leaveRequestsHeroSubtitle;
 
   /// No description provided for @leaveRequestsCutoffTitle.
   ///
   /// In vi, this message translates to:
-  /// **'Thời gian tiếp nhận & duyệt đơn'**
+  /// **'Giờ nhận đơn'**
   String get leaveRequestsCutoffTitle;
 
   /// No description provided for @leaveRequestsCutoffMessage.
   ///
   /// In vi, this message translates to:
-  /// **'Đơn gửi trước 08:00 sẽ được cập nhật vào điểm danh và suất ăn ngay sau khi nhà trường duyệt.'**
+  /// **'Đơn gửi trước 08:00 cập nhật vào điểm danh và suất ăn sau khi được duyệt.'**
   String get leaveRequestsCutoffMessage;
 
   /// No description provided for @leaveRequestsStatTotal.
@@ -16739,7 +16769,7 @@ abstract class AppLocalizations {
   /// No description provided for @leaveRequestsSubmittedHeader.
   ///
   /// In vi, this message translates to:
-  /// **'Danh sách đơn đã gửi'**
+  /// **'Đơn đã gửi'**
   String get leaveRequestsSubmittedHeader;
 
   /// No description provided for @leaveRequestsEmptyFilterTitle.
@@ -16751,7 +16781,7 @@ abstract class AppLocalizations {
   /// No description provided for @leaveRequestsEmptyFilterMessage.
   ///
   /// In vi, this message translates to:
-  /// **'Thử chọn trạng thái khác hoặc xóa bộ lọc để xem toàn bộ đơn đã gửi.'**
+  /// **'Chọn trạng thái khác hoặc xóa bộ lọc để xem mọi đơn.'**
   String get leaveRequestsEmptyFilterMessage;
 
   /// No description provided for @rdLeaveFilterCancelled.
@@ -16799,13 +16829,13 @@ abstract class AppLocalizations {
   /// No description provided for @rdLeaveCancelNotOpenYet.
   ///
   /// In vi, this message translates to:
-  /// **'Chức năng hủy đơn trực tiếp trên ứng dụng chưa được nhà trường mở; vui lòng liên hệ giáo viên lớp.'**
+  /// **'Ứng dụng chưa mở chức năng hủy đơn. Vui lòng liên hệ giáo viên lớp.'**
   String get rdLeaveCancelNotOpenYet;
 
   /// No description provided for @rdLeaveCancelNoLongerAllowed.
   ///
   /// In vi, this message translates to:
-  /// **'Đơn nghỉ này đã được xử lý và không còn được phép hủy.'**
+  /// **'Đơn đã được xử lý, không thể hủy.'**
   String get rdLeaveCancelNoLongerAllowed;
 
   /// No description provided for @rdLeaveTeacherAttStatus.
@@ -16847,7 +16877,7 @@ abstract class AppLocalizations {
   /// No description provided for @notificationsAllMarkedRead.
   ///
   /// In vi, this message translates to:
-  /// **'Đã đánh dấu tất cả thông báo là đã đọc.'**
+  /// **'Đã đánh dấu tất cả là đã đọc.'**
   String get notificationsAllMarkedRead;
 
   /// No description provided for @notificationsEmptyTitle.
@@ -16865,7 +16895,7 @@ abstract class AppLocalizations {
   /// No description provided for @notificationsEmptyMessage.
   ///
   /// In vi, this message translates to:
-  /// **'Thông báo mới từ nhà trường và lớp học sẽ hiển thị tại đây.'**
+  /// **'Thông báo của trường và lớp sẽ hiện ở đây.'**
   String get notificationsEmptyMessage;
 
   /// No description provided for @notificationsDetailTitle.
@@ -16949,13 +16979,13 @@ abstract class AppLocalizations {
   /// No description provided for @nutritionEmptyMessage.
   ///
   /// In vi, this message translates to:
-  /// **'Nhà trường chưa công bố thực đơn cho lớp này.'**
+  /// **'Lớp chưa có thực đơn công bố.'**
   String get nutritionEmptyMessage;
 
   /// No description provided for @nutritionEmptyDays.
   ///
   /// In vi, this message translates to:
-  /// **'Thực đơn tuần này chưa có chi tiết món ăn theo ngày.'**
+  /// **'Chưa có món ăn theo ngày.'**
   String get nutritionEmptyDays;
 
   /// No description provided for @nutritionCalories.
@@ -17087,7 +17117,7 @@ abstract class AppLocalizations {
   /// No description provided for @nutritionDietaryAlertsNone.
   ///
   /// In vi, this message translates to:
-  /// **'Không có học sinh nào khai báo dị ứng hoặc chế độ y tế đặc biệt.'**
+  /// **'Chưa ghi nhận dị ứng hoặc chế độ ăn y tế.'**
   String get nutritionDietaryAlertsNone;
 
   /// No description provided for @nutritionBlockedAllergens.
@@ -17183,7 +17213,7 @@ abstract class AppLocalizations {
   /// No description provided for @nutritionServingReadyConfirm.
   ///
   /// In vi, this message translates to:
-  /// **'Bếp đã giao suất — chờ giáo viên xác nhận.'**
+  /// **'Bếp đã giao, chờ giáo viên xác nhận.'**
   String get nutritionServingReadyConfirm;
 
   /// No description provided for @nutritionServingConfirmedBadge.
@@ -17219,7 +17249,7 @@ abstract class AppLocalizations {
   /// No description provided for @nutritionServingNoteRequired.
   ///
   /// In vi, this message translates to:
-  /// **'Vui lòng nhập lý do khi số suất nhận khác số bếp giao'**
+  /// **'Nêu lý do nếu số suất nhận khác số bếp giao.'**
   String get nutritionServingNoteRequired;
 
   /// No description provided for @nutritionServingConfirmSuccess.
@@ -17243,7 +17273,7 @@ abstract class AppLocalizations {
   /// No description provided for @nutritionAlertsRefreshErrorMessage.
   ///
   /// In vi, this message translates to:
-  /// **'{reason} — Đang hiển thị dữ liệu cũ, vui lòng thử lại trước khi chia suất.'**
+  /// **'{reason}. Dữ liệu cũ. Tải lại trước khi chia suất.'**
   String nutritionAlertsRefreshErrorMessage(String reason);
 
   /// No description provided for @nutritionAllergyAlertTitle.
@@ -17279,7 +17309,7 @@ abstract class AppLocalizations {
   /// No description provided for @nutritionNewAllergyHint.
   ///
   /// In vi, this message translates to:
-  /// **'Nếu bé có dị ứng món ăn mới, phụ huynh hãy cập nhật mục Sức khỏe hoặc nhắn cô giáo.'**
+  /// **'Nếu bé có dị ứng mới, hãy cập nhật Sức khỏe hoặc nhắn giáo viên.'**
   String get nutritionNewAllergyHint;
 
   /// No description provided for @rdNutrAllDays.
@@ -17369,7 +17399,7 @@ abstract class AppLocalizations {
   /// No description provided for @rdNutrServingHistoryEmpty.
   ///
   /// In vi, this message translates to:
-  /// **'Chưa có nhật ký giao nhận suất ăn cho ngày đã chọn.'**
+  /// **'Ngày này chưa có giao nhận.'**
   String get rdNutrServingHistoryEmpty;
 
   /// No description provided for @rdNutrHistoryCooked.
@@ -17423,7 +17453,7 @@ abstract class AppLocalizations {
   /// No description provided for @parentHomeAttendanceEmpty.
   ///
   /// In vi, this message translates to:
-  /// **'Chưa có dữ liệu điểm danh hôm nay.'**
+  /// **'Hôm nay chưa có điểm danh.'**
   String get parentHomeAttendanceEmpty;
 
   /// No description provided for @parentHomeCareTitle.
@@ -17435,7 +17465,7 @@ abstract class AppLocalizations {
   /// No description provided for @parentHomeCareEmpty.
   ///
   /// In vi, this message translates to:
-  /// **'Giáo viên chưa cập nhật sổ chăm sóc hôm nay.'**
+  /// **'Hôm nay chưa có sổ chăm sóc.'**
   String get parentHomeCareEmpty;
 
   /// No description provided for @parentHomeCareActivities.
@@ -17477,7 +17507,7 @@ abstract class AppLocalizations {
   /// No description provided for @parentHomeMenuEmpty.
   ///
   /// In vi, this message translates to:
-  /// **'Chưa có thực đơn cho hôm nay.'**
+  /// **'Hôm nay chưa có thực đơn.'**
   String get parentHomeMenuEmpty;
 
   /// No description provided for @parentHomeMenuBreakfast.
@@ -17675,13 +17705,13 @@ abstract class AppLocalizations {
   /// No description provided for @parentHomeUnverifiedAttendanceBody.
   ///
   /// In vi, this message translates to:
-  /// **'Không tải được điểm danh hôm nay — vui lòng thử lại'**
+  /// **'Không tải được điểm danh. Vui lòng thử lại.'**
   String get parentHomeUnverifiedAttendanceBody;
 
   /// No description provided for @parentHomeUnverifiedCareBody.
   ///
   /// In vi, this message translates to:
-  /// **'Không tải được nhật ký hôm nay — vui lòng thử lại'**
+  /// **'Không tải được nhật ký. Vui lòng thử lại.'**
   String get parentHomeUnverifiedCareBody;
 
   /// No description provided for @parentHomeLoadErrorBadge.
@@ -17867,7 +17897,7 @@ abstract class AppLocalizations {
   /// No description provided for @personalProfileLegalReadOnlyNote.
   ///
   /// In vi, this message translates to:
-  /// **'Thông tin pháp lý và bằng cấp do bộ phận Nhân sự quản lý, không tự chỉnh sửa tại đây.'**
+  /// **'Bộ phận nhân sự quản lý thông tin pháp lý và bằng cấp.'**
   String get personalProfileLegalReadOnlyNote;
 
   /// No description provided for @personalProfileMaritalStatus.
@@ -18035,13 +18065,13 @@ abstract class AppLocalizations {
   /// No description provided for @pickupsAuthorizedEmpty.
   ///
   /// In vi, this message translates to:
-  /// **'Chưa có người được ủy quyền đón bé trong hồ sơ.'**
+  /// **'Chưa có người được ủy quyền.'**
   String get pickupsAuthorizedEmpty;
 
   /// No description provided for @pickupsAuthorizedGuide.
   ///
   /// In vi, this message translates to:
-  /// **'Để thêm hoặc chỉnh sửa người được phép đón bé, vui lòng gửi yêu cầu cập nhật hồ sơ tới nhà trường.'**
+  /// **'Muốn thêm hoặc sửa người đón, hãy gửi yêu cầu cập nhật hồ sơ tới nhà trường.'**
   String get pickupsAuthorizedGuide;
 
   /// No description provided for @pickupsRequestChangePickers.
@@ -18065,7 +18095,7 @@ abstract class AppLocalizations {
   /// No description provided for @pickupsSectionUpcoming.
   ///
   /// In vi, this message translates to:
-  /// **'Hôm nay / Sắp tới'**
+  /// **'Sắp tới'**
   String get pickupsSectionUpcoming;
 
   /// No description provided for @pickupsSectionHistory.
@@ -18077,13 +18107,13 @@ abstract class AppLocalizations {
   /// No description provided for @pickupsUpcomingEmpty.
   ///
   /// In vi, this message translates to:
-  /// **'Không có lịch đón đang chờ trong ngày đã chọn.'**
+  /// **'Ngày này chưa có lịch chờ đón.'**
   String get pickupsUpcomingEmpty;
 
   /// No description provided for @pickupsHistoryEmpty.
   ///
   /// In vi, this message translates to:
-  /// **'Chưa có lịch sử bàn giao hoặc lịch đã hủy trong ngày đã chọn.'**
+  /// **'Chưa có lịch sử bàn giao hoặc lịch hủy trong ngày này.'**
   String get pickupsHistoryEmpty;
 
   /// No description provided for @pickupsRegisterAction.
@@ -18113,7 +18143,7 @@ abstract class AppLocalizations {
   /// No description provided for @pickupsExpectedTimeLabel.
   ///
   /// In vi, this message translates to:
-  /// **'Giờ dự kiến (không bắt buộc)'**
+  /// **'Giờ đón (tùy chọn)'**
   String get pickupsExpectedTimeLabel;
 
   /// No description provided for @pickupsExpectedTimeHint.
@@ -18146,12 +18176,6 @@ abstract class AppLocalizations {
   /// **'Ghi chú cho giáo viên'**
   String get pickupsNoteLabel;
 
-  /// No description provided for @pickupsNoteHint.
-  ///
-  /// In vi, this message translates to:
-  /// **'Ví dụ: Đón tại cổng chính (tối đa 500 ký tự)'**
-  String get pickupsNoteHint;
-
   /// No description provided for @pickupsSubmitCreate.
   ///
   /// In vi, this message translates to:
@@ -18161,7 +18185,7 @@ abstract class AppLocalizations {
   /// No description provided for @pickupsCreateSuccess.
   ///
   /// In vi, this message translates to:
-  /// **'Đã đăng ký người đón trẻ thành công.'**
+  /// **'Đã đăng ký người đón.'**
   String get pickupsCreateSuccess;
 
   /// No description provided for @pickupsCancelAction.
@@ -18323,7 +18347,7 @@ abstract class AppLocalizations {
   /// No description provided for @pickupsVerifyIdentityHelp.
   ///
   /// In vi, this message translates to:
-  /// **'Bắt buộc xác nhận đã kiểm tra trực tiếp người đón trước khi bàn giao bé.'**
+  /// **'Bắt buộc kiểm tra trực tiếp người đón trước khi bàn giao.'**
   String get pickupsVerifyIdentityHelp;
 
   /// No description provided for @pickupsPhotoComparedLabel.
@@ -18365,7 +18389,7 @@ abstract class AppLocalizations {
   /// No description provided for @pickupsAbsentWarningBanner.
   ///
   /// In vi, this message translates to:
-  /// **'Học sinh đang được điểm danh vắng hôm nay. Hãy kiểm tra kỹ trước khi bàn giao.'**
+  /// **'Bé được ghi nhận vắng. Kiểm tra kỹ trước khi bàn giao.'**
   String get pickupsAbsentWarningBanner;
 
   /// No description provided for @pickupsAbsentConfirmTitle.
@@ -18401,7 +18425,7 @@ abstract class AppLocalizations {
   /// No description provided for @pickupsUndoMessage.
   ///
   /// In vi, this message translates to:
-  /// **'Bắt buộc nhập lý do hoàn tác (ví dụ: bấm nhầm học sinh hoặc nhầm người đón). Phụ huynh sẽ nhận thông báo đính chính.'**
+  /// **'Cần ghi lý do hoàn tác. Phụ huynh sẽ nhận thông báo đính chính.'**
   String get pickupsUndoMessage;
 
   /// No description provided for @pickupsUndoReasonLabel.
@@ -18419,7 +18443,7 @@ abstract class AppLocalizations {
   /// No description provided for @pickupsUnknownOutcomeMessage.
   ///
   /// In vi, this message translates to:
-  /// **'Chưa rõ kết quả bàn giao do lỗi kết nối. Vui lòng tải lại danh sách để kiểm tra trước khi thao tác lại.'**
+  /// **'Chưa rõ kết quả bàn giao do lỗi kết nối. Hãy tải lại danh sách trước khi thao tác lại.'**
   String get pickupsUnknownOutcomeMessage;
 
   /// No description provided for @pickupsReloadCheck.
@@ -18491,19 +18515,19 @@ abstract class AppLocalizations {
   /// No description provided for @pickupsPickerNoPhoto.
   ///
   /// In vi, this message translates to:
-  /// **'Chưa có ảnh đăng ký — đối chiếu giấy tờ tùy thân.'**
+  /// **'Chưa có ảnh. Hãy đối chiếu giấy tờ tùy thân.'**
   String get pickupsPickerNoPhoto;
 
   /// No description provided for @pickupsPickerPhotoFailed.
   ///
   /// In vi, this message translates to:
-  /// **'Không tải được ảnh — vui lòng đối chiếu giấy tờ tùy thân.'**
+  /// **'Không tải được ảnh. Hãy đối chiếu giấy tờ tùy thân.'**
   String get pickupsPickerPhotoFailed;
 
   /// No description provided for @pickupsConflictReloaded.
   ///
   /// In vi, this message translates to:
-  /// **'Trạng thái bàn giao đã thay đổi trên thiết bị khác. Danh sách vừa được tải lại.'**
+  /// **'Trạng thái đã đổi trên thiết bị khác. Đã tải lại danh sách.'**
   String get pickupsConflictReloaded;
 
   /// No description provided for @pickupsUpcomingSection.
@@ -18521,7 +18545,7 @@ abstract class AppLocalizations {
   /// No description provided for @pickupsOtpSubtitle.
   ///
   /// In vi, this message translates to:
-  /// **'Gửi mã OTP 6 số tới phụ huynh để xác minh người đón chưa có trong danh sách.'**
+  /// **'Gửi OTP 6 số cho phụ huynh để xác minh người đón ngoài danh sách.'**
   String get pickupsOtpSubtitle;
 
   /// No description provided for @pickupsOtpPickerName.
@@ -18575,7 +18599,7 @@ abstract class AppLocalizations {
   /// No description provided for @pickupsOtpVerifiedSuccess.
   ///
   /// In vi, this message translates to:
-  /// **'Đã xác minh OTP đón hộ. Chọn học sinh để hoàn tất bàn giao.'**
+  /// **'Đã xác minh OTP. Chọn học sinh để hoàn tất bàn giao.'**
   String get pickupsOtpVerifiedSuccess;
 
   /// No description provided for @pickupsOtpErrorName.
@@ -18629,19 +18653,19 @@ abstract class AppLocalizations {
   /// No description provided for @pickupsOtpExpired.
   ///
   /// In vi, this message translates to:
-  /// **'Mã OTP đã hết hạn. Vui lòng quay lại để gửi mã mới.'**
+  /// **'OTP đã hết hạn. Hãy quay lại để gửi mã mới.'**
   String get pickupsOtpExpired;
 
   /// No description provided for @pickupsOtpHandoverSeparationNotice.
   ///
   /// In vi, this message translates to:
-  /// **'Lưu ý: Xác minh OTP chỉ tạo lịch đón hộ (Đã đăng ký). Sau khi xác minh, giáo viên vẫn cần xác nhận bàn giao trẻ trên danh sách lớp.'**
+  /// **'OTP chỉ tạo lịch đón hộ. Giáo viên vẫn cần xác nhận bàn giao trên danh sách lớp.'**
   String get pickupsOtpHandoverSeparationNotice;
 
   /// No description provided for @pickupsOtpUnknownOutcome.
   ///
   /// In vi, this message translates to:
-  /// **'Chưa rõ kết quả gửi/xác minh OTP do lỗi kết nối. Hãy kiểm tra với phụ huynh hoặc tải lại danh sách lớp trước khi gửi lại.'**
+  /// **'Chưa rõ kết quả OTP do lỗi kết nối. Hãy hỏi phụ huynh hoặc tải lại danh sách trước khi gửi lại.'**
   String get pickupsOtpUnknownOutcome;
 
   /// No description provided for @pickupsStatAtSchool.
@@ -18677,19 +18701,19 @@ abstract class AppLocalizations {
   /// No description provided for @pickupsSafetyVerifyMessage.
   ///
   /// In vi, this message translates to:
-  /// **'Kiểm tra trực tiếp người đón, ảnh hồ sơ hoặc mã OTP đón hộ.'**
+  /// **'Kiểm tra trực tiếp người đón, ảnh hồ sơ hoặc OTP đón hộ.'**
   String get pickupsSafetyVerifyMessage;
 
   /// No description provided for @pickupsReviewTitle.
   ///
   /// In vi, this message translates to:
-  /// **'Kiểm tra thông tin đăng ký đón'**
+  /// **'Kiểm tra lịch đón'**
   String get pickupsReviewTitle;
 
   /// No description provided for @pickupsReviewSubtitle.
   ///
   /// In vi, this message translates to:
-  /// **'Vui lòng xác nhận đúng bé, người đón và ngày giờ trước khi gửi cho nhà trường.'**
+  /// **'Xác nhận đúng bé, người đón và ngày giờ trước khi gửi.'**
   String get pickupsReviewSubtitle;
 
   /// No description provided for @pickupsReviewStudentLabel.
@@ -18725,7 +18749,7 @@ abstract class AppLocalizations {
   /// No description provided for @rdPickupNewPickerBtn.
   ///
   /// In vi, this message translates to:
-  /// **'Gửi yêu cầu đăng ký người đón mới'**
+  /// **'Yêu cầu thêm người đón'**
   String get rdPickupNewPickerBtn;
 
   /// No description provided for @rdPickupStudentHeader.
@@ -18743,7 +18767,7 @@ abstract class AppLocalizations {
   /// No description provided for @rdPickupPastDateReadOnly.
   ///
   /// In vi, this message translates to:
-  /// **'Đang xem lịch sử đón trả — chỉ bàn giao/hoàn tác trong ngày hôm nay.'**
+  /// **'Đang xem lịch sử. Chỉ bàn giao hoặc hoàn tác trong hôm nay.'**
   String get rdPickupPastDateReadOnly;
 
   /// No description provided for @prinClearFilters.
@@ -19752,7 +19776,7 @@ abstract class AppLocalizations {
   ///
   /// In vi, this message translates to:
   /// **'{department} · Công {actual}/{standard}'**
-  String prinPayrollWorkdaysSubtitle(String department, int actual, int standard);
+  String prinPayrollWorkdaysSubtitle(String department, Object actual, int standard);
 
   /// No description provided for @prinNetSalaryHighlight.
   ///
@@ -20058,7 +20082,7 @@ abstract class AppLocalizations {
   ///
   /// In vi, this message translates to:
   /// **'{actual}/{standard} công'**
-  String prinWorkdaysRatioValue(int actual, int standard);
+  String prinWorkdaysRatioValue(Object actual, int standard);
 
   /// No description provided for @prinFieldCurrentStatus.
   ///
@@ -23111,7 +23135,7 @@ abstract class AppLocalizations {
   /// No description provided for @profileReqEmptyMessage.
   ///
   /// In vi, this message translates to:
-  /// **'Khi cần cập nhật địa chỉ, dị ứng, liên hệ khẩn cấp hoặc người đón, bạn có thể gửi yêu cầu để nhà trường duyệt.'**
+  /// **'Gửi thay đổi hồ sơ để nhà trường xét duyệt.'**
   String get profileReqEmptyMessage;
 
   /// No description provided for @profileReqChangesHeader.
@@ -23135,7 +23159,7 @@ abstract class AppLocalizations {
   /// No description provided for @profileReqFormIntro.
   ///
   /// In vi, this message translates to:
-  /// **'Chỉ các mục bạn chỉnh sửa mới được gửi tới nhà trường phê duyệt.'**
+  /// **'Nhà trường chỉ nhận những mục bạn sửa.'**
   String get profileReqFormIntro;
 
   /// No description provided for @profileReqAddress.
@@ -23165,7 +23189,7 @@ abstract class AppLocalizations {
   /// No description provided for @profileReqAllergiesHint.
   ///
   /// In vi, this message translates to:
-  /// **'Nhập các dị nguyên, ngăn cách bằng dấu phẩy (vd: Tôm, Sữa bò)'**
+  /// **'Ngăn cách các dị nguyên bằng dấu phẩy'**
   String get profileReqAllergiesHint;
 
   /// No description provided for @profileReqDisease.
@@ -23173,12 +23197,6 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Bệnh nền / lưu ý y tế'**
   String get profileReqDisease;
-
-  /// No description provided for @profileReqDiseaseHint.
-  ///
-  /// In vi, this message translates to:
-  /// **'Mô tả ngắn nếu có bệnh nền cần nhà trường lưu ý'**
-  String get profileReqDiseaseHint;
 
   /// No description provided for @profileReqEmergencySection.
   ///
@@ -23231,7 +23249,7 @@ abstract class AppLocalizations {
   /// No description provided for @profileReqPickerRelation.
   ///
   /// In vi, this message translates to:
-  /// **'Quan hệ (Bố, Mẹ, Ông, Bà…)'**
+  /// **'Quan hệ với bé'**
   String get profileReqPickerRelation;
 
   /// No description provided for @profileReqSubmit.
@@ -23243,19 +23261,19 @@ abstract class AppLocalizations {
   /// No description provided for @profileReqSubmitSuccess.
   ///
   /// In vi, this message translates to:
-  /// **'Đã gửi yêu cầu cập nhật hồ sơ. Nhà trường sẽ phê duyệt trước khi áp dụng.'**
+  /// **'Đã gửi yêu cầu. Nhà trường duyệt trước khi áp dụng.'**
   String get profileReqSubmitSuccess;
 
   /// No description provided for @profileReqNoChangesError.
   ///
   /// In vi, this message translates to:
-  /// **'Bạn chưa thay đổi thông tin nào so với hồ sơ hiện tại.'**
+  /// **'Bạn chưa thay đổi thông tin nào.'**
   String get profileReqNoChangesError;
 
   /// No description provided for @profileReqInvalidPickerError.
   ///
   /// In vi, this message translates to:
-  /// **'Mỗi người được phép đón cần có họ tên hợp lệ (tối đa 10 người).'**
+  /// **'Tối đa 10 người đón. Mỗi người cần họ tên hợp lệ.'**
   String get profileReqInvalidPickerError;
 
   /// No description provided for @profileReqFieldFullName.
@@ -23369,7 +23387,7 @@ abstract class AppLocalizations {
   /// No description provided for @rdProfReqPreviewSubtitle.
   ///
   /// In vi, this message translates to:
-  /// **'Kiểm tra đối chiếu thông tin hiện tại và nội dung đề nghị trước khi gửi nhà trường duyệt.'**
+  /// **'Kiểm tra các thay đổi trước khi gửi.'**
   String get rdProfReqPreviewSubtitle;
 
   /// No description provided for @rdProfReqConfirmSubmit.
@@ -23423,7 +23441,7 @@ abstract class AppLocalizations {
   /// No description provided for @ptUpClassCareSharedTitle.
   ///
   /// In vi, this message translates to:
-  /// **'Thông tin chung của lớp'**
+  /// **'Sổ lớp'**
   String get ptUpClassCareSharedTitle;
 
   /// No description provided for @ptUpClassCareSharedBy.
@@ -23501,19 +23519,19 @@ abstract class AppLocalizations {
   /// No description provided for @ptUpCareEmptyTodayTitle.
   ///
   /// In vi, this message translates to:
-  /// **'Hôm nay chưa có ghi nhận chăm sóc cho bé'**
+  /// **'Hôm nay chưa có sổ'**
   String get ptUpCareEmptyTodayTitle;
 
   /// No description provided for @ptUpCareEmptyTodaySub.
   ///
   /// In vi, this message translates to:
-  /// **'Giáo viên sẽ cập nhật sau giờ ăn, ngủ hoặc sinh hoạt. Bạn có thể xem lại các ngày trước.'**
+  /// **'Giáo viên sẽ cập nhật sau giờ sinh hoạt.'**
   String get ptUpCareEmptyTodaySub;
 
   /// No description provided for @ptUpCareViewHistoryBtn.
   ///
   /// In vi, this message translates to:
-  /// **'Xem lịch sử các ngày trước'**
+  /// **'Xem lịch sử'**
   String get ptUpCareViewHistoryBtn;
 
   /// No description provided for @ptUpCareProgressDateTitle.
@@ -23531,13 +23549,13 @@ abstract class AppLocalizations {
   /// No description provided for @ptUpCareClassAvailableBadge.
   ///
   /// In vi, this message translates to:
-  /// **'Đã có sổ chung của lớp'**
+  /// **'Đã có sổ lớp'**
   String get ptUpCareClassAvailableBadge;
 
   /// No description provided for @ptUpCareClassPendingBadge.
   ///
   /// In vi, this message translates to:
-  /// **'Chưa có sổ chung của lớp'**
+  /// **'Chưa có sổ lớp'**
   String get ptUpCareClassPendingBadge;
 
   /// No description provided for @ptUpAttFutureDay.
@@ -23567,13 +23585,13 @@ abstract class AppLocalizations {
   /// No description provided for @ptUpLeaveContactSchoolToCancel.
   ///
   /// In vi, this message translates to:
-  /// **'Cần hủy hoặc đổi ngày nghỉ? Vui lòng liên hệ giáo viên lớp hoặc văn phòng nhà trường.'**
+  /// **'Cần hủy hoặc đổi ngày nghỉ? Hãy liên hệ giáo viên hoặc nhà trường.'**
   String get ptUpLeaveContactSchoolToCancel;
 
   /// No description provided for @ptUpLeaveReviewTitle.
   ///
   /// In vi, this message translates to:
-  /// **'Kiểm tra đơn xin nghỉ trước khi gửi'**
+  /// **'Kiểm tra đơn trước khi gửi'**
   String get ptUpLeaveReviewTitle;
 
   /// No description provided for @ptUpLeaveConfirmSubmit.
@@ -23585,14 +23603,8 @@ abstract class AppLocalizations {
   /// No description provided for @ptUpPickupSectionToday.
   ///
   /// In vi, this message translates to:
-  /// **'Lịch đón & bàn giao hôm nay'**
+  /// **'Lịch đón và bàn giao'**
   String get ptUpPickupSectionToday;
-
-  /// No description provided for @ptUpPickupSectionScheduleCta.
-  ///
-  /// In vi, this message translates to:
-  /// **'Đăng ký người đón hộ'**
-  String get ptUpPickupSectionScheduleCta;
 
   /// No description provided for @ptUpPickupSectionHistory.
   ///
@@ -23621,7 +23633,7 @@ abstract class AppLocalizations {
   /// No description provided for @ptUpMenuAllergyUnverifiedBody.
   ///
   /// In vi, this message translates to:
-  /// **'Không tải được dữ liệu dị ứng. Vui lòng trao đổi trực tiếp với giáo viên lớp trước bữa ăn hoặc bấm Thử lại.'**
+  /// **'Thử tải lại. Nếu chưa xác minh được, hãy hỏi giáo viên trước bữa ăn.'**
   String get ptUpMenuAllergyUnverifiedBody;
 
   /// No description provided for @ptUpMenuNoAllergyRecorded.
@@ -23795,7 +23807,7 @@ abstract class AppLocalizations {
   /// No description provided for @ptUpAttSearchHint.
   ///
   /// In vi, this message translates to:
-  /// **'Tìm theo tên hoặc mã học sinh...'**
+  /// **'Tên hoặc mã học sinh'**
   String get ptUpAttSearchHint;
 
   /// No description provided for @ptUpAttFilterUnmarked.
@@ -23845,132 +23857,6 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Mở điểm danh lớp'**
   String get ptUpLeaveOpenClassAttendance;
-
-  /// No description provided for @ptUpCareQuickLabel.
-  ///
-  /// In vi, this message translates to:
-  /// **'Gợi ý nhập nhanh (chạm để chèn, có thể sửa tự do):'**
-  String get ptUpCareQuickLabel;
-
-  /// No description provided for @ptUpCareQuickClassMeals1.
-  ///
-  /// In vi, this message translates to:
-  /// **'Đa số bé ăn hết suất'**
-  String get ptUpCareQuickClassMeals1;
-
-  /// No description provided for @ptUpCareQuickClassMeals2.
-  ///
-  /// In vi, this message translates to:
-  /// **'Lớp ăn ngon miệng'**
-  String get ptUpCareQuickClassMeals2;
-
-  /// No description provided for @ptUpCareQuickClassMeals3.
-  ///
-  /// In vi, this message translates to:
-  /// **'Lưu ý bé ăn chậm ở mục riêng'**
-  String get ptUpCareQuickClassMeals3;
-
-  /// No description provided for @ptUpCareQuickClassSleep1.
-  ///
-  /// In vi, this message translates to:
-  /// **'Lớp ngủ trưa đúng giờ'**
-  String get ptUpCareQuickClassSleep1;
-
-  /// No description provided for @ptUpCareQuickClassSleep2.
-  ///
-  /// In vi, this message translates to:
-  /// **'Đa số bé ngủ sâu giấc'**
-  String get ptUpCareQuickClassSleep2;
-
-  /// No description provided for @ptUpCareQuickClassAct1.
-  ///
-  /// In vi, this message translates to:
-  /// **'Hoạt động tạo hình'**
-  String get ptUpCareQuickClassAct1;
-
-  /// No description provided for @ptUpCareQuickClassAct2.
-  ///
-  /// In vi, this message translates to:
-  /// **'Vận động ngoài trời'**
-  String get ptUpCareQuickClassAct2;
-
-  /// No description provided for @ptUpCareQuickClassAct3.
-  ///
-  /// In vi, this message translates to:
-  /// **'Âm nhạc & kể chuyện'**
-  String get ptUpCareQuickClassAct3;
-
-  /// No description provided for @ptUpCareQuickClassHealth1.
-  ///
-  /// In vi, this message translates to:
-  /// **'Sinh hoạt trong lớp ổn định'**
-  String get ptUpCareQuickClassHealth1;
-
-  /// No description provided for @ptUpCareQuickClassHealth2.
-  ///
-  /// In vi, this message translates to:
-  /// **'Theo dõi thân nhiệt trong ngày'**
-  String get ptUpCareQuickClassHealth2;
-
-  /// No description provided for @ptUpCareQuickPersonalMeals1.
-  ///
-  /// In vi, this message translates to:
-  /// **'Ăn hết suất'**
-  String get ptUpCareQuickPersonalMeals1;
-
-  /// No description provided for @ptUpCareQuickPersonalMeals2.
-  ///
-  /// In vi, this message translates to:
-  /// **'Ăn ít hơn mọi ngày'**
-  String get ptUpCareQuickPersonalMeals2;
-
-  /// No description provided for @ptUpCareQuickPersonalMeals3.
-  ///
-  /// In vi, this message translates to:
-  /// **'Bỏ bữa / biếng ăn'**
-  String get ptUpCareQuickPersonalMeals3;
-
-  /// No description provided for @ptUpCareQuickPersonalSleep1.
-  ///
-  /// In vi, this message translates to:
-  /// **'Ngủ ngon giấc'**
-  String get ptUpCareQuickPersonalSleep1;
-
-  /// No description provided for @ptUpCareQuickPersonalSleep2.
-  ///
-  /// In vi, this message translates to:
-  /// **'Khó vào giấc'**
-  String get ptUpCareQuickPersonalSleep2;
-
-  /// No description provided for @ptUpCareQuickPersonalSleep3.
-  ///
-  /// In vi, this message translates to:
-  /// **'Ngủ ít / không ngủ'**
-  String get ptUpCareQuickPersonalSleep3;
-
-  /// No description provided for @ptUpCareQuickPersonalAct1.
-  ///
-  /// In vi, this message translates to:
-  /// **'Hào hứng tham gia hoạt động'**
-  String get ptUpCareQuickPersonalAct1;
-
-  /// No description provided for @ptUpCareQuickPersonalAct2.
-  ///
-  /// In vi, this message translates to:
-  /// **'Chơi hòa đồng cùng bạn'**
-  String get ptUpCareQuickPersonalAct2;
-
-  /// No description provided for @ptUpCareQuickPersonalHealth1.
-  ///
-  /// In vi, this message translates to:
-  /// **'Tỉnh táo, vui vẻ'**
-  String get ptUpCareQuickPersonalHealth1;
-
-  /// No description provided for @ptUpCareQuickPersonalHealth2.
-  ///
-  /// In vi, this message translates to:
-  /// **'Cần theo dõi thêm tại nhà'**
-  String get ptUpCareQuickPersonalHealth2;
 
   /// No description provided for @ptUpCareAllergyUnverifiedNotice.
   ///
@@ -24503,7 +24389,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsMenuSearchHint.
   ///
   /// In vi, this message translates to:
-  /// **'Tìm chức năng, mục quản lý...'**
+  /// **'Tìm chức năng'**
   String get settingsMenuSearchHint;
 
   /// No description provided for @settingsMenuClearQuery.
@@ -25655,19 +25541,19 @@ abstract class AppLocalizations {
   /// No description provided for @settingsUpdateDownloadingProgress.
   ///
   /// In vi, this message translates to:
-  /// **'Đang tải bản cập nhật... {percent}%'**
+  /// **'Đang tải bản cập nhật {percent}%'**
   String settingsUpdateDownloadingProgress(int percent);
 
   /// No description provided for @settingsUpdateDownloadingIndeterminate.
   ///
   /// In vi, this message translates to:
-  /// **'Đang tải gói cập nhật từ máy chủ chính thức...'**
+  /// **'Đang tải bản cập nhật từ máy chủ chính thức'**
   String get settingsUpdateDownloadingIndeterminate;
 
   /// No description provided for @settingsUpdateVerifying.
   ///
   /// In vi, this message translates to:
-  /// **'Đang xác minh chữ ký và toàn vẹn gói cập nhật...'**
+  /// **'Đang kiểm tra chữ ký và tính toàn vẹn của bản cập nhật'**
   String get settingsUpdateVerifying;
 
   /// No description provided for @settingsUpdateCancelled.
@@ -26225,7 +26111,7 @@ abstract class AppLocalizations {
   /// No description provided for @payrollPrivacyNote.
   ///
   /// In vi, this message translates to:
-  /// **'Thông tin lương chỉ hiển thị trong phiên làm việc và không lưu xuống bộ nhớ thiết bị.'**
+  /// **'Thông tin lương chỉ hiển thị trong phiên và không lưu vào thiết bị.'**
   String get payrollPrivacyNote;
 
   /// No description provided for @staffLeaveTitle.
@@ -26324,12 +26210,6 @@ abstract class AppLocalizations {
   /// **'Lý do nghỉ phép'**
   String get staffLeaveReason;
 
-  /// No description provided for @staffLeaveReasonHint.
-  ///
-  /// In vi, this message translates to:
-  /// **'Nhập lý do cụ thể (5–500 ký tự)'**
-  String get staffLeaveReasonHint;
-
   /// No description provided for @staffLeaveReasonLengthError.
   ///
   /// In vi, this message translates to:
@@ -26345,7 +26225,7 @@ abstract class AppLocalizations {
   /// No description provided for @staffLeaveNoEmployeeError.
   ///
   /// In vi, this message translates to:
-  /// **'Không tìm thấy hồ sơ nhân sự liên kết. Vui lòng thử lại hoặc liên hệ HR.'**
+  /// **'Chưa tìm thấy hồ sơ. Thử lại hoặc liên hệ nhân sự.'**
   String get staffLeaveNoEmployeeError;
 
   /// No description provided for @staffLeaveSubmit.
@@ -26381,7 +26261,7 @@ abstract class AppLocalizations {
   /// No description provided for @staffLeaveReviewSubtitle.
   ///
   /// In vi, this message translates to:
-  /// **'Vui lòng xác nhận lại loại nghỉ, thời gian và lý do trước khi gửi duyệt.'**
+  /// **'Kiểm tra loại nghỉ, thời gian và lý do.'**
   String get staffLeaveReviewSubtitle;
 
   /// No description provided for @staffLeaveReviewPeriod.
@@ -26471,7 +26351,7 @@ abstract class AppLocalizations {
   /// No description provided for @staffTasksEmptyStaffMessage.
   ///
   /// In vi, this message translates to:
-  /// **'Hiện tại bộ phận của bạn chưa có công việc mới cần xử lý.'**
+  /// **'Bộ phận chưa có việc mới.'**
   String get staffTasksEmptyStaffMessage;
 
   /// No description provided for @staffTasksHeroEyebrow.
@@ -26501,7 +26381,7 @@ abstract class AppLocalizations {
   /// No description provided for @staffTasksHeroStaffSubtitle.
   ///
   /// In vi, this message translates to:
-  /// **'Tiếp nhận công việc được giao và cập nhật báo cáo kết quả thực hiện.'**
+  /// **'Nhận việc và báo cáo kết quả'**
   String get staffTasksHeroStaffSubtitle;
 
   /// No description provided for @staffTasksFilterAllCount.
@@ -26681,7 +26561,7 @@ abstract class AppLocalizations {
   /// No description provided for @staffTasksChecklistStaffSubtitle.
   ///
   /// In vi, this message translates to:
-  /// **'Chạm đầu việc đang xử lý để tiếp nhận hoặc báo cáo hoàn tất'**
+  /// **'Mở công việc để nhận hoặc báo hoàn tất.'**
   String get staffTasksChecklistStaffSubtitle;
 
   /// No description provided for @staffTasksChecklistAllDone.
@@ -26849,7 +26729,7 @@ abstract class AppLocalizations {
   /// No description provided for @timekeepingEmptyCorrections.
   ///
   /// In vi, this message translates to:
-  /// **'Chưa có phiếu điều chỉnh chấm công nào.'**
+  /// **'Chưa có yêu cầu điều chỉnh.'**
   String get timekeepingEmptyCorrections;
 
   /// No description provided for @timekeepingCheckIn.
@@ -26947,12 +26827,6 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Lý do điều chỉnh'**
   String get timekeepingCorrectionReason;
-
-  /// No description provided for @timekeepingCorrectionReasonHint.
-  ///
-  /// In vi, this message translates to:
-  /// **'Nêu rõ lý do quên chấm công hoặc sự cố thiết bị'**
-  String get timekeepingCorrectionReasonHint;
 
   /// No description provided for @timekeepingCorrectionSubmitted.
   ///
@@ -27113,7 +26987,7 @@ abstract class AppLocalizations {
   /// No description provided for @timekeepingTimesheetConfirmMessage.
   ///
   /// In vi, this message translates to:
-  /// **'Bạn xác nhận số ngày công của kỳ {period} là chính xác?'**
+  /// **'Bạn xác nhận số ngày công kỳ {period} là chính xác?'**
   String timekeepingTimesheetConfirmMessage(String period);
 
   /// No description provided for @timekeepingTimesheetDisputeTitle.
@@ -27137,7 +27011,7 @@ abstract class AppLocalizations {
   /// No description provided for @timekeepingTimesheetDisputeConfirmMessage.
   ///
   /// In vi, this message translates to:
-  /// **'Phản hồi của bạn sẽ được chuyển cho bộ phận nhân sự rà soát lại bảng công kỳ {period}.'**
+  /// **'Bộ phận nhân sự sẽ rà soát bảng công kỳ {period} theo phản hồi của bạn.'**
   String timekeepingTimesheetDisputeConfirmMessage(String period);
 
   /// No description provided for @timekeepingTimesheetResponded.
@@ -27425,7 +27299,7 @@ abstract class AppLocalizations {
   /// No description provided for @studentsNoChildren.
   ///
   /// In vi, this message translates to:
-  /// **'Tài khoản chưa được liên kết với học sinh nào. Vui lòng liên hệ nhà trường.'**
+  /// **'Tài khoản chưa liên kết học sinh. Liên hệ nhà trường.'**
   String get studentsNoChildren;
 
   /// No description provided for @studentsLoadChildrenError.
@@ -27557,7 +27431,7 @@ abstract class AppLocalizations {
   /// No description provided for @teacherHomeNoPendingLeaves.
   ///
   /// In vi, this message translates to:
-  /// **'Không có đơn xin nghỉ chờ duyệt cho lớp này.'**
+  /// **'Không có đơn chờ duyệt.'**
   String get teacherHomeNoPendingLeaves;
 
   /// No description provided for @teacherHomeDietaryAlertsTitle.
@@ -27593,7 +27467,7 @@ abstract class AppLocalizations {
   /// No description provided for @teacherHomeNoTasks.
   ///
   /// In vi, this message translates to:
-  /// **'Hiện không có nhắc việc vận hành nào.'**
+  /// **'Không có việc cần nhắc.'**
   String get teacherHomeNoTasks;
 
   /// No description provided for @teacherHomeRoleLabel.
@@ -27611,7 +27485,7 @@ abstract class AppLocalizations {
   /// No description provided for @teacherHomeSubtitle.
   ///
   /// In vi, this message translates to:
-  /// **'Theo dõi sĩ số, chăm sóc và đón trả lớp hôm nay'**
+  /// **'Sĩ số, chăm sóc và đón trả hôm nay'**
   String get teacherHomeSubtitle;
 
   /// No description provided for @teacherHomeTodayAttendanceEyebrow.
@@ -27701,7 +27575,7 @@ abstract class AppLocalizations {
   /// No description provided for @teacherHomeChecklistCareSubtitle.
   ///
   /// In vi, this message translates to:
-  /// **'Cập nhật ăn, ngủ và hoạt động cho phụ huynh'**
+  /// **'Ghi bữa ăn, giấc ngủ và hoạt động'**
   String get teacherHomeChecklistCareSubtitle;
 
   /// No description provided for @teacherHomeChecklistPickupTitle.
@@ -27713,7 +27587,7 @@ abstract class AppLocalizations {
   /// No description provided for @teacherHomeChecklistPickupFallback.
   ///
   /// In vi, this message translates to:
-  /// **'Đối chiếu người đón và bàn giao trẻ an toàn'**
+  /// **'Đối chiếu người đón, bàn giao an toàn'**
   String get teacherHomeChecklistPickupFallback;
 
   /// No description provided for @teacherHomeTagDone.
@@ -27779,19 +27653,19 @@ abstract class AppLocalizations {
   /// No description provided for @teacherHomePickupVerifyHint.
   ///
   /// In vi, this message translates to:
-  /// **'Đối chiếu danh tính người đón trước khi bàn giao'**
+  /// **'Đối chiếu danh tính trước khi bàn giao'**
   String get teacherHomePickupVerifyHint;
 
   /// No description provided for @teacherHomePendingLeavesNotice.
   ///
   /// In vi, this message translates to:
-  /// **'Ban Giám hiệu phụ trách duyệt đơn; giáo viên xem để chủ động sĩ số lớp.'**
+  /// **'Ban giám hiệu duyệt đơn. Giáo viên theo dõi sĩ số.'**
   String get teacherHomePendingLeavesNotice;
 
   /// No description provided for @teacherHomeDietaryLoadFailed.
   ///
   /// In vi, this message translates to:
-  /// **'Không tải được cảnh báo dị ứng của lớp. Cần tải lại trước giờ ăn của bé.'**
+  /// **'Không tải được cảnh báo dị ứng. Hãy tải lại trước giờ ăn.'**
   String get teacherHomeDietaryLoadFailed;
 
   /// No description provided for @teacherHomeDietaryLoadFailedWithError.
@@ -27875,7 +27749,7 @@ abstract class AppLocalizations {
   /// No description provided for @tuitionReadOnlyNotice.
   ///
   /// In vi, this message translates to:
-  /// **'Thông tin học phí chỉ để theo dõi. Vui lòng liên hệ văn phòng nhà trường khi cần đóng phí.'**
+  /// **'Liên hệ văn phòng để đóng phí. Ứng dụng chỉ hỗ trợ tra cứu.'**
   String get tuitionReadOnlyNotice;
 
   /// No description provided for @tuitionEmptyTitle.
@@ -27887,7 +27761,7 @@ abstract class AppLocalizations {
   /// No description provided for @tuitionEmptyMessage.
   ///
   /// In vi, this message translates to:
-  /// **'Hóa đơn học phí của bé sẽ hiển thị tại đây khi nhà trường phát hành.'**
+  /// **'Chưa có hóa đơn cho bé.'**
   String get tuitionEmptyMessage;
 
   /// No description provided for @tuitionPeriod.
@@ -28103,7 +27977,7 @@ abstract class AppLocalizations {
   /// No description provided for @tuitionHeroSubtitle.
   ///
   /// In vi, this message translates to:
-  /// **'Tra cứu hóa đơn từng kỳ và biên lai đã xác nhận'**
+  /// **'Còn lại theo bộ lọc'**
   String get tuitionHeroSubtitle;
 
   /// No description provided for @tuitionHeroNeedsReconcile.
@@ -28169,7 +28043,7 @@ abstract class AppLocalizations {
   /// No description provided for @tuitionEmptyFilterMessage.
   ///
   /// In vi, this message translates to:
-  /// **'Thử chọn trạng thái khác hoặc xóa bộ lọc để xem toàn bộ hóa đơn.'**
+  /// **'Chọn trạng thái khác hoặc xóa bộ lọc.'**
   String get tuitionEmptyFilterMessage;
 
   /// No description provided for @tuitionGuideSectionHeader.
@@ -28199,7 +28073,7 @@ abstract class AppLocalizations {
   /// No description provided for @tuitionPaymentGuideSubtitle.
   ///
   /// In vi, this message translates to:
-  /// **'Tra cứu chỉ đọc, đối soát trực tiếp với kế toán'**
+  /// **'Đối soát trực tiếp với kế toán'**
   String get tuitionPaymentGuideSubtitle;
 
   /// No description provided for @tuitionDueDateNoteTitle.
@@ -28211,13 +28085,13 @@ abstract class AppLocalizations {
   /// No description provided for @tuitionDueDateNoteSubtitle.
   ///
   /// In vi, this message translates to:
-  /// **'Tự động cập nhật sau khi nhà trường xác nhận thu'**
+  /// **'Tự cập nhật sau khi nhà trường xác nhận thu'**
   String get tuitionDueDateNoteSubtitle;
 
   /// No description provided for @tuitionDueDateNoteBody.
   ///
   /// In vi, this message translates to:
-  /// **'Chạm vào từng hóa đơn trong danh sách để xem đầy đủ lịch sử giao dịch, khoản điều chỉnh và biên lai thu tiền chính thức.'**
+  /// **'Mở hóa đơn để xem giao dịch, điều chỉnh và biên lai.'**
   String get tuitionDueDateNoteBody;
 
   /// No description provided for @tuitionCopyReceiptNumber.

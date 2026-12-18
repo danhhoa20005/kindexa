@@ -46,13 +46,14 @@ class AttendanceCalendar extends StatelessWidget {
               selectedDateKey: selectedDateKey,
             );
           }
-          final selected = SchoolTime.parseDateKey(selectedDateKey) ?? SchoolTime.parseDateKey(todayKey);
-          final displayed = selected != null && selected.year == month.year && selected.month == month.month
-              ? selected
-              : DateTime(month.year, month.month);
+          final selected = SchoolTime.parseDateKey(selectedDateKey);
+          final pickDate = context.l10n.ptUpCareFilterPickDate;
+          final label = selected != null && selected.year == month.year && selected.month == month.month
+              ? '$pickDate · ${Formatters.date(selected)}'
+              : pickDate;
           return AppButton(
             key: const ValueKey<String>('attendance.chooseDay'),
-            label: '${context.l10n.ptUpCareFilterPickDate} · ${Formatters.date(displayed)}',
+            label: label,
             icon: Icons.calendar_month_outlined,
             variant: AppButtonVariant.outlined,
             onPressed: () => _pickDay(context),

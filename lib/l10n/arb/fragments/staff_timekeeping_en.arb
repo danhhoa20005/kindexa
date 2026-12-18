@@ -48,7 +48,6 @@
   "timekeepingMissingCheckOut": "Missing check-out",
   "timekeepingRequestedTime": "Requested time",
   "timekeepingCorrectionReason": "Reason",
-  "timekeepingCorrectionReasonHint": "Explain why check-in/out was missed",
   "timekeepingCorrectionSubmitted": "Adjustment request submitted for approval.",
   "timekeepingStatusDraft": "Draft",
   "timekeepingStatusExpired": "Expired",

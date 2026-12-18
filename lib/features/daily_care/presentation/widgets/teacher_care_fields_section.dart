@@ -10,7 +10,7 @@ import '../../../nutrition/domain/entities/nutrition_entities.dart';
 import '../../domain/entities/care_entities.dart';
 import 'care_allergy_callout.dart';
 import 'care_content_card.dart';
-import 'care_quick_chips.dart';
+import 'care_sent_banner.dart';
 
 /// Thanh trạng thái & tiến độ 4 mục sổ chăm sóc lớp rút gọn trên 1 thẻ đơn cho di động:
 /// hiển thị rõ trạng thái Chưa gửi / Đã gửi / Chưa lưu + nút Hoàn tác mà không đẩy ô nhập xuống sâu.
@@ -62,27 +62,26 @@ class TeacherCareStatusHeader extends StatelessWidget {
               Expanded(
                 child: Text(statusTitle, style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800)),
               ),
-              const SizedBox(width: AppSpacing.xs),
-              Flexible(
-                child: AppStatusChip(
-                  label: l10n.dailyCareTeacherProgressSummary(filled, notesCount),
-                  tone: filled == CareField.values.length ? StatusTone.success : tone,
-                  dense: true,
-                ),
-              ),
             ],
           ),
-          if (isDirty) ...[
-            const SizedBox(height: AppSpacing.xxs),
-            Align(
-              alignment: Alignment.centerRight,
-              child: TextButton.icon(
-                onPressed: submitting ? null : onDiscard,
-                icon: const Icon(Icons.undo_rounded, size: 16),
-                label: Text(l10n.dailyCareDiscardChanges),
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: AppSpacing.xs,
+            children: [
+              AppStatusChip(
+                label: l10n.dailyCareTeacherProgressSummary(filled, notesCount),
+                tone: filled == CareField.values.length ? StatusTone.success : tone,
+                dense: true,
               ),
-            ),
-          ],
+              if (isDirty)
+                TextButton.icon(
+                  onPressed: submitting ? null : onDiscard,
+                  icon: const Icon(Icons.undo_rounded, size: 16),
+                  label: Text(l10n.dailyCareDiscardChanges),
+                ),
+            ],
+          ),
         ],
       ),
     );
@@ -146,17 +145,8 @@ class TeacherCareFieldsSection extends StatelessWidget {
                 ),
               ),
             ),
-          if (controllers[f] != null)
-            CareQuickChips(
-              field: f,
-              scope: CareQuickScope.classroom,
-              controller: controllers[f]!,
-              enabled: !submitting,
-              onChanged: (v) => onFieldChanged(f, v),
-            ),
           AppTextField(
             label: careFieldMeta(l10n, f).$2,
-            hint: l10n.dailyCareFieldHint,
             controller: controllers[f],
             prefixIcon: careFieldMeta(l10n, f).$1,
             minLines: 1,

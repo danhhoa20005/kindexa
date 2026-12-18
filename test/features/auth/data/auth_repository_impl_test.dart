@@ -130,6 +130,17 @@ void main() {
     final res = await repo.login(const LoginCredentials(username: 'superadmin', password: 'secret'));
     expect(res.isSuccess, isTrue);
     expect(res.valueOrNull?.user.role, UserRole.unsupported);
+
+    final out = await repo.logout();
+    expect(out.localSessionCleared, isTrue);
+    expect(out.remoteRevocation, RemoteRevocationStatus.notRequested);
+    verifyNever(
+      () => client.post(
+        '/auth/logout',
+        body: any(named: 'body'),
+        cancellation: any(named: 'cancellation'),
+      ),
+    );
   });
 
   test('P2-11: changePassword từ chối phản hồi HTML 200 (không phải JSON map)', () async {

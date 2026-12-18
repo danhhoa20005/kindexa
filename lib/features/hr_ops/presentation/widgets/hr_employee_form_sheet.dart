@@ -58,6 +58,7 @@ class _HrEmployeeFormSheetState extends State<_HrEmployeeFormSheet> {
   late String _contractType = widget.initial?.contractType ?? '';
   late String _bankName = widget.initial?.bankName ?? '';
   late String _status = widget.initial?.status ?? 'active';
+  bool _releaseClassrooms = false;
   bool _dirty = false;
   String? _error;
 
@@ -133,6 +134,7 @@ class _HrEmployeeFormSheetState extends State<_HrEmployeeFormSheet> {
         positionAllowance: posAllow,
         lunchAllowance: lunchAllow,
         lowMonthlySalaryConfirmed: lowSalaryConfirmed,
+        releaseClassroomAssignments: _releaseClassrooms,
         bankName: _bankName,
         bankAccountNumber: _bankAccCtrl.text.trim(),
         notes: _notesCtrl.text.trim(),
@@ -145,6 +147,11 @@ class _HrEmployeeFormSheetState extends State<_HrEmployeeFormSheet> {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final isEdit = widget.initial != null;
+    final wasTeaching =
+        isEdit &&
+        (widget.initial?.linkedRole == 'teacher' ||
+            HrHierarchyGuard.payrollRoleFromPosition(widget.initial?.position ?? '') == 'teacher');
+    final needsReleaseClassrooms = wasTeaching && HrHierarchyGuard.payrollRoleFromPosition(_position) != 'teacher';
 
     return FormGuardScope(
       isDirty: _dirty,
@@ -184,9 +191,22 @@ class _HrEmployeeFormSheetState extends State<_HrEmployeeFormSheet> {
               ],
               onChanged: (v) => setState(() {
                 _position = v ?? 'teacher';
+                if (HrHierarchyGuard.payrollRoleFromPosition(_position) == 'teacher') {
+                  _releaseClassrooms = false;
+                }
                 _dirty = true;
               }),
             ),
+            if (needsReleaseClassrooms)
+              CheckboxListTile(
+                contentPadding: EdgeInsets.zero,
+                value: _releaseClassrooms,
+                onChanged: (v) => setState(() {
+                  _releaseClassrooms = v ?? false;
+                  _dirty = true;
+                }),
+                title: Text(l10n.hrOpsAccFormReleaseClasses),
+              ),
             if (widget.departments.isNotEmpty) ...[
               const SizedBox(height: AppSpacing.xs),
               DropdownButtonFormField<String?>(

@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:school_mobile/app/theme/app_theme.dart';
 import 'package:school_mobile/core/bloc/load_status.dart';
+import 'package:school_mobile/core/errors/failure.dart';
 import 'package:school_mobile/core/result/result.dart';
 import 'package:school_mobile/features/auth/domain/entities/auth_entities.dart';
 import 'package:school_mobile/features/guard_ops/domain/entities/guard_dashboard_entities.dart';
@@ -18,6 +19,7 @@ import 'package:school_mobile/features/guard_ops/presentation/pages/guard_home_p
 import 'package:school_mobile/features/guard_ops/presentation/pages/guard_incidents_handover_page.dart';
 import 'package:school_mobile/features/guard_ops/presentation/widgets/guard_confirm_pickup_sheet.dart';
 import 'package:school_mobile/features/guard_ops/presentation/widgets/guard_emergency_banner.dart';
+import 'package:school_mobile/features/guard_ops/presentation/widgets/guard_home_sections.dart';
 import 'package:school_mobile/l10n/gen/app_localizations.dart';
 
 class _MockGuardDashboardBloc extends MockBloc<GuardDashboardEvent, GuardDashboardState>
@@ -70,6 +72,28 @@ Widget _wrap(Widget child) => MaterialApp(
 void main() {
   setUpAll(() {
     registerFallbackValue(const GuardGateQrCleared());
+  });
+
+  testWidgets('Không báo ổn định khi khẩn cấp hoặc thiếu dữ liệu an ninh', (tester) async {
+    const summary = GuardDashboardSummary(dateKey: '2026-12-03');
+    for (final (state, label) in const [
+      (GuardDashboardState(summary: summary, activeEmergency: _activeEmergency), 'Khẩn cấp'),
+      (GuardDashboardState(summary: summary, emergencyFailure: NetworkFailure()), 'Cần chú ý'),
+      (GuardDashboardState(summary: summary, failure: NetworkFailure()), 'Cần chú ý'),
+      (GuardDashboardState(), 'Cần chú ý'),
+      (GuardDashboardState(summary: summary, status: LoadStatus.success), 'Ổn định'),
+    ]) {
+      await tester.pumpWidget(
+        _wrap(
+          Scaffold(
+            body: SingleChildScrollView(child: GuardKpiGrid(state: state)),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text(label), findsOneWidget);
+      if (label != 'Ổn định') expect(find.text('Ổn định'), findsNothing);
+    }
   });
 
   testWidgets(

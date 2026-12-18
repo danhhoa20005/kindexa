@@ -54,8 +54,9 @@ abstract final class HrDirectoryMapper {
     );
   }
 
-  static JsonMap employeeDraftToJson(EmployeeDraftInput input) {
+  static JsonMap employeeDraftToJson(EmployeeDraftInput input, {bool isUpdate = false}) {
     final payrollRole = HrHierarchyGuard.payrollRoleFromPosition(input.position);
+    final hasDept = input.departmentId != null && input.departmentId!.isNotEmpty;
     return <String, Object?>{
       if (input.employeeCode.trim().isNotEmpty) 'employeeCode': input.employeeCode.trim().toUpperCase(),
       'fullName': input.fullName.trim(),
@@ -66,9 +67,10 @@ abstract final class HrDirectoryMapper {
       'email': input.email.trim().toLowerCase(),
       'idCard': input.idCard.trim(),
       if (input.campus.trim().isNotEmpty) 'campus': input.campus.trim(),
-      if (input.departmentId != null && input.departmentId!.isNotEmpty) 'departmentId': input.departmentId,
-      if (input.contractType.isNotEmpty) 'contractType': input.contractType,
+      if (hasDept) 'departmentId': input.departmentId else if (isUpdate) 'departmentId': null,
+      if (input.contractType.isNotEmpty || isUpdate) 'contractType': input.contractType,
       if (input.contractNumber.trim().isNotEmpty) 'contractNumber': input.contractNumber.trim(),
+      if (input.releaseClassroomAssignments) 'releaseClassroomAssignments': true,
       'notes': input.notes.trim(),
       'salaryConfig': <String, Object?>{
         'baseSalary': input.baseSalary,

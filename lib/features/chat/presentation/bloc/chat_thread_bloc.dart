@@ -143,6 +143,7 @@ class ChatThreadBloc extends Bloc<ChatThreadEvent, ChatThreadState> {
             initialFirstUnreadId: firstUnreadId,
             clearInitialFirstUnreadId: firstUnreadId == null,
             isConversationBlocked: isBlocked,
+            isBlockedByMe: isBlocked,
             clearFailure: true,
           ),
         );
@@ -179,8 +180,16 @@ class ChatThreadBloc extends Bloc<ChatThreadEvent, ChatThreadState> {
       conversation = convRes.valueOrNull;
     }
 
+    final blockedFuture = _chatRepository?.getBlockedUserIdsOrEmpty(cancellation: cancellation);
     final result = await _getMessages(state.conversationId, cancellation: cancellation);
+    final blockedResult = await blockedFuture;
     if (cancellation.isCancelled || generation != _generation || emit.isDone) return;
+
+    // Làm mới trạng thái chặn: chỉ cập nhật khi đọc danh sách chặn thành công.
+    final blockedIds = blockedResult?.valueOrNull;
+    final otherUserId = conversation?.otherUserId ?? '';
+    final blockedByMe = blockedIds == null ? state.isBlockedByMe : blockedIds.contains(otherUserId);
+    final conversationBlocked = blockedIds == null ? state.isConversationBlocked : blockedByMe;
 
     result.fold(
       (failure) {
@@ -217,6 +226,8 @@ class ChatThreadBloc extends Bloc<ChatThreadEvent, ChatThreadState> {
             items: reconciledItems,
             hasMore: merged.hasMore,
             lastUpdated: DateTime.now(),
+            isConversationBlocked: conversationBlocked,
+            isBlockedByMe: blockedByMe,
             clearFailure: true,
           ),
         );
@@ -335,6 +346,7 @@ class ChatThreadBloc extends Bloc<ChatThreadEvent, ChatThreadState> {
                 lastMessageAt: sent.createdAt ?? currentConv.lastMessageAt,
                 unreadCount: currentConv.unreadCount,
                 archived: false,
+                isHomeroom: currentConv.isHomeroom,
               )
             : currentConv;
         emit(

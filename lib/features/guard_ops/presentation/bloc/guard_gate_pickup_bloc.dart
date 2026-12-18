@@ -40,19 +40,37 @@ class GuardGatePickupBloc extends Bloc<GuardGatePickupEvent, GuardGatePickupStat
         emit(state.copyWith(todayKey: today));
       }
     }, transformer: droppable());
-    on<GuardGateUiStateEvent>(
-      (e, emit) => emit(switch (e) {
-        GuardGateSegmentChanged(:final segment) => state.copyWith(segment: segment),
-        GuardGateQrCleared() => state.copyWith(clearQrResult: true),
-        GuardGateOtpReset() =>
-          state.isSubmitting ? state : state.copyWith(clearOtpChallenge: true, clearVerifiedOtpPickup: true),
-        GuardGateFeedbackCleared() => state.copyWith(
-          submitStatus: state.isSubmitting ? SubmitStatus.submitting : SubmitStatus.idle,
-          clearSubmitFailure: true,
-          clearFeedback: true,
-        ),
-      }),
-    );
+    on<GuardGateUiStateEvent>((e, emit) async {
+      switch (e) {
+        case GuardGateSegmentChanged(:final segment):
+          emit(state.copyWith(segment: segment));
+        case GuardGateQrCleared():
+          emit(state.copyWith(clearQrResult: true));
+        case GuardGateOtpReset():
+          if (!state.isSubmitting) {
+            emit(state.copyWith(clearOtpChallenge: true, clearVerifiedOtpPickup: true));
+          }
+        case GuardGateFeedbackCleared():
+          emit(
+            state.copyWith(
+              submitStatus: state.isSubmitting ? SubmitStatus.submitting : SubmitStatus.idle,
+              clearSubmitFailure: true,
+              clearFeedback: true,
+            ),
+          );
+        case GuardGatePendingWriteAcknowledged():
+          if (state.isSubmitting || !state.unknownOutcome) return;
+          final canAck =
+              state.pendingWriteReadSucceeded ||
+              state.pendingWrite == null ||
+              state.pendingWrite!.kind == GuardPendingWriteKind.otp ||
+              (state.pendingWrite!.classroomId.isEmpty && state.status.hasContent);
+          if (!canAck) return;
+          await _clearPersistedPendingWrite();
+          if (emit.isDone) return;
+          emit(state.copyWith(clearUnknownOutcome: true, clearSubmitFailure: true, submitStatus: SubmitStatus.idle));
+      }
+    }, transformer: droppable());
     on<GuardGateClassroomSelected>(_onClassroomSelected, transformer: restartable());
     on<GuardGateStudentSearchChanged>(_onSearchChanged, transformer: restartable());
     on<GuardGateArrivalRecorded>(_onArrivalRecorded, transformer: droppable());
@@ -376,7 +394,7 @@ class GuardGatePickupBloc extends Bloc<GuardGatePickupEvent, GuardGatePickupStat
   }
 
   Future<void> _onArrivalRecorded(GuardGateArrivalRecorded event, Emitter<GuardGatePickupState> emit) async {
-    if (_rejectWrite(emit, PureL10n.pGuardActionRecordArrival(event.studentName))) return;
+    if (_rejectWrite(emit, PureL10n.pGuardActionRecordArrival(event.studentName), requireRoster: false)) return;
     final dateKey = _effectiveDateKey();
     final pending = _pendingFor(GuardPendingWriteKind.arrival, studentId: event.studentId);
     await _persistPendingWrite(pending);
@@ -432,6 +450,7 @@ class GuardGatePickupBloc extends Bloc<GuardGatePickupEvent, GuardGatePickupStat
         unknownOutcome: isUnknown ? true : state.unknownOutcome,
         unknownOutcomeMessage: isUnknown ? PureL10n.pGuardUnknownOutcomeMsg(actionLabel) : state.unknownOutcomeMessage,
         pendingWrite: isUnknown ? pending : null,
+        pendingWriteReadSucceeded: isUnknown ? false : state.pendingWriteReadSucceeded,
       ),
     );
   }

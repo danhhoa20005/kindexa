@@ -36,8 +36,12 @@ class ChatContactsBloc extends Bloc<ChatContactsEvent, ChatContactsState> {
     _cancellation?.cancel();
     _generation++;
     switch (event) {
-      case ChatContactsStarted():
-        await _fetch(query: state.query, emit: emit);
+      case ChatContactsStarted(:final initialQuery):
+        final seed = initialQuery.trim().isNotEmpty ? initialQuery.trim() : state.query;
+        if (seed != state.query) {
+          emit(state.copyWith(query: seed));
+        }
+        await _fetch(query: seed, emit: emit);
       case ChatContactsSearchChanged(:final query):
         emit(state.copyWith(query: query));
         if (_searchDebounce > Duration.zero) {
@@ -84,7 +88,9 @@ class ChatContactsBloc extends Bloc<ChatContactsEvent, ChatContactsState> {
       },
       (contacts) => emit(
         state.copyWith(
-          status: contacts.isEmpty ? LoadStatus.empty : LoadStatus.success,
+          status: (contacts.isEmpty && trimmed.isEmpty && !state.hasActiveFilter && state.catalogContacts.isEmpty)
+              ? LoadStatus.empty
+              : LoadStatus.success,
           contacts: contacts,
           catalogContacts: trimmed.isEmpty ? contacts : _mergeCatalog(state.catalogContacts, contacts),
           lastUpdated: DateTime.now(),

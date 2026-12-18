@@ -215,18 +215,20 @@ void main() {
       when(
         () => client.get(
           ApiEndpoints.students,
-          query: {'limit': 50},
+          query: {'limit': 50, 'status': 'all'},
           cancellation: any(named: 'cancellation'),
         ),
       ).thenAnswer(
         (_) async => {
           'data': [
-            {'_id': 's1', 'fullName': 'Bé A'},
+            {'_id': 's1', 'fullName': 'Bé A', 'status': 'temporarily_absent'},
+            {'_id': 's2', 'fullName': 'Bé B', 'status': 'graduated'},
           ],
         },
       );
       final kids = await repo.getMyChildren();
       expect(kids.valueOrNull, hasLength(1));
+      expect(kids.valueOrNull?.single.id, 's1');
 
       when(
         () => client.get(

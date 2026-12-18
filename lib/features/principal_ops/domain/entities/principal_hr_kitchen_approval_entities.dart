@@ -28,6 +28,8 @@ class StaffLeaveApprovalItem extends Equatable {
   final DateTime? startDate;
   final DateTime? endDate;
 
+  bool isSelfRequested(String currentUserId) => currentUserId.isNotEmpty && requestedById == currentUserId;
+
   @override
   List<Object?> get props => [
     id,

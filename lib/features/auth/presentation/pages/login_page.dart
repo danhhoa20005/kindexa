@@ -80,9 +80,16 @@ class LoginPage extends StatelessWidget {
                               width: formWidth,
                               child: AppCard(
                                 padding: EdgeInsets.fromLTRB(cardPadding, cardPadding, cardPadding, AppSpacing.xs),
-                                child: const Column(
+                                child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.stretch,
-                                  children: [_SignedOutBanner(), LoginForm()],
+                                  children: [
+                                    const _SignedOutBanner(),
+                                    BlocSelector<AuthBloc, AuthState, String?>(
+                                      selector: (s) => s.lastSchoolCode,
+                                      builder: (context, lastSchoolCode) =>
+                                          LoginForm(initialSchoolCode: lastSchoolCode),
+                                    ),
+                                  ],
                                 ),
                               ),
                             ),

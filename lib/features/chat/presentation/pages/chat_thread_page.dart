@@ -16,7 +16,6 @@ import '../../../../core/widgets/app_dialogs.dart';
 import '../../../../core/widgets/app_readable_text.dart';
 import '../../../../core/widgets/app_skeleton.dart';
 import '../../../../core/widgets/app_states.dart';
-import '../../../auth/domain/entities/auth_entities.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
 import '../../../notifications/presentation/bloc/push_notification_bloc.dart';
 import '../bloc/chat_thread_bloc.dart';
@@ -176,8 +175,6 @@ class _ChatThreadViewState extends State<ChatThreadView> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final role = context.select<AuthBloc, UserRole>((b) => b.state.role ?? UserRole.parent);
-    final isParent = role == UserRole.parent;
     final pushBloc = _maybePushBloc(context);
 
     return MultiBlocListener(
@@ -407,7 +404,7 @@ class _ChatThreadViewState extends State<ChatThreadView> {
                   if (state.isConversationBlocked)
                     _BlockedThreadBanner(
                       busy: state.actionStatus == SubmitStatus.submitting,
-                      onUnblock: (conv == null || conv.otherUserId.isEmpty)
+                      onUnblock: (!state.isBlockedByMe || conv == null || conv.otherUserId.isEmpty)
                           ? null
                           : () => bloc.add(ChatUserBlockToggled(blockedUserId: conv.otherUserId, blocked: false)),
                     ),
@@ -449,8 +446,6 @@ class _ChatThreadViewState extends State<ChatThreadView> {
                   if (canCompose && !state.isConversationBlocked)
                     ChatComposer(
                       conversationId: widget.conversationId,
-                      isParent: isParent,
-                      showQuickRepliesInitially: state.items.isEmpty,
                       sending: state.isSending || state.actionStatus == SubmitStatus.submitting,
                       editingMessageId: _editingItem?.message.id,
                       editingInitialBody: _editingItem?.message.body,

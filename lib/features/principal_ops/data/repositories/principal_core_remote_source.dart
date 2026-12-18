@@ -171,7 +171,11 @@ mixin _PrincipalFinanceApprovalRemoteMixin {
 
   Future<Result<List<RefundApprovalItem>>> getRefundRequests({Cancellation? cancellation}) {
     return guardResult(() async {
-      final body = await _client.get(ApiEndpoints.refundRequests, cancellation: cancellation);
+      final body = await _client.get(
+        ApiEndpoints.refundRequests,
+        query: {'status': 'pending'},
+        cancellation: cancellation,
+      );
       return requireDataList(body).map(PrincipalApprovalMapper.refundFromJson).toList(growable: false);
     });
   }

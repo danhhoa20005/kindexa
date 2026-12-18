@@ -109,27 +109,38 @@ class AccountantTriageStrip extends StatelessWidget {
             ],
           ),
           const SizedBox(height: AppSpacing.sm),
-          Row(
-            children: [
-              Expanded(
-                child: AppButton(
-                  label: l10n.acctFindTuition,
-                  icon: Icons.search_rounded,
-                  variant: AppButtonVariant.primary,
-                  onPressed: onFindTuition,
-                ),
-              ),
-              if (onOpenCommitments != null) ...[
-                const SizedBox(width: AppSpacing.xs),
-                AppButton(
-                  label: l10n.acctQuickTileExpensesPayroll,
-                  icon: Icons.payments_outlined,
-                  variant: AppButtonVariant.outlined,
-                  expand: false,
-                  onPressed: onOpenCommitments,
-                ),
-              ],
-            ],
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final tuition = AppButton(
+                label: l10n.acctFindTuition,
+                icon: Icons.search_rounded,
+                onPressed: onFindTuition,
+              );
+              if (onOpenCommitments == null) return tuition;
+              final expenses = AppButton(
+                label: l10n.acctQuickTileExpensesPayroll,
+                icon: Icons.payments_outlined,
+                variant: AppButtonVariant.outlined,
+                onPressed: onOpenCommitments,
+              );
+              if (constraints.maxWidth < 350 || MediaQuery.textScalerOf(context).scale(16) >= 20) {
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    tuition,
+                    const SizedBox(height: AppSpacing.sm),
+                    expenses,
+                  ],
+                );
+              }
+              return Row(
+                children: [
+                  Expanded(child: tuition),
+                  const SizedBox(width: AppSpacing.xs),
+                  Expanded(child: expenses),
+                ],
+              );
+            },
           ),
           if ((overdueDebt ?? 0) > 0) ...[
             const SizedBox(height: AppSpacing.xxs),

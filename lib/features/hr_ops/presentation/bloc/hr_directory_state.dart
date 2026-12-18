@@ -15,6 +15,7 @@ class HrDirectoryState extends Equatable {
     this.departments = const [],
     this.accounts = const [],
     this.searchQuery = '',
+    this.accountSearchQuery = '',
     this.statusFilter = 'all',
     this.departmentFilter,
     this.privacyRevealed = false,
@@ -34,6 +35,7 @@ class HrDirectoryState extends Equatable {
   final List<HrDepartment> departments;
   final List<InternalAccount> accounts;
   final String searchQuery;
+  final String accountSearchQuery;
   final String statusFilter;
   final String? departmentFilter;
   final bool privacyRevealed;
@@ -67,7 +69,7 @@ class HrDirectoryState extends Equatable {
   }
 
   List<InternalAccount> get filteredAccounts {
-    final q = searchQuery.trim().toLowerCase();
+    final q = accountSearchQuery.trim().toLowerCase();
     return accounts
         .where((a) {
           if (q.isEmpty) return true;
@@ -87,6 +89,7 @@ class HrDirectoryState extends Equatable {
     List<HrDepartment>? departments,
     List<InternalAccount>? accounts,
     String? searchQuery,
+    String? accountSearchQuery,
     String? statusFilter,
     String? departmentFilter,
     bool clearDepartmentFilter = false,
@@ -110,6 +113,7 @@ class HrDirectoryState extends Equatable {
     departments: departments ?? this.departments,
     accounts: accounts ?? this.accounts,
     searchQuery: searchQuery ?? this.searchQuery,
+    accountSearchQuery: accountSearchQuery ?? this.accountSearchQuery,
     statusFilter: statusFilter ?? this.statusFilter,
     departmentFilter: clearDepartmentFilter ? null : (departmentFilter ?? this.departmentFilter),
     privacyRevealed: privacyRevealed ?? this.privacyRevealed,
@@ -131,6 +135,7 @@ class HrDirectoryState extends Equatable {
     departments,
     accounts,
     searchQuery,
+    accountSearchQuery,
     statusFilter,
     departmentFilter,
     privacyRevealed,

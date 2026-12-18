@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_tokens.dart';
@@ -152,6 +153,8 @@ class StudentEmergencyAndPickersSection extends StatelessWidget {
                     ],
                   ),
                 ),
+                if (_extractDialablePhone(emergencyPhone) != null)
+                  _CopyPhoneIconButton(phone: emergencyPhone, contactName: emergencyName),
               ],
             ),
           ),
@@ -325,7 +328,8 @@ class StudentParentsSection extends StatelessWidget {
                             PreschoolEnums.pickerRelationLabel(parent.relationship, locale),
                             style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                           ),
-                        if (parent.phone.isNotEmpty) Text(parent.phone, style: theme.textTheme.bodyMedium),
+                        if (parent.phone.trim().isNotEmpty)
+                          Text(parent.phone.trim(), style: theme.textTheme.bodyMedium),
                         if (parent.email.isNotEmpty)
                           Text(
                             parent.email,
@@ -334,6 +338,8 @@ class StudentParentsSection extends StatelessWidget {
                       ],
                     ),
                   ),
+                  if (_extractDialablePhone(parent.phone) != null)
+                    _CopyPhoneIconButton(phone: parent.phone, contactName: parent.fullName),
                 ],
               ),
             ),
@@ -381,16 +387,64 @@ class StudentPickersSection extends StatelessWidget {
                             style: Theme.of(context).textTheme.bodySmall
                                 ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
                           ),
-                        if (picker.phone.isNotEmpty) Text(picker.phone, style: Theme.of(context).textTheme.bodyMedium),
+                        if (picker.phone.trim().isNotEmpty)
+                          Text(picker.phone.trim(), style: Theme.of(context).textTheme.bodyMedium),
                       ],
                     ),
                   ),
+                  if (_extractDialablePhone(picker.phone) != null)
+                    _CopyPhoneIconButton(phone: picker.phone, contactName: picker.fullName),
                   const Icon(Icons.verified_outlined, size: AppSizes.iconSm),
                 ],
               ),
             ),
           ),
       ],
+    );
+  }
+}
+
+String? _extractDialablePhone(String raw) {
+  final trimmed = raw.trim();
+  if (trimmed.isEmpty || trimmed.contains('*')) return null;
+  final hasLeadingPlus = trimmed.startsWith('+');
+  final digits = trimmed.replaceAll(RegExp(r'\D'), '');
+  if (digits.length < 7) return null;
+  return hasLeadingPlus ? '+$digits' : digits;
+}
+
+class _CopyPhoneIconButton extends StatelessWidget {
+  const _CopyPhoneIconButton({required this.phone, this.contactName = ''});
+
+  final String phone;
+  final String contactName;
+
+  @override
+  Widget build(BuildContext context) {
+    final normalized = _extractDialablePhone(phone);
+    if (normalized == null) return const SizedBox.shrink();
+    final l10n = context.l10n;
+    final cleanName = contactName.trim();
+    final semanticLabel = cleanName.isEmpty ? l10n.ptFastCopyPhone : '${l10n.ptFastCopyPhone}: $cleanName';
+    return Semantics(
+      button: true,
+      label: semanticLabel,
+      child: IconButton(
+        tooltip: l10n.ptFastCopyPhone,
+        constraints: const BoxConstraints(minWidth: AppSizes.minTouch, minHeight: AppSizes.minTouch),
+        icon: const Icon(Icons.copy_rounded, size: AppSizes.iconSm),
+        onPressed: () async {
+          try {
+            await Clipboard.setData(ClipboardData(text: normalized));
+          } on Object {
+            return;
+          }
+          if (!context.mounted) return;
+          ScaffoldMessenger.maybeOf(context)
+            ?..hideCurrentSnackBar()
+            ..showSnackBar(SnackBar(content: Text(l10n.ptFastCopiedPhone(normalized))));
+        },
+      ),
     );
   }
 }

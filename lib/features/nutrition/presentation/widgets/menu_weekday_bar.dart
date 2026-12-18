@@ -62,7 +62,7 @@ abstract final class NutritionDayHelpers {
       final idx = orderedWeekdays.indexOf(selectedDayOfWeek);
       if (idx >= 0) {
         final base = SchoolTime.toSchool(menu.startDate!);
-        inferredDate = DateTime(base.year, base.month, base.day).add(Duration(days: idx));
+        inferredDate = DateTime(base.year, base.month, base.day + idx);
       }
     }
     return [DayMenu(dayOfWeek: selectedDayOfWeek, date: inferredDate)];

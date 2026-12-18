@@ -157,7 +157,7 @@ void main() {
       await tester.enterText(parentNameField, 'Chị Nguyễn Lan');
       await tester.pump();
 
-      await tester.tap(find.text('Xem lại trước khi gửi'));
+      await tester.tap(find.text('Xem trước'));
       await tester.pumpAndSettle();
 
       // Phải báo lỗi inline ngay trên ô Số điện thoại (không chuyển sang bước preview).

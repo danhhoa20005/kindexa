@@ -59,7 +59,7 @@ class GuardHandoversTab extends StatelessWidget {
           label: l10n.guardCreateHandoverBtn,
           icon: Icons.swap_horiz_rounded,
           loading: state.isSubmitting,
-          onPressed: state.isSubmitting
+          onPressed: (state.isSubmitting || state.unknownOutcome)
               ? null
               : () => showGuardCreateHandoverSheet(context, bloc: bloc, receivers: state.receivers),
         ),
@@ -71,7 +71,7 @@ class GuardHandoversTab extends StatelessWidget {
             _HandoverCard(
               handover: handover,
               canAccept: handover.canAcceptBy(currentUserId),
-              busy: state.isSubmitting,
+              busy: state.isSubmitting || state.unknownOutcome,
               onAccept: () => showGuardAcceptHandoverSheet(context, bloc: bloc, handover: handover),
             ),
             const SizedBox(height: AppSpacing.xs),

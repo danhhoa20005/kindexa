@@ -51,14 +51,17 @@ class MyTimesheetsBloc extends Bloc<MyTimesheetsEvent, MyTimesheetsState> {
 
     final hasContent = state.items.isNotEmpty;
     final keepResponding = state.respondStatus == SubmitStatus.submitting;
+    final keepUnknownWrite = !keepResponding && state.hasUnknownWrite;
     emit(
       state.copyWith(
         status: isRefresh && hasContent ? LoadStatus.refreshing : LoadStatus.loading,
         loadingMore: false,
         clearFailure: true,
-        respondStatus: keepResponding ? SubmitStatus.submitting : SubmitStatus.idle,
-        clearRespondingId: !keepResponding,
-        clearRespondFailure: !keepResponding,
+        respondStatus: keepResponding
+            ? SubmitStatus.submitting
+            : (keepUnknownWrite ? state.respondStatus : SubmitStatus.idle),
+        clearRespondingId: !keepResponding && !keepUnknownWrite,
+        clearRespondFailure: !keepResponding && !keepUnknownWrite,
       ),
     );
 
@@ -83,6 +86,9 @@ class MyTimesheetsBloc extends Bloc<MyTimesheetsEvent, MyTimesheetsState> {
             hasMore: pageData.hasMore,
             loadingMore: false,
             clearFailure: true,
+            respondStatus: keepResponding ? state.respondStatus : SubmitStatus.idle,
+            clearRespondingId: !keepResponding,
+            clearRespondFailure: !keepResponding,
             lastUpdated: _clock(),
           ),
         );
@@ -119,6 +125,7 @@ class MyTimesheetsBloc extends Bloc<MyTimesheetsEvent, MyTimesheetsState> {
   }
 
   Future<void> _onRespond(TimesheetResponded event, Emitter<MyTimesheetsState> emit) async {
+    if (state.respondStatus == SubmitStatus.submitting || state.hasUnknownWrite) return;
     if (event.status == 'disputed' && event.note.trim().isEmpty) {
       emit(
         state.copyWith(

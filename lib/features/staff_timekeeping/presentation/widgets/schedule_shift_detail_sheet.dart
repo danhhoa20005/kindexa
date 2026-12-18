@@ -134,9 +134,12 @@ class _ScheduleShiftDetailSheet extends StatelessWidget {
                       label: l10n.timekeepingDutiesSection,
                       value: '${duty!.startTime} – ${duty!.endTime}',
                     ),
-                    if (duty!.employeeName.isNotEmpty) Text(duty!.employeeName, style: theme.textTheme.bodyMedium),
-                    if (duty!.replacementName.isNotEmpty)
-                      Text(l10n.timekeepingReplacingLabel(duty!.replacementName), style: theme.textTheme.bodySmall),
+                    if (duty!.replacementName.isNotEmpty) ...[
+                      Text(duty!.replacementName, style: theme.textTheme.bodyMedium),
+                      if (duty!.employeeName.isNotEmpty)
+                        Text(l10n.timekeepingReplacingLabel(duty!.employeeName), style: theme.textTheme.bodySmall),
+                    ] else if (duty!.employeeName.isNotEmpty)
+                      Text(duty!.employeeName, style: theme.textTheme.bodyMedium),
                   ],
                 ],
               ),

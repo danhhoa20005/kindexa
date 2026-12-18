@@ -8,8 +8,22 @@ export '../../app/router/app_paths.dart' show ChatPaths;
 
 /// Route toàn màn hình của feature `chat` (đường dẫn tuyệt đối /parent/... hoặc /teacher/...).
 List<RouteBase> chatRoutes() => [
-  GoRoute(path: ChatPaths.parentContacts, builder: (_, _) => const ChatContactsPage()),
-  GoRoute(path: ChatPaths.teacherContacts, builder: (_, _) => const ChatContactsPage()),
+  GoRoute(
+    path: ChatPaths.parentContacts,
+    builder: (_, state) => ChatContactsPage(
+      initialQuery: state.uri.queryParameters['q'] ?? '',
+      initialStudentId: state.uri.queryParameters['studentId'],
+      initialStudentName: state.uri.queryParameters['studentName'],
+    ),
+  ),
+  GoRoute(
+    path: ChatPaths.teacherContacts,
+    builder: (_, state) => ChatContactsPage(
+      initialQuery: state.uri.queryParameters['q'] ?? '',
+      initialStudentId: state.uri.queryParameters['studentId'],
+      initialStudentName: state.uri.queryParameters['studentName'],
+    ),
+  ),
   GoRoute(
     path: ChatPaths.parentThreadPattern,
     builder: (_, state) => ChatThreadPage(conversationId: state.pathParameters['conversationId'] ?? ''),

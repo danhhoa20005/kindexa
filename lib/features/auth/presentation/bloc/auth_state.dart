@@ -19,6 +19,7 @@ final class AuthState extends Equatable {
     this.lastSchoolCode,
     this.isSigningOut = false,
     this.lastLogoutOutcome,
+    this.passwordReconciledTick = 0,
   });
 
   final AuthStatus status;
@@ -48,6 +49,9 @@ final class AuthState extends Equatable {
   /// Kết quả trung thực của lần đăng xuất gần nhất để UI không khẳng định sai.
   final LogoutOutcome? lastLogoutOutcome;
 
+  /// Tăng khi `/auth/me` xác nhận phiên vẫn hợp lệ (`200 OK`) trong luồng đối soát đổi mật khẩu.
+  final int passwordReconciledTick;
+
   UserRole? get role => session?.user.role;
 
   AuthState copyWith({
@@ -69,6 +73,7 @@ final class AuthState extends Equatable {
     bool? isSigningOut,
     LogoutOutcome? lastLogoutOutcome,
     bool clearLastLogoutOutcome = false,
+    int? passwordReconciledTick,
   }) {
     return AuthState(
       status: status ?? this.status,
@@ -83,6 +88,7 @@ final class AuthState extends Equatable {
       lastSchoolCode: lastSchoolCode ?? this.lastSchoolCode,
       isSigningOut: isSigningOut ?? this.isSigningOut,
       lastLogoutOutcome: clearLastLogoutOutcome ? null : (lastLogoutOutcome ?? this.lastLogoutOutcome),
+      passwordReconciledTick: passwordReconciledTick ?? this.passwordReconciledTick,
     );
   }
 
@@ -100,5 +106,6 @@ final class AuthState extends Equatable {
     lastSchoolCode,
     isSigningOut,
     lastLogoutOutcome,
+    passwordReconciledTick,
   ];
 }

@@ -256,7 +256,7 @@ class AsyncContent extends StatelessWidget {
       physics: const AlwaysScrollableScrollPhysics(),
       padding: AppSpacing.page,
       child: ConstrainedBox(
-        constraints: BoxConstraints(minHeight: constraints.maxHeight * 0.6),
+        constraints: BoxConstraints(minHeight: constraints.hasBoundedHeight ? constraints.maxHeight * 0.6 : 0),
         child: child,
       ),
     ),

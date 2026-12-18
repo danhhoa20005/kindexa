@@ -202,7 +202,7 @@ class _PrincipalApprovalsViewState extends State<PrincipalApprovalsView> {
         }
 
         final bloc = context.read<PrincipalApprovalsBloc>();
-        final busy = state.submitStatus == SubmitStatus.submitting;
+        final busy = state.submitStatus == SubmitStatus.submitting || state.writeRecoveryFailure != null;
 
         return Scaffold(
           body: Column(

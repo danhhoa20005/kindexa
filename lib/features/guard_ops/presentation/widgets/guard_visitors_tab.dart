@@ -115,7 +115,9 @@ class _GuardVisitorsTabState extends State<GuardVisitorsTab> {
             label: l10n.guardVisitorLogInBtn,
             icon: Icons.person_add_alt_1_rounded,
             loading: state.isSubmitting,
-            onPressed: state.isSubmitting ? null : () => showGuardCreateVisitorSheet(context, bloc: bloc),
+            onPressed: (state.isSubmitting || state.unknownOutcome)
+                ? null
+                : () => showGuardCreateVisitorSheet(context, bloc: bloc),
           ),
           const SizedBox(height: AppSpacing.sm),
         ],
@@ -164,11 +166,11 @@ class _GuardVisitorsTabState extends State<GuardVisitorsTab> {
             _VisitorCard(
               visitor: visitor,
               currentDateKey: state.dateKey,
-              busy: state.isSubmitting,
+              busy: state.isSubmitting || state.unknownOutcome,
               onOpenDetail: () => showGuardVisitorDetailSheet(
                 context,
                 visitor: visitor,
-                busy: state.isSubmitting,
+                busy: state.isSubmitting || state.unknownOutcome,
                 onCheckout: visitor.isInside ? () => _confirmCheckout(context, bloc, visitor) : null,
               ),
               onCheckout: () => _confirmCheckout(context, bloc, visitor),

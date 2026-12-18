@@ -10,8 +10,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/app_haptics.dart';
 import '../../../../core/widgets/app_readable_text.dart';
 
-/// Thanh 2 nút thao tác nhanh tactile chuẩn Duolingo ngay dưới thẻ trạng thái đầu trang Phụ huynh:
-/// "Đón trẻ" (`TenantModules.pickups`) và "Xin nghỉ" (`TenantModules.attendance`).
+/// Điểm danh và xin nghỉ cùng phụ thuộc vào phân hệ điểm danh của trường.
 class ParentHeroQuickPills extends StatelessWidget {
   const ParentHeroQuickPills({super.key, required this.onNavigate, required this.onSwitchTab});
 
@@ -43,7 +42,16 @@ class ParentHeroQuickPills extends StatelessWidget {
           icon: Icons.event_available_rounded,
           bg: sem.infoContainer,
           fg: sem.info,
-          onTap: () => onNavigate('/parent/attendance'),
+          onTap: () => onNavigate(AttendancePaths.parent),
+        ),
+      if (canAttendance)
+        _QuickActionPill(
+          key: const ValueKey('parent_hero_pill_leave'),
+          label: l10n.parentHomeQuickLeave,
+          icon: Icons.edit_calendar_rounded,
+          bg: context.activityColors.sleep.container,
+          fg: context.activityColors.sleep.foreground,
+          onTap: () => onNavigate(LeaveRequestsPaths.parentList),
         ),
     ];
 
@@ -51,22 +59,21 @@ class ParentHeroQuickPills extends StatelessWidget {
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        final stack = constraints.maxWidth < 260 || MediaQuery.textScalerOf(context).scale(1) >= 1.65;
+        final stack = constraints.maxWidth < 280 || MediaQuery.textScalerOf(context).scale(16) > 20;
         if (stack) {
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              pills[0],
-              const SizedBox(height: AppSpacing.xs),
-              pills[1],
+              for (final pill in pills) ...[if (pill != pills.first) const SizedBox(height: AppSpacing.sm), pill],
             ],
           );
         }
         return Row(
           children: [
-            Expanded(child: pills[0]),
-            const SizedBox(width: AppSpacing.xs),
-            Expanded(child: pills[1]),
+            for (final pill in pills) ...[
+              if (pill != pills.first) const SizedBox(width: AppSpacing.xs),
+              Expanded(child: pill),
+            ],
           ],
         );
       },
@@ -118,22 +125,39 @@ class _QuickActionPill extends StatelessWidget {
               },
               child: ConstrainedBox(
                 constraints: const BoxConstraints(minHeight: AppSizes.minTouch),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.xs),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(icon, size: 18, color: fg),
-                      const SizedBox(width: 6),
-                      Flexible(
-                        child: AppReadableText(
-                          label,
-                          style: theme.textTheme.labelLarge?.copyWith(color: fg, fontWeight: FontWeight.w800),
-                          singleLineOnly: true,
-                        ),
+                child: LayoutBuilder(
+                  builder: (context, constraints) {
+                    final compact = constraints.maxWidth < 168;
+                    final text = AppReadableText(
+                      label,
+                      textAlign: TextAlign.center,
+                      style: (compact ? theme.textTheme.labelMedium : theme.textTheme.labelLarge)?.copyWith(
+                        color: fg,
+                        fontWeight: FontWeight.w800,
                       ),
-                    ],
-                  ),
+                    );
+                    final symbol = Icon(icon, size: 20, color: fg);
+                    return Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xxs, vertical: AppSpacing.xs),
+                      child: compact
+                          ? Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                symbol,
+                                const SizedBox(height: AppSpacing.xxs),
+                                text,
+                              ],
+                            )
+                          : Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                symbol,
+                                const SizedBox(width: 6),
+                                Flexible(child: text),
+                              ],
+                            ),
+                    );
+                  },
                 ),
               ),
             ),

@@ -16,6 +16,7 @@ import '../../../../core/widgets/app_dialogs.dart';
 import '../../../../core/widgets/app_inputs.dart';
 import '../../../../core/widgets/app_readable_text.dart';
 import '../../../../core/widgets/app_states.dart';
+import '../../../../core/widgets/app_status_chip.dart';
 import '../../../../core/widgets/app_text_field.dart';
 import '../../../../core/widgets/lucian_inline_alert.dart';
 import '../../../../core/widgets/status_presentation.dart';
@@ -27,7 +28,9 @@ import '../bloc/leave_request_list_bloc.dart';
 
 /// `/parent/leave-requests/new` — tạo đơn xin nghỉ cho con đang chọn. Thành công → pop(true).
 class LeaveRequestFormPage extends StatelessWidget {
-  const LeaveRequestFormPage({super.key});
+  const LeaveRequestFormPage({super.key, this.clock});
+
+  final DateTime Function()? clock;
 
   @override
   Widget build(BuildContext context) {
@@ -36,7 +39,7 @@ class LeaveRequestFormPage extends StatelessWidget {
       child: Scaffold(
         appBar: AppBar(title: Text(context.l10n.leaveRequestsNewTitle)),
         body: ChildScope(
-          builder: (context, child) => _LeaveRequestForm(key: ValueKey(child.id), child: child),
+          builder: (context, child) => _LeaveRequestForm(key: ValueKey(child.id), child: child, clock: clock),
         ),
       ),
     );
@@ -44,9 +47,10 @@ class LeaveRequestFormPage extends StatelessWidget {
 }
 
 class _LeaveRequestForm extends StatefulWidget {
-  const _LeaveRequestForm({super.key, required this.child});
+  const _LeaveRequestForm({super.key, required this.child, this.clock});
 
   final StudentSummary child;
+  final DateTime Function()? clock;
 
   @override
   State<_LeaveRequestForm> createState() => _LeaveRequestFormState();
@@ -54,7 +58,7 @@ class _LeaveRequestForm extends StatefulWidget {
 
 class _LeaveRequestFormState extends State<_LeaveRequestForm> {
   final _reason = TextEditingController();
-  late final DateTime _today = LeaveRequestDraft.dateOnly(SchoolTime.now());
+  late final DateTime _today = LeaveRequestDraft.dateOnly(SchoolTime.now(widget.clock?.call()));
   late DateTime _startDate = LeaveRequestDraft.defaultSchoolDay(_today);
   late DateTime _endDate = _startDate;
   bool _showErrors = false;
@@ -85,6 +89,21 @@ class _LeaveRequestFormState extends State<_LeaveRequestForm> {
     );
     if (picked == null || !mounted) return;
     setState(() => _endDate = LeaveRequestDraft.dateOnly(picked));
+  }
+
+  static DateTime _nextSchoolDayAfter(DateTime base) {
+    var cursor = DateTime(base.year, base.month, base.day + 1);
+    while (cursor.weekday == DateTime.saturday || cursor.weekday == DateTime.sunday) {
+      cursor = DateTime(cursor.year, cursor.month, cursor.day + 1);
+    }
+    return cursor;
+  }
+
+  void _applyDateRange(DateTime start, DateTime end) {
+    setState(() {
+      _startDate = start;
+      _endDate = end;
+    });
   }
 
   String? _dateValidationError(BuildContext context) {
@@ -129,7 +148,7 @@ class _LeaveRequestFormState extends State<_LeaveRequestForm> {
     final dateSummary = LeaveRequestDraft.dateOnly(draft.startDate) == LeaveRequestDraft.dateOnly(draft.endDate)
         ? startText
         : l10n.leaveRequestsDateRange(startText, endText);
-    final nowSchool = SchoolTime.now();
+    final nowSchool = SchoolTime.now(widget.clock?.call());
     final isSameDayPastCutoff = LeaveRequestDraft.dateOnly(draft.startDate) == _today && nowSchool.hour >= 8;
 
     return showLucianBottomSheet<bool>(
@@ -245,6 +264,16 @@ class _LeaveRequestFormState extends State<_LeaveRequestForm> {
       },
       builder: (context, state) {
         final hasUnknownWrite = state.status == SubmitStatus.failure && _isUnknownWriteFailure(state.failure);
+        final locked = state.isSubmitting || hasUnknownWrite;
+        final calendarTomorrow = DateTime(_today.year, _today.month, _today.day + 1);
+        final firstSchoolDay = LeaveRequestDraft.defaultSchoolDay(_today);
+        final secondSchoolDay = _nextSchoolDayAfter(firstSchoolDay);
+        final datePresets = <(String, DateTime, DateTime)>[
+          if (_today.weekday <= DateTime.friday) (l10n.ptFastLeavePresetToday, _today, _today),
+          if (calendarTomorrow.weekday <= DateTime.friday)
+            (l10n.ptFastLeavePresetTomorrow, calendarTomorrow, calendarTomorrow),
+          (l10n.ptFastLeavePresetTwoDays, firstSchoolDay, secondSchoolDay),
+        ];
         return PopScope(
           canPop: !_dirty || state.status == SubmitStatus.success,
           onPopInvokedWithResult: (didPop, _) {
@@ -270,14 +299,27 @@ class _LeaveRequestFormState extends State<_LeaveRequestForm> {
                   style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                 ),
               ],
-              const SizedBox(height: AppSpacing.md),
+              const SizedBox(height: AppSpacing.sm),
+              Wrap(
+                spacing: AppSpacing.xs,
+                runSpacing: AppSpacing.xxs,
+                children: [
+                  for (final (String label, DateTime s, DateTime e) in datePresets)
+                    AppFilterChip(
+                      label: label,
+                      selected: _startDate == s && _endDate == e,
+                      onSelected: locked ? null : (_) => _applyDateRange(s, e),
+                    ),
+                ],
+              ),
+              const SizedBox(height: AppSpacing.xs),
               Row(
                 children: [
                   Expanded(
                     child: _DateFieldCard(
                       label: l10n.leaveRequestsStartDate,
                       value: Formatters.date(_startDate, locale),
-                      enabled: !state.isSubmitting,
+                      enabled: !locked,
                       onTap: _pickStartDate,
                     ),
                   ),
@@ -286,7 +328,7 @@ class _LeaveRequestFormState extends State<_LeaveRequestForm> {
                     child: _DateFieldCard(
                       label: l10n.leaveRequestsEndDate,
                       value: Formatters.date(_endDate, locale),
-                      enabled: !state.isSubmitting,
+                      enabled: !locked,
                       onTap: _pickEndDate,
                     ),
                   ),
@@ -296,14 +338,14 @@ class _LeaveRequestFormState extends State<_LeaveRequestForm> {
                 const SizedBox(height: AppSpacing.xs),
                 Text(dateError, style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.error)),
               ],
-              const SizedBox(height: AppSpacing.md),
+              const SizedBox(height: AppSpacing.sm),
               AppTextField(
                 label: l10n.leaveRequestsReason,
-                hint: l10n.leaveRequestsReasonHint,
                 controller: _reason,
-                maxLines: 5,
+                minLines: 2,
+                maxLines: 4,
                 maxLength: LeaveRequestDraft.reasonMax,
-                enabled: !state.isSubmitting,
+                enabled: !locked,
                 textCapitalization: TextCapitalization.sentences,
                 onChanged: (_) => setState(() {}),
                 errorText: _showErrors && !LeaveRequestDraft.isValidReason(_reason.text)

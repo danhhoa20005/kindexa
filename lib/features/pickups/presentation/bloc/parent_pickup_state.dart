@@ -39,6 +39,15 @@ final class ParentPickupState extends Equatable {
 
   String get effectiveDateKey => selectedDate ?? todayKey;
 
+  static bool isUnknownWriteFailure(Failure? failure) =>
+      failure is TimeoutFailure || failure is NetworkFailure || failure is MalformedResponseFailure;
+
+  bool get isCancelling => cancelStatus == SubmitStatus.submitting;
+
+  bool get hasUnknownCancel => cancelStatus == SubmitStatus.failure && isUnknownWriteFailure(cancelFailure);
+
+  bool get isCancelLocked => isCancelling || hasUnknownCancel;
+
   /// Lịch "Hôm nay / Sắp tới": lịch đang hiệu lực (`scheduled`) từ hôm nay trở đi.
   List<PickupRecord> get upcomingRecords => records
       .where((r) => r.isScheduled && (todayKey.isEmpty || r.pickupDate.compareTo(todayKey) >= 0))

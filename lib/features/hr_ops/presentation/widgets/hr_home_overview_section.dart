@@ -41,8 +41,9 @@ class HrHomeHeroStrip extends StatelessWidget {
             maxLines: 3,
             style: theme.textTheme.titleLarge?.copyWith(color: heroTitleColor),
           ),
-          subtitle: l10n.hrOpsHeroSubtitle(activePct, state.departments.length, state.accounts.length),
-          badge: AppStatusChip(label: '$activePct%', tone: StatusTone.success, dense: true),
+          progress: total > 0 ? active / total : null,
+          subtitle: l10n.hrOpsHeroSubtitle(state.departments.length, state.accounts.length),
+          badge: total > 0 ? AppStatusChip(label: '$activePct%', tone: StatusTone.success, dense: true) : null,
         ),
         const SizedBox(height: AppSpacing.sm),
         HnStatStrip(

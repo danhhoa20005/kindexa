@@ -49,27 +49,29 @@ class DietaryAlertsCard extends StatelessWidget {
             ),
             const SizedBox(height: AppSpacing.sm),
           ],
-          Row(
-            children: [
-              Icon(
-                data.count > 0 ? Icons.warning_amber_rounded : Icons.verified_user_outlined,
-                color: data.count > 0 ? theme.colorScheme.error : theme.colorScheme.primary,
-              ),
-              const SizedBox(width: AppSpacing.xs),
-              Expanded(
-                child: Text(
-                  data.classroomName.isEmpty
-                      ? l10n.nutritionDietaryAlertsTitle
-                      : '${l10n.nutritionDietaryAlertsTitle} · ${data.classroomName}',
-                  style: theme.textTheme.titleSmall,
+          AppCardHeader(
+            title: Row(
+              children: [
+                Icon(
+                  data.count > 0 ? Icons.warning_amber_rounded : Icons.verified_user_outlined,
+                  color: data.count > 0 ? theme.colorScheme.error : theme.colorScheme.primary,
                 ),
-              ),
-              AppStatusChip(
-                label: l10n.nutritionDietaryAlertsCount(data.count),
-                tone: data.count > 0 ? StatusTone.warning : StatusTone.success,
-                dense: true,
-              ),
-            ],
+                const SizedBox(width: AppSpacing.xs),
+                Expanded(
+                  child: Text(
+                    data.classroomName.isEmpty
+                        ? l10n.nutritionDietaryAlertsTitle
+                        : '${l10n.nutritionDietaryAlertsTitle} · ${data.classroomName}',
+                    style: theme.textTheme.titleSmall,
+                  ),
+                ),
+              ],
+            ),
+            trailing: AppStatusChip(
+              label: l10n.nutritionDietaryAlertsCount(data.count),
+              tone: data.count > 0 ? StatusTone.warning : StatusTone.success,
+              dense: true,
+            ),
           ),
           if (data.blockedAllergens.isNotEmpty) ...[
             const SizedBox(height: AppSpacing.sm),

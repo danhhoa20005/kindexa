@@ -67,33 +67,37 @@ abstract final class KitchenInventoryMapper {
   static List<KitchenInventoryTransaction> transactions(Object? body) =>
       requireDataList(body).map(transaction).toList(growable: false);
 
-  static KitchenInventoryTransaction transaction(JsonMap json) => KitchenInventoryTransaction(
-    id: json.id('_id') ?? '',
-    type: json.strOr('type'),
-    ingredientId: json.id('ingredientId') ?? '',
-    ingredientName: json.strOr('ingredientName'),
-    batchNumber: json.strOr('batchNumber'),
-    quantity: json.strictNonNegativeDoubleOr('quantity'),
-    unit: json.strOr('unit'),
-    totalAmount: json.optionalNonNegativeMoney('totalAmount'),
-    supplierName: json.strOr('supplierName'),
-    storageLocation: json.strOr('storageLocation'),
-    mealType: json.strOr('mealType', 'general'),
-    reason: json.strOr('reason'),
-    performedByName: json.strOr('performedByName'),
-    lotAllocations: json
-        .objList('lotAllocations')
-        .map(
-          (l) => KitchenLotAllocation(
-            inventoryId: l.id('inventoryId') ?? '',
-            batchNumber: l.strOr('batchNumber'),
-            quantity: l.strictNonNegativeDoubleOr('quantity'),
-            unit: l.strOr('unit'),
-          ),
-        )
-        .toList(growable: false),
-    createdAt: json.dateTime('createdAt'),
-  );
+  static KitchenInventoryTransaction transaction(JsonMap json) {
+    final type = json.strOr('type');
+    final allowNegative = type == 'spoilage' || type == 'adjustment';
+    return KitchenInventoryTransaction(
+      id: json.id('_id') ?? '',
+      type: type,
+      ingredientId: json.id('ingredientId') ?? '',
+      ingredientName: json.strOr('ingredientName'),
+      batchNumber: json.strOr('batchNumber'),
+      quantity: json.strictInventoryQuantityOr('quantity', allowNegative: allowNegative),
+      unit: json.strOr('unit'),
+      totalAmount: json.optionalInventoryMoney('totalAmount', allowNegative: allowNegative),
+      supplierName: json.strOr('supplierName'),
+      storageLocation: json.strOr('storageLocation'),
+      mealType: json.strOr('mealType', 'general'),
+      reason: json.strOr('reason'),
+      performedByName: json.strOr('performedByName'),
+      lotAllocations: json
+          .objList('lotAllocations')
+          .map(
+            (l) => KitchenLotAllocation(
+              inventoryId: l.id('inventoryId') ?? '',
+              batchNumber: l.strOr('batchNumber'),
+              quantity: l.strictNonNegativeDoubleOr('quantity'),
+              unit: l.strOr('unit'),
+            ),
+          )
+          .toList(growable: false),
+      createdAt: json.dateTime('createdAt'),
+    );
+  }
 
   static List<KitchenSupplier> suppliers(Object? body) => requireDataList(body).map(supplier).toList(growable: false);
 

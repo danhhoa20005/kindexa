@@ -388,7 +388,7 @@ void main() {
       await tester.pump(const Duration(seconds: 1));
       await tester.pump();
 
-      expect(find.textContaining('Mã OTP đã hết hạn'), findsOneWidget);
+      expect(find.textContaining('OTP đã hết hạn'), findsOneWidget);
       final verifyBtn = tester.widget<HnTactileButton>(
         find.ancestor(of: find.text('Xác minh OTP'), matching: find.byType(HnTactileButton)),
       );

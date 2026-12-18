@@ -103,7 +103,7 @@ class _SafetyStepBodyState extends State<_SafetyStepBody> {
   };
 
   void _submit() {
-    if (_awaitingSubmit) return;
+    if (_awaitingSubmit || widget.bloc.state.hasUnknownWrite) return;
     final passed = _checks.values.every((v) => v);
     final note = _noteCtrl.text.trim();
     if (!passed && note.isEmpty) {
@@ -146,7 +146,7 @@ class _SafetyStepBodyState extends State<_SafetyStepBody> {
         }
       },
       builder: (context, state) {
-        final busy = _awaitingSubmit && state.submitStatus == SubmitStatus.submitting;
+        final busy = (_awaitingSubmit && state.submitStatus == SubmitStatus.submitting) || state.hasUnknownWrite;
         return SingleChildScrollView(
           padding: EdgeInsets.fromLTRB(
             AppSpacing.lg,

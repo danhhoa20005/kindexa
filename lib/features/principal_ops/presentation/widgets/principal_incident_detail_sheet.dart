@@ -108,168 +108,174 @@ class _PrincipalIncidentDetailContent extends StatelessWidget {
           _ => (l10n.prinSeverityNormal, StatusTone.neutral),
         };
 
-        return ConstrainedBox(
-          constraints: BoxConstraints(maxHeight: maxHeight),
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.xs, AppSpacing.md, AppSpacing.xl),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        l10n.prinIncidentDetailTitle,
-                        style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
-                      ),
-                    ),
-                    IconButton(
-                      constraints: const BoxConstraints(minWidth: AppSizes.minTouch, minHeight: AppSizes.minTouch),
-                      tooltip: l10n.commonClose,
-                      onPressed: () => Navigator.of(context).pop(state.didMutate),
-                      icon: const Icon(Icons.close_rounded),
-                    ),
-                  ],
-                ),
-                Wrap(
-                  spacing: AppSpacing.xs,
-                  runSpacing: AppSpacing.xs,
-                  children: [
-                    AppStatusChip(label: sevLabel, tone: sevTone, dense: true),
-                    AppStatusChip(label: statusLabel, tone: statusTone, dense: true),
-                    AppStatusChip(
-                      label: PrincipalApprovalLabels.securityIncidentCategory(item.category),
-                      tone: StatusTone.info,
-                      dense: true,
-                    ),
-                  ],
-                ),
-                const SizedBox(height: AppSpacing.sm),
-                AppCard(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+        return PopScope(
+          canPop: !busy,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(maxHeight: maxHeight),
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.xs, AppSpacing.md, AppSpacing.xl),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Row(
                     children: [
-                      PrincipalKeyValueRow(label: l10n.prinFieldIncidentLocation, value: item.location),
-                      PrincipalKeyValueRow(
-                        label: l10n.prinFieldIncidentTime,
-                        value: item.occurredAt != null
-                            ? Formatters.dateTime(item.occurredAt)
-                            : Formatters.dateKeyDisplay(item.incidentDate),
-                      ),
-                      PrincipalKeyValueRow(label: l10n.prinFieldReportedBy, value: item.reportedByName),
-                      if (item.studentName.isNotEmpty)
-                        PrincipalKeyValueRow(label: l10n.prinFieldRelatedStudent, value: item.studentName),
-                      if (item.acknowledgedByName.isNotEmpty)
-                        PrincipalKeyValueRow(
-                          label: l10n.prinAcknowledgeAlertBtn,
-                          value:
-                              '${item.acknowledgedByName}${item.acknowledgedAt != null ? ' · ${Formatters.dateTime(item.acknowledgedAt)}' : ''}',
+                      Expanded(
+                        child: Text(
+                          l10n.prinIncidentDetailTitle,
+                          style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
                         ),
-                      if (item.resolvedByName.isNotEmpty || item.resolvedAt != null)
-                        PrincipalKeyValueRow(
-                          label: l10n.prinCloseIncidentBtn,
-                          value:
-                              '${item.resolvedByName.isEmpty ? l10n.prinRoleSchoolBoard : item.resolvedByName}${item.resolvedAt != null ? ' · ${Formatters.dateTime(item.resolvedAt)}' : ''}',
-                        ),
-                      const Divider(height: AppSpacing.md),
-                      Text(
-                        l10n.prinIncidentDescriptionLabel,
-                        style: theme.textTheme.labelMedium?.copyWith(fontWeight: FontWeight.w700),
                       ),
-                      const SizedBox(height: AppSpacing.xxs),
-                      Text(item.description, style: theme.textTheme.bodyMedium),
-                      if (item.actionTaken.isNotEmpty) ...[
-                        const SizedBox(height: AppSpacing.sm),
+                      IconButton(
+                        constraints: const BoxConstraints(minWidth: AppSizes.minTouch, minHeight: AppSizes.minTouch),
+                        tooltip: l10n.commonClose,
+                        onPressed: busy ? null : () => Navigator.of(context).pop(state.didMutate),
+                        icon: const Icon(Icons.close_rounded),
+                      ),
+                    ],
+                  ),
+                  Wrap(
+                    spacing: AppSpacing.xs,
+                    runSpacing: AppSpacing.xs,
+                    children: [
+                      AppStatusChip(label: sevLabel, tone: sevTone, dense: true),
+                      AppStatusChip(label: statusLabel, tone: statusTone, dense: true),
+                      AppStatusChip(
+                        label: PrincipalApprovalLabels.securityIncidentCategory(item.category),
+                        tone: StatusTone.info,
+                        dense: true,
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
+                  AppCard(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        PrincipalKeyValueRow(label: l10n.prinFieldIncidentLocation, value: item.location),
+                        PrincipalKeyValueRow(
+                          label: l10n.prinFieldIncidentTime,
+                          value: item.occurredAt != null
+                              ? Formatters.dateTime(item.occurredAt)
+                              : Formatters.dateKeyDisplay(item.incidentDate),
+                        ),
+                        PrincipalKeyValueRow(label: l10n.prinFieldReportedBy, value: item.reportedByName),
+                        if (item.studentName.isNotEmpty)
+                          PrincipalKeyValueRow(label: l10n.prinFieldRelatedStudent, value: item.studentName),
+                        if (item.acknowledgedByName.isNotEmpty)
+                          PrincipalKeyValueRow(
+                            label: l10n.prinAcknowledgeAlertBtn,
+                            value:
+                                '${item.acknowledgedByName}${item.acknowledgedAt != null ? ' · ${Formatters.dateTime(item.acknowledgedAt)}' : ''}',
+                          ),
+                        if (item.resolvedByName.isNotEmpty || item.resolvedAt != null)
+                          PrincipalKeyValueRow(
+                            label: l10n.prinCloseIncidentBtn,
+                            value:
+                                '${item.resolvedByName.isEmpty ? l10n.prinRoleSchoolBoard : item.resolvedByName}${item.resolvedAt != null ? ' · ${Formatters.dateTime(item.resolvedAt)}' : ''}',
+                          ),
+                        const Divider(height: AppSpacing.md),
                         Text(
-                          l10n.prinInitialGateActionLabel,
+                          l10n.prinIncidentDescriptionLabel,
                           style: theme.textTheme.labelMedium?.copyWith(fontWeight: FontWeight.w700),
                         ),
                         const SizedBox(height: AppSpacing.xxs),
-                        Text(item.actionTaken, style: theme.textTheme.bodyMedium),
-                      ],
-                      if (item.resolutionNote.isNotEmpty) ...[
-                        const SizedBox(height: AppSpacing.sm),
-                        LucianInlineAlert(
-                          tone: LucianAlertTone.success,
-                          icon: Icons.verified_outlined,
-                          title: l10n.prinIncidentResolutionTitle,
-                          message: item.resolutionNote,
-                        ),
-                      ],
-                    ],
-                  ),
-                ),
-                AppSectionHeader(
-                  title: l10n.prinManagementNotesHeader(item.managementNotes.length),
-                  topPadding: AppSpacing.md,
-                ),
-                if (item.managementNotes.isEmpty)
-                  PrincipalEmptyQueueCard(message: l10n.prinNoManagementNotes, icon: Icons.note_alt_outlined)
-                else
-                  for (final note in item.managementNotes) ...[
-                    AppCard(
-                      padding: const EdgeInsets.all(AppSpacing.sm + 2),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            children: [
-                              Expanded(
-                                child: Text(
-                                  '${note.authorName} · ${PrincipalApprovalLabels.roleLabel(note.authorRole)}',
-                                  style: theme.textTheme.labelMedium?.copyWith(fontWeight: FontWeight.w700),
-                                ),
-                              ),
-                              if (note.createdAt != null)
-                                Text(
-                                  Formatters.dateTime(note.createdAt),
-                                  style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-                                ),
-                            ],
+                        Text(item.description, style: theme.textTheme.bodyMedium),
+                        if (item.actionTaken.isNotEmpty) ...[
+                          const SizedBox(height: AppSpacing.sm),
+                          Text(
+                            l10n.prinInitialGateActionLabel,
+                            style: theme.textTheme.labelMedium?.copyWith(fontWeight: FontWeight.w700),
                           ),
                           const SizedBox(height: AppSpacing.xxs),
-                          Text(note.note, style: theme.textTheme.bodyMedium),
+                          Text(item.actionTaken, style: theme.textTheme.bodyMedium),
                         ],
-                      ),
+                        if (item.resolutionNote.isNotEmpty) ...[
+                          const SizedBox(height: AppSpacing.sm),
+                          LucianInlineAlert(
+                            tone: LucianAlertTone.success,
+                            icon: Icons.verified_outlined,
+                            title: l10n.prinIncidentResolutionTitle,
+                            message: item.resolutionNote,
+                          ),
+                        ],
+                      ],
                     ),
-                    const SizedBox(height: AppSpacing.xs),
-                  ],
-                const SizedBox(height: AppSpacing.md),
-                Wrap(
-                  spacing: AppSpacing.xs,
-                  runSpacing: AppSpacing.xs,
-                  children: [
-                    if (item.needsAcknowledgement)
+                  ),
+                  AppSectionHeader(
+                    title: l10n.prinManagementNotesHeader(item.managementNotes.length),
+                    topPadding: AppSpacing.md,
+                  ),
+                  if (item.managementNotes.isEmpty)
+                    PrincipalEmptyQueueCard(message: l10n.prinNoManagementNotes, icon: Icons.note_alt_outlined)
+                  else
+                    for (final note in item.managementNotes) ...[
+                      AppCard(
+                        padding: const EdgeInsets.all(AppSpacing.sm + 2),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: Text(
+                                    '${note.authorName} · ${PrincipalApprovalLabels.roleLabel(note.authorRole)}',
+                                    style: theme.textTheme.labelMedium?.copyWith(fontWeight: FontWeight.w700),
+                                  ),
+                                ),
+                                if (note.createdAt != null)
+                                  Text(
+                                    Formatters.dateTime(note.createdAt),
+                                    style: theme.textTheme.bodySmall?.copyWith(
+                                      color: theme.colorScheme.onSurfaceVariant,
+                                    ),
+                                  ),
+                              ],
+                            ),
+                            const SizedBox(height: AppSpacing.xxs),
+                            Text(note.note, style: theme.textTheme.bodyMedium),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: AppSpacing.xs),
+                    ],
+                  const SizedBox(height: AppSpacing.md),
+                  Wrap(
+                    spacing: AppSpacing.xs,
+                    runSpacing: AppSpacing.xs,
+                    children: [
+                      if (item.needsAcknowledgement)
+                        AppButton(
+                          label: l10n.prinAcknowledgeAlertBtn,
+                          icon: Icons.check_circle_outline_rounded,
+                          variant: AppButtonVariant.primary,
+                          loading: busy,
+                          expand: false,
+                          onPressed: busy
+                              ? null
+                              : () =>
+                                    context.read<PrincipalIncidentDetailBloc>().add(const IncidentDetailAcknowledged()),
+                        ),
                       AppButton(
-                        label: l10n.prinAcknowledgeAlertBtn,
-                        icon: Icons.check_circle_outline_rounded,
-                        variant: AppButtonVariant.primary,
+                        label: l10n.prinAddInstructionTitle,
+                        icon: Icons.edit_note_rounded,
+                        variant: AppButtonVariant.tonal,
                         loading: busy,
                         expand: false,
-                        onPressed: busy
-                            ? null
-                            : () => context.read<PrincipalIncidentDetailBloc>().add(const IncidentDetailAcknowledged()),
+                        onPressed: busy ? null : () => _addInstruction(context),
                       ),
-                    AppButton(
-                      label: l10n.prinAddInstructionTitle,
-                      icon: Icons.edit_note_rounded,
-                      variant: AppButtonVariant.tonal,
-                      loading: busy,
-                      expand: false,
-                      onPressed: busy ? null : () => _addInstruction(context),
-                    ),
-                    if (item.status != 'closed')
-                      AppButton(
-                        label: l10n.prinCloseIncidentBtn,
-                        icon: Icons.task_alt_rounded,
-                        variant: AppButtonVariant.outlined,
-                        expand: false,
-                        onPressed: (busy || !item.canClose) ? null : () => _closeIncident(context, item),
-                      ),
-                  ],
-                ),
-              ],
+                      if (item.status != 'closed')
+                        AppButton(
+                          label: l10n.prinCloseIncidentBtn,
+                          icon: Icons.task_alt_rounded,
+                          variant: AppButtonVariant.outlined,
+                          expand: false,
+                          onPressed: (busy || !item.canClose) ? null : () => _closeIncident(context, item),
+                        ),
+                    ],
+                  ),
+                ],
+              ),
             ),
           ),
         );

@@ -20,8 +20,8 @@
   "chatThreadEmptyTitle": "Chưa có tin nhắn nào",
   "chatThreadEmptyMessage": "Hãy gửi tin nhắn đầu tiên để bắt đầu trao đổi.",
   "chatLoadOlder": "Tải tin nhắn cũ hơn",
-  "chatInputHint": "Nhập tin nhắn…",
-  "chatSending": "Đang gửi…",
+  "chatInputHint": "Tin nhắn",
+  "chatSending": "Đang gửi",
   "chatSendFailed": "Gửi thất bại",
   "chatSendUnknown": "Chưa rõ tin nhắn đã gửi hay chưa (hết thời gian chờ). Hãy tải lại để kiểm tra trước khi gửi lại.",
   "chatCheckDelivery": "Kiểm tra lại",
@@ -111,16 +111,6 @@
     }
   },
   "chatArchivedThreadBanner": "Cuộc trò chuyện này đang ở mục Đã lưu trữ.",
-  "chatQuickRepliesLabel": "Gợi ý nhắn nhanh",
-  "chatQuickRepliesToggle": "Ẩn/hiện gợi ý nhắn nhanh",
-  "chatQuickParent1": "Nhờ cô lưu ý giúp bé hôm nay ạ",
-  "chatQuickParent2": "Hôm nay gia đình đón bé muộn một chút ạ",
-  "chatQuickParent3": "Sáng nay ở nhà bé ăn ngủ bình thường ạ",
-  "chatQuickParent4": "Gia đình đã nhận thông tin, cảm ơn cô ạ",
-  "chatQuickTeacher1": "Cô đã nhận thông tin của gia đình ạ",
-  "chatQuickTeacher2": "Hôm nay bé vào lớp ngoan và vui vẻ ạ",
-  "chatQuickTeacher3": "Trưa nay bé ăn hết suất và ngủ ngon ạ",
-  "chatQuickTeacher4": "Phụ huynh xem thêm Sổ bé hôm nay giúp cô nhé",
   "chatCharCount": "{current}/{max}",
   "@chatCharCount": {
     "placeholders": {

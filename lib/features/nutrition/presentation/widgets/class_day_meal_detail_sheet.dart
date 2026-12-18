@@ -39,7 +39,7 @@ DateTime _resolveInitialDate(NutritionState state, {DateTime? initialDate, Strin
       final idx = NutritionDayHelpers.orderedWeekdays.indexOf(initialDayOfWeek);
       if (idx >= 0) {
         final base = SchoolTime.toSchool(menu.startDate!);
-        return DateTime(base.year, base.month, base.day).add(Duration(days: idx));
+        return DateTime(base.year, base.month, base.day + idx);
       }
     }
   }
@@ -79,9 +79,9 @@ class _ClassDayMealDetailSheetState extends State<_ClassDayMealDetailSheet> {
     final monday = DateTime(
       _selectedDate.year,
       _selectedDate.month,
-      _selectedDate.day,
-    ).subtract(Duration(days: _selectedDate.weekday - DateTime.monday));
-    _changeDate(monday.add(Duration(days: targetIdx)));
+      _selectedDate.day - (_selectedDate.weekday - DateTime.monday),
+    );
+    _changeDate(DateTime(monday.year, monday.month, monday.day + targetIdx));
   }
 
   (WeeklyMenu?, DayMenu?) _findDayMenu(NutritionState state, String dateKey, String weekdayKey) {

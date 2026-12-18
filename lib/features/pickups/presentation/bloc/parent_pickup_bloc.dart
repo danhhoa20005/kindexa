@@ -69,7 +69,7 @@ class ParentPickupBloc extends Bloc<ParentPickupEvent, ParentPickupState> {
   }
 
   Future<void> _onDateChanged(ParentPickupDateChanged event, Emitter<ParentPickupState> emit) async {
-    if (state.studentId == null) return;
+    if (state.studentId == null || state.isCancelLocked) return;
     _generation++;
     _cancellation?.cancel();
     emit(
@@ -78,6 +78,8 @@ class ParentPickupBloc extends Bloc<ParentPickupEvent, ParentPickupState> {
         todayKey: _today(),
         status: state.hasLoadedOnce ? LoadStatus.refreshing : LoadStatus.loading,
         cancelStatus: SubmitStatus.idle,
+        cancelFailure: () => null,
+        cancelMessage: () => null,
       ),
     );
     await _loadPickupsOnly(emit);
@@ -121,13 +123,12 @@ class ParentPickupBloc extends Bloc<ParentPickupEvent, ParentPickupState> {
     final recordsFailure = pickupsOutcome.failure;
     if (pickersFailure is CancelledFailure || pickupsOutcome.cancelled) return;
 
-    final pickers = detailResult.valueOrNull?.authorizedPickers ?? state.authorizedPickers;
+    final pickers =
+        detailResult.valueOrNull?.authorizedPickers.where((p) => p.isActive).toList(growable: false) ??
+        state.authorizedPickers;
     final records = pickupsOutcome.records ?? state.records;
     final bothFailed = pickersFailure != null && recordsFailure != null;
-    final wasUnknownCancel =
-        state.cancelStatus == SubmitStatus.failure &&
-        (state.cancelFailure is TimeoutFailure || state.cancelFailure is NetworkFailure);
-    final clearUnknownCancel = wasUnknownCancel && !bothFailed;
+    final clearUnknownCancel = state.hasUnknownCancel && recordsFailure == null;
     final next = state.copyWith(
       todayKey: _today(),
       authorizedPickers: pickers,
@@ -232,7 +233,7 @@ class ParentPickupBloc extends Bloc<ParentPickupEvent, ParentPickupState> {
     var cursor = DateTime(base.year, base.month, base.day);
     var guard = 0;
     while (out.length < count && guard < 14) {
-      cursor = cursor.subtract(const Duration(days: 1));
+      cursor = DateTime(cursor.year, cursor.month, cursor.day - 1);
       guard++;
       if (cursor.weekday >= DateTime.monday && cursor.weekday <= DateTime.friday) {
         out.add(SchoolTime.dateKey(cursor));
@@ -251,7 +252,7 @@ class ParentPickupBloc extends Bloc<ParentPickupEvent, ParentPickupState> {
   }
 
   Future<void> _onCancelRequested(ParentPickupCancelRequested event, Emitter<ParentPickupState> emit) async {
-    if (state.cancelStatus == SubmitStatus.submitting) return;
+    if (state.isCancelLocked) return;
     final studentId = state.studentId;
     final selectedDate = state.selectedDate;
     final scopeGen = _generation;

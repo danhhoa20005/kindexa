@@ -17,8 +17,10 @@ import '../../core/session/session_events.dart';
 import '../../core/storage/pending_write_marker_storage.dart';
 import '../../core/storage/preferences_storage.dart';
 import '../../core/storage/token_storage.dart';
+import '../../features/attendance/domain/entities/attendance_entities.dart';
 import '../../features/auth/presentation/bloc/auth_bloc.dart';
 import '../../features/chat/domain/repositories/chat_repository.dart';
+import '../../features/leave_requests/domain/repositories/leave_request_repository.dart';
 import '../../features/notifications/domain/repositories/notifications_repository.dart';
 import '../../features/notifications/presentation/bloc/push_notification_bloc.dart';
 import '../config/app_config.dart';
@@ -129,6 +131,35 @@ Future<void> _configureDependenciesInternal(
       ..registerSingleton<ApiClient>(client, dispose: (c) => c.cancelAll());
 
     registerFeatureModules(sl);
+
+    if (sl.isRegistered<AttendanceLeaveLookup>()) {
+      sl.unregister<AttendanceLeaveLookup>();
+    }
+    sl.registerLazySingleton<AttendanceLeaveLookup>(() {
+      return ({required classroomId, required dateKey, cancellation}) async {
+        if (!sl.isRegistered<LeaveRequestRepository>()) return const {};
+        final repo = sl<LeaveRequestRepository>();
+        final (approvedRes, pendingRes) = await (
+          repo.getLeaveRequests(status: 'approved', cancellation: cancellation),
+          repo.getLeaveRequests(status: 'pending', cancellation: cancellation),
+        ).wait;
+        final combined = [...?approvedRes.valueOrNull, ...?pendingRes.valueOrNull];
+        if (combined.isEmpty) return const {};
+        final map = <String, AttendanceLeaveNotice>{};
+        for (final item in combined) {
+          if (item.studentId.isEmpty || !item.coversDateKey(dateKey)) continue;
+          if (item.status != 'approved' && item.status != 'pending') continue;
+          final existing = map[item.studentId];
+          if (existing != null && existing.isApproved) continue;
+          map[item.studentId] = AttendanceLeaveNotice(
+            studentId: item.studentId,
+            status: item.status,
+            reason: item.reason.trim(),
+          );
+        }
+        return map;
+      };
+    });
 
     // MF-21 / MTEST-18: Xác minh quyền đọc cuộc trò chuyện qua REST API thật trước khi mở màn hội thoại từ push.
     if (sl.isRegistered<PushConversationAccessVerifier>()) {

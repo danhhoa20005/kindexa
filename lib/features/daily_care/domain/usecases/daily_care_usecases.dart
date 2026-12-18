@@ -74,6 +74,10 @@ List<CareDay> buildCareTimeline({
         );
       }(),
   ]..sort((a, b) => b.dateKey.compareTo(a.dateKey));
+  // Bỏ ngày rỗng: sổ lớp không có nội dung chung, không có lưu ý riêng cho bé và không có nhật ký riêng.
+  days.removeWhere(
+    (d) => d.personal == null && d.privateNote == null && (d.classReport == null || d.classReport!.content.isEmpty),
+  );
   return days;
 }
 

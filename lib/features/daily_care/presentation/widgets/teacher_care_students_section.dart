@@ -1,3 +1,4 @@
+import 'package:equatable/equatable.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -50,7 +51,9 @@ class TeacherCareStudentsHeader extends StatelessWidget {
 
 /// Danh sách ảo hóa `SliverList.builder` + `ValueKey(student.id)` + `BlocSelector` cô lập theo từng trẻ (`PT-06`)
 /// để gõ văn bản ở 4 mục chung của lớp KHÔNG rebuild lại 35 dòng học sinh.
-class TeacherCareStudentsSliver extends StatelessWidget {
+/// Khi lớp đông (> 6 bé), mặc định hiển thị nhóm ưu tiên (đã có ghi chú / dị ứng, tối thiểu 3 bé đầu)
+/// kèm nút mở rộng 1 chạm để cô giáo mới không tưởng phải nhập tay cho tất cả học sinh.
+class TeacherCareStudentsSliver extends StatefulWidget {
   const TeacherCareStudentsSliver({
     super.key,
     required this.onRetryStudents,
@@ -63,76 +66,120 @@ class TeacherCareStudentsSliver extends StatelessWidget {
   final ValueChanged<StudentSummary> onOpenPersonalReport;
 
   @override
+  State<TeacherCareStudentsSliver> createState() => _TeacherCareStudentsSliverState();
+}
+
+class _TeacherCareRosterSlice extends Equatable {
+  const _TeacherCareRosterSlice({required this.students, required this.failure, required this.priorityIds});
+
+  final List<StudentSummary> students;
+  final Failure? failure;
+  final List<String> priorityIds;
+
+  @override
+  List<Object?> get props => [students, failure, priorityIds];
+}
+
+class _TeacherCareStudentsSliverState extends State<TeacherCareStudentsSliver> {
+  static const int _collapseThreshold = 6;
+  static const int _minInitialPreview = 3;
+  bool _expanded = false;
+
+  @override
   Widget build(BuildContext context) {
-    return BlocSelector<
-      TeacherCareBloc,
-      TeacherCareState,
-      ({List<StudentSummary> students, Failure? failure, Set<String> priorityIds})
-    >(
-      selector: (s) {
-        final priority = <String>{
-          for (final entry in s.dietaryAlertsByStudent.entries)
-            if (entry.value.allergies.isNotEmpty ||
-                entry.value.medicalNote.isNotEmpty ||
-                entry.value.medicalReviewRequired)
-              entry.key,
-          if (s.draft != null)
-            for (final entry in s.draft!.notes.entries)
-              if (entry.value.trim().isNotEmpty) entry.key,
-        };
-        return (students: s.students, failure: s.studentsFailure, priorityIds: priority);
+    return BlocListener<TeacherCareBloc, TeacherCareState>(
+      listenWhen: (a, b) => a.classroomId != b.classroomId || a.dateKey != b.dateKey,
+      listener: (_, _) {
+        if (_expanded) setState(() => _expanded = false);
       },
-      builder: (context, roster) {
-        final l10n = context.l10n;
-        final theme = Theme.of(context);
-        if (roster.failure != null) {
-          return SliverToBoxAdapter(
-            child: AppCard(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(l10n.dailyCareStudentsError, style: theme.textTheme.labelLarge),
-                  const SizedBox(height: AppSpacing.xs),
-                  AppErrorState(failure: roster.failure!, compact: true, onRetry: onRetryStudents),
-                ],
-              ),
-            ),
-          );
-        }
-        if (roster.students.isEmpty) {
-          return SliverToBoxAdapter(
-            child: AppCard(
-              child: Text(
-                l10n.dailyCareNoStudents,
-                style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-              ),
-            ),
-          );
-        }
-        final orderedStudents = roster.priorityIds.isEmpty
-            ? roster.students
-            : [
-                for (final s in roster.students)
-                  if (roster.priorityIds.contains(s.id)) s,
-                for (final s in roster.students)
-                  if (!roster.priorityIds.contains(s.id)) s,
-              ];
-        return SliverList.builder(
-          itemCount: orderedStudents.length,
-          itemBuilder: (context, index) {
-            final student = orderedStudents[index];
-            return Padding(
-              key: ValueKey(student.id),
-              padding: const EdgeInsets.only(bottom: AppSpacing.xs),
-              child: _IsolatedStudentCareTile(
-                student: student,
-                onEditNote: () => onEditNote(student),
-                onOpenPersonalReport: () => onOpenPersonalReport(student),
+      child: BlocSelector<TeacherCareBloc, TeacherCareState, _TeacherCareRosterSlice>(
+        selector: (s) {
+          final priority = <String>{
+            for (final entry in s.dietaryAlertsByStudent.entries)
+              if (entry.value.allergies.isNotEmpty ||
+                  entry.value.medicalNote.isNotEmpty ||
+                  entry.value.medicalReviewRequired)
+                entry.key,
+            if (s.draft != null)
+              for (final entry in s.draft!.notes.entries)
+                if (entry.value.trim().isNotEmpty) entry.key,
+          }.toList()..sort();
+          return _TeacherCareRosterSlice(students: s.students, failure: s.studentsFailure, priorityIds: priority);
+        },
+        builder: (context, roster) {
+          final l10n = context.l10n;
+          final theme = Theme.of(context);
+          if (roster.failure != null) {
+            return SliverToBoxAdapter(
+              child: AppCard(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(l10n.dailyCareStudentsError, style: theme.textTheme.labelLarge),
+                    const SizedBox(height: AppSpacing.xs),
+                    AppErrorState(failure: roster.failure!, compact: true, onRetry: widget.onRetryStudents),
+                  ],
+                ),
               ),
             );
-          },
-        );
-      },
+          }
+          if (roster.students.isEmpty) {
+            return SliverToBoxAdapter(
+              child: AppCard(
+                child: Text(
+                  l10n.dailyCareNoStudents,
+                  style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                ),
+              ),
+            );
+          }
+          final prioritySet = roster.priorityIds.toSet();
+          final orderedStudents = prioritySet.isEmpty
+              ? roster.students
+              : [
+                  for (final s in roster.students)
+                    if (prioritySet.contains(s.id)) s,
+                  for (final s in roster.students)
+                    if (!prioritySet.contains(s.id)) s,
+                ];
+          final initialCount = prioritySet.length >= _minInitialPreview ? prioritySet.length : _minInitialPreview;
+          final collapsedCount = initialCount.clamp(1, orderedStudents.length);
+          final canCollapse = orderedStudents.length > _collapseThreshold && collapsedCount < orderedStudents.length;
+          final visibleCount = (!canCollapse || _expanded) ? orderedStudents.length : collapsedCount;
+          final hiddenCount = orderedStudents.length - visibleCount;
+
+          return SliverList.builder(
+            itemCount: visibleCount + (canCollapse ? 1 : 0),
+            itemBuilder: (context, index) {
+              if (index >= visibleCount) {
+                return Align(
+                  alignment: Alignment.centerLeft,
+                  child: TextButton.icon(
+                    key: const ValueKey('teacher_care_toggle_students'),
+                    onPressed: () => setState(() => _expanded = !_expanded),
+                    icon: Icon(_expanded ? Icons.expand_less_rounded : Icons.person_search_rounded, size: 18),
+                    label: Text(
+                      _expanded
+                          ? l10n.ptCalmTeacherCareCollapseStudents
+                          : l10n.ptCalmTeacherCareExpandStudents(hiddenCount),
+                    ),
+                  ),
+                );
+              }
+              final student = orderedStudents[index];
+              return Padding(
+                key: ValueKey(student.id),
+                padding: const EdgeInsets.only(bottom: AppSpacing.xs),
+                child: _IsolatedStudentCareTile(
+                  student: student,
+                  onEditNote: () => widget.onEditNote(student),
+                  onOpenPersonalReport: () => widget.onOpenPersonalReport(student),
+                ),
+              );
+            },
+          );
+        },
+      ),
     );
   }
 }

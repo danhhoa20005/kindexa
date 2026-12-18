@@ -398,7 +398,7 @@ void main() {
       tester.state<ScrollableState>(listScroll).position.jumpTo(0);
       await tester.pumpAndSettle();
       expect(find.textContaining('08/12'), findsWidgets);
-      expect(find.text('Đang xem lịch sử đón trả — chỉ bàn giao/hoàn tác trong ngày hôm nay.'), findsOneWidget);
+      expect(find.text('Đang xem lịch sử. Chỉ bàn giao hoặc hoàn tác trong hôm nay.'), findsOneWidget);
       expect(find.widgetWithText(AppButton, 'Bàn giao'), findsNothing);
       expect(find.byType(LucianMorphActionButton), findsNothing);
     });

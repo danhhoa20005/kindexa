@@ -42,7 +42,9 @@ class AppUpdateRepositoryImpl extends AppUpdateRepository {
        _fallbackCacheDirPath = fallbackCacheDirPath,
        _isAndroidOverride = isAndroidOverride,
        _supportedAbisOverride = supportedAbisOverride,
-       _currentVersion = AppReleaseInfo.normalizeVersion(currentVersion);
+       _currentVersion = AppReleaseInfo.normalizeVersion(currentVersion) {
+    _attachPendingInstallHandler(_installerChannel, _pendingInstallController);
+  }
 
   static const String defaultAppVersion = AppBuildInfo.appVersion;
   static const String installerChannelName = 'vn.kindexa.app/app_installer';
@@ -68,6 +70,8 @@ class AppUpdateRepositoryImpl extends AppUpdateRepository {
   final bool? _isAndroidOverride;
   final List<String>? _supportedAbisOverride;
   final String _currentVersion;
+  final StreamController<Result<ApkInstallOutcome>> _pendingInstallController =
+      StreamController<Result<ApkInstallOutcome>>.broadcast();
   int _partFileSeq = 0;
 
   static Dio _createReleaseDio() {
@@ -84,10 +88,15 @@ class AppUpdateRepositoryImpl extends AppUpdateRepository {
   }
 
   void dispose() {
+    _detachPendingInstallHandler(_installerChannel);
+    unawaited(_pendingInstallController.close());
     if (_ownsDio) {
       _dio.close(force: true);
     }
   }
+
+  @override
+  Stream<Result<ApkInstallOutcome>> get pendingInstallResults => _pendingInstallController.stream;
 
   @override
   bool get supportsDirectInstall => _isAndroidOverride ?? (!kIsWeb && defaultTargetPlatform == TargetPlatform.android);
@@ -291,6 +300,7 @@ class AppUpdateRepositoryImpl extends AppUpdateRepository {
       );
       final status = response.statusCode ?? 0;
       if (status >= 200 && status < 300) return response;
+      unawaited(response.data?.stream.drain<void>().catchError((Object _) {}));
       final location = response.headers.value('location')?.trim() ?? '';
       if (location.isEmpty) throw const AppException(MalformedResponseFailure());
       currentUri = currentUri.resolve(location);
@@ -463,15 +473,16 @@ class AppUpdateRepositoryImpl extends AppUpdateRepository {
     if (selected == null || selected.hasInvalidDigest) return null;
 
     var resolvedSha = selected.inlineDigest;
-    if (sidecarCandidates.isNotEmpty &&
-        (resolvedSha == null || sidecarCandidates.any((c) => c.name == 'SHA256SUMS.txt'))) {
-      final sidecarSha = await _resolveSidecarSha256(
+    if (sidecarCandidates.isNotEmpty) {
+      final sidecarResult = await _resolveSidecarSha256(
         apkName: selected.name,
         sidecars: sidecarCandidates,
         cancelToken: cancelToken,
       );
+      if (sidecarResult.failed) return null;
+      final sidecarSha = sidecarResult.sha256;
       if (resolvedSha != null && sidecarSha != null && resolvedSha != sidecarSha) {
-        // Bất đồng giữa digest của GitHub asset và tệp SHA256SUMS.txt -> fail-closed.
+        // Bất đồng giữa digest của GitHub asset và tệp checksum đính kèm -> fail-closed.
         return null;
       }
       resolvedSha ??= sidecarSha;
@@ -515,26 +526,30 @@ class AppUpdateRepositoryImpl extends AppUpdateRepository {
     }
   }
 
-  Future<String?> _resolveSidecarSha256({
+  Future<({String? sha256, bool failed})> _resolveSidecarSha256({
     required String apkName,
     required List<({String url, String name})> sidecars,
     required CancelToken cancelToken,
   }) async {
+    String? agreedSha;
     for (final sidecar in sidecars) {
       final lower = sidecar.name.toLowerCase();
       final isExactApkSidecar = lower == '${apkName.toLowerCase()}.sha256';
       final isManifest = lower == 'sha256sums.txt' || lower == 'sha256sums' || lower == 'checksums.txt';
       if (!isExactApkSidecar && !isManifest) continue;
       final content = await _fetchAllowlistedText(sidecar.url, cancelToken);
-      if (content == null) continue;
+      if (content == null) return (sha256: null, failed: true);
       final parsed = parseSha256FromChecksumManifest(
         content,
         apkFileName: apkName,
         allowBareSingleHash: isExactApkSidecar,
       );
-      if (parsed != null) return parsed;
+      if (parsed == null || (agreedSha != null && agreedSha != parsed)) {
+        return (sha256: null, failed: true);
+      }
+      agreedSha = parsed;
     }
-    return null;
+    return (sha256: agreedSha, failed: false);
   }
 
   Future<String?> _fetchAllowlistedText(String url, CancelToken cancelToken) async {
@@ -685,4 +700,38 @@ String _cleanManifestTarget(String raw) {
   final trimmed = raw.trim().replaceFirst(RegExp(r'^\*'), '');
   final slashIdx = trimmed.lastIndexOf('/');
   return slashIdx == -1 ? trimmed : trimmed.substring(slashIdx + 1);
+}
+
+void _attachPendingInstallHandler(MethodChannel channel, StreamController<Result<ApkInstallOutcome>> controller) {
+  try {
+    channel.setMethodCallHandler((call) async {
+      if (call.method != 'onPendingInstallResult' || controller.isClosed) return;
+      final parsed = _parsePendingInstallResult(call.arguments);
+      if (parsed != null) controller.add(parsed);
+    });
+  } on Object {
+    // Môi trường unit test thuần Dart chưa khởi tạo ServicesBinding.
+  }
+}
+
+void _detachPendingInstallHandler(MethodChannel channel) {
+  try {
+    channel.setMethodCallHandler(null);
+  } on Object {
+    // Bỏ qua khi chưa có ServicesBinding.
+  }
+}
+
+Result<ApkInstallOutcome>? _parsePendingInstallResult(Object? rawArgs) {
+  if (rawArgs is! Map) return null;
+  final status = rawArgs['status'];
+  if (status == 'launched') {
+    return const Result.success(ApkInstallOutcome.launched);
+  }
+  if (status == 'failed') {
+    final rawCode = rawArgs['code'];
+    final code = (rawCode is String && rawCode.trim().isNotEmpty) ? rawCode.trim() : 'INSTALL_FAILED';
+    return Result.failure(UnknownFailure(code: code));
+  }
+  return null;
 }

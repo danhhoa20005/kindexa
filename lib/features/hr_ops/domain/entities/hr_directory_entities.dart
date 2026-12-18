@@ -135,6 +135,7 @@ class EmployeeDraftInput extends Equatable {
     this.lunchAllowance = 0,
     this.standardWorkDays = 26,
     this.lowMonthlySalaryConfirmed = false,
+    this.releaseClassroomAssignments = false,
     this.bankName = '',
     this.bankAccountNumber = '',
     this.bankAccountHolder = '',
@@ -157,6 +158,7 @@ class EmployeeDraftInput extends Equatable {
   final int lunchAllowance;
   final int standardWorkDays;
   final bool lowMonthlySalaryConfirmed;
+  final bool releaseClassroomAssignments;
   final String bankName;
   final String bankAccountNumber;
   final String bankAccountHolder;
@@ -180,6 +182,7 @@ class EmployeeDraftInput extends Equatable {
     lunchAllowance,
     standardWorkDays,
     lowMonthlySalaryConfirmed,
+    releaseClassroomAssignments,
     bankName,
     bankAccountNumber,
     bankAccountHolder,

@@ -98,7 +98,7 @@ class CreatePickupBloc extends Bloc<CreatePickupEvent, CreatePickupState> {
       },
       (detail) {
         final active = detail.authorizedPickers.where((p) => p.isActive).toList(growable: false);
-        final defaultPicker = active.length == 1 ? active.first.id : null;
+        final defaultPicker = active.isNotEmpty ? active.first.id : null;
         final resolvedPicker = keepDraft && preservedPickerId != null && active.any((p) => p.id == preservedPickerId)
             ? preservedPickerId
             : defaultPicker;

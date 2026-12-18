@@ -19,15 +19,15 @@ import 'package:school_mobile/features/daily_care/presentation/bloc/teacher_care
 import 'package:school_mobile/features/daily_care/presentation/pages/teacher_care_page.dart';
 import 'package:school_mobile/features/daily_care/presentation/widgets/care_allergy_callout.dart';
 import 'package:school_mobile/features/daily_care/presentation/widgets/care_preview_sheet.dart';
-import 'package:school_mobile/features/daily_care/presentation/widgets/care_quick_chips.dart';
+import 'package:school_mobile/features/daily_care/presentation/widgets/care_sent_banner.dart';
 import 'package:school_mobile/features/daily_care/presentation/widgets/sleep_time_helper.dart';
+import 'package:school_mobile/features/daily_care/presentation/widgets/teacher_care_fields_section.dart';
 import 'package:school_mobile/features/daily_care/presentation/widgets/teacher_care_students_section.dart';
 import 'package:school_mobile/features/nutrition/domain/entities/nutrition_entities.dart';
 import 'package:school_mobile/features/nutrition/domain/usecases/nutrition_usecases.dart';
 import 'package:school_mobile/features/students/domain/entities/student.dart';
 import 'package:school_mobile/features/students/domain/usecases/student_usecases.dart';
 import 'package:school_mobile/l10n/gen/app_localizations.dart';
-import 'package:school_mobile/l10n/gen/app_localizations_en.dart';
 import 'package:school_mobile/l10n/gen/app_localizations_vi.dart';
 
 class _MockGetReports extends Mock implements GetClassCareReports {}
@@ -155,74 +155,45 @@ void main() {
     },
   );
 
-  testWidgets(
-    'T-07: CareQuickChips song ngữ VI/EN không chứa "Bình thường"/"Normal", nối văn bản <= 1000 ký tự và sửa tự do',
-    (tester) async {
-      final vi = AppLocalizationsVi();
-      final en = AppLocalizationsEn();
-      for (final scope in CareQuickScope.values) {
-        for (final field in CareField.values) {
-          for (final label in [...careQuickSuggestions(vi, field, scope), ...careQuickSuggestions(en, field, scope)]) {
-            expect(label.toLowerCase(), isNot(contains('bình thường')));
-            expect(label.toLowerCase(), isNot(contains('normal')));
-          }
-        }
+  testWidgets('T-07: Sổ lớp VI/EN để trống cả bốn mục, chỉ ghi nội dung giáo viên nhập', (tester) async {
+    final vi = AppLocalizationsVi();
+    // Kiểm tra không dư dấu " · " khi recordedByName trống (08:30 UTC = 15:30 giờ trường VN).
+    final sentUtc = DateTime.utc(2026, 12, 3, 8, 30);
+    expect(formatCareSentBanner(vi, sentAt: sentUtc, recordedByName: '  '), 'Gửi lúc 15:30');
+    expect(formatCareSentBanner(vi, sentAt: sentUtc, recordedByName: 'Cô Lan'), 'Đã gửi lúc 15:30 · Cô Lan');
+
+    for (final lang in ['vi', 'en']) {
+      final controllers = {for (final field in CareField.values) field: TextEditingController()};
+      for (final ctrl in controllers.values) {
+        addTearDown(ctrl.dispose);
       }
-
-      // Kiểm tra không dư dấu " · " khi recordedByName trống (08:30 UTC = 15:30 giờ trường VN).
-      final sentUtc = DateTime.utc(2026, 12, 3, 8, 30);
-      expect(formatCareSentBanner(vi, sentAt: sentUtc, recordedByName: '  '), 'Gửi lúc 15:30');
-      expect(formatCareSentBanner(vi, sentAt: sentUtc, recordedByName: 'Cô Lan'), 'Đã gửi lúc 15:30 · Cô Lan');
-
-      final ctrl = TextEditingController();
-      addTearDown(ctrl.dispose);
-      String? latestChanged;
-
+      final changes = <CareField, String>{};
       await tester.pumpWidget(
         _app(
-          Column(
-            children: [
-              CareQuickChips(
-                field: CareField.meals,
-                scope: CareQuickScope.classroom,
-                controller: ctrl,
-                onChanged: (v) => latestChanged = v,
-              ),
-              TextField(controller: ctrl),
-            ],
+          SingleChildScrollView(
+            child: TeacherCareFieldsSection(
+              controllers: controllers,
+              submitting: false,
+              dietaryAlerts: null,
+              dietaryAlertsFailure: null,
+              onRetryAlerts: () {},
+              onFieldChanged: (field, text) => changes[field] = text,
+              onPickSleepTime: () {},
+            ),
           ),
+          locale: Locale(lang),
         ),
       );
       await tester.pumpAndSettle();
-
-      expect(ctrl.text, isEmpty);
-      await tester.tap(find.text('Đa số bé ăn hết suất'));
-      await tester.pumpAndSettle();
-      expect(ctrl.text, 'Đa số bé ăn hết suất');
-      expect(latestChanged, 'Đa số bé ăn hết suất');
-
-      await tester.tap(find.text('Lớp ăn ngon miệng'));
-      await tester.pumpAndSettle();
-      expect(ctrl.text, 'Đa số bé ăn hết suất; Lớp ăn ngon miệng');
-
-      // Giới hạn kCareFieldMaxLength = 1000 ký tự.
-      ctrl.text = 'a' * 995;
-      appendCareQuickSuggestion(controller: ctrl, suggestion: 'Vận động ngoài trời');
-      expect(ctrl.text.length, lessThanOrEqualTo(kCareFieldMaxLength));
-
-      // Bản tiếng Anh.
-      final enCtrl = TextEditingController();
-      addTearDown(enCtrl.dispose);
-      await tester.pumpWidget(
-        _app(
-          CareQuickChips(field: CareField.meals, scope: CareQuickScope.personal, controller: enCtrl),
-          locale: const Locale('en'),
-        ),
-      );
-      await tester.pumpAndSettle();
-      expect(find.text(en.ptUpCareQuickPersonalMeals1), findsOneWidget);
-    },
-  );
+      expect(find.byType(ActionChip), findsOneWidget);
+      expect(find.byIcon(Icons.schedule_rounded), findsOneWidget);
+      expect(controllers.values.every((c) => c.text.isEmpty), isTrue);
+      final meals = find.byWidgetPredicate((w) => w is TextField && w.controller == controllers[CareField.meals]);
+      await tester.enterText(meals, 'Cháo yến mạch');
+      expect(changes, {CareField.meals: 'Cháo yến mạch'});
+      expect(tester.widget<TextField>(meals).maxLength, kCareFieldMaxLength);
+    }
+  });
 
   testWidgets(
     'T-08: điều hướng /teacher/care?studentId=s1 tự mở StudentDailyReportSheet kèm danh tính, dị ứng & giờ gửi',
@@ -320,9 +291,9 @@ void main() {
       final sheetScrollable = find
           .descendant(of: find.byType(DraggableScrollableSheet), matching: find.byType(Scrollable))
           .first;
-      await tester.scrollUntilVisible(find.text('Ăn hết suất'), 150, scrollable: sheetScrollable);
+      await tester.scrollUntilVisible(find.text('Dị ứng: Sữa bò').last, 150, scrollable: sheetScrollable);
       expect(find.text('Dị ứng: Sữa bò'), findsAtLeastNWidgets(1));
-      expect(find.text('Ăn hết suất'), findsOneWidget);
+      expect(find.text('Ăn hết suất'), findsNothing);
     },
   );
 

@@ -150,8 +150,8 @@ class _StudentVaccinationSheetState extends State<_StudentVaccinationSheet> {
     });
   }
 
-  Future<void> _handleClose(BuildContext context, bool submitting) async {
-    if (submitting) return;
+  Future<void> _handleClose(BuildContext context, bool formLocked) async {
+    if (formLocked) return;
     if (_isDirty) {
       final l10n = context.l10n;
       final discard = await showAppConfirmDialog(
@@ -179,10 +179,27 @@ class _StudentVaccinationSheetState extends State<_StudentVaccinationSheet> {
     final studentName = widget.detail.summary.fullName;
 
     return BlocConsumer<StudentDetailBloc, StudentDetailState>(
-      listenWhen: (a, b) => a.mutationStatus != b.mutationStatus,
+      listenWhen: (a, b) => a.mutationStatus != b.mutationStatus || (a.hasUnknownMutation && !b.hasUnknownMutation),
       listener: (context, state) {
         if (state.mutationStatus == SubmitStatus.success) {
           Navigator.of(context).pop(true);
+          return;
+        }
+        final draft = _validatedDraft;
+        if (draft != null && state.detail != null && !state.hasUnknownMutation) {
+          final targetName = draft.vaccineName.trim().toLowerCase();
+          final committed = state.detail!.vaccinations.any(
+            (v) =>
+                v.name.trim().toLowerCase() == targetName &&
+                (v.doseNumber ?? 1) == draft.doseNumber &&
+                (draft.vaccinatedDateIso == null ||
+                    (v.date != null && SchoolTime.dateKey(v.date!) == draft.vaccinatedDateIso)),
+          );
+          if (committed) {
+            Navigator.of(context).pop(true);
+          } else if (_previewing) {
+            setState(() => _previewing = false);
+          }
         }
       },
       builder: (context, state) {
@@ -196,9 +213,14 @@ class _StudentVaccinationSheetState extends State<_StudentVaccinationSheet> {
         final errorMsg = _localError ?? serverError;
 
         return PopScope(
-          canPop: !_isDirty && !submitting,
+          canPop: !_previewing && !_isDirty && !formLocked,
           onPopInvokedWithResult: (didPop, _) {
-            if (!didPop && !submitting) _handleClose(context, submitting);
+            if (didPop || formLocked) return;
+            if (_previewing) {
+              setState(() => _previewing = false);
+              return;
+            }
+            _handleClose(context, formLocked);
           },
           child: Padding(
             padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
@@ -234,7 +256,7 @@ class _StudentVaccinationSheetState extends State<_StudentVaccinationSheet> {
                           ),
                           IconButton(
                             tooltip: l10n.commonClose,
-                            onPressed: submitting ? null : () => _handleClose(context, submitting),
+                            onPressed: formLocked ? null : () => _handleClose(context, formLocked),
                             icon: const Icon(Icons.close_rounded),
                           ),
                         ],

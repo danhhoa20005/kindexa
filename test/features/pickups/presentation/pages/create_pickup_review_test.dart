@@ -61,7 +61,7 @@ void main() {
     await tester.tap(find.text('Gửi đăng ký đón'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Kiểm tra thông tin đăng ký đón'), findsOneWidget);
+    expect(find.text('Kiểm tra lịch đón'), findsOneWidget);
     expect(find.text('Bé Bình'), findsWidgets);
     expect(find.text('Ông Nội Hùng · Ông nội'), findsOneWidget);
     expect(find.text('Đón ở cổng phụ'), findsOneWidget);

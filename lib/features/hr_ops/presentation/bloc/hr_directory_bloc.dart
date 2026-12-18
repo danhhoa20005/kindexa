@@ -54,8 +54,10 @@ class HrDirectoryBloc extends Bloc<HrDirectoryEvent, HrDirectoryState> {
       HrDirectorySegmentChanged(:final segment) => state.copyWith(segment: segment),
       HrDirectorySearchChanged(:final query, :final resetFilters) =>
         resetFilters
-            ? state.copyWith(searchQuery: '', statusFilter: 'all', clearDepartmentFilter: true)
-            : state.copyWith(searchQuery: query),
+            ? state.copyWith(searchQuery: '', accountSearchQuery: '', statusFilter: 'all', clearDepartmentFilter: true)
+            : (state.segment == HrDirectorySegment.accounts
+                  ? state.copyWith(accountSearchQuery: query)
+                  : state.copyWith(searchQuery: query)),
       HrDirectoryStatusFilterChanged(:final status) => state.copyWith(statusFilter: status),
       HrDirectoryDepartmentFilterChanged(:final departmentId) => state.copyWith(
         departmentFilter: departmentId,

@@ -155,6 +155,7 @@ class EditablePickerInput extends Equatable {
     this.photoUrl = '',
     this.vehicleType = '',
     this.vehiclePlate = '',
+    this.isActive = true,
   });
 
   factory EditablePickerInput.fromEntity(AuthorizedPicker picker) => EditablePickerInput(
@@ -165,6 +166,7 @@ class EditablePickerInput extends Equatable {
     photoUrl: picker.photoUrl.trim(),
     vehicleType: picker.vehicleType.trim(),
     vehiclePlate: picker.vehiclePlate.trim().toUpperCase(),
+    isActive: picker.isActive,
   );
 
   final String id;
@@ -174,6 +176,7 @@ class EditablePickerInput extends Equatable {
   final String photoUrl;
   final String vehicleType;
   final String vehiclePlate;
+  final bool isActive;
 
   EditablePickerInput normalized() => EditablePickerInput(
     id: id.trim(),
@@ -183,6 +186,7 @@ class EditablePickerInput extends Equatable {
     photoUrl: photoUrl.trim(),
     vehicleType: vehicleType.trim(),
     vehiclePlate: vehiclePlate.trim().toUpperCase(),
+    isActive: isActive,
   );
 
   Map<String, Object?> toJson() => {
@@ -193,11 +197,11 @@ class EditablePickerInput extends Equatable {
     if (photoUrl.trim().isNotEmpty) 'photoURL': photoUrl.trim(),
     'vehicleType': vehicleType.trim(),
     'vehiclePlate': vehiclePlate.trim().toUpperCase(),
-    'isActive': true,
+    'isActive': isActive,
   };
 
   @override
-  List<Object?> get props => [id, fullName, phone, relationship, photoUrl, vehicleType, vehiclePlate];
+  List<Object?> get props => [id, fullName, phone, relationship, photoUrl, vehicleType, vehiclePlate, isActive];
 }
 
 /// Bản nháp thông tin người dùng chỉnh sửa trên form cập nhật hồ sơ.

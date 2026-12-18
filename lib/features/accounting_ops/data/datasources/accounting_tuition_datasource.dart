@@ -262,6 +262,10 @@ class AccountingTuitionDatasource {
         'mealFee': input.mealFee,
         'busFee': input.busFee,
         'extraFee': input.extraFee,
+        if (input.additionalItems.isNotEmpty)
+          'additionalItems': [
+            for (final item in input.additionalItems) {'name': item.name.trim(), 'amount': item.amount},
+          ],
         'discount': input.discount,
         'dueDate': input.dueDateKey,
         'note': input.note.trim(),

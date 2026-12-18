@@ -54,6 +54,7 @@ class GuardGatePickupState extends Equatable {
     this.unknownOutcome = false,
     this.unknownOutcomeMessage,
     this.pendingWrite,
+    this.pendingWriteReadSucceeded = false,
     this.feedbackMessage,
     this.lastUpdated,
   });
@@ -92,6 +93,7 @@ class GuardGatePickupState extends Equatable {
   final bool unknownOutcome;
   final String? unknownOutcomeMessage;
   final GuardPendingWrite? pendingWrite;
+  final bool pendingWriteReadSucceeded;
   final String? feedbackMessage;
   final DateTime? lastUpdated;
 
@@ -103,15 +105,12 @@ class GuardGatePickupState extends Equatable {
     return today.isEmpty || dateKey.isEmpty || dateKey != today || (roster != null && roster!.pickupDate != today);
   }
 
-  /// Bất biến chung trước mọi thao tác ghi ở cổng; UI và BLoC dùng cùng điều kiện.
-  bool canMutate([String? todayKey]) =>
-      status.hasContent &&
-      !status.isBusy &&
-      !rosterLoading &&
-      rosterFailure == null &&
-      !isSubmitting &&
-      !unknownOutcome &&
-      !isReadOnlyDate(todayKey);
+  /// Bất biến cho thao tác theo sổ lớp (`classroomRoster`).
+  bool canMutate([String? todayKey]) => canMutateGate(todayKey) && !rosterLoading && rosterFailure == null;
+
+  /// Bất biến cho thao tác tại cổng không phụ thuộc sổ lớp đơn lẻ (`gateArrival`, `qrAndOtp`).
+  bool canMutateGate([String? todayKey]) =>
+      status.hasContent && !status.isBusy && !isSubmitting && !unknownOutcome && !isReadOnlyDate(todayKey);
 
   GuardGatePickupState copyWith({
     LoadStatus? status,
@@ -150,6 +149,7 @@ class GuardGatePickupState extends Equatable {
     bool? unknownOutcome,
     String? unknownOutcomeMessage,
     GuardPendingWrite? pendingWrite,
+    bool? pendingWriteReadSucceeded,
     bool clearUnknownOutcome = false,
     String? feedbackMessage,
     bool clearFeedback = false,
@@ -183,6 +183,9 @@ class GuardGatePickupState extends Equatable {
     unknownOutcome: clearUnknownOutcome ? false : (unknownOutcome ?? this.unknownOutcome),
     unknownOutcomeMessage: clearUnknownOutcome ? null : (unknownOutcomeMessage ?? this.unknownOutcomeMessage),
     pendingWrite: clearUnknownOutcome ? null : (pendingWrite ?? this.pendingWrite),
+    pendingWriteReadSucceeded: clearUnknownOutcome
+        ? false
+        : (pendingWriteReadSucceeded ?? this.pendingWriteReadSucceeded),
     feedbackMessage: clearFeedback ? null : (feedbackMessage ?? this.feedbackMessage),
     lastUpdated: lastUpdated ?? this.lastUpdated,
   );
@@ -217,6 +220,7 @@ class GuardGatePickupState extends Equatable {
     unknownOutcome,
     unknownOutcomeMessage,
     pendingWrite,
+    pendingWriteReadSucceeded,
     feedbackMessage,
     lastUpdated,
   ];

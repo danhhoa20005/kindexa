@@ -120,7 +120,7 @@ class _GuardDeliveriesTabState extends State<GuardDeliveriesTab> {
             label: l10n.guardDeliveryLogInBtn,
             icon: Icons.local_shipping_outlined,
             loading: state.isSubmitting,
-            onPressed: state.isSubmitting
+            onPressed: (state.isSubmitting || state.unknownOutcome)
                 ? null
                 : () => showGuardCreateDeliverySheet(context, bloc: bloc, expectedOrders: state.expectedOrders),
           ),
@@ -132,7 +132,7 @@ class _GuardDeliveriesTabState extends State<GuardDeliveriesTab> {
             _ExpectedOrderCard(
               order: po,
               isToday: widget.isToday,
-              busy: state.isSubmitting,
+              busy: state.isSubmitting || state.unknownOutcome,
               onReceive: () => showGuardCreateDeliverySheet(
                 context,
                 bloc: bloc,
@@ -188,11 +188,11 @@ class _GuardDeliveriesTabState extends State<GuardDeliveriesTab> {
           for (final delivery in filtered) ...[
             _DeliveryCard(
               delivery: delivery,
-              busy: state.isSubmitting,
+              busy: state.isSubmitting || state.unknownOutcome,
               onOpenDetail: () => showGuardDeliveryDetailSheet(
                 context,
                 delivery: delivery,
-                busy: state.isSubmitting,
+                busy: state.isSubmitting || state.unknownOutcome,
                 onCheckout: delivery.isInside ? () => _confirmCheckout(context, bloc, delivery) : null,
               ),
               onCheckout: () => _confirmCheckout(context, bloc, delivery),

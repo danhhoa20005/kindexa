@@ -37,7 +37,7 @@ class CareDateFilterStrip extends StatelessWidget {
     final now = SchoolTime.now(clock?.call());
     final today = DateTime(now.year, now.month, now.day);
     final todayKey = SchoolTime.dateKey(today);
-    final yesterdayKey = SchoolTime.dateKey(today.subtract(const Duration(days: 1)));
+    final yesterdayKey = SchoolTime.dateKey(DateTime(today.year, today.month, today.day - 1));
 
     final isCustomDate = selectedDateKey != null && selectedDateKey != todayKey && selectedDateKey != yesterdayKey;
     final customDate = isCustomDate ? SchoolTime.parseDateKey(selectedDateKey) : null;
@@ -45,40 +45,52 @@ class CareDateFilterStrip extends StatelessWidget {
         ? l10n.ptUpCareFilterPickDate
         : '${l10n.ptUpCareFilterPickDate}: ${Formatters.date(customDate, locale)}';
 
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      padding: const EdgeInsets.fromLTRB(AppSpacing.md, 0, AppSpacing.md, AppSpacing.xs),
-      child: Row(
-        children: [
-          AppFilterChip(
-            key: const ValueKey('care_filter_today'),
-            label: l10n.ptUpCareFilterToday,
-            selected: selectedDateKey == todayKey,
-            onSelected: (_) => onSelected(todayKey),
-          ),
-          const SizedBox(width: AppSpacing.xs),
-          AppFilterChip(
-            key: const ValueKey('care_filter_yesterday'),
-            label: l10n.ptUpCareFilterYesterday,
-            selected: selectedDateKey == yesterdayKey,
-            onSelected: (_) => onSelected(yesterdayKey),
-          ),
-          const SizedBox(width: AppSpacing.xs),
-          AppFilterChip(
-            key: const ValueKey('care_filter_pick_date'),
-            label: pickLabel,
-            selected: isCustomDate,
-            onSelected: (_) => onPickDate(),
-          ),
-          const SizedBox(width: AppSpacing.xs),
-          AppFilterChip(
-            key: const ValueKey('care_filter_history'),
-            label: l10n.ptUpCareFilterHistory,
-            selected: selectedDateKey == null,
-            onSelected: (_) => onSelected(null),
-          ),
-        ],
+    final filters = [
+      AppFilterChip(
+        compact: true,
+        key: const ValueKey('care_filter_today'),
+        label: l10n.ptUpCareFilterToday,
+        selected: selectedDateKey == todayKey,
+        onSelected: (_) => onSelected(todayKey),
       ),
+      AppFilterChip(
+        compact: true,
+        key: const ValueKey('care_filter_yesterday'),
+        label: l10n.ptUpCareFilterYesterday,
+        selected: selectedDateKey == yesterdayKey,
+        onSelected: (_) => onSelected(yesterdayKey),
+      ),
+      AppFilterChip(
+        compact: true,
+        key: const ValueKey('care_filter_pick_date'),
+        label: pickLabel,
+        selected: isCustomDate,
+        onSelected: (_) => onPickDate(),
+      ),
+      AppFilterChip(
+        compact: true,
+        key: const ValueKey('care_filter_history'),
+        label: l10n.ptUpCareFilterHistory,
+        selected: selectedDateKey == null,
+        onSelected: (_) => onSelected(null),
+      ),
+    ];
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(AppSpacing.md, 0, AppSpacing.md, AppSpacing.xs),
+      child: MediaQuery.sizeOf(context).height < 600 || MediaQuery.textScalerOf(context).scale(16) > 22
+          ? SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                children: [
+                  for (final filter in filters)
+                    Padding(
+                      padding: const EdgeInsets.only(right: AppSpacing.xs),
+                      child: filter,
+                    ),
+                ],
+              ),
+            )
+          : Wrap(spacing: AppSpacing.xxs, runSpacing: AppSpacing.xxs, children: filters),
     );
   }
 }

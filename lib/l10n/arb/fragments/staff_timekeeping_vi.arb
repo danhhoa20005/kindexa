@@ -3,7 +3,7 @@
   "timekeepingRecordsTab": "Lịch sử công",
   "timekeepingCorrectionsTab": "Điều chỉnh",
   "timekeepingEmptyRecords": "Chưa có dữ liệu chấm công gần đây.",
-  "timekeepingEmptyCorrections": "Chưa có phiếu điều chỉnh chấm công nào.",
+  "timekeepingEmptyCorrections": "Chưa có yêu cầu điều chỉnh.",
   "timekeepingCheckIn": "Giờ vào",
   "timekeepingCheckOut": "Giờ ra",
   "timekeepingWorkdayValue": "{days} công",
@@ -48,7 +48,6 @@
   "timekeepingMissingCheckOut": "Quên chấm ra",
   "timekeepingRequestedTime": "Giờ đề nghị",
   "timekeepingCorrectionReason": "Lý do điều chỉnh",
-  "timekeepingCorrectionReasonHint": "Nêu rõ lý do quên chấm công hoặc sự cố thiết bị",
   "timekeepingCorrectionSubmitted": "Đã gửi phiếu điều chỉnh công chờ phê duyệt.",
   "timekeepingStatusDraft": "Bản nháp",
   "timekeepingStatusExpired": "Hết hạn",
@@ -103,7 +102,7 @@
   "timekeepingTimesheetConfirmAction": "Xác nhận đúng",
   "timekeepingTimesheetDisputeAction": "Phản hồi sai lệch",
   "timekeepingTimesheetConfirmTitle": "Xác nhận bảng công?",
-  "timekeepingTimesheetConfirmMessage": "Bạn xác nhận số ngày công của kỳ {period} là chính xác?",
+  "timekeepingTimesheetConfirmMessage": "Bạn xác nhận số ngày công kỳ {period} là chính xác?",
   "@timekeepingTimesheetConfirmMessage": {
     "placeholders": {
       "period": {
@@ -114,7 +113,7 @@
   "timekeepingTimesheetDisputeTitle": "Phản hồi bảng công",
   "timekeepingTimesheetDisputeLabel": "Nội dung cần HR kiểm tra",
   "timekeepingTimesheetDisputeConfirmTitle": "Gửi phản hồi tới HR?",
-  "timekeepingTimesheetDisputeConfirmMessage": "Phản hồi của bạn sẽ được chuyển cho bộ phận nhân sự rà soát lại bảng công kỳ {period}.",
+  "timekeepingTimesheetDisputeConfirmMessage": "Bộ phận nhân sự sẽ rà soát bảng công kỳ {period} theo phản hồi của bạn.",
   "@timekeepingTimesheetDisputeConfirmMessage": {
     "placeholders": {
       "period": {

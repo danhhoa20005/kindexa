@@ -29,7 +29,7 @@ abstract final class PrincipalApprovalMapper {
       netSalary: json.optionalNonNegativeMoney('netSalary'),
       status: json.strOr('status', 'draft'),
       employeeUserId: empUserId,
-      actualWorkDays: json.intOr('actualWorkDays'),
+      actualWorkDays: _finiteNonNegativeDouble(json['actualWorkDays']),
       standardWorkDays: json.intOr('standardWorkDays', 26),
     );
   }

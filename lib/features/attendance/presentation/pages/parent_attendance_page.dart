@@ -207,9 +207,7 @@ class _BodyState extends State<_Body> {
       padding: AppSpacing.page,
       children: [
         HnPageHeading(
-          eyebrow: DateFormat.yMMMM(locale).format(month),
           title: l10n.attendanceSummaryTitle,
-          subtitle: l10n.attendanceParentSummarySubtitle,
           padding: const EdgeInsets.only(bottom: AppSpacing.sm),
         ),
         LastUpdatedLabel(time: state.lastUpdated),

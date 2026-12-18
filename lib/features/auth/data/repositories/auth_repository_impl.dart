@@ -41,6 +41,10 @@ class AuthRepositoryImpl implements AuthRepository {
   final Duration _logoutTimeout;
   final Duration _pushRevokeTimeout;
   int _authGeneration = 0;
+  bool _activeSessionIsNonSchool = false;
+
+  static bool _isNonSchoolSession(AuthSession session) =>
+      session.user.rawRole.trim().toLowerCase() == 'superadmin' || session.tenant.id.trim().isEmpty;
 
   @override
   Future<Result<AuthSession>> login(LoginCredentials credentials) {
@@ -87,6 +91,7 @@ class AuthRepositoryImpl implements AuthRepository {
       if (_authGeneration != loginGen) {
         throw const AppException(CancelledFailure());
       }
+      _activeSessionIsNonSchool = _isNonSchoolSession(session);
       _events.resetExpiry();
       return session;
     });
@@ -121,6 +126,10 @@ class AuthRepositoryImpl implements AuthRepository {
       }
     }
     if (result.isSuccess && _authGeneration == startGen) {
+      final restored = result.valueOrNull;
+      if (restored != null) {
+        _activeSessionIsNonSchool = _isNonSchoolSession(restored);
+      }
       _events.resetExpiry();
     }
     return result;
@@ -136,6 +145,7 @@ class AuthRepositoryImpl implements AuthRepository {
     // SECURITY (`KX-05`): Hủy ngay các request nghiệp vụ đang bay và xóa cache RAM, nhưng giữ nguyên
     // `sessionGeneration` + JWT trong cửa sổ timeout giới hạn để thu hồi liên kết push (`DELETE /push/devices/:id`)
     // và `/auth/logout` bằng đúng credential của phiên cũ trước khi `_resetLocal()` xóa sạch JWT.
+    final skipRemoteRevocation = _activeSessionIsNonSchool;
     final logoutGen = ++_authGeneration;
     _client.cancelInflightRequests();
     _events.clearSessionCaches();
@@ -146,7 +156,9 @@ class AuthRepositoryImpl implements AuthRepository {
     final logoutCancel = Cancellation();
     var remoteStatus = RemoteRevocationStatus.failed;
     Failure? remoteFailure;
-    if (_authGeneration == logoutGen) {
+    if (skipRemoteRevocation) {
+      remoteStatus = RemoteRevocationStatus.notRequested;
+    } else if (_authGeneration == logoutGen) {
       try {
         await _remote
             .logout(allDevices: allDevices, cancellation: logoutCancel)
@@ -160,10 +172,14 @@ class AuthRepositoryImpl implements AuthRepository {
         remoteStatus = RemoteRevocationStatus.confirmed;
       } on AppException catch (e) {
         logoutCancel.cancel();
-        remoteFailure = e.failure;
-        remoteStatus = e.failure is NetworkFailure || e.failure is TimeoutFailure || e.failure is CancelledFailure
-            ? RemoteRevocationStatus.unconfirmed
-            : RemoteRevocationStatus.failed;
+        if (!allDevices && e.failure is ForbiddenFailure && e.failure.code == 'INVALID_TOKEN_PURPOSE') {
+          remoteStatus = RemoteRevocationStatus.notRequested;
+        } else {
+          remoteFailure = e.failure;
+          remoteStatus = e.failure is NetworkFailure || e.failure is TimeoutFailure || e.failure is CancelledFailure
+              ? RemoteRevocationStatus.unconfirmed
+              : RemoteRevocationStatus.failed;
+        }
       } on Object {
         logoutCancel.cancel();
         remoteFailure = const UnknownFailure();
@@ -189,6 +205,7 @@ class AuthRepositoryImpl implements AuthRepository {
 
   Future<bool> _resetLocal() async {
     _authGeneration++;
+    _activeSessionIsNonSchool = false;
     _client.cancelAll();
     _events.clearSessionCaches();
     try {

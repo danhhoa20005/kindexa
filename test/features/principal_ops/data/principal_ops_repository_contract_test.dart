@@ -125,7 +125,13 @@ void main() {
         isTrue,
       );
 
-      when(() => api.get('/finance/refund-requests', cancellation: any(named: 'cancellation'))).thenAnswer(
+      when(
+        () => api.get(
+          '/finance/refund-requests',
+          query: {'status': 'pending'},
+          cancellation: any(named: 'cancellation'),
+        ),
+      ).thenAnswer(
         (_) async => {
           'data': [
             {'_id': 'rf1', 'invoiceId': 'inv1', 'amount': 800000, 'reason': 'Nghỉ ốm dài ngày'},

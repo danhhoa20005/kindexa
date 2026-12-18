@@ -48,7 +48,7 @@ mixin HrDirectoryRemote on HrOpsBaseRepository {
     return guardResult(() async {
       final body = await client.put(
         ApiEndpoints.hrEmployee(employeeId),
-        body: HrDirectoryMapper.employeeDraftToJson(input),
+        body: HrDirectoryMapper.employeeDraftToJson(input, isUpdate: true),
       );
       return HrDirectoryMapper.employeeFromJson(requireDataMap(body));
     });

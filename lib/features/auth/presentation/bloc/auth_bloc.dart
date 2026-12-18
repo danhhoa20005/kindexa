@@ -32,6 +32,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     on<AuthStarted>(_onStarted, transformer: droppable());
     on<AuthLoginRequested>(_onLogin, transformer: droppable());
     on<AuthSessionRevalidated>(_onRevalidated, transformer: droppable());
+    on<AuthPasswordReconcileRequested>(_onPasswordReconcile, transformer: droppable());
     on<AuthSessionEndEvent>(_onSessionEnd, transformer: sequential());
     on<AuthUserProfileSynced>(_onProfileSynced, transformer: sequential());
     on<AuthMaintenanceNotified>((e, emit) => emit(state.copyWith(maintenanceFailure: e.failure)));
@@ -51,7 +52,12 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       ),
     );
     _expirySub = sessionEvents.onExpired.listen((f) {
-      if (!isClosed) add(AuthSessionExpired(f));
+      if (isClosed) return;
+      if (_passwordReconcileInFlight && f.code == 'AUTH_VERSION_MISMATCH') {
+        add(const AuthPasswordChanged());
+      } else {
+        add(AuthSessionExpired(f));
+      }
     });
     _moduleDesyncSub = sessionEvents.onModuleGateDesync.listen((_) {
       if (!isClosed && state.status == AuthStatus.authenticated) add(const AuthSessionRevalidated());
@@ -69,6 +75,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
 
   /// Bộ đếm thế hệ phiên dùng chung giữa mọi handler bất đồng bộ (HN-R03).
   int _epoch = 0;
+  bool _passwordReconcileInFlight = false;
 
   Future<void> _onStarted(AuthStarted event, Emitter<AuthState> emit) async {
     final epoch = ++_epoch;
@@ -192,6 +199,71 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
         }
       },
     );
+  }
+
+  Future<void> _onPasswordReconcile(AuthPasswordReconcileRequested event, Emitter<AuthState> emit) async {
+    final current = state.session;
+    if (state.status != AuthStatus.authenticated || current == null || state.isSigningOut) return;
+    final epoch = _epoch;
+    _passwordReconcileInFlight = true;
+    try {
+      final result = await _repository.restoreSession();
+      if (emit.isDone || epoch != _epoch || state.status != AuthStatus.authenticated) return;
+      await result.fold<Future<void>>(
+        (failure) async {
+          if (failure.isSessionInvalidated) {
+            _epoch++;
+            await _repository.clearLocalSession();
+            if (emit.isDone) return;
+            final isPwChanged = failure.code == 'AUTH_VERSION_MISMATCH';
+            emit(
+              AuthState(
+                status: AuthStatus.unauthenticated,
+                signedOutReason: isPwChanged ? SignedOutReason.passwordChanged : SignedOutReason.sessionExpired,
+                sessionExpiredFailure: isPwChanged ? null : failure,
+                lastSchoolCode: state.lastSchoolCode,
+              ),
+            );
+          }
+        },
+        (session) async {
+          if (session == null) {
+            _epoch++;
+            emit(
+              AuthState(
+                status: AuthStatus.unauthenticated,
+                signedOutReason: SignedOutReason.sessionExpired,
+                lastSchoolCode: state.lastSchoolCode,
+              ),
+            );
+            return;
+          }
+          if (session.user.id != current.user.id || session.tenant.id != current.tenant.id) {
+            _epoch++;
+            await _repository.clearLocalSession();
+            if (emit.isDone) return;
+            emit(
+              AuthState(
+                status: AuthStatus.unauthenticated,
+                signedOutReason: SignedOutReason.sessionExpired,
+                sessionExpiredFailure: const ForbiddenFailure(code: 'TENANT_MISMATCH'),
+                lastSchoolCode: state.lastSchoolCode,
+              ),
+            );
+            return;
+          }
+          emit(
+            state.copyWith(
+              session: session,
+              clearMaintenanceFailure: true,
+              passwordReconciledTick: state.passwordReconciledTick + 1,
+            ),
+          );
+        },
+      );
+    } finally {
+      _passwordReconcileInFlight = false;
+    }
   }
 
   void _onProfileSynced(AuthUserProfileSynced event, Emitter<AuthState> emit) {

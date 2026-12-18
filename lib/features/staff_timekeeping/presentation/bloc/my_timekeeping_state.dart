@@ -20,6 +20,10 @@ final class MyTimekeepingState extends Equatable {
   final SubmitStatus submitStatus;
   final Failure? submitFailure;
 
+  bool get hasUnknownWrite =>
+      submitStatus == SubmitStatus.failure &&
+      (submitFailure is TimeoutFailure || submitFailure is NetworkFailure || submitFailure is MalformedResponseFailure);
+
   List<AttendanceAdjustmentItem> get effectiveAdjustments => adjustments.isNotEmpty
       ? adjustments
       : data.corrections.map(AttendanceAdjustmentItem.fromCorrection).toList(growable: false);

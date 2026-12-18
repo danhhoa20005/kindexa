@@ -21,32 +21,73 @@ import '../bloc/chat_contacts_bloc.dart';
 
 /// Danh bạ nhắn tin (`/parent/contacts` và `/teacher/contacts`).
 class ChatContactsPage extends StatelessWidget {
-  const ChatContactsPage({super.key});
+  const ChatContactsPage({super.key, this.initialQuery = '', this.initialStudentId, this.initialStudentName});
+
+  final String initialQuery;
+  final String? initialStudentId;
+  final String? initialStudentName;
 
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (_) => sl<ChatContactsBloc>()..add(const ChatContactsStarted()),
-      child: const ChatContactsView(),
+      create: (_) {
+        final bloc = sl<ChatContactsBloc>();
+        final hasStudentScope =
+            (initialStudentId != null && initialStudentId!.trim().isNotEmpty) ||
+            (initialStudentName != null && initialStudentName!.trim().isNotEmpty);
+        if (hasStudentScope) {
+          bloc.add(ChatContactsStudentFilterChanged(initialStudentName, studentId: initialStudentId));
+        }
+        bloc.add(ChatContactsStarted(initialQuery: initialQuery));
+        return bloc;
+      },
+      child: ChatContactsView(initialQuery: initialQuery),
     );
   }
 }
 
 /// Nội dung màn hình chọn người nhắn tin (tách riêng cho kiểm thử widget).
 class ChatContactsView extends StatefulWidget {
-  const ChatContactsView({super.key});
+  const ChatContactsView({super.key, this.initialQuery = ''});
+
+  final String initialQuery;
 
   @override
   State<ChatContactsView> createState() => _ChatContactsViewState();
 }
 
 class _ChatContactsViewState extends State<ChatContactsView> {
-  final _searchController = TextEditingController();
+  late final _searchController = TextEditingController(text: widget.initialQuery);
+
+  @override
+  void didUpdateWidget(covariant ChatContactsView oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.initialQuery != oldWidget.initialQuery && _searchController.text != widget.initialQuery) {
+      _searchController.value = TextEditingValue(
+        text: widget.initialQuery,
+        selection: TextSelection.collapsed(offset: widget.initialQuery.length),
+      );
+      context.read<ChatContactsBloc>().add(ChatContactsSearchChanged(widget.initialQuery));
+    }
+  }
 
   @override
   void dispose() {
     _searchController.dispose();
     super.dispose();
+  }
+
+  void _clearAllFilters(ChatContactsBloc bloc, ChatContactsState state) {
+    if (state.hasClassFilter) {
+      bloc.add(const ChatContactsClassFilterChanged(null));
+    }
+    if (state.hasStudentFilter) {
+      bloc.add(const ChatContactsStudentFilterChanged(null));
+    }
+    if (_searchController.text.isNotEmpty || state.query.isNotEmpty) {
+      _searchController.clear();
+      bloc.add(const ChatContactsSearchChanged(''));
+    }
   }
 
   Future<void> _refresh(BuildContext context) async {
@@ -119,6 +160,26 @@ class _ChatContactsViewState extends State<ChatContactsView> {
                     ],
                   ),
                 ),
+              if (isTeacher && state.hasStudentFilter)
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.xxs),
+                  child: Wrap(
+                    spacing: AppSpacing.xs,
+                    children: [
+                      AppFilterChip(
+                        label: l10n.rdChatFilterAllChildren,
+                        selected: false,
+                        onSelected: (_) => _clearAllFilters(bloc, state),
+                      ),
+                      if (state.studentFilter != null && state.studentFilter!.trim().isNotEmpty)
+                        AppFilterChip(
+                          label: state.studentFilter!.trim(),
+                          selected: true,
+                          onSelected: (_) => _clearAllFilters(bloc, state),
+                        ),
+                    ],
+                  ),
+                ),
               if (!isTeacher && (parentStudentOptions.length > 1 || state.hasStudentFilter))
                 SingleChildScrollView(
                   scrollDirection: Axis.horizontal,
@@ -149,7 +210,11 @@ class _ChatContactsViewState extends State<ChatContactsView> {
                 ),
               Expanded(
                 child: AsyncContent(
-                  status: state.status,
+                  status:
+                      (state.status == LoadStatus.empty &&
+                          (state.query.trim().isNotEmpty || state.hasActiveFilter || state.catalogContacts.isNotEmpty))
+                      ? LoadStatus.success
+                      : state.status,
                   failure: state.failure,
                   emptyTitle: l10n.chatContactsEmptyTitle,
                   emptyMessage: l10n.chatContactsEmptyMessage,
@@ -160,13 +225,7 @@ class _ChatContactsViewState extends State<ChatContactsView> {
                     state: state,
                     isTeacher: isTeacher,
                     onSelect: (contact) => bloc.add(ChatContactOpened(contact)),
-                    onClearFilter: () {
-                      if (isTeacher) {
-                        bloc.add(const ChatContactsClassFilterChanged(null));
-                      } else {
-                        bloc.add(const ChatContactsStudentFilterChanged(null));
-                      }
-                    },
+                    onClearFilter: () => _clearAllFilters(bloc, state),
                   ),
                 ),
               ),
@@ -236,9 +295,11 @@ class _ContactsList extends StatelessWidget {
           AppEmptyState(
             title: l10n.chatSearchEmptyTitle,
             icon: Icons.search_off_rounded,
-            action: state.hasActiveFilter
+            action: (state.hasActiveFilter || state.query.trim().isNotEmpty)
                 ? AppButton(
-                    label: isTeacher ? l10n.rdChatFilterAllClasses : l10n.rdChatFilterAllChildren,
+                    label: (isTeacher && !state.hasStudentFilter)
+                        ? l10n.rdChatFilterAllClasses
+                        : l10n.rdChatFilterAllChildren,
                     variant: AppButtonVariant.outlined,
                     expand: false,
                     onPressed: onClearFilter,

@@ -110,11 +110,18 @@ class _AppSearchBarState extends State<AppSearchBar> {
 
 /// Chọn ngày bằng date picker Material.
 Future<DateTime?> pickAppDate(BuildContext context, {required DateTime initial, DateTime? first, DateTime? last}) {
+  final rawFirst = first ?? DateTime(initial.year - 1);
+  final rawLast = last ?? DateTime(initial.year + 1, 12, 31);
+  final effectiveFirst = rawLast.isBefore(rawFirst) ? rawLast : rawFirst;
+  final effectiveLast = rawLast.isBefore(rawFirst) ? rawFirst : rawLast;
+  final clampedInitial = initial.isBefore(effectiveFirst)
+      ? effectiveFirst
+      : (initial.isAfter(effectiveLast) ? effectiveLast : initial);
   return showDatePicker(
     context: context,
-    initialDate: initial,
-    firstDate: first ?? DateTime(initial.year - 1),
-    lastDate: last ?? DateTime(initial.year + 1, 12, 31),
+    initialDate: clampedInitial,
+    firstDate: effectiveFirst,
+    lastDate: effectiveLast,
   );
 }
 
@@ -132,10 +139,13 @@ class AppDateSelector extends StatelessWidget {
     final theme = Theme.of(context);
     final tactile = context.tactile;
     final locale = Localizations.localeOf(context).languageCode;
-    final prev = date.subtract(const Duration(days: 1));
-    final next = date.add(const Duration(days: 1));
-    final canPrev = first == null || !prev.isBefore(first!);
-    final canNext = last == null || !next.isAfter(last!);
+    final base = DateTime(date.year, date.month, date.day);
+    final prev = DateTime(base.year, base.month, base.day - 1);
+    final next = DateTime(base.year, base.month, base.day + 1);
+    final firstDay = first == null ? null : DateTime(first!.year, first!.month, first!.day);
+    final lastDay = last == null ? null : DateTime(last!.year, last!.month, last!.day);
+    final canPrev = firstDay == null || !prev.isBefore(firstDay);
+    final canNext = lastDay == null || !next.isAfter(lastDay);
     return Container(
       decoration: BoxDecoration(
         color: theme.colorScheme.surface,

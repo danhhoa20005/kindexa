@@ -1514,10 +1514,8 @@
   "announcementsEmptyMessage": "Announcements from homeroom teachers will appear here.",
   "announcementsTargetClass": "Target classroom",
   "announcementsTitleLabel": "Announcement title",
-  "announcementsTitleHint": "e.g. Weekend field trip schedule",
   "announcementsTitleError": "Title must be between 1 and 160 characters.",
   "announcementsContentLabel": "Content",
-  "announcementsContentHint": "Write details for all parents in the class…",
   "announcementsContentError": "Content must be between 1 and 2000 characters.",
   "announcementsSubmit": "Send to class parents",
   "announcementsConfirmTitle": "Send class announcement?",
@@ -1578,7 +1576,6 @@
       }
     }
   },
-  "attendanceNoteHint": "Enter attendance note (up to 500 characters)",
   "attendanceClearNote": "Clear note",
   "attendanceSaveCount": "Save attendance ({count})",
   "@attendanceSaveCount": {
@@ -1613,7 +1610,6 @@
   "attendanceRowUnknown": "Save result unknown due to timeout — reloaded latest status from server to verify.",
   "attendanceRowAlreadyExists": "Student already had a record on the server — updated to latest server data.",
   "attendanceRowFailed": "Could not save this student. Please review and try again.",
-  "attendanceParentSummarySubtitle": "Attendance statistics, arrival times, and check-in history",
   "attendanceMonthlyRateTitle": "Monthly attendance rate",
   "attendanceRateSummary": "{rate}% · {attended}/{total} days",
   "@attendanceRateSummary": {
@@ -1748,8 +1744,8 @@
   "chatThreadEmptyTitle": "No messages yet",
   "chatThreadEmptyMessage": "Send the first message to start the conversation.",
   "chatLoadOlder": "Load older messages",
-  "chatInputHint": "Type a message…",
-  "chatSending": "Sending…",
+  "chatInputHint": "Type a message",
+  "chatSending": "Sending",
   "chatSendFailed": "Failed to send",
   "chatSendUnknown": "Delivery outcome is unknown (timed out). Refresh to verify before resending.",
   "chatCheckDelivery": "Check again",
@@ -1839,16 +1835,6 @@
     }
   },
   "chatArchivedThreadBanner": "This conversation is currently archived.",
-  "chatQuickRepliesLabel": "Quick replies",
-  "chatQuickRepliesToggle": "Toggle quick replies",
-  "chatQuickParent1": "Please keep an extra eye on my child today",
-  "chatQuickParent2": "We will pick up a little later today",
-  "chatQuickParent3": "My child ate and slept well at home this morning",
-  "chatQuickParent4": "Received, thank you teacher",
-  "chatQuickTeacher1": "Received your message, thank you",
-  "chatQuickTeacher2": "Settled into class happily today",
-  "chatQuickTeacher3": "Finished lunch well and napped soundly",
-  "chatQuickTeacher4": "Please check today's Care Book for full details",
   "chatCharCount": "{current}/{max}",
   "@chatCharCount": {
     "placeholders": {
@@ -2006,7 +1992,7 @@
   "commonClose": "Close",
   "commonBack": "Back",
   "commonSeeAll": "See all",
-  "commonLoading": "Loading…",
+  "commonLoading": "Loading",
   "commonSearch": "Search",
   "commonToday": "Today",
   "commonNote": "Note",
@@ -2043,7 +2029,7 @@
   "commonBannerClose": "Close banner",
   "commonApprove": "Approve",
   "commonReject": "Reject",
-  "commonProcessing": "Processing…",
+  "commonProcessing": "Processing",
   "commonApproved": "Approved",
   "commonRejected": "Rejected",
   "commonChecklistAllDone": "All tasks completed today",
@@ -2254,6 +2240,69 @@
     }
   },
   "mobileCollapseItems": "Collapse list",
+  "ptFastLeavePresetToday": "Today",
+  "ptFastLeavePresetTomorrow": "Tomorrow",
+  "ptFastLeavePresetTwoDays": "2 days",
+  "ptFastPickupDateToday": "Today",
+  "ptFastPickupDateTomorrow": "Tomorrow",
+  "ptFastMessageTeacher": "Message teacher",
+  "ptFastCopyAmount": "Copy amount",
+  "ptFastCopiedAmount": "Copied amount: {amount}",
+  "@ptFastCopiedAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "ptFastCopyPhone": "Copy phone number",
+  "ptFastCopiedPhone": "Copied phone: {phone}",
+  "@ptFastCopiedPhone": {
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
+  "ptFastProfileAdminSection": "Other administrative info (rarely changed)",
+  "ptFastAttLeaveApproved": "Approved leave: {reason}",
+  "@ptFastAttLeaveApproved": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "ptFastAttLeavePending": "Pending leave request: {reason}",
+  "@ptFastAttLeavePending": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "ptFastAttUnsavedHint": "Unsaved draft ({count}) · Tap Save below to record",
+  "@ptFastAttUnsavedHint": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ptFastAttAllSavedHint": "All class attendance saved",
+  "ptCalmAuthUsernameHint": "Phone number or school-issued username",
+  "ptCalmAuthPasswordHint": "Enter your assigned password",
+  "ptCalmPersonalWithClassSub": "Teachers only add individual notes when extra attention is needed; shared class activities appear above.",
+  "ptCalmPersonalMorningSub": "Teachers will update shared class activities and any individual notes during the day.",
+  "ptCalmTeacherCareExpandStudents": "Select another child for an individual note ({count})",
+  "@ptCalmTeacherCareExpandStudents": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ptCalmTeacherCareCollapseStudents": "Collapse student list",
   "dailyCareParentTitle": "Care book",
   "dailyCareTeacherTitle": "Class care report",
   "dailyCareFilterAll": "All",
@@ -2289,7 +2338,6 @@
   "dailyCareNoClass": "Your child is not assigned to a class yet, so there is no class report.",
   "dailyCareMediaNotice": "Activity photos are currently available on the school web portal only.",
   "dailyCareFormDate": "Report date",
-  "dailyCareFieldHint": "Enter content (max 1000 characters)",
   "dailyCareStudentNotesTitle": "Private notes per child",
   "dailyCareStudentNotesHelp": "A private note is sent only to that child's parents.",
   "dailyCareAddNote": "Add note",
@@ -2313,7 +2361,7 @@
     }
   },
   "dailyCarePersonalSaved": "Personal log saved",
-  "dailyCarePreview": "Review before sending",
+  "dailyCarePreview": "Preview",
   "dailyCarePreviewTitle": "Review care report",
   "dailyCareSubmit": "Send report",
   "dailyCareConfirmTitle": "Send care report?",
@@ -2339,7 +2387,7 @@
     }
   },
   "dailyCareNotSentYet": "No report sent for this day",
-  "dailyCareDiscardChanges": "Undo changes",
+  "dailyCareDiscardChanges": "Undo",
   "dailyCareErrorEmpty": "Enter a general comment or at least one private note.",
   "dailyCareErrorTooLong": "Each field allows up to 1000 characters.",
   "dailyCareErrorFuture": "Cannot write a report for a future date.",
@@ -3815,12 +3863,9 @@
       }
     }
   },
-  "hrOpsHeroSubtitle": "{pct}% active profile rate · {departments} departments · {accounts} internal accounts",
+  "hrOpsHeroSubtitle": "{departments} departments · {accounts} internal accounts",
   "@hrOpsHeroSubtitle": {
     "placeholders": {
-      "pct": {
-        "type": "Object"
-      },
       "departments": {
         "type": "Object"
       },
@@ -7021,7 +7066,6 @@
     }
   },
   "leaveRequestsReason": "Reason",
-  "leaveRequestsReasonHint": "Example: Child has a mild fever and needs rest at home.",
   "leaveRequestsReasonError": "Reason must be 5 to 500 characters",
   "leaveRequestsDateOrderError": "End date must be on or after start date",
   "leaveRequestsNoSchoolDayError": "Selected range must include at least one school day (Mon–Fri)",
@@ -7481,7 +7525,7 @@
   "pickupsRequestChangePickers": "Request picker list change",
   "pickupsPickersLoadError": "Could not load authorized pickers",
   "pickupsRecordsLoadError": "Could not load pickup schedules",
-  "pickupsSectionUpcoming": "Today / Upcoming",
+  "pickupsSectionUpcoming": "Upcoming",
   "pickupsSectionHistory": "History",
   "pickupsUpcomingEmpty": "No active pickup schedule on the selected date.",
   "pickupsHistoryEmpty": "No handover history or cancelled schedules on the selected date.",
@@ -7495,7 +7539,6 @@
   "pickupsPickerLabel": "Picker",
   "pickupsSelectPickerPrompt": "Choose an authorized picker",
   "pickupsNoteLabel": "Note for teacher",
-  "pickupsNoteHint": "E.g. Pick up at main gate (max 500 characters)",
   "pickupsSubmitCreate": "Submit pickup registration",
   "pickupsCreateSuccess": "Pickup registration submitted.",
   "pickupsCancelAction": "Cancel schedule",
@@ -8042,7 +8085,7 @@
         "type": "String"
       },
       "actual": {
-        "type": "int"
+        "type": "Object"
       },
       "standard": {
         "type": "int"
@@ -8313,7 +8356,7 @@
   "@prinWorkdaysRatioValue": {
     "placeholders": {
       "actual": {
-        "type": "int"
+        "type": "Object"
       },
       "standard": {
         "type": "int"
@@ -10117,9 +10160,8 @@
   "profileReqBloodType": "Blood type",
   "profileReqBloodTypeUnset": "Not specified",
   "profileReqAllergies": "Allergies",
-  "profileReqAllergiesHint": "Separate items with commas (e.g. Shrimp, Cow milk)",
+  "profileReqAllergiesHint": "Separate allergens with commas",
   "profileReqDisease": "Medical condition / note",
-  "profileReqDiseaseHint": "Brief note if there is a condition the school should know",
   "profileReqEmergencySection": "Emergency contact",
   "profileReqEmergencyName": "Contact name",
   "profileReqEmergencyPhone": "Emergency phone",
@@ -10128,7 +10170,7 @@
   "profileReqRemovePicker": "Remove picker",
   "profileReqPickerName": "Picker full name",
   "profileReqPickerPhone": "Phone number",
-  "profileReqPickerRelation": "Relationship (Mother, Father…)",
+  "profileReqPickerRelation": "Relationship to child",
   "profileReqSubmit": "Submit for approval",
   "profileReqSubmitSuccess": "Profile update request submitted. The school will review before applying.",
   "profileReqNoChangesError": "No changes detected compared to the current profile.",
@@ -10241,8 +10283,7 @@
   "ptUpLeaveContactSchoolToCancel": "Need to cancel or change dates? Please contact your homeroom teacher or school office.",
   "ptUpLeaveReviewTitle": "Review leave request before sending",
   "ptUpLeaveConfirmSubmit": "Confirm & submit",
-  "ptUpPickupSectionToday": "Today's pickup & handover",
-  "ptUpPickupSectionScheduleCta": "Schedule authorized pickup",
+  "ptUpPickupSectionToday": "Pickup and handover",
   "ptUpPickupSectionHistory": "Recent handover history",
   "ptUpPickupVerifiedOtpBadge": "OTP verified",
   "ptUpPickupHandoverNote": "Handover note: {note}",
@@ -10348,7 +10389,7 @@
   "ptUpTeacherDietaryStaleWarning": "Could not refresh dietary alerts — showing previous data. Please reload before meals.",
   "ptUpRosterDietaryErrorTitle": "Could not load class dietary alerts",
   "ptUpStudentEmergencySection": "Emergency contact & pickers",
-  "ptUpAttSearchHint": "Search by student name or code...",
+  "ptUpAttSearchHint": "Student name or ID",
   "ptUpAttFilterUnmarked": "Unmarked ({count})",
   "@ptUpAttFilterUnmarked": {
     "placeholders": {
@@ -10378,27 +10419,6 @@
     }
   },
   "ptUpLeaveOpenClassAttendance": "Open class attendance",
-  "ptUpCareQuickLabel": "Quick insert chips (tap to insert, freely editable):",
-  "ptUpCareQuickClassMeals1": "Most children finished their meals",
-  "ptUpCareQuickClassMeals2": "Class ate with good appetite",
-  "ptUpCareQuickClassMeals3": "Slow eaters noted individually",
-  "ptUpCareQuickClassSleep1": "Class napped on schedule",
-  "ptUpCareQuickClassSleep2": "Most children slept soundly",
-  "ptUpCareQuickClassAct1": "Arts & crafts activity",
-  "ptUpCareQuickClassAct2": "Outdoor play & exercise",
-  "ptUpCareQuickClassAct3": "Music & storytelling",
-  "ptUpCareQuickClassHealth1": "Class health & energy stable",
-  "ptUpCareQuickClassHealth2": "Monitored temperatures during the day",
-  "ptUpCareQuickPersonalMeals1": "Finished full meal",
-  "ptUpCareQuickPersonalMeals2": "Ate less than usual",
-  "ptUpCareQuickPersonalMeals3": "Skipped meal / low appetite",
-  "ptUpCareQuickPersonalSleep1": "Slept soundly",
-  "ptUpCareQuickPersonalSleep2": "Took longer to fall asleep",
-  "ptUpCareQuickPersonalSleep3": "Slept lightly / did not nap",
-  "ptUpCareQuickPersonalAct1": "Participated enthusiastically",
-  "ptUpCareQuickPersonalAct2": "Played cooperatively with peers",
-  "ptUpCareQuickPersonalHealth1": "Alert and cheerful",
-  "ptUpCareQuickPersonalHealth2": "Needs follow-up monitoring at home",
   "ptUpCareAllergyUnverifiedNotice": "Automatic allergy lookup unavailable — please check student health records directly before meals.",
   "ptUpCareNoteActionFor": "Private note for {name}",
   "@ptUpCareNoteActionFor": {
@@ -10556,7 +10576,7 @@
   "settingsMenuQuickSettings": "Quick settings",
   "settingsMenuSearchOpen": "Search Menu",
   "settingsMenuSearchClose": "Close search",
-  "settingsMenuSearchHint": "Search features, tools...",
+  "settingsMenuSearchHint": "Search features",
   "settingsMenuClearQuery": "Clear search",
   "settingsViewPersonalProfile": "View personal profile",
   "menuGroupDaily": "Daily",
@@ -10762,7 +10782,7 @@
   "settingsUpdateCancelDownload": "Cancel download",
   "settingsUpdateInstallNowAction": "Install update",
   "settingsUpdateRetryAction": "Retry update",
-  "settingsUpdateDownloadingProgress": "Downloading update... {percent}%",
+  "settingsUpdateDownloadingProgress": "Downloading update {percent}%",
   "@settingsUpdateDownloadingProgress": {
     "placeholders": {
       "percent": {
@@ -10770,8 +10790,8 @@
       }
     }
   },
-  "settingsUpdateDownloadingIndeterminate": "Downloading update package from official server...",
-  "settingsUpdateVerifying": "Verifying update package integrity and signature...",
+  "settingsUpdateDownloadingIndeterminate": "Downloading from the official server",
+  "settingsUpdateVerifying": "Verifying update integrity and signature",
   "settingsUpdateCancelled": "Update download cancelled.",
   "settingsUpdatePermissionRequired": "Please allow installing updates from Kindexa in the Settings screen that opened. Installation will resume automatically when you return.",
   "settingsUpdateInstallerLaunched": "System installer opened. Tap \"Update\" on the Android prompt to finish.",
@@ -10915,7 +10935,6 @@
     }
   },
   "staffLeaveReason": "Reason",
-  "staffLeaveReasonHint": "Enter reason (5–500 characters)",
   "staffLeaveReasonLengthError": "Reason must be between 5 and 500 characters.",
   "staffLeaveDateOrderError": "End date must be on or after start date.",
   "staffLeaveNoEmployeeError": "Linked employee record not found. Please retry or contact HR.",
@@ -11141,7 +11160,6 @@
   "timekeepingMissingCheckOut": "Missing check-out",
   "timekeepingRequestedTime": "Requested time",
   "timekeepingCorrectionReason": "Reason",
-  "timekeepingCorrectionReasonHint": "Explain why check-in/out was missed",
   "timekeepingCorrectionSubmitted": "Adjustment request submitted for approval.",
   "timekeepingStatusDraft": "Draft",
   "timekeepingStatusExpired": "Expired",
@@ -11537,7 +11555,7 @@
   "tuitionStatusOverdue": "Overdue",
   "tuitionHeroEyebrow": "School finance",
   "tuitionHeroTitle": "Tuition overview",
-  "tuitionHeroSubtitle": "Review period invoices and verified payment receipts",
+  "tuitionHeroSubtitle": "Remaining on filtered invoices",
   "tuitionHeroNeedsReconcile": "Balance due",
   "tuitionHeroSettled": "All settled",
   "tuitionStatTotal": "Total invoices",

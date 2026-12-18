@@ -147,14 +147,24 @@ class StaffTasksBloc extends Bloc<StaffTasksEvent, StaffTasksState> {
   Future<void> _onCreated(StaffTaskCreated event, Emitter<StaffTasksState> emit) async {
     if (state.submitStatus == SubmitStatus.submitting || state.hasUnknownWrite) return;
     emit(state.copyWith(submitStatus: SubmitStatus.submitting, clearSubmitFailure: true, clearFeedback: true));
-    final res = await _repo.createTask(
-      title: event.title,
-      department: event.department,
-      description: event.description,
-      assignedTo: event.assignedTo,
-      dueDate: event.dueDate,
-      priority: event.priority,
-    );
+    final res = event.deduplicationKey == null
+        ? await _repo.createTask(
+            title: event.title,
+            department: event.department,
+            description: event.description,
+            assignedTo: event.assignedTo,
+            dueDate: event.dueDate,
+            priority: event.priority,
+          )
+        : await _repo.createTask(
+            title: event.title,
+            department: event.department,
+            description: event.description,
+            assignedTo: event.assignedTo,
+            dueDate: event.dueDate,
+            priority: event.priority,
+            deduplicationKey: event.deduplicationKey,
+          );
     if (emit.isDone) return;
     await res.fold((f) async => emit(state.copyWith(submitStatus: SubmitStatus.failure, submitFailure: f)), (_) async {
       emit(state.copyWith(submitStatus: SubmitStatus.success, feedbackMessage: PureL10n.pTaskCreatedFeedback()));

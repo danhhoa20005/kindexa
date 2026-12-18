@@ -111,8 +111,8 @@ class LeaveRequestDraft extends Equatable {
   /// Chọn mặc định hôm nay nếu là T2–T6, hoặc Thứ Hai kế tiếp nếu rơi vào cuối tuần.
   static DateTime defaultSchoolDay(DateTime today) {
     final day = dateOnly(today);
-    if (day.weekday == DateTime.saturday) return day.add(const Duration(days: 2));
-    if (day.weekday == DateTime.sunday) return day.add(const Duration(days: 1));
+    if (day.weekday == DateTime.saturday) return DateTime(day.year, day.month, day.day + 2);
+    if (day.weekday == DateTime.sunday) return DateTime(day.year, day.month, day.day + 1);
     return day;
   }
 

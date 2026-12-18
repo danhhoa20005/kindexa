@@ -121,7 +121,7 @@ abstract final class PrincipalReportMapper {
         .objList('rows')
         .map(
           (e) => HrAuditEntry(
-            id: e.id('_id') ?? '',
+            id: e.id('_id') ?? e.id('id') ?? '',
             actorName: e.strOr('actorName', PureL10n.pPrinRoleSystem()),
             actorRole: e.strOr('actorRole'),
             action: e.strOr('action'),

@@ -25,15 +25,28 @@ class AccountantTuitionBloc extends Bloc<AccountantTuitionEvent, AccountantTuiti
     : _pendingTracker = pendingWriteTracker,
       super(AccountantTuitionState(month: initialMonth)) {
     on<AccountantTuitionScopeLoadEvent>(_onScopeLoad, transformer: restartable());
-    on<AccountantTuitionUiStateEvent>((e, emit) {
+    on<AccountantTuitionUiStateEvent>((e, emit) async {
       switch (e) {
         case AccountantTuitionSegmentChanged(:final segment):
           emit(state.copyWith(segment: segment));
+          if (segment == TuitionSegment.refunds &&
+              state.refundableInvoices.isEmpty &&
+              (state.hasActiveFilters || state.hasMoreInvoices)) {
+            final expectedMonth = state.month;
+            final res = await _repo.getInvoices(periodKey: expectedMonth.periodKey, limit: 100);
+            if (emit.isDone || state.month != expectedMonth || !res.isSuccess) return;
+            final eligible = res.valueOrNull!.items
+                .where((inv) => !inv.isCancelled && inv.paidAmount > 0)
+                .toList(growable: false);
+            if (eligible.isNotEmpty) {
+              emit(state.copyWith(periodRefundableInvoices: eligible));
+            }
+          }
         case AccountantTuitionBulkPreviewCleared():
           _bulkPreviewGeneration++;
           emit(state.copyWith(clearBulkPreview: true, bulkPreviewLoading: false));
       }
-    });
+    }, transformer: restartable());
     on<AccountantTuitionRefreshed>(_onRefreshed, transformer: droppable());
     on<AccountantTuitionClassroomChanged>(_onClassroomChanged, transformer: restartable());
     on<AccountantTuitionInvoiceFilterEvent>(_onInvoiceFilterChanged, transformer: restartable());
@@ -55,6 +68,7 @@ class AccountantTuitionBloc extends Bloc<AccountantTuitionEvent, AccountantTuiti
   bool _writeInFlight = false;
   bool _hydratedMarker = false;
   int _bulkPreviewGeneration = 0;
+  String? _pinnedWriteIdempotencyKey;
   ({AccountingMonth month, String? classroomId})? _pendingWriteScope;
 
   @override
@@ -110,6 +124,7 @@ class AccountantTuitionBloc extends Bloc<AccountantTuitionEvent, AccountantTuiti
         status: LoadStatus.loading,
         clearPeriodInfo: clearMonthData,
         invoices: clearMonthData ? const [] : null,
+        periodRefundableInvoices: clearMonthData ? const [] : null,
         invoicePage: clearMonthData ? 1 : null,
         invoiceTotalPages: clearMonthData ? 1 : null,
         invoiceTotal: clearMonthData ? 0 : null,
@@ -303,13 +318,29 @@ class AccountantTuitionBloc extends Bloc<AccountantTuitionEvent, AccountantTuiti
             identical(recoveryAtRequest, state.writeRecoveryFailure) &&
             failures.isEmpty &&
             _pendingWriteScope == requestedScope);
-    if (reconciled) _pendingWriteScope = null;
+    if (reconciled) {
+      _pendingWriteScope = null;
+      _pinnedWriteIdempotencyKey = null;
+      await _pendingTracker?.clear(PendingWriteDomain.tuition);
+      if (emit.isDone || c.isCancelled) return;
+      if (state.month != month || state.classroomFilter != requestedScope.classroomId) return;
+    }
 
     final pageData = invRes.valueOrNull;
     final rawInvoices = invRes.isSuccess ? (pageData?.items ?? const <AccountantInvoice>[]) : state.invoices;
     final filtered = state.statusFilter == 'overdue'
         ? rawInvoices.where((inv) => inv.isOverdue()).toList(growable: false)
         : rawInvoices;
+    final nextPeriodRefundable = invRes.isSuccess
+        ? (!state.hasActiveFilters
+              ? rawInvoices.where((inv) => !inv.isCancelled && inv.paidAmount > 0).toList(growable: false)
+              : <String, AccountantInvoice>{
+                  for (final inv in state.periodRefundableInvoices)
+                    if (!inv.isCancelled && inv.paidAmount > 0) inv.id: inv,
+                  for (final inv in rawInvoices)
+                    if (!inv.isCancelled && inv.paidAmount > 0) inv.id: inv,
+                }.values.toList(growable: false))
+        : state.periodRefundableInvoices;
     final partial = failures.firstOrNull;
 
     emit(
@@ -319,6 +350,7 @@ class AccountantTuitionBloc extends Bloc<AccountantTuitionEvent, AccountantTuiti
         clearPeriodInfo: !periodRes.isSuccess,
         classrooms: classRes.valueOrNull ?? state.classrooms,
         invoices: filtered,
+        periodRefundableInvoices: nextPeriodRefundable,
         invoicePage: invRes.isSuccess ? (pageData?.page ?? 1) : state.invoicePage,
         invoiceTotalPages: invRes.isSuccess ? (pageData?.totalPages ?? 1) : state.invoiceTotalPages,
         invoiceTotal: invRes.isSuccess ? (pageData?.total ?? filtered.length) : state.invoiceTotal,
@@ -417,10 +449,18 @@ class AccountantTuitionBloc extends Bloc<AccountantTuitionEvent, AccountantTuiti
       nextPage = lastPage + 1;
     }
 
+    final mergedRefundable = <String, AccountantInvoice>{
+      for (final inv in state.periodRefundableInvoices)
+        if (!inv.isCancelled && inv.paidAmount > 0) inv.id: inv,
+      for (final inv in acc)
+        if (!inv.isCancelled && inv.paidAmount > 0) inv.id: inv,
+    }.values.toList(growable: false);
+
     emit(
       state.copyWith(
         status: LoadStatus.success,
         invoices: List.unmodifiable(acc),
+        periodRefundableInvoices: mergedRefundable,
         invoicePage: lastPage,
         invoiceTotalPages: lastTotalPages,
         invoiceTotal: lastTotal,
@@ -496,13 +536,19 @@ class AccountantTuitionBloc extends Bloc<AccountantTuitionEvent, AccountantTuiti
     bool replayPending = false,
   }) async {
     final allowedReplay =
-        replayPending &&
-        paymentInput != null &&
-        identical(paymentInput, state.pendingPayment) &&
-        state.pendingPaymentReadSucceeded &&
-        paymentInput.idempotencyKey?.trim().isNotEmpty == true;
+        (replayPending &&
+            paymentInput != null &&
+            identical(paymentInput, state.pendingPayment) &&
+            state.pendingPaymentReadSucceeded &&
+            paymentInput.idempotencyKey?.trim().isNotEmpty == true) ||
+        (paymentInput == null &&
+            idempotencyKey.trim().isNotEmpty &&
+            idempotencyKey == _pinnedWriteIdempotencyKey &&
+            state.pendingPayment == null &&
+            state.restoredPendingMarker == null);
     if (_writeInFlight || (!state.canMutate && !allowedReplay)) return;
     _writeInFlight = true;
+    _pinnedWriteIdempotencyKey = idempotencyKey.trim().isNotEmpty ? idempotencyKey : null;
     _loadCancel?.cancel();
     _invoicesCancel?.cancel();
     _debtsCancel?.cancel();

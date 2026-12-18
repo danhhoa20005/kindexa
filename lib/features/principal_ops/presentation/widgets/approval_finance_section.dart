@@ -240,7 +240,7 @@ class _PayrollCard extends StatelessWidget {
     final l10n = context.l10n;
     final isReviewed = item.status == 'reviewed';
     final dept = item.departmentName.isEmpty ? item.payrollRole : item.departmentName;
-    final subtitle = l10n.prinPayrollWorkdaysSubtitle(dept, item.actualWorkDays, item.standardWorkDays);
+    final subtitle = l10n.prinPayrollWorkdaysSubtitle(dept, item.formattedActualWorkDays, item.standardWorkDays);
     final maskedSalary = PrivacyMask.money(item.netSalary, revealed: revealed);
 
     if (isReviewed) {

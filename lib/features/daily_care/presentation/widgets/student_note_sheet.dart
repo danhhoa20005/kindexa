@@ -54,11 +54,11 @@ class _StudentNoteSheetState extends State<_StudentNoteSheet> {
               l10n.dailyCareStudentNotesHelp,
               style: theme.textTheme.bodySmall?.copyWith(color: context.semantic.warning),
             ),
-            const SizedBox(height: AppSpacing.md),
+            const SizedBox(height: AppSpacing.sm),
             AppTextField(
               label: l10n.dailyCarePrivateNote,
-              hint: l10n.dailyCareFieldHint,
               controller: _controller,
+              minLines: 2,
               maxLines: 4,
               maxLength: kCareFieldMaxLength,
               autofocus: true,

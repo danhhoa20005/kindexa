@@ -4,10 +4,12 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../app/di/injector.dart';
 import '../../../../app/router/app_paths.dart';
+import '../../../../app/shell/tenant_module_gate.dart';
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/bloc/load_status.dart';
 import '../../../../core/formatting/formatters.dart';
 import '../../../../core/localization/l10n.dart';
+import '../../../../core/session/tenant_modules.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_dialogs.dart';
 import '../../../../core/widgets/app_states.dart';
@@ -99,6 +101,8 @@ class _StaffTasksViewState extends State<StaffTasksView> {
   }
 
   Future<void> _completeTask(BuildContext context, PrincipalTask task) async {
+    final current = context.read<StaffTasksBloc>().state;
+    if (current.submitStatus == SubmitStatus.submitting || current.hasUnknownWrite) return;
     final l10n = context.l10n;
     final result = await showAppReasonDialog(
       context,
@@ -106,9 +110,9 @@ class _StaffTasksViewState extends State<StaffTasksView> {
       label: l10n.staffTasksCompleteResultLabel,
       message: task.title,
       confirmLabel: l10n.staffTasksCompleteConfirmAction,
-      required: false,
+      required: true,
     );
-    if (result != null && context.mounted) {
+    if (result != null && result.trim().isNotEmpty && context.mounted) {
       context.read<StaffTasksBloc>().add(
         StaffTaskStatusUpdated(taskId: task.id, status: PrincipalTaskStatus.completed, resultNote: result.trim()),
       );
@@ -116,6 +120,8 @@ class _StaffTasksViewState extends State<StaffTasksView> {
   }
 
   Future<void> _requestReview(BuildContext context, PrincipalTask task) async {
+    final current = context.read<StaffTasksBloc>().state;
+    if (current.submitStatus == SubmitStatus.submitting || current.hasUnknownWrite) return;
     final l10n = context.l10n;
     final note = await showAppReasonDialog(
       context,
@@ -143,6 +149,11 @@ class _StaffTasksViewState extends State<StaffTasksView> {
       ('urgent', l10n.rdTaskPriorityUrgent),
     ];
 
+    final fabLocked = context.select<StaffTasksBloc, bool>(
+      (b) => b.state.submitStatus == SubmitStatus.submitting || b.state.hasUnknownWrite,
+    );
+    final showInternalNotices = isAnyTenantModuleEnabled(context, TenantModules.hrInternalAnyOf);
+
     return MultiBlocListener(
       listeners: [
         BlocListener<StaffTasksBloc, StaffTasksState>(
@@ -169,7 +180,9 @@ class _StaffTasksViewState extends State<StaffTasksView> {
       child: Scaffold(
         floatingActionButton: widget.isExecutive
             ? FloatingActionButton.extended(
-                onPressed: () => showCreatePrincipalTaskSheet(context, bloc: context.read<StaffTasksBloc>()),
+                onPressed: fabLocked
+                    ? null
+                    : () => showCreatePrincipalTaskSheet(context, bloc: context.read<StaffTasksBloc>()),
                 isExtended: MediaQuery.sizeOf(context).width >= 360 && MediaQuery.textScalerOf(context).scale(1) < 1.5,
                 tooltip: l10n.staffTasksAssignFab,
                 icon: const Icon(Icons.add_task_rounded),
@@ -214,18 +227,19 @@ class _StaffTasksViewState extends State<StaffTasksView> {
                           scrollDirection: Axis.horizontal,
                           child: Row(
                             children: [
-                              Padding(
-                                padding: const EdgeInsets.only(right: AppSpacing.xs),
-                                child: OutlinedButton.icon(
-                                  style: OutlinedButton.styleFrom(
-                                    minimumSize: const Size(AppSizes.minTouch, AppSizes.minTouch),
-                                    padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+                              if (showInternalNotices)
+                                Padding(
+                                  padding: const EdgeInsets.only(right: AppSpacing.xs),
+                                  child: OutlinedButton.icon(
+                                    style: OutlinedButton.styleFrom(
+                                      minimumSize: const Size(AppSizes.minTouch, AppSizes.minTouch),
+                                      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+                                    ),
+                                    onPressed: () => _openInternalNotices(context),
+                                    icon: const Icon(Icons.campaign_outlined, size: AppSizes.iconSm),
+                                    label: Text(l10n.rdTaskOpenInternalNotices),
                                   ),
-                                  onPressed: () => _openInternalNotices(context),
-                                  icon: const Icon(Icons.campaign_outlined, size: AppSizes.iconSm),
-                                  label: Text(l10n.rdTaskOpenInternalNotices),
                                 ),
-                              ),
                               for (final (code, label) in priorityOptions)
                                 Padding(
                                   padding: const EdgeInsets.only(right: AppSpacing.xs),
@@ -270,7 +284,7 @@ class _StaffTasksViewState extends State<StaffTasksView> {
                             await awaitBlocIdle(bloc, (s) => s.status.isBusy);
                           },
                           builder: (_) {
-                            final busy = state.submitStatus == SubmitStatus.submitting;
+                            final busy = state.submitStatus == SubmitStatus.submitting || state.hasUnknownWrite;
                             final visibleTasks = _applyQuickFilter(state.tasks);
                             final todayKey = SchoolTime.todayKey();
                             final todayCount = state.tasks

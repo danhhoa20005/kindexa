@@ -23,7 +23,7 @@ import '../bloc/feedback_list_bloc.dart';
 import '../widgets/feedback_card.dart';
 
 /// `/parent/feedback` (P07) — lịch sử góp ý + phản hồi của nhà trường cho con đang chọn:
-/// [HnPageHeading], thông báo cam kết phản hồi (**Lucian #072**), dải chỉ số (**Lucian #098**) và thẻ nhóm trắng.
+/// thông báo cam kết phản hồi (**Lucian #072**), dải chỉ số (**Lucian #098**) và thẻ nhóm trắng.
 class FeedbackListPage extends StatelessWidget {
   const FeedbackListPage({super.key});
 
@@ -141,12 +141,6 @@ class _FeedbackList extends StatelessWidget {
       // NOTE: chừa chỗ cho FAB để thẻ cuối không bị che.
       padding: AppSpacing.page.copyWith(bottom: AppSpacing.xxl * 3),
       children: [
-        HnPageHeading(
-          eyebrow: l10n.feedbackHeroEyebrow,
-          title: l10n.feedbackHeroTitle,
-          subtitle: l10n.feedbackHeroSubtitle,
-          padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-        ),
         LucianInlineAlert(
           title: l10n.feedbackPrivacyAlertTitle,
           message: l10n.feedbackPrivacyAlertMessage,

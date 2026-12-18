@@ -6,7 +6,6 @@ import '../../../../app/di/injector.dart';
 import '../../../../app/shell/selection_scope.dart';
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/bloc/load_status.dart';
-import '../../../../core/errors/failure.dart';
 import '../../../../core/localization/l10n.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_dialogs.dart';
@@ -94,18 +93,17 @@ class _FeedbackFormState extends State<_FeedbackForm> {
       listener: (context, state) {
         if (state.status == SubmitStatus.success) context.pop(true);
         if (state.status == SubmitStatus.failure && state.failure != null) {
-          if (state.failure is TimeoutFailure || state.failure is NetworkFailure) return;
+          if (state.isUnknownWrite) return;
           ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(failureMessage(l10n, state.failure!))));
         }
       },
       builder: (context, state) {
-        final isUnknownWrite =
-            state.status == SubmitStatus.failure &&
-            (state.failure is TimeoutFailure || state.failure is NetworkFailure);
+        final isUnknownWrite = state.isUnknownWrite;
+        final locked = state.isSubmitting || isUnknownWrite;
         return PopScope(
-          canPop: !_dirty || state.status == SubmitStatus.success,
+          canPop: (!_dirty && !locked) || state.status == SubmitStatus.success,
           onPopInvokedWithResult: (didPop, _) {
-            if (!didPop && !state.isSubmitting) _confirmDiscard();
+            if (!didPop && !locked) _confirmDiscard();
           },
           child: ListView(
             padding: AppSpacing.page,
@@ -140,16 +138,18 @@ class _FeedbackFormState extends State<_FeedbackForm> {
                       label: Text(feedbackCategoryLabel(context, category)),
                       selected: _category == category,
                       materialTapTargetSize: MaterialTapTargetSize.padded,
-                      onSelected: state.isSubmitting ? null : (_) => setState(() => _category = category),
+                      onSelected: (state.isSubmitting || isUnknownWrite)
+                          ? null
+                          : (_) => setState(() => _category = category),
                     ),
                 ],
               ),
-              const SizedBox(height: AppSpacing.md),
+              const SizedBox(height: AppSpacing.sm),
               AppTextField(
                 label: l10n.feedbackSubject,
                 controller: _subject,
                 maxLength: FeedbackDraft.subjectMax,
-                enabled: !state.isSubmitting,
+                enabled: !locked,
                 textCapitalization: TextCapitalization.sentences,
                 textInputAction: TextInputAction.next,
                 onChanged: (_) => setState(() {}),
@@ -161,9 +161,10 @@ class _FeedbackFormState extends State<_FeedbackForm> {
               AppTextField(
                 label: l10n.feedbackMessage,
                 controller: _message,
-                maxLines: 6,
+                minLines: 2,
+                maxLines: 5,
                 maxLength: FeedbackDraft.messageMax,
-                enabled: !state.isSubmitting,
+                enabled: !locked,
                 textCapitalization: TextCapitalization.sentences,
                 onChanged: (_) => setState(() {}),
                 errorText: _showErrors && !FeedbackDraft.isValidMessage(_message.text)

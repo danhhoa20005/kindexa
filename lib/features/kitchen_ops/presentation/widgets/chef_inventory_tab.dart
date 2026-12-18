@@ -95,7 +95,7 @@ class _ChefInventoryTabState extends State<ChefInventoryTab> {
     final bloc = context.read<ChefSafetyInventoryBloc>();
     final theme = Theme.of(context);
     final sem = context.semantic;
-    final busy = state.submitStatus == SubmitStatus.submitting;
+    final busy = state.submitStatus == SubmitStatus.submitting || state.hasUnknownWrite;
     final alerts = state.inventoryAlerts;
     final ingById = {for (final i in state.ingredients) i.id: i};
     final filteredLots = _filterLots(ingById);

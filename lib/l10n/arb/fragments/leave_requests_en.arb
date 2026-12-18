@@ -28,7 +28,6 @@
     }
   },
   "leaveRequestsReason": "Reason",
-  "leaveRequestsReasonHint": "Example: Child has a mild fever and needs rest at home.",
   "leaveRequestsReasonError": "Reason must be 5 to 500 characters",
   "leaveRequestsDateOrderError": "End date must be on or after start date",
   "leaveRequestsNoSchoolDayError": "Selected range must include at least one school day (Mon–Fri)",

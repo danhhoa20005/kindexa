@@ -55,7 +55,7 @@ Failure mapStatus(
   String? message;
   String? code;
   String? bodyReqId;
-  if (body is Map<String, Object?>) {
+  if (body is Map) {
     final m = body['message'];
     final c = body['code'];
     final r = body['requestId'] ?? body['correlationId'];

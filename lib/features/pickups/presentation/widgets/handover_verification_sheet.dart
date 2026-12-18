@@ -352,7 +352,6 @@ class _HandoverVerificationSheetState extends State<HandoverVerificationSheet> {
                     if (_showNoteField || _noteController.text.isNotEmpty) ...[
                       AppTextField(
                         label: l10n.commonNote,
-                        hint: l10n.pickupsNoteHint,
                         controller: _noteController,
                         maxLines: 1,
                         maxLength: kPickupNoteMaxLength,

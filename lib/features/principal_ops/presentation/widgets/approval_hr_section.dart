@@ -55,6 +55,7 @@ class ApprovalHrSection extends StatelessWidget {
                 onTapDetail: () => PrincipalApprovalDetailSheets.staffLeave(
                   context,
                   item: item,
+                  isSelf: item.isSelfRequested(currentUserId),
                   busy: busy,
                   onApprove: () => onReviewLeave(item, true),
                   onReject: () => onReviewLeave(item, false),
@@ -71,11 +72,13 @@ class ApprovalHrSection extends StatelessWidget {
                   phase: LucianApprovalPhase.pending,
                   approveLabel: l10n.prinApproveLeaveBtn,
                   rejectLabel: l10n.commonReject,
-                  onApprove: busy ? null : () => onReviewLeave(item, true),
-                  onReject: busy ? null : () => onReviewLeave(item, false),
+                  onApprove: (busy || item.isSelfRequested(currentUserId)) ? null : () => onReviewLeave(item, true),
+                  onReject: (busy || item.isSelfRequested(currentUserId)) ? null : () => onReviewLeave(item, false),
                   metaChip: AppStatusChip(
-                    label: PrincipalApprovalLabels.staffLeaveType(item.leaveType),
-                    tone: StatusTone.info,
+                    label: item.isSelfRequested(currentUserId)
+                        ? l10n.prinSelfCreatedTag
+                        : PrincipalApprovalLabels.staffLeaveType(item.leaveType),
+                    tone: item.isSelfRequested(currentUserId) ? StatusTone.danger : StatusTone.info,
                     dense: true,
                   ),
                 ),

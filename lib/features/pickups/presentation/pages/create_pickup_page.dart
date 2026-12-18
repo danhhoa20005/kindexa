@@ -17,6 +17,7 @@ import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_dialogs.dart';
 import '../../../../core/widgets/app_inputs.dart';
 import '../../../../core/widgets/app_states.dart';
+import '../../../../core/widgets/app_status_chip.dart';
 import '../../../../core/widgets/app_text_field.dart';
 import '../../../../core/widgets/async_content.dart';
 import '../../../students/domain/entities/student.dart';
@@ -171,10 +172,11 @@ class _CreatePickupViewState extends State<CreatePickupView> {
       child: BlocBuilder<CreatePickupBloc, CreatePickupState>(
         builder: (context, state) {
           final submitting = state.submitStatus == SubmitStatus.submitting;
+          final writeLocked = submitting || state.hasUnknownWrite;
           return PopScope(
-            canPop: !state.isDirty,
+            canPop: !state.isDirty && !writeLocked,
             onPopInvokedWithResult: (didPop, _) {
-              if (!didPop && !submitting) _confirmDiscard();
+              if (!didPop && !writeLocked) _confirmDiscard();
             },
             child: Scaffold(
               appBar: AppBar(title: Text(l10n.pickupsCreateTitle)),
@@ -286,9 +288,47 @@ class _CreatePickupViewState extends State<CreatePickupView> {
                               if (canProfileRequest)
                                 _NewPickerGuideCard(
                                   enabled: !locked,
-                                  onRegisterNewPicker: () => ctx.push(_profileRequestNewPath),
+                                  onRegisterNewPicker: () => ctx.push('$_profileRequestNewPath?section=pickers'),
                                 ),
                               const SizedBox(height: AppSpacing.sm),
+                              Builder(
+                                builder: (context) {
+                                  final nowSchool = SchoolTime.now();
+                                  final baseDate =
+                                      SchoolTime.parseDateKey(state.initialDate) ??
+                                      DateTime(nowSchool.year, nowSchool.month, nowSchool.day);
+                                  final todayKey = SchoolTime.dateKey(baseDate);
+                                  final tomorrowKey = SchoolTime.dateKey(
+                                    DateTime(baseDate.year, baseDate.month, baseDate.day + 1),
+                                  );
+                                  return Padding(
+                                    padding: const EdgeInsets.only(bottom: AppSpacing.xxs),
+                                    child: Wrap(
+                                      spacing: AppSpacing.xs,
+                                      runSpacing: AppSpacing.xxs,
+                                      children: [
+                                        AppFilterChip(
+                                          label: l10n.ptFastPickupDateToday,
+                                          selected: state.pickupDate == todayKey,
+                                          onSelected: locked
+                                              ? null
+                                              : (_) =>
+                                                    ctx.read<CreatePickupBloc>().add(CreatePickupDateChanged(todayKey)),
+                                        ),
+                                        AppFilterChip(
+                                          label: l10n.ptFastPickupDateTomorrow,
+                                          selected: state.pickupDate == tomorrowKey,
+                                          onSelected: locked
+                                              ? null
+                                              : (_) => ctx.read<CreatePickupBloc>().add(
+                                                  CreatePickupDateChanged(tomorrowKey),
+                                                ),
+                                        ),
+                                      ],
+                                    ),
+                                  );
+                                },
+                              ),
                               AppCard(
                                 padding: EdgeInsets.zero,
                                 child: ListTile(
@@ -300,6 +340,23 @@ class _CreatePickupViewState extends State<CreatePickupView> {
                                 ),
                               ),
                               const SizedBox(height: AppSpacing.sm),
+                              Wrap(
+                                spacing: AppSpacing.xs,
+                                runSpacing: AppSpacing.xxs,
+                                children: [
+                                  for (final slot in const ['16:00', '16:30', '17:00', '17:30'])
+                                    AppFilterChip(
+                                      label: slot,
+                                      selected: state.expectedPickupTime == slot,
+                                      onSelected: locked
+                                          ? null
+                                          : (_) => ctx.read<CreatePickupBloc>().add(
+                                              CreatePickupTimeChanged(state.expectedPickupTime == slot ? null : slot),
+                                            ),
+                                    ),
+                                ],
+                              ),
+                              const SizedBox(height: AppSpacing.xxs),
                               AppCard(
                                 padding: EdgeInsets.zero,
                                 child: ListTile(
@@ -323,8 +380,8 @@ class _CreatePickupViewState extends State<CreatePickupView> {
                               const SizedBox(height: AppSpacing.md),
                               AppTextField(
                                 label: l10n.pickupsNoteLabel,
-                                hint: l10n.pickupsNoteHint,
                                 controller: _noteController,
+                                minLines: 1,
                                 maxLines: 3,
                                 maxLength: kPickupNoteMaxLength,
                                 enabled: !locked,

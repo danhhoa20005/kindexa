@@ -166,7 +166,7 @@ class _DashboardBody extends StatelessWidget {
                     showAttendance: showAttendance,
                     showPickup: showPickup,
                     showTopBar: false,
-                    onAttendanceTap: () => context.push('/parent/attendance'),
+                    onAttendanceTap: () => context.push(AttendancePaths.parent),
                     onRetryAttendance: () => bloc.add(const ParentHomeSectionRetried(ParentHomeSection.attendance)),
                     onRetryPickup: () => bloc.add(const ParentHomeSectionRetried(ParentHomeSection.pickup)),
                     onNotificationsTap: onNotificationsTap,
@@ -187,10 +187,12 @@ class _DashboardBody extends StatelessWidget {
                         showCare: showCare,
                         showAttendanceBadge: false,
                         onSeeDetail: () =>
-                            showCare ? context.go(AppPaths.parentCare) : context.push('/parent/attendance'),
-                        onAttendanceTap: () => context.push('/parent/attendance'),
+                            showCare ? context.go(AppPaths.parentCare) : context.push(AttendancePaths.parent),
+                        onAttendanceTap: () => context.push(AttendancePaths.parent),
                         onCareTap: () => context.go(AppPaths.parentCare),
-                        onHealthTap: () => context.push('/parent/health'),
+                        onHealthTap: isTenantModuleEnabled(context, TenantModules.students)
+                            ? () => context.push('/parent/health')
+                            : null,
                         onRetryAttendance: () => bloc.add(const ParentHomeSectionRetried(ParentHomeSection.attendance)),
                         onRetryPersonalCare: () =>
                             bloc.add(const ParentHomeSectionRetried(ParentHomeSection.personalCare)),

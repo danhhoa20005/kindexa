@@ -279,7 +279,7 @@ extension _GuardGateActionHandlers on GuardGatePickupBloc {
   }
 
   Future<void> _handleOtpRequested(GuardGateOtpRequested event, Emitter<GuardGatePickupState> emit) async {
-    if (_rejectWrite(emit, PureL10n.pGuardActionRequestOtp())) return;
+    if (_rejectWrite(emit, PureL10n.pGuardActionRequestOtp(), requireRoster: false)) return;
     final pending = _pendingFor(GuardPendingWriteKind.otp, studentId: event.params.studentId);
     await _persistPendingWrite(pending);
     if (emit.isDone) return;
@@ -338,7 +338,7 @@ extension _GuardGateActionHandlers on GuardGatePickupBloc {
       emit(state.copyWith(submitStatus: SubmitStatus.idle));
       return;
     }
-    if (_rejectWrite(emit, PureL10n.pGuardActionVerifyOtp())) return;
+    if (_rejectWrite(emit, PureL10n.pGuardActionVerifyOtp(), requireRoster: false)) return;
     final dateKey = _effectiveDateKey();
     final pending = _pendingFor(GuardPendingWriteKind.otp);
     await _persistPendingWrite(pending);

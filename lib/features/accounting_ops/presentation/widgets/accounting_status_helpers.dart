@@ -78,9 +78,9 @@ abstract final class AccountingStatusHelpers {
     _ => period,
   };
 
-  static (String, StatusTone) periodActionLabel(String action) => switch (action) {
-    'close' => (PureL10n.pAcctPeriodClose(), StatusTone.danger),
-    'reopen' => (PureL10n.pAcctPeriodReopen(), StatusTone.warning),
+  static (String, StatusTone) periodActionLabel(String action) => switch (action.trim().toLowerCase()) {
+    'close' || 'closed' => (PureL10n.pAcctPeriodClose(), StatusTone.danger),
+    'reopen' || 'reopened' => (PureL10n.pAcctPeriodReopen(), StatusTone.warning),
     _ => (action.isEmpty ? PureL10n.pAcctPeriodUpdate() : action, StatusTone.info),
   };
 

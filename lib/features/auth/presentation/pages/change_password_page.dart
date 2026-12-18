@@ -72,106 +72,109 @@ class _ChangePasswordFormState extends State<_ChangePasswordForm> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return BlocConsumer<ChangePasswordBloc, ChangePasswordState>(
-      listenWhen: (a, b) => b.status == SubmitStatus.success && a.status != b.status,
-      listener: (context, _) => context.read<AuthBloc>().add(const AuthPasswordChanged()),
-      builder: (context, state) {
-        final busy = state.status == SubmitStatus.submitting;
-        final failure = state.status == SubmitStatus.failure ? state.failure : null;
-        final isUnknownWrite = failure is TimeoutFailure || failure is NetworkFailure;
-        final currentErr = switch (failure) {
-          ValidationFailure(code: 'CURRENT_REQUIRED') => l10n.commonRequiredField,
-          BadRequestFailure() => l10n.passwordWrongCurrent,
-          _ => null,
-        };
-        final newErr = switch (failure) {
-          ValidationFailure(code: 'PASSWORD_LENGTH') => l10n.passwordLength,
-          ValidationFailure(code: 'PASSWORD_SAME') => l10n.passwordSame,
-          _ => null,
-        };
-        final confirmErr = switch (failure) {
-          ValidationFailure(code: 'PASSWORD_MISMATCH') => l10n.passwordMismatch,
-          _ when failure != null && !isUnknownWrite && currentErr == null && newErr == null => failureMessage(
-            l10n,
-            failure,
-          ),
-          _ => null,
-        };
-        final gutter = AppSpacing.screenGutter(MediaQuery.sizeOf(context).width);
-        return FormGuardScope(
-          isDirty: _isDirty && state.status != SubmitStatus.success,
-          saving: busy,
-          child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: AppSizes.maxFormWidth),
-              child: AutofillGroup(
-                child: ListView(
-                  padding: EdgeInsets.fromLTRB(gutter, AppSpacing.md, gutter, AppSpacing.xl),
-                  children: [
-                    if (isUnknownWrite) ...[
-                      AppUnknownWriteState(
-                        title: l10n.acctUnknownWriteTitle,
-                        message: l10n.acctUnknownWriteFallback,
-                        reconcileLabel: l10n.attendanceReloadStatus,
-                        onReconcile: () {
-                          context.read<ChangePasswordBloc>().add(const ChangePasswordUnknownCleared());
-                          context.read<AuthBloc>().add(const AuthSessionRevalidated());
-                        },
-                      ),
+    return BlocListener<AuthBloc, AuthState>(
+      listenWhen: (a, b) => a.passwordReconciledTick != b.passwordReconciledTick,
+      listener: (context, _) => context.read<ChangePasswordBloc>().add(const ChangePasswordUnknownCleared()),
+      child: BlocConsumer<ChangePasswordBloc, ChangePasswordState>(
+        listenWhen: (a, b) => b.status == SubmitStatus.success && a.status != b.status,
+        listener: (context, _) => context.read<AuthBloc>().add(const AuthPasswordChanged()),
+        builder: (context, state) {
+          final busy = state.status == SubmitStatus.submitting;
+          final failure = state.status == SubmitStatus.failure ? state.failure : null;
+          final isUnknownWrite =
+              failure is TimeoutFailure || failure is NetworkFailure || failure is MalformedResponseFailure;
+          final locked = busy || isUnknownWrite;
+          final currentErr = switch (failure) {
+            ValidationFailure(code: 'CURRENT_REQUIRED') => l10n.commonRequiredField,
+            BadRequestFailure() => l10n.passwordWrongCurrent,
+            _ => null,
+          };
+          final newErr = switch (failure) {
+            ValidationFailure(code: 'PASSWORD_LENGTH') => l10n.passwordLength,
+            ValidationFailure(code: 'PASSWORD_SAME') => l10n.passwordSame,
+            _ => null,
+          };
+          final confirmErr = switch (failure) {
+            ValidationFailure(code: 'PASSWORD_MISMATCH') => l10n.passwordMismatch,
+            _ when failure != null && !isUnknownWrite && currentErr == null && newErr == null => failureMessage(
+              l10n,
+              failure,
+            ),
+            _ => null,
+          };
+          final gutter = AppSpacing.screenGutter(MediaQuery.sizeOf(context).width);
+          return FormGuardScope(
+            isDirty: _isDirty && state.status != SubmitStatus.success,
+            saving: busy,
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: AppSizes.maxFormWidth),
+                child: AutofillGroup(
+                  child: ListView(
+                    padding: EdgeInsets.fromLTRB(gutter, AppSpacing.md, gutter, AppSpacing.xl),
+                    children: [
+                      if (isUnknownWrite) ...[
+                        AppUnknownWriteState(
+                          title: l10n.acctUnknownWriteTitle,
+                          message: l10n.acctUnknownWriteFallback,
+                          reconcileLabel: l10n.attendanceReloadStatus,
+                          onReconcile: () => context.read<AuthBloc>().add(const AuthPasswordReconcileRequested()),
+                        ),
+                        const SizedBox(height: AppSpacing.md),
+                      ],
+                      Text(l10n.passwordRule, style: Theme.of(context).textTheme.bodyMedium),
                       const SizedBox(height: AppSpacing.md),
-                    ],
-                    Text(l10n.passwordRule, style: Theme.of(context).textTheme.bodyMedium),
-                    const SizedBox(height: AppSpacing.md),
-                    AppTextField(
-                      label: l10n.passwordCurrent,
-                      controller: _current,
-                      obscure: true,
-                      enabled: !busy,
-                      errorText: currentErr,
-                      textInputAction: TextInputAction.next,
-                      autofillHints: const [AutofillHints.password],
-                    ),
-                    const SizedBox(height: AppSpacing.sm),
-                    AppTextField(
-                      label: l10n.passwordNew,
-                      controller: _new,
-                      obscure: true,
-                      enabled: !busy,
-                      maxLength: 72,
-                      errorText: newErr,
-                      textInputAction: TextInputAction.next,
-                      autofillHints: const [AutofillHints.newPassword],
-                    ),
-                    const SizedBox(height: AppSpacing.xs),
-                    AppTextField(
-                      label: l10n.passwordConfirm,
-                      controller: _confirm,
-                      obscure: true,
-                      enabled: !busy,
-                      errorText: confirmErr,
-                      autofillHints: const [AutofillHints.newPassword],
-                    ),
-                    const SizedBox(height: AppSpacing.xl),
-                    AppButton(
-                      label: l10n.passwordSubmit,
-                      loading: busy,
-                      onPressed: isUnknownWrite
-                          ? null
-                          : () => context.read<ChangePasswordBloc>().add(
-                              ChangePasswordSubmitted(
-                                currentPassword: _current.text,
-                                newPassword: _new.text,
-                                confirmPassword: _confirm.text,
+                      AppTextField(
+                        label: l10n.passwordCurrent,
+                        controller: _current,
+                        obscure: true,
+                        enabled: !locked,
+                        errorText: currentErr,
+                        textInputAction: TextInputAction.next,
+                        autofillHints: const [AutofillHints.password],
+                      ),
+                      const SizedBox(height: AppSpacing.sm),
+                      AppTextField(
+                        label: l10n.passwordNew,
+                        controller: _new,
+                        obscure: true,
+                        enabled: !locked,
+                        maxLength: 72,
+                        errorText: newErr,
+                        textInputAction: TextInputAction.next,
+                        autofillHints: const [AutofillHints.newPassword],
+                      ),
+                      const SizedBox(height: AppSpacing.xs),
+                      AppTextField(
+                        label: l10n.passwordConfirm,
+                        controller: _confirm,
+                        obscure: true,
+                        enabled: !locked,
+                        errorText: confirmErr,
+                        autofillHints: const [AutofillHints.newPassword],
+                      ),
+                      const SizedBox(height: AppSpacing.xl),
+                      AppButton(
+                        label: l10n.passwordSubmit,
+                        loading: busy,
+                        onPressed: isUnknownWrite
+                            ? null
+                            : () => context.read<ChangePasswordBloc>().add(
+                                ChangePasswordSubmitted(
+                                  currentPassword: _current.text,
+                                  newPassword: _new.text,
+                                  confirmPassword: _confirm.text,
+                                ),
                               ),
-                            ),
-                    ),
-                  ],
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),
-          ),
-        );
-      },
+          );
+        },
+      ),
     );
   }
 }

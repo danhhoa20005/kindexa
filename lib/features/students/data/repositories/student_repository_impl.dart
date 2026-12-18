@@ -19,13 +19,25 @@ class StudentRepositoryImpl implements StudentRepository {
 
   final ApiClient _client;
 
+  static bool _isActiveParentChildStatus(String rawStatus) {
+    return switch (rawStatus.trim().toLowerCase()) {
+      '' || 'enrolled' || 'temporarily_absent' || 'studying' || 'active' => true,
+      _ => false,
+    };
+  }
+
   @override
   Future<Result<List<StudentSummary>>> getMyChildren({Cancellation? cancellation}) {
     return guardResult(() async {
-      final body = await _client.get(ApiEndpoints.students, query: {'limit': 50}, cancellation: cancellation);
+      final body = await _client.get(
+        ApiEndpoints.students,
+        query: {'limit': 50, 'status': 'all'},
+        cancellation: cancellation,
+      );
       final origin = _client.baseOrigin;
       return requireStrictDataList(body)
           .map((json) => StudentMapper.summary(json, baseOrigin: origin))
+          .where((item) => _isActiveParentChildStatus(item.status))
           .toList(growable: false);
     });
   }

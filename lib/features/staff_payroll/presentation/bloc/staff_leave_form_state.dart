@@ -16,6 +16,10 @@ final class StaffLeaveFormState extends Equatable {
   final SubmitStatus submitStatus;
   final Failure? submitFailure;
 
+  bool get hasUnknownWrite =>
+      submitStatus == SubmitStatus.failure &&
+      (submitFailure is TimeoutFailure || submitFailure is NetworkFailure || submitFailure is MalformedResponseFailure);
+
   StaffLeaveFormState copyWith({
     LoadStatus? employeeStatus,
     StaffEmployeeInfo? employee,

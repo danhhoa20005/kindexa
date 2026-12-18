@@ -76,7 +76,7 @@ class _CreateProcurementBodyState extends State<_CreateProcurementBody> {
     final qty = double.tryParse(_qtyCtrl.text.trim());
     final price = parseStrictNonNegativeVnd(_priceCtrl.text);
     final reason = _reasonCtrl.text.trim();
-    if (name.isEmpty || qty == null || qty <= 0 || price == null || reason.isEmpty) {
+    if (name.isEmpty || qty == null || qty < 1 || price == null || reason.isEmpty) {
       setState(() {
         _priceInvalid = price == null;
         _error = context.l10n.kitchErrProcurementFields;
@@ -146,12 +146,20 @@ class _CreateProcurementBodyState extends State<_CreateProcurementBody> {
             children: [
               Expanded(
                 child: DropdownButtonFormField<String>(
-                  initialValue: _category,
+                  key: ValueKey(_category),
+                  initialValue: const {'food', 'equipment', 'stationery', 'toy', 'furniture', 'it'}.contains(_category)
+                      ? _category
+                      : 'food',
+                  itemHeight: null,
+                  isExpanded: true,
                   decoration: InputDecoration(labelText: l10n.kitchFieldCategory),
                   items: [
                     DropdownMenuItem(value: 'food', child: Text(l10n.kitchProcCatFood)),
                     DropdownMenuItem(value: 'equipment', child: Text(l10n.kitchProcCatEquip)),
-                    DropdownMenuItem(value: 'stationery', child: Text(l10n.kitchProcCatOther)),
+                    DropdownMenuItem(value: 'stationery', child: Text(PureL10n.pPrinProcStationery(l10n.localeName))),
+                    DropdownMenuItem(value: 'toy', child: Text(PureL10n.pPrinProcToy(l10n.localeName))),
+                    DropdownMenuItem(value: 'furniture', child: Text(PureL10n.pPrinProcFurniture(l10n.localeName))),
+                    DropdownMenuItem(value: 'it', child: Text(PureL10n.pPrinProcIt(l10n.localeName))),
                   ],
                   onChanged: (v) {
                     if (v != null) setState(() => _category = v);

@@ -120,15 +120,15 @@ class _ScheduleWeekHeader extends StatelessWidget {
     final l10n = context.l10n;
     final locale = Localizations.localeOf(context).languageCode;
     final normalized = DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
-    final monday = normalized.subtract(Duration(days: normalized.weekday - DateTime.monday));
-    final sunday = monday.add(const Duration(days: 6));
+    final monday = DateTime(normalized.year, normalized.month, normalized.day - (normalized.weekday - DateTime.monday));
+    final sunday = DateTime(monday.year, monday.month, monday.day + 6);
     final selectedKey = SchoolTime.dateKey(normalized);
     final shortDayFmt = DateFormat('EEE', locale);
 
     final isCompactHeader = MediaQuery.sizeOf(context).width < 520 || MediaQuery.textScalerOf(context).scale(1) >= 1.3;
     final prevBtn = TextButton.icon(
       style: TextButton.styleFrom(minimumSize: const Size(AppSizes.minTouch, AppSizes.minTouch)),
-      onPressed: () => onDateSelected(normalized.subtract(const Duration(days: 7))),
+      onPressed: () => onDateSelected(DateTime(normalized.year, normalized.month, normalized.day - 7)),
       icon: const Icon(Icons.chevron_left_rounded, size: AppSizes.iconSm),
       label: Text(l10n.rdTkScheduleWeekPrev),
     );
@@ -145,7 +145,7 @@ class _ScheduleWeekHeader extends StatelessWidget {
     );
     final nextBtn = TextButton.icon(
       style: TextButton.styleFrom(minimumSize: const Size(AppSizes.minTouch, AppSizes.minTouch)),
-      onPressed: () => onDateSelected(normalized.add(const Duration(days: 7))),
+      onPressed: () => onDateSelected(DateTime(normalized.year, normalized.month, normalized.day + 7)),
       icon: const Icon(Icons.chevron_right_rounded, size: AppSizes.iconSm),
       label: Text(l10n.rdTkScheduleWeekNext),
     );
@@ -177,7 +177,7 @@ class _ScheduleWeekHeader extends StatelessWidget {
                 for (var offset = 0; offset < 7; offset++)
                   Builder(
                     builder: (context) {
-                      final day = monday.add(Duration(days: offset));
+                      final day = DateTime(monday.year, monday.month, monday.day + offset);
                       final dayKey = SchoolTime.dateKey(day);
                       final dayLabel = '${shortDayFmt.format(day)} ${day.day}';
                       return Padding(
@@ -334,13 +334,18 @@ class _ScheduleBody extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text('${duty.name} (${duty.startTime}–${duty.endTime})', style: theme.textTheme.titleSmall),
-                    if (duty.employeeName.isNotEmpty)
+                    if (duty.replacementName.isNotEmpty) ...[
+                      Text(
+                        duty.replacementName,
+                        style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                      ),
+                      if (duty.employeeName.isNotEmpty)
+                        Text(l10n.timekeepingReplacingLabel(duty.employeeName), style: theme.textTheme.bodySmall),
+                    ] else if (duty.employeeName.isNotEmpty)
                       Text(
                         duty.employeeName,
                         style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                       ),
-                    if (duty.replacementName.isNotEmpty)
-                      Text(l10n.timekeepingReplacingLabel(duty.replacementName), style: theme.textTheme.bodySmall),
                   ],
                 ),
               ),

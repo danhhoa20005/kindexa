@@ -27,9 +27,11 @@ Future<void> showAccountantInvoiceDetailSheet(
   BuildContext context, {
   required AccountantInvoice invoice,
   required bool isPeriodClosed,
+  bool canMutate = true,
   VoidCallback? onCollect,
   VoidCallback? onAdjust,
   ValueChanged<InvoicePaymentRecord>? onOpenReceipt,
+  ValueChanged<AccountantInvoice>? onSelectHistoryInvoice,
   AccountantInvoiceDetailBloc? detailBloc,
 }) {
   return showAppBottomSheet<void>(
@@ -40,9 +42,11 @@ Future<void> showAccountantInvoiceDetailSheet(
             child: _InvoiceDetailBody(
               invoice: invoice,
               isPeriodClosed: isPeriodClosed,
+              canMutate: canMutate,
               onCollect: onCollect,
               onAdjust: onAdjust,
               onOpenReceipt: onOpenReceipt,
+              onSelectHistoryInvoice: onSelectHistoryInvoice,
               detailBloc: detailBloc,
             ),
           )
@@ -51,9 +55,11 @@ Future<void> showAccountantInvoiceDetailSheet(
             child: _InvoiceDetailBody(
               invoice: invoice,
               isPeriodClosed: isPeriodClosed,
+              canMutate: canMutate,
               onCollect: onCollect,
               onAdjust: onAdjust,
               onOpenReceipt: onOpenReceipt,
+              onSelectHistoryInvoice: onSelectHistoryInvoice,
             ),
           ),
   );
@@ -63,17 +69,21 @@ class _InvoiceDetailBody extends StatelessWidget {
   const _InvoiceDetailBody({
     required this.invoice,
     required this.isPeriodClosed,
+    this.canMutate = true,
     this.onCollect,
     this.onAdjust,
     this.onOpenReceipt,
+    this.onSelectHistoryInvoice,
     this.detailBloc,
   });
 
   final AccountantInvoice invoice;
   final bool isPeriodClosed;
+  final bool canMutate;
   final VoidCallback? onCollect;
   final VoidCallback? onAdjust;
   final ValueChanged<InvoicePaymentRecord>? onOpenReceipt;
+  final ValueChanged<AccountantInvoice>? onSelectHistoryInvoice;
   final AccountantInvoiceDetailBloc? detailBloc;
 
   @override
@@ -127,15 +137,24 @@ class _InvoiceDetailBody extends StatelessWidget {
                       studentName: invoice.studentName,
                       className: invoice.className,
                       bloc: detailBloc,
-                      onSelectInvoice: (selected) => showAccountantInvoiceDetailSheet(
-                        parentCtx,
-                        invoice: selected,
-                        isPeriodClosed: isPeriodClosed,
-                        onCollect: onCollect,
-                        onAdjust: onAdjust,
-                        onOpenReceipt: onOpenReceipt,
-                        detailBloc: detailBloc,
-                      ),
+                      onSelectInvoice: (selected) {
+                        if (onSelectHistoryInvoice != null) {
+                          onSelectHistoryInvoice!(selected);
+                          return;
+                        }
+                        final sameInvoice = selected.id == invoice.id;
+                        final samePeriod = selected.period == invoice.period;
+                        showAccountantInvoiceDetailSheet(
+                          parentCtx,
+                          invoice: selected,
+                          isPeriodClosed: samePeriod ? isPeriodClosed : true,
+                          canMutate: canMutate,
+                          onCollect: sameInvoice ? onCollect : null,
+                          onAdjust: sameInvoice ? onAdjust : null,
+                          onOpenReceipt: sameInvoice ? onOpenReceipt : null,
+                          detailBloc: detailBloc,
+                        );
+                      },
                     );
                   },
                 ),
@@ -151,7 +170,7 @@ class _InvoiceDetailBody extends StatelessWidget {
                 AppButton(
                   label: isPeriodClosed ? l10n.acctCollectTuitionClosed : l10n.acctCollectTuition,
                   icon: Icons.payments_outlined,
-                  onPressed: isPeriodClosed
+                  onPressed: (isPeriodClosed || !canMutate)
                       ? null
                       : () {
                           Navigator.of(context).pop();
@@ -165,7 +184,7 @@ class _InvoiceDetailBody extends StatelessWidget {
                   label: isPeriodClosed ? l10n.acctAdjustFeeClosed : l10n.acctAdjustFee,
                   icon: Icons.tune_rounded,
                   variant: AppButtonVariant.outlined,
-                  onPressed: isPeriodClosed
+                  onPressed: (isPeriodClosed || !canMutate)
                       ? null
                       : () {
                           Navigator.of(context).pop();

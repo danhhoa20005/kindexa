@@ -5,7 +5,6 @@ import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/assets/app_kit_image.dart';
 import '../../../../core/assets/hoa_nang_kit_assets.dart';
-import '../../../../core/bloc/load_status.dart';
 import '../../../../core/constants/preschool_enums.dart';
 import '../../../../core/errors/failure.dart';
 import '../../../../core/formatting/formatters.dart';
@@ -68,13 +67,18 @@ class ParentPickupSections extends StatelessWidget {
         ? SchoolTime.parseDateKey(state.selectedDate)
         : null;
 
-    final hasUnknownCancel =
-        state.cancelStatus == SubmitStatus.failure &&
-        (state.cancelFailure is TimeoutFailure || state.cancelFailure is NetworkFailure);
+    final hasUnknownCancel = state.hasUnknownCancel;
+    final cancelLocked = state.isCancelLocked;
+    final activePickers = state.authorizedPickers.where((p) => p.isActive).toList(growable: false);
+    final showDateFilters =
+        state.records.isNotEmpty ||
+        state.historyRecords.isNotEmpty ||
+        state.selectedDate != null ||
+        state.recordsFailure != null;
 
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
-      padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.xs, AppSpacing.md, 96),
+      padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.xs, AppSpacing.md, AppSpacing.xl),
       children: [
         if (hasUnknownCancel) ...[
           AppUnknownWriteState(
@@ -85,37 +89,37 @@ class ParentPickupSections extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.xs),
         ],
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: Row(
+        if (showDateFilters)
+          Wrap(
+            spacing: AppSpacing.xxs,
+            runSpacing: AppSpacing.xxs,
             children: [
               AppFilterChip(
+                compact: true,
                 label: l10n.pickupsSectionUpcoming,
                 selected: state.selectedDate == null,
-                onSelected: (_) => onDateChanged(null),
+                onSelected: cancelLocked ? null : (_) => onDateChanged(null),
               ),
-              const SizedBox(width: AppSpacing.xs),
               AppFilterChip(
+                compact: true,
                 label: l10n.commonToday,
                 selected: state.selectedDate == todayKey,
-                onSelected: (_) => onDateChanged(todayKey),
+                onSelected: cancelLocked ? null : (_) => onDateChanged(todayKey),
               ),
-              const SizedBox(width: AppSpacing.xs),
               AppFilterChip(
+                compact: true,
                 label: l10n.pickupsTomorrow,
                 selected: state.selectedDate == tomorrowKey,
-                onSelected: (_) => onDateChanged(tomorrowKey),
+                onSelected: cancelLocked ? null : (_) => onDateChanged(tomorrowKey),
               ),
-              const SizedBox(width: AppSpacing.xs),
-              ActionChip(
-                avatar: const Icon(Icons.calendar_today_outlined, size: AppSizes.iconSm),
-                label: Text(customDate == null ? l10n.pickupsPickDate : Formatters.date(customDate)),
-                materialTapTargetSize: MaterialTapTargetSize.padded,
-                onPressed: onPickDate,
+              AppFilterChip(
+                compact: true,
+                label: customDate == null ? l10n.pickupsPickDate : Formatters.date(customDate),
+                selected: customDate != null,
+                onSelected: cancelLocked ? null : (_) => onPickDate(),
               ),
             ],
           ),
-        ),
         if (state.recordsFailure != null) ...[
           const SizedBox(height: AppSpacing.sm),
           AppCard(
@@ -131,48 +135,57 @@ class ParentPickupSections extends StatelessWidget {
           ),
         ],
         // (1) Lịch đón & bàn giao hôm nay
-        AppSectionHeader(title: state.selectedDate == null ? l10n.ptUpPickupSectionToday : l10n.pickupsSectionUpcoming),
+        AppSectionHeader(title: l10n.ptUpPickupSectionToday),
         if (todayAndUpcoming.isEmpty)
           AppCard(
-            child: Text(
-              l10n.pickupsUpcomingEmpty,
-              style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  l10n.pickupsUpcomingEmpty,
+                  style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                ),
+                if (onSchedulePickup != null) ...[
+                  const SizedBox(height: AppSpacing.sm),
+                  AppButton(
+                    label: l10n.pickupsRegisterAction,
+                    icon: Icons.person_add_alt_1_rounded,
+                    variant: AppButtonVariant.tonal,
+                    onPressed: onSchedulePickup,
+                  ),
+                ],
+              ],
             ),
           )
-        else
+        else ...[
           for (final rec in todayAndUpcoming) ...[
             PickupRecordCard(
               record: rec,
-              cancelling: state.cancelStatus == SubmitStatus.submitting && state.cancellingId == rec.id,
+              cancelling: state.isCancelling && state.cancellingId == rec.id,
+              cancelEnabled: !cancelLocked,
               onCancel: () => onCancelPickup(rec.id),
             ),
             const SizedBox(height: AppSpacing.xs),
           ],
-        // (2) CTA đăng ký người đón hộ gọn 1 nút
-        if (onSchedulePickup != null) ...[
-          AppSectionHeader(title: l10n.ptUpPickupSectionScheduleCta),
-          AppButton(
-            label: l10n.pickupsRegisterAction,
-            icon: Icons.person_add_alt_1_rounded,
-            variant: AppButtonVariant.tonal,
-            onPressed: onSchedulePickup,
-          ),
-        ],
-        // (3) Lịch sử bàn giao nhiều ngày gần đây
-        AppSectionHeader(title: l10n.ptUpPickupSectionHistory),
-        if (history.isEmpty)
-          AppCard(
-            child: Text(
-              l10n.pickupsHistoryEmpty,
-              style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+          // (2) CTA đăng ký người đón hộ gọn 1 nút khi hôm nay đã có bản ghi
+          if (onSchedulePickup != null) ...[
+            AppButton(
+              label: l10n.pickupsRegisterAction,
+              icon: Icons.person_add_alt_1_rounded,
+              variant: AppButtonVariant.tonal,
+              onPressed: onSchedulePickup,
             ),
-          )
-        else
+          ],
+        ],
+        // (3) Lịch sử bàn giao nhiều ngày gần đây (chỉ hiển thị khi đã có lịch sử thực tế để tránh hộp rỗng làm ngợp người mới)
+        if (history.isNotEmpty) ...[
+          AppSectionHeader(title: l10n.ptUpPickupSectionHistory),
           for (final rec in history) ...[PickupRecordCard(record: rec), const SizedBox(height: AppSpacing.xs)],
+        ],
         // (4) Danh sách người được phép đón (đã xác minh)
         AppSectionHeader(title: l10n.pickupsAuthorizedTitle),
         _AuthorizedPickersCard(
-          pickers: state.authorizedPickers,
+          pickers: activePickers,
           failure: state.pickersFailure,
           onRetry: onRetry,
           onRequestChange: canProfileRequest ? onRequestChangePickers : null,

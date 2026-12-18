@@ -201,7 +201,7 @@ class SaveClassAttendance {
   }
 
   static RowSaveStatus _dispatchedFailedStatus(Failure f) =>
-      (f is TimeoutFailure || f is NetworkFailure || f is CancelledFailure)
+      (f is TimeoutFailure || f is NetworkFailure || f is CancelledFailure || f is MalformedResponseFailure)
       ? RowSaveStatus.unknown
       : RowSaveStatus.failed;
 }

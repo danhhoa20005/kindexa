@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/localization/l10n.dart';
 import '../../../../core/theme/app_colors.dart';
-import '../../../../core/widgets/app_status_chip.dart';
+import '../../../../core/theme/app_tokens.dart';
+import '../../../../core/widgets/app_card.dart';
+import '../../../../core/widgets/app_readable_text.dart';
 import '../../../../core/widgets/hn_management_layout.dart';
 import '../../../../core/widgets/lucian_rolling_metric.dart';
 import '../../domain/entities/principal_dashboard_entities.dart';
@@ -18,26 +20,93 @@ class PrincipalHomeHeroCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final theme = Theme.of(context);
     final st = summary.students;
-    final boarding = summary.boarding;
-    final headlineText = l10n.prinHeroAttendanceHeadline(st.todayAttendanceRate, st.attendedToday, st.totalEnrolled);
-    final heroTitleColor = isDark ? AppPalette.darkOnBrandContainer : AppPalette.onBrandContainer;
-
-    return HnStatusHeroCard(
-      tone: HnHeroTone.mint,
-      eyebrow: isVicePrincipal ? l10n.prinHeroVpEyebrow : l10n.prinHeroExecEyebrow,
-      headline: headlineText,
-      headlineWidget: LucianRollingMetric(
-        value: headlineText,
-        maxLines: 3,
-        style: Theme.of(context).textTheme.titleLarge?.copyWith(color: heroTitleColor),
-      ),
-      subtitle: isVicePrincipal
-          ? l10n.prinHeroVpSubtitle(st.classesCompletedAttendance, st.totalClassrooms, boarding.activeMenuName)
-          : l10n.prinHeroExecSubtitle(st.atSchoolWaitingPickup, st.classesCompletedAttendance, st.totalClassrooms),
-      badge: AppStatusChip(dense: true, label: l10n.prinCountClasses(st.totalClassrooms), tone: StatusTone.success),
+    final colors = context.semantic;
+    final ink = colors.success;
+    final background = Color.lerp(theme.colorScheme.surface, colors.successContainer, 0.78)!;
+    final rate = st.todayAttendanceRate;
+    final largeText = MediaQuery.textScalerOf(context).scale(16) > 19;
+    final showRate = st.totalEnrolled > 0;
+    final percentage = Text(
+      '$rate%',
+      style: theme.textTheme.titleMedium?.copyWith(color: ink, fontWeight: FontWeight.w900),
+    );
+    return AppCard(
       onTap: onTap,
+      color: background,
+      borderColor: Color.lerp(background, ink, 0.22),
+      padding: const EdgeInsets.all(AppSpacing.md),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    AppReadableText(
+                      l10n.prinKpiTodayAttendance.toUpperCase(),
+                      style: theme.textTheme.labelMedium?.copyWith(
+                        color: ink,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: 0.6,
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.xxs),
+                    LucianRollingMetric(
+                      value: l10n.prinRatioChildren(st.attendedToday, st.totalEnrolled),
+                      maxLines: 3,
+                      style: theme.textTheme.headlineSmall?.copyWith(
+                        color: theme.colorScheme.onSurface,
+                        fontWeight: FontWeight.w900,
+                      ),
+                    ),
+                    if (showRate && largeText) percentage,
+                  ],
+                ),
+              ),
+              if (showRate && !largeText) ...[
+                const SizedBox(width: AppSpacing.xs),
+                SizedBox.square(
+                  dimension: 68,
+                  child: Stack(
+                    alignment: Alignment.center,
+                    children: [
+                      Positioned.fill(
+                        child: ExcludeSemantics(
+                          child: CircularProgressIndicator(
+                            value: (rate / 100).clamp(0.0, 1.0),
+                            strokeCap: StrokeCap.round,
+                            strokeWidth: 6,
+                            color: ink,
+                            backgroundColor: ink.withValues(alpha: 0.13),
+                          ),
+                        ),
+                      ),
+                      percentage,
+                    ],
+                  ),
+                ),
+              ],
+              const SizedBox(width: AppSpacing.xs),
+              Icon(Icons.chevron_right_rounded, color: ink),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          AppReadableText(
+            isVicePrincipal
+                ? l10n.prinHeroVpSubtitle(
+                    st.classesCompletedAttendance,
+                    st.totalClassrooms,
+                    summary.boarding.activeMenuName,
+                  )
+                : l10n.prinAttendanceMeterSubtitle(st.classesCompletedAttendance, st.totalClassrooms, st.pickedUpToday),
+            style: theme.textTheme.bodyMedium?.copyWith(color: ink, fontWeight: FontWeight.w600),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -74,8 +143,8 @@ class PrincipalHomeStatStrip extends StatelessWidget {
     return HnStatStrip(
       items: [
         HnStatItem(
-          label: l10n.prinStatAttendanceRate,
-          value: '${st.todayAttendanceRate}%',
+          label: l10n.guardStatusWaitingPickup,
+          value: '${st.atSchoolWaitingPickup}',
           accentColor: sem.success,
           onTap: onOpenAttendance,
         ),

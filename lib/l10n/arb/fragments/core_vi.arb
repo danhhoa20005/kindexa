@@ -8,7 +8,7 @@
   "commonClose": "Đóng",
   "commonBack": "Quay lại",
   "commonSeeAll": "Xem tất cả",
-  "commonLoading": "Đang tải…",
+  "commonLoading": "Đang tải",
   "commonSearch": "Tìm kiếm",
   "commonToday": "Hôm nay",
   "commonNote": "Ghi chú",
@@ -39,7 +39,7 @@
   "commonBannerClose": "Đóng dải tin",
   "commonApprove": "Phê duyệt",
   "commonReject": "Từ chối",
-  "commonProcessing": "Đang xử lý…",
+  "commonProcessing": "Đang xử lý",
   "commonApproved": "Đã phê duyệt",
   "commonRejected": "Đã từ chối",
   "commonChecklistAllDone": "Đã hoàn thành hết hôm nay",
@@ -233,5 +233,68 @@
       }
     }
   },
-  "mobileCollapseItems": "Thu gọn danh sách"
+  "mobileCollapseItems": "Thu gọn danh sách",
+  "ptFastLeavePresetToday": "Nghỉ hôm nay",
+  "ptFastLeavePresetTomorrow": "Ngày mai",
+  "ptFastLeavePresetTwoDays": "Nghỉ 2 ngày",
+  "ptFastPickupDateToday": "Hôm nay",
+  "ptFastPickupDateTomorrow": "Ngày mai",
+  "ptFastMessageTeacher": "Nhắn cô giáo",
+  "ptFastCopyAmount": "Sao chép số tiền",
+  "ptFastCopiedAmount": "Đã sao chép số tiền: {amount}",
+  "@ptFastCopiedAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "ptFastCopyPhone": "Sao chép số điện thoại",
+  "ptFastCopiedPhone": "Đã sao chép SĐT: {phone}",
+  "@ptFastCopiedPhone": {
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
+  "ptFastProfileAdminSection": "Thông tin hành chính khác (ít thay đổi)",
+  "ptFastAttLeaveApproved": "Đơn nghỉ đã duyệt: {reason}",
+  "@ptFastAttLeaveApproved": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "ptFastAttLeavePending": "Đơn nghỉ chờ duyệt: {reason}",
+  "@ptFastAttLeavePending": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "ptFastAttUnsavedHint": "Chưa lưu · {count} bé",
+  "@ptFastAttUnsavedHint": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ptFastAttAllSavedHint": "Đã lưu điểm danh",
+  "ptCalmAuthUsernameHint": "Số điện thoại hoặc tài khoản trường cấp",
+  "ptCalmAuthPasswordHint": "Nhập mật khẩu được bàn giao",
+  "ptCalmPersonalWithClassSub": "Xem sinh hoạt chung trong sổ lớp.",
+  "ptCalmPersonalMorningSub": "Giáo viên sẽ cập nhật sổ trong ngày.",
+  "ptCalmTeacherCareExpandStudents": "Xem danh sách ({count} bé)",
+  "@ptCalmTeacherCareExpandStudents": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ptCalmTeacherCareCollapseStudents": "Thu gọn"
 }

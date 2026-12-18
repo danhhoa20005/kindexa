@@ -177,6 +177,7 @@ extension _ChatThreadPollingHandlers on ChatThreadBloc {
           state.copyWith(
             actionStatus: SubmitStatus.success,
             isConversationBlocked: isNowBlocked,
+            isBlockedByMe: isNowBlocked,
             blockUpdatedTick: state.blockUpdatedTick + 1,
           ),
         ),
@@ -209,6 +210,7 @@ extension _ChatThreadPollingHandlers on ChatThreadBloc {
                 lastMessageAt: currentConv.lastMessageAt,
                 unreadCount: currentConv.unreadCount,
                 archived: event.archived,
+                isHomeroom: currentConv.isHomeroom,
               );
         if (event.archived) {
           _stopPolling();

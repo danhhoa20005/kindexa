@@ -81,6 +81,20 @@ class TeacherAttendanceRowCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           _Header(row: row, metaText: metaParts.join(' · '), enabled: enabled, onEditNote: onEditNote),
+          if (row.leaveNotice != null) ...[
+            const SizedBox(height: AppSpacing.xxs),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: AppStatusChip(
+                label: row.leaveNotice!.isApproved
+                    ? context.l10n.ptFastAttLeaveApproved(row.leaveNotice!.reason)
+                    : context.l10n.ptFastAttLeavePending(row.leaveNotice!.reason),
+                tone: row.leaveNotice!.isApproved ? StatusTone.info : StatusTone.warning,
+                icon: row.leaveNotice!.isApproved ? Icons.event_available_rounded : Icons.pending_actions_rounded,
+                dense: true,
+              ),
+            ),
+          ],
           const SizedBox(height: AppSpacing.xxs),
           if (stackButtons)
             Column(

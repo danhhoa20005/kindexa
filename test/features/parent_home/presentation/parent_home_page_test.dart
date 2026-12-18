@@ -18,6 +18,8 @@ import 'package:school_mobile/features/parent_home/presentation/pages/parent_hom
 import 'package:school_mobile/features/parent_home/presentation/widgets/parent_hero_quick_pills.dart';
 import 'package:school_mobile/features/parent_home/presentation/widgets/parent_home_daily_sections.dart';
 import 'package:school_mobile/features/parent_home/presentation/widgets/parent_home_quick_access.dart';
+import 'package:school_mobile/features/parent_home/presentation/widgets/parent_home_status_hero.dart';
+import 'package:school_mobile/features/parent_home/presentation/widgets/parent_home_today_ribbon.dart';
 import 'package:school_mobile/features/students/domain/entities/student.dart';
 import 'package:school_mobile/features/students/presentation/bloc/child_selector_bloc.dart';
 import 'package:school_mobile/l10n/gen/app_localizations.dart';
@@ -150,9 +152,9 @@ void main() {
       expect(find.text('Bỏ bữa trưa'), findsOneWidget);
       expect(find.text('Chưa có ghi nhận riêng cho bé'), findsNWidgets(3));
 
-      await tester.scrollUntilVisible(find.text('Thông tin chung của lớp'), 180, scrollable: mainScroll);
+      await tester.scrollUntilVisible(find.text('Sổ lớp'), 180, scrollable: mainScroll);
       await tester.pumpAndSettle();
-      expect(find.text('Thông tin chung của lớp'), findsOneWidget);
+      expect(find.text('Sổ lớp'), findsOneWidget);
       expect(find.textContaining('Cô Mai gửi lúc'), findsOneWidget);
       expect(find.text('Lớp ăn hết suất'), findsOneWidget);
 
@@ -195,15 +197,25 @@ void main() {
       await tester.pumpWidget(_wrap(authBloc: authBloc, childBloc: childBloc));
       await tester.pumpAndSettle();
 
-      // P01-B: Không có nhật ký riêng -> cả 4 ô cá nhân phải báo "Chưa có ghi nhận riêng cho bé".
-      expect(find.text('Chưa có ghi nhận riêng cho bé'), findsNWidgets(4));
-      // P01-I: classCare có dữ liệu cũ nhưng làm mới thất bại -> hiện cảnh báo stale refresh + dữ liệu lớp có nhãn.
+      // P01-B & Calm UX: Không có nhật ký riêng -> không giả mạo sổ lớp thành cá nhân và gom gọn 1 thẻ êm dịu
+      // thay vì lặp 4 hộp rỗng gây lo lắng; đẩy thẻ Thông tin chung của lớp lên trước.
       final mainScroll = find.byType(Scrollable).first;
-      await tester.scrollUntilVisible(find.text('Thông tin chung của lớp'), 180, scrollable: mainScroll);
+      await tester.scrollUntilVisible(find.text('Sổ lớp'), 180, scrollable: mainScroll);
       await tester.pumpAndSettle();
       expect(find.text('Chưa làm mới được mục này — đang hiển thị dữ liệu trước đó.'), findsOneWidget);
-      expect(find.text('Thông tin chung của lớp'), findsOneWidget);
+      expect(find.text('Sổ lớp'), findsOneWidget);
       expect(find.text('Lớp ăn giỏi'), findsOneWidget);
+      await tester.scrollUntilVisible(
+        find.byKey(const ValueKey('parent_personal_care_calm_empty')),
+        180,
+        scrollable: mainScroll,
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Chưa có ghi nhận riêng cho bé'), findsOneWidget);
+      expect(
+        tester.getTopLeft(find.text('Sổ lớp')).dy,
+        lessThan(tester.getTopLeft(find.byKey(const ValueKey('parent_personal_care_calm_empty'))).dy),
+      );
     },
   );
 
@@ -287,6 +299,77 @@ void main() {
       expect(find.text('Màn hình hồ sơ bé'), findsOneWidget);
     },
   );
+
+  testWidgets('Nhật ký sức khỏe không trỏ sang hồ sơ khi trường chỉ mở sổ chăm sóc', (tester) async {
+    when(() => authBloc.state).thenReturn(
+      AuthState(
+        status: AuthStatus.authenticated,
+        session: AuthSession(
+          user: _session.user,
+          tenant: const Tenant(
+            id: 't1',
+            code: 'HN',
+            name: 'Mầm non',
+            status: 'active',
+            moduleGateConfigured: true,
+            enabledModules: [TenantModules.dailyCare],
+          ),
+        ),
+      ),
+    );
+    when(() => childBloc.state)
+        .thenReturn(const ChildSelectorState(status: LoadStatus.success, children: [_child], selectedId: 'stu-1'));
+    when(() => homeBloc.state).thenReturn(
+      const ParentHomeState(
+        studentId: 'stu-1',
+        classroomId: 'cls-1',
+        classCare: HomeSectionState(status: LoadStatus.empty),
+        care: HomeSectionState(status: LoadStatus.empty),
+        announcements: HomeSectionState(status: LoadStatus.empty),
+        personalCare: HomeSectionState(
+          status: LoadStatus.success,
+          data: TodayPersonalCare(dateKey: '2026-12-01', health: 'Bình thường'),
+        ),
+      ),
+    );
+    await tester.pumpWidget(_wrap(authBloc: authBloc, childBloc: childBloc));
+    await tester.pumpAndSettle();
+    final ribbon = tester.widget<ParentTodayRibbonSection>(find.byType(ParentTodayRibbonSection));
+    expect(ribbon.onHealthTap, isNull);
+    expect(find.text('Bình thường'), findsOneWidget);
+    expect(find.byKey(const ValueKey('parent_hero_pill_leave')), findsNothing);
+  });
+
+  testWidgets('Có giờ về không có nghĩa là người dự kiến đã đón bé', (tester) async {
+    for (final status in ['scheduled', 'cancelled']) {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.build(RoleTheme.parent, Brightness.light),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          locale: const Locale('vi'),
+          home: Scaffold(
+            body: ParentTodayStatusHero(
+              attendance: HomeSectionState(
+                status: LoadStatus.success,
+                data: TodayAttendance(status: 'present', checkOutTime: DateTime.utc(2026, 12, 1, 9, 20)),
+              ),
+              todayPickup: HomeSectionState(
+                status: LoadStatus.success,
+                data: TodayPickupStatus(status: status, pickerName: 'Người dự kiến', expectedPickupTime: '16:45'),
+              ),
+              showPickup: true,
+              onTap: () {},
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Đã đón về'), findsOneWidget);
+      expect(find.textContaining('Người dự kiến'), findsNothing);
+      expect(find.textContaining('Giờ về: 16:20'), findsOneWidget);
+    }
+  });
 
   testWidgets('P-02: chỉ hiện Đã đón về khi server xác nhận bàn giao và cảnh báo khi nguồn pickup lỗi', (tester) async {
     when(() => childBloc.state)
@@ -392,7 +475,7 @@ void main() {
     await tester.pumpWidget(_wrap(authBloc: authBloc, childBloc: childBloc));
     await tester.pumpAndSettle();
 
-    expect(find.text('Tài khoản chưa được liên kết với học sinh nào. Vui lòng liên hệ nhà trường.'), findsOneWidget);
+    expect(find.text('Tài khoản chưa liên kết học sinh. Liên hệ nhà trường.'), findsOneWidget);
   });
 
   testWidgets('ChildSelectorBloc failure → hiển thị AppErrorState và thử lại gọi ChildSelectorStarted', (tester) async {
@@ -434,6 +517,10 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('parent_hero_pill_attendance')));
     expect(switchedTab, AppPaths.parentPickup);
     expect(pushedPath, '/parent/attendance');
+    final leave = find.byKey(const ValueKey('parent_hero_pill_leave'));
+    expect(tester.getSize(leave).height, greaterThanOrEqualTo(48));
+    await tester.tap(leave);
+    expect(pushedPath, LeaveRequestsPaths.parentList);
 
     when(() => authBloc.state).thenReturn(
       const AuthState(
@@ -472,6 +559,7 @@ void main() {
 
     expect(find.byKey(const ValueKey('parent_hero_pill_pickup')), findsOneWidget);
     expect(find.byKey(const ValueKey('parent_hero_pill_attendance')), findsNothing);
+    expect(leave, findsNothing);
   });
 
   testWidgets('C-04 + CA-04: MenuHomeSection tách tuần chưa công bố vs ngày rỗng và giữ nguyên thẻ khi refreshing', (
@@ -502,7 +590,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.text('Chưa có thực đơn cho hôm nay.'), findsOneWidget);
+    expect(find.text('Hôm nay chưa có thực đơn.'), findsOneWidget);
 
     await tester.pumpWidget(
       wrapSection(

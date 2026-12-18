@@ -65,9 +65,21 @@ class _HrLeaveDetailSheetState extends State<_HrLeaveDetailSheet> {
   }
 
   String _effectiveDateKey() {
+    final activeCandidate = widget.overview?.date ?? widget.fallbackDateKey;
+    if (activeCandidate != null && activeCandidate.isNotEmpty) {
+      if (widget.request.workDates.contains(activeCandidate)) return activeCandidate;
+      final start = widget.request.startDate != null ? SchoolTime.dateKey(widget.request.startDate!) : null;
+      final end = widget.request.endDate != null ? SchoolTime.dateKey(widget.request.endDate!) : start;
+      if (start != null &&
+          end != null &&
+          activeCandidate.compareTo(start) >= 0 &&
+          activeCandidate.compareTo(end) <= 0) {
+        return activeCandidate;
+      }
+    }
     if (widget.request.workDates.isNotEmpty) return widget.request.workDates.first;
     if (widget.request.startDate != null) return SchoolTime.dateKey(widget.request.startDate!);
-    return widget.overview?.date ?? widget.fallbackDateKey ?? SchoolTime.dateKey(SchoolTime.now());
+    return activeCandidate ?? SchoolTime.dateKey(SchoolTime.now());
   }
 
   Future<void> _openReplacementForm(HrQuickActionState state) async {

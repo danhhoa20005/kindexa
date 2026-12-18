@@ -28,7 +28,7 @@ import '../bloc/tuition_list_bloc.dart';
 import '../widgets/tuition_cards.dart';
 
 /// `/parent/tuition` (P05) — danh sách hóa đơn học phí của bé đang chọn (CHỈ ĐỌC):
-/// [HnPageHeading], thẻ tổng dư nợ pastel nắng ấm ([HnStatusHeroCard]), dải chỉ số **Lucian #098**,
+/// thẻ tổng dư nợ pastel nắng ấm ([HnStatusHeroCard]), dải chỉ số **Lucian #098**,
 /// danh sách hóa đơn nhóm trắng ([HnGroupedCard]) và khối giải thích/chi tiết khoản thu **Lucian #044**.
 class TuitionListPage extends StatelessWidget {
   const TuitionListPage({super.key});
@@ -188,6 +188,11 @@ class _InvoiceListState extends State<_InvoiceList> {
     final paidCount = scopedInvoices.where((inv) => inv.status == 'paid').length;
     final filteredUnpaidCount = activeFiltered.where((inv) => inv.isOutstanding).length;
     final hasDue = summaryRemaining > 0 && filteredUnpaidCount > 0;
+    final allPaid =
+        activeFiltered.isNotEmpty &&
+        state.invoices
+            .where((inv) => !inv.isCancelled)
+            .every((inv) => inv.status == 'paid' && inv.remainingAmount == 0);
     final latest = scopedInvoices.isNotEmpty
         ? scopedInvoices.first
         : (state.invoices.isNotEmpty ? state.invoices.first : null);
@@ -198,48 +203,49 @@ class _InvoiceListState extends State<_InvoiceList> {
       physics: const AlwaysScrollableScrollPhysics(),
       padding: AppSpacing.page,
       children: [
-        HnPageHeading(
-          eyebrow: l10n.tuitionHeroEyebrow,
-          title: l10n.tuitionHeroTitle,
-          subtitle: l10n.tuitionHeroSubtitle,
-          padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-        ),
-        HnStatusHeroCard(
-          eyebrow: hasDue ? l10n.tuitionHeroNeedsReconcile : l10n.tuitionHeroSettled,
-          headline: Formatters.money(summaryRemaining, locale),
-          subtitle: l10n.tuitionSummaryDueLabel,
-          tone: hasDue ? HnHeroTone.warm : HnHeroTone.mint,
-          // SECURITY/UX (Spec §11.5): không đặt linh vật bên cạnh số tiền còn nợ.
-          mascotAsset: hasDue ? null : HoaNangKitAssets.mascotCelebrate,
-          footer: hasDue
-              ? Text(
-                  l10n.tuitionSummaryUnpaidCount(unpaidCount),
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w700),
-                )
-              : AppStatusChip(
-                  label: l10n.tuitionSummaryAllPaid,
-                  tone: StatusTone.success,
-                  icon: Icons.check_circle_outline,
-                  dense: true,
-                ),
-        ),
-        const SizedBox(height: AppSpacing.sm),
-        HnStatStrip(
-          items: [
-            HnStatItem(label: l10n.tuitionTotalAmount, value: Formatters.money(summaryTotal, locale)),
-            HnStatItem(
-              label: l10n.rdTuitionPaidAmount,
-              value: Formatters.money(summaryPaid, locale),
-              accentColor: sem.success,
-            ),
-            HnStatItem(
-              label: l10n.tuitionRemainingAmount,
-              value: Formatters.money(summaryRemaining, locale),
-              accentColor: hasDue ? sem.warning : sem.neutral,
-            ),
-          ],
-        ),
-        const SizedBox(height: AppSpacing.xs),
+        if (activeFiltered.isNotEmpty) ...[
+          HnStatusHeroCard(
+            eyebrow: hasDue
+                ? l10n.tuitionHeroNeedsReconcile
+                : allPaid
+                ? l10n.tuitionHeroSettled
+                : l10n.tuitionHeroTitle,
+            headline: Formatters.money(summaryRemaining, locale),
+            subtitle: _statusFilter == TuitionStatusFilter.all ? l10n.tuitionSummaryDueLabel : l10n.tuitionHeroSubtitle,
+            tone: hasDue
+                ? HnHeroTone.warm
+                : allPaid
+                ? HnHeroTone.mint
+                : HnHeroTone.info,
+            // SECURITY/UX (Spec §11.5): không đặt linh vật bên cạnh số tiền còn nợ.
+            mascotAsset: allPaid ? HoaNangKitAssets.mascotCelebrate : null,
+            footer: unpaidCount > 0
+                ? Text(
+                    l10n.tuitionSummaryUnpaidCount(unpaidCount),
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w700),
+                  )
+                : allPaid
+                ? AppStatusChip(
+                    label: l10n.tuitionSummaryAllPaid,
+                    tone: StatusTone.success,
+                    icon: Icons.check_circle_outline,
+                    dense: true,
+                  )
+                : null,
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          HnStatStrip(
+            items: [
+              HnStatItem(label: l10n.tuitionTotalAmount, value: Formatters.money(summaryTotal, locale)),
+              HnStatItem(
+                label: l10n.rdTuitionPaidAmount,
+                value: Formatters.money(summaryPaid, locale),
+                accentColor: sem.success,
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.xs),
+        ],
         LastUpdatedLabel(time: state.lastUpdated),
         if (periods.isNotEmpty) ...[
           const SizedBox(height: AppSpacing.xs),
@@ -250,6 +256,7 @@ class _InvoiceListState extends State<_InvoiceList> {
                 Padding(
                   padding: const EdgeInsets.only(right: AppSpacing.xs),
                   child: AppFilterChip(
+                    compact: true,
                     label: l10n.ptUpTuitionAllPeriods,
                     selected: _selectedPeriod == null,
                     onSelected: (_) => _selectPeriod(null),
@@ -259,6 +266,7 @@ class _InvoiceListState extends State<_InvoiceList> {
                   Padding(
                     padding: const EdgeInsets.only(right: AppSpacing.xs),
                     child: AppFilterChip(
+                      compact: true,
                       label: Formatters.period(period),
                       selected: _selectedPeriod == period,
                       onSelected: (_) => _selectPeriod(period),
@@ -269,25 +277,24 @@ class _InvoiceListState extends State<_InvoiceList> {
           ),
         ],
         const SizedBox(height: AppSpacing.xs),
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: Row(
-            children: [
-              for (final (f, label) in [
-                (TuitionStatusFilter.all, l10n.tuitionFilterAllCount(scopedInvoices.length)),
-                (TuitionStatusFilter.unpaid, l10n.tuitionFilterUnpaidCount(unpaidCount)),
-                (TuitionStatusFilter.paid, l10n.tuitionFilterPaidCount(paidCount)),
-              ])
-                Padding(
-                  padding: const EdgeInsets.only(right: AppSpacing.xs),
-                  child: AppFilterChip(
-                    label: label,
-                    selected: _statusFilter == f,
-                    onSelected: (_) => _selectStatusFilter(f),
-                  ),
+        Wrap(
+          runSpacing: AppSpacing.xxs,
+          children: [
+            for (final (f, label) in [
+              (TuitionStatusFilter.all, l10n.tuitionFilterAllCount(scopedInvoices.length)),
+              (TuitionStatusFilter.unpaid, l10n.tuitionFilterUnpaidCount(unpaidCount)),
+              (TuitionStatusFilter.paid, l10n.tuitionFilterPaidCount(paidCount)),
+            ])
+              Padding(
+                padding: const EdgeInsets.only(right: AppSpacing.xs),
+                child: AppFilterChip(
+                  compact: true,
+                  label: label,
+                  selected: _statusFilter == f,
+                  onSelected: (_) => _selectStatusFilter(f),
                 ),
-            ],
-          ),
+              ),
+          ],
         ),
         AppSectionHeader(title: l10n.tuitionInvoiceListHeader, topPadding: AppSpacing.sm),
         if (visible.isEmpty)

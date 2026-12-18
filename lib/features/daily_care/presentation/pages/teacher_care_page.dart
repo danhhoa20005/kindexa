@@ -196,7 +196,7 @@ class _TeacherCareViewState extends State<TeacherCareView> {
     final bloc = context.read<TeacherCareBloc>();
     final cur = bloc.state.classroomId;
     if (cur == room.id) return;
-    if (cur != null && bloc.state.submitStatus == SubmitStatus.submitting) {
+    if (cur != null && (bloc.state.submitStatus == SubmitStatus.submitting || bloc.state.hasUnknownWrite)) {
       return selectClassroom(context, cur);
     }
     if (cur != null && bloc.state.isDirty) {
@@ -213,6 +213,7 @@ class _TeacherCareViewState extends State<TeacherCareView> {
   Future<void> _onDatePicked(DateTime date) async {
     final key = SchoolTime.dateKey(date);
     final bloc = context.read<TeacherCareBloc>();
+    if (bloc.state.submitStatus == SubmitStatus.submitting || bloc.state.hasUnknownWrite) return;
     if (key == bloc.state.dateKey) return;
     if (bloc.state.isDirty) {
       final ok = await _confirm(context.l10n.dailyCareChangeDateTitle, context.l10n.dailyCareChangeDateMessage);
@@ -304,6 +305,7 @@ class _TeacherCareViewState extends State<TeacherCareView> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final separateClass = MediaQuery.sizeOf(context).width < 380 || MediaQuery.textScalerOf(context).scale(16) > 18;
     return MultiBlocListener(
       listeners: [
         BlocListener<TeacherCareBloc, TeacherCareState>(
@@ -327,27 +329,28 @@ class _TeacherCareViewState extends State<TeacherCareView> {
           listener: (ctx, s) {
             if (s.submitStatus == SubmitStatus.success) {
               _snack(ctx, s.submitMessage ?? ctx.l10n.dailyCareSubmitSuccess);
-            } else if (s.submitStatus == SubmitStatus.failure &&
-                s.submitFailure != null &&
-                s.submitFailure is! TimeoutFailure &&
-                s.submitFailure is! NetworkFailure) {
+            } else if (s.submitStatus == SubmitStatus.failure && s.submitFailure != null && !s.hasUnknownWrite) {
               _snack(ctx, careFailureMessage(ctx.l10n, s.submitFailure!), error: true);
             }
           },
         ),
       ],
-      child: BlocSelector<TeacherCareBloc, TeacherCareState, ({bool dirty, bool submitting})>(
-        selector: (s) => (dirty: s.isDirty, submitting: s.submitStatus == SubmitStatus.submitting),
+      child: BlocSelector<TeacherCareBloc, TeacherCareState, ({bool dirty, bool writeLocked})>(
+        selector: (s) =>
+            (dirty: s.isDirty, writeLocked: s.submitStatus == SubmitStatus.submitting || s.hasUnknownWrite),
         builder: (context, guard) => PopScope(
-          canPop: !guard.dirty && !guard.submitting,
+          canPop: !guard.dirty && !guard.writeLocked,
           onPopInvokedWithResult: (didPop, _) {
-            if (!didPop && !guard.submitting && guard.dirty) _confirmDiscard(popAfter: true);
+            if (!didPop && !guard.writeLocked && guard.dirty) _confirmDiscard(popAfter: true);
           },
           child: Scaffold(
             appBar: AppBar(
-              title: Text(l10n.dailyCareTeacherTitle),
+              toolbarHeight: MediaQuery.textScalerOf(context).scale(16) > 20
+                  ? MediaQuery.textScalerOf(context).scale(48)
+                  : kToolbarHeight,
+              title: Text(l10n.dailyCareTeacherTitle, maxLines: 3),
               actions: [
-                const ClassSwitcher(),
+                if (!separateClass) const ClassSwitcher(),
                 IconButton(
                   tooltip: l10n.dailyCareHistoryTitle,
                   onPressed: _openHistory,
@@ -355,14 +358,17 @@ class _TeacherCareViewState extends State<TeacherCareView> {
                 ),
               ],
             ),
-            body: ClassScope(onChanged: _onClassSelected, builder: _buildCareShell),
+            body: ClassScope(
+              onChanged: _onClassSelected,
+              builder: (context, room) => _buildCareShell(context, room, separateClass),
+            ),
           ),
         ),
       ),
     );
   }
 
-  Widget _buildCareShell(BuildContext context, Classroom room) {
+  Widget _buildCareShell(BuildContext context, Classroom room, bool separateClass) {
     final l10n = context.l10n;
     final bloc = context.read<TeacherCareBloc>();
     final now = SchoolTime.now();
@@ -370,6 +376,7 @@ class _TeacherCareViewState extends State<TeacherCareView> {
 
     return Column(
       children: [
+        if (separateClass) const ClassSwitcher(maxWidth: null),
         Expanded(
           child: BlocBuilder<TeacherCareBloc, TeacherCareState>(
             buildWhen: (a, b) => a.status != b.status || a.failure != b.failure || a.classroomId != b.classroomId,
@@ -395,9 +402,7 @@ class _TeacherCareViewState extends State<TeacherCareView> {
             busy: s.submitStatus == SubmitStatus.submitting,
             isDirty: s.isDirty,
             submitStatus: s.submitStatus,
-            hasUnknownWrite:
-                s.submitStatus == SubmitStatus.failure &&
-                (s.submitFailure is TimeoutFailure || s.submitFailure is NetworkFailure),
+            hasUnknownWrite: s.hasUnknownWrite,
           ),
           builder: (context, footer) {
             if (!footer.hasContent) return const SizedBox.shrink();
@@ -444,11 +449,7 @@ class _TeacherCareViewState extends State<TeacherCareView> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 BlocSelector<TeacherCareBloc, TeacherCareState, Failure?>(
-                  selector: (s) =>
-                      s.submitStatus == SubmitStatus.failure &&
-                          (s.submitFailure is TimeoutFailure || s.submitFailure is NetworkFailure)
-                      ? s.submitFailure
-                      : null,
+                  selector: (s) => s.hasUnknownWrite ? s.submitFailure : null,
                   builder: (context, unknownFailure) {
                     if (unknownFailure == null) return const SizedBox.shrink();
                     return Padding(
@@ -494,7 +495,7 @@ class _TeacherCareViewState extends State<TeacherCareView> {
                     content: s.draft?.content ?? const CareContent(),
                     notesCount: s.draft?.nonEmptyNotes.length ?? 0,
                     isDirty: s.isDirty,
-                    submitting: s.submitStatus == SubmitStatus.submitting,
+                    submitting: s.submitStatus == SubmitStatus.submitting || s.hasUnknownWrite,
                     existingReport: s.existingReport,
                   ),
                   builder: (_, header) => TeacherCareStatusHeader(
@@ -513,7 +514,7 @@ class _TeacherCareViewState extends State<TeacherCareView> {
                   ({bool submitting, ClassroomDietaryAlerts? alerts, Failure? alertsFailure})
                 >(
                   selector: (s) => (
-                    submitting: s.submitStatus == SubmitStatus.submitting,
+                    submitting: s.submitStatus == SubmitStatus.submitting || s.hasUnknownWrite,
                     alerts: s.dietaryAlerts,
                     alertsFailure: s.dietaryAlertsFailure,
                   ),

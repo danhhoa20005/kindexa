@@ -80,7 +80,7 @@ class _HrAuditTabState extends State<HrAuditTab> {
           ),
         ),
         const SizedBox(height: AppSpacing.sm),
-        if (visibleRows.isEmpty && !state.loadingMoreAudit)
+        if (visibleRows.isEmpty && !state.loadingMoreAudit) ...[
           _approvalsPresetActive
               ? AppFilterEmptyState(
                   title: l10n.hrOpsAuditApprovalsEmptyTitle,
@@ -92,8 +92,17 @@ class _HrAuditTabState extends State<HrAuditTab> {
                   title: l10n.hrOpsAuditEmptyTitle,
                   message: l10n.hrOpsAuditEmptyMsg,
                   icon: Icons.fact_check_outlined,
-                )
-        else ...[
+                ),
+          if (_approvalsPresetActive && state.hasMoreAudit) ...[
+            const SizedBox(height: AppSpacing.xs),
+            AppButton(
+              label: l10n.hrOpsAuditLoadMoreBtn,
+              variant: AppButtonVariant.outlined,
+              loading: state.loadingMoreAudit,
+              onPressed: () => bloc.add(const HrAuditLoadMoreRequested()),
+            ),
+          ],
+        ] else ...[
           for (final row in visibleRows) ...[
             AppCard(
               onTap: () => showHrAuditDetailSheet(context, entry: row),

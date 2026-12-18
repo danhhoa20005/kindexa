@@ -51,26 +51,37 @@ class _TeacherLeaveRequestsView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final separateClass = MediaQuery.sizeOf(context).width < 380 || MediaQuery.textScalerOf(context).scale(16) > 18;
     return Scaffold(
       appBar: AppBar(
-        title: Text(l10n.leaveRequestsTeacherTitle),
-        actions: const [
-          Padding(
-            padding: EdgeInsets.only(right: AppSpacing.sm),
-            child: ClassSwitcher(),
-          ),
-        ],
+        toolbarHeight: MediaQuery.textScalerOf(context).scale(16) > 20
+            ? MediaQuery.textScalerOf(context).scale(48)
+            : kToolbarHeight,
+        title: Text(l10n.leaveRequestsTeacherTitle, maxLines: 3),
+        actions: separateClass
+            ? null
+            : const [
+                Padding(
+                  padding: EdgeInsets.only(right: AppSpacing.sm),
+                  child: ClassSwitcher(),
+                ),
+              ],
       ),
       body: ClassScope(
         onChanged: (classroom) =>
             context.read<LeaveRequestListBloc>().add(LeaveRequestListStarted(classroomId: classroom.id)),
         builder: (context, _) => BlocConsumer<LeaveRequestListBloc, LeaveRequestListState>(
-          listenWhen: (a, b) => b.failure != null && a.failure != b.failure && b.status == LoadStatus.success,
+          listenWhen: (a, b) =>
+              b.failure != null &&
+              a.failure != b.failure &&
+              (b.status == LoadStatus.success ||
+                  (b.status == LoadStatus.empty && (b.allItems.isNotEmpty || b.lastUpdated != null))),
           listener: (context, state) =>
               ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(failureMessage(l10n, state.failure!)))),
           builder: (context, state) => Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              if (separateClass) const ClassSwitcher(maxWidth: null),
               _StatusFilterBar(state: state),
               if (state.availableMonths.isNotEmpty) _MonthFilterBar(state: state),
               Expanded(
@@ -112,22 +123,32 @@ class _StatusFilterBar extends StatelessWidget {
       ('rejected', l10n.statusRejected),
       ('cancelled', l10n.rdLeaveFilterCancelled),
     ];
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.xs),
-      child: Row(
-        children: [
-          for (var i = 0; i < filters.length; i++) ...[
-            if (i > 0) const SizedBox(width: AppSpacing.xs),
-            AppFilterChip(
-              label: filters[i].$2,
-              count: state.countFor(filters[i].$1),
-              selected: state.statusFilter == filters[i].$1,
-              onSelected: (_) => bloc.add(LeaveRequestStatusFilterChanged(filters[i].$1)),
-            ),
+    final chips = [
+      for (final (key, label) in filters)
+        AppFilterChip(
+          compact: true,
+          label: label,
+          count: state.countFor(key),
+          selected: state.statusFilter == key,
+          onSelected: (_) => bloc.add(LeaveRequestStatusFilterChanged(key)),
+        ),
+    ];
+    final useHorizontalScroll =
+        MediaQuery.sizeOf(context).height < 560 || MediaQuery.textScalerOf(context).scale(16) > 22;
+    if (useHorizontalScroll) {
+      return SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.xs),
+        child: Row(
+          children: [
+            for (var i = 0; i < chips.length; i++) ...[if (i > 0) const SizedBox(width: AppSpacing.xs), chips[i]],
           ],
-        ],
-      ),
+        ),
+      );
+    }
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.xs),
+      child: Wrap(spacing: AppSpacing.xs, runSpacing: AppSpacing.xxs, children: chips),
     );
   }
 }
@@ -150,6 +171,7 @@ class _MonthFilterBar extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.only(right: AppSpacing.xs),
             child: AppFilterChip(
+              compact: true,
               label: l10n.rdLeaveFilterAllMonths,
               selected: state.monthFilter == null,
               onSelected: (_) => bloc.add(const LeaveRequestMonthFilterChanged(null)),
@@ -159,6 +181,7 @@ class _MonthFilterBar extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.only(right: AppSpacing.xs),
               child: AppFilterChip(
+                compact: true,
                 label: Formatters.period(month),
                 selected: state.monthFilter == month,
                 onSelected: (_) => bloc.add(LeaveRequestMonthFilterChanged(month)),
@@ -250,12 +273,13 @@ class _TeacherLeaveList extends StatelessWidget {
         }
         final item = items[index - 1];
         final coversToday = item.coversDateKey(todayKey);
+        final isWeekday = (SchoolTime.parseDateKey(todayKey)?.weekday ?? DateTime.monday) <= DateTime.friday;
         final rawAtt = coversToday && !hasAttFailure ? state.attendanceByStudent[item.studentId] : null;
         String? approvedSyncWarning;
         String? attLabel;
         if (coversToday && !hasAttFailure) {
           if (item.status == 'approved' && rawAtt == null) {
-            approvedSyncWarning = l10n.ptUpLeaveApprovedNeedsSync;
+            if (isWeekday) approvedSyncWarning = l10n.ptUpLeaveApprovedNeedsSync;
           } else if (item.status == 'approved' && rawAtt != 'absent_permission') {
             approvedSyncWarning = l10n.ptUpLeaveApprovedMismatch(StatusPresentation.attendance(context, rawAtt).label);
           } else {

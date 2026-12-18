@@ -115,7 +115,7 @@
   "settingsMenuQuickSettings": "Cài đặt nhanh",
   "settingsMenuSearchOpen": "Tìm trong Menu",
   "settingsMenuSearchClose": "Đóng tìm kiếm",
-  "settingsMenuSearchHint": "Tìm chức năng, mục quản lý...",
+  "settingsMenuSearchHint": "Tìm chức năng",
   "settingsMenuClearQuery": "Xóa từ khóa",
   "settingsViewPersonalProfile": "Xem hồ sơ cá nhân",
   "menuGroupDaily": "Hằng ngày",
@@ -321,7 +321,7 @@
   "settingsUpdateCancelDownload": "Hủy tải",
   "settingsUpdateInstallNowAction": "Cài đặt bản cập nhật",
   "settingsUpdateRetryAction": "Tải lại bản cập nhật",
-  "settingsUpdateDownloadingProgress": "Đang tải bản cập nhật... {percent}%",
+  "settingsUpdateDownloadingProgress": "Đang tải bản cập nhật {percent}%",
   "@settingsUpdateDownloadingProgress": {
     "placeholders": {
       "percent": {
@@ -329,8 +329,8 @@
       }
     }
   },
-  "settingsUpdateDownloadingIndeterminate": "Đang tải gói cập nhật từ máy chủ chính thức...",
-  "settingsUpdateVerifying": "Đang xác minh chữ ký và toàn vẹn gói cập nhật...",
+  "settingsUpdateDownloadingIndeterminate": "Đang tải bản cập nhật từ máy chủ chính thức",
+  "settingsUpdateVerifying": "Đang kiểm tra chữ ký và tính toàn vẹn của bản cập nhật",
   "settingsUpdateCancelled": "Đã hủy tải bản cập nhật.",
   "settingsUpdatePermissionRequired": "Vui lòng bật quyền cho phép cài đặt cập nhật từ Kindexa trong màn hình Cài đặt vừa mở. Trình cài đặt sẽ tự động tiếp tục khi bạn quay lại.",
   "settingsUpdateInstallerLaunched": "Đã mở trình cài đặt của thiết bị. Hãy nhấn \"Cập nhật\" trên hộp thoại hệ thống để hoàn tất.",

@@ -773,6 +773,10 @@ class FacebookAllShortcutsView extends StatelessWidget {
     this.initialVisibleCount = 20,
     this.showAll = true,
     this.onToggleShowAll,
+    this.collapseTeacherPersonalHr = false,
+    this.personalHrExpanded = false,
+    this.onTogglePersonalHr,
+    this.extraSearchShortcuts = const [],
   });
 
   final UserRole role;
@@ -782,6 +786,10 @@ class FacebookAllShortcutsView extends StatelessWidget {
   final int initialVisibleCount;
   final bool showAll;
   final VoidCallback? onToggleShowAll;
+  final bool collapseTeacherPersonalHr;
+  final bool personalHrExpanded;
+  final VoidCallback? onTogglePersonalHr;
+  final List<FacebookMenuShortcut> extraSearchShortcuts;
 
   static List<FacebookShortcutSection> _sliceSections(List<FacebookShortcutSection> sections, int limit) {
     final result = <FacebookShortcutSection>[];
@@ -821,16 +829,30 @@ class FacebookAllShortcutsView extends StatelessWidget {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          for (final section in visibleSections) ...[
-            FacebookWorkSectionHeader(
-              title: section.title,
-              icon: section.icon,
-              imageAsset: section.imageAsset,
-              accentColor: section.accentColor,
-              count: section.items.length,
-            ),
-            FacebookShortcutCardGrid(items: section.items, showAll: true),
-          ],
+          for (final section in visibleSections)
+            if (collapseTeacherPersonalHr &&
+                onTogglePersonalHr != null &&
+                role == UserRole.teacher &&
+                section.title == l10n.menuSectionPersonalHr) ...[
+              const SizedBox(height: AppSpacing.md),
+              FacebookExpandableSection(
+                icon: section.icon,
+                imageAsset: section.imageAsset,
+                title: section.title,
+                expanded: personalHrExpanded,
+                onToggle: onTogglePersonalHr!,
+                child: FacebookShortcutCardGrid(items: section.items, showAll: true),
+              ),
+            ] else ...[
+              FacebookWorkSectionHeader(
+                title: section.title,
+                icon: section.icon,
+                imageAsset: section.imageAsset,
+                accentColor: section.accentColor,
+                count: section.items.length,
+              ),
+              FacebookShortcutCardGrid(items: section.items, showAll: true),
+            ],
           if (onToggleShowAll != null && totalCount > initialVisibleCount) ...[
             const SizedBox(height: AppSpacing.xs),
             FacebookMoreButton(expanded: isExpanded, hiddenCount: hiddenCount, onTap: onToggleShowAll!),
@@ -839,7 +861,13 @@ class FacebookAllShortcutsView extends StatelessWidget {
       );
     }
 
-    final candidates = FacebookAllShortcutsCatalog.searchShortcuts(context, role, user: user, tenant: tenant);
+    final baseCandidates = FacebookAllShortcutsCatalog.searchShortcuts(context, role, user: user, tenant: tenant);
+    final seenTitles = <String>{for (final item in baseCandidates) item.title};
+    final candidates = <FacebookMenuShortcut>[
+      ...baseCandidates,
+      for (final item in extraSearchShortcuts)
+        if (seenTitles.add(item.title)) item,
+    ];
     final filtered = candidates.where((item) => item.matchesQuery(normalizedQuery)).toList(growable: false);
 
     return Column(

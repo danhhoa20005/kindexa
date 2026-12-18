@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/bloc/load_status.dart';
 import '../../../../core/formatting/formatters.dart';
 import '../../../../core/localization/l10n.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -147,7 +148,10 @@ class CashbookLedgerView extends StatelessWidget {
                       if (i > 0) const Divider(height: AppSpacing.md),
                       _DailyReconciliationRow(
                         day: activeDays[i],
-                        isPeriodClosed: isClosed,
+                        isPeriodClosed:
+                            isClosed ||
+                            state.submitStatus == SubmitStatus.submitting ||
+                            state.writeRecoveryFailure != null,
                         onReconcile: () => onReconcileDay(activeDays[i]),
                       ),
                     ],

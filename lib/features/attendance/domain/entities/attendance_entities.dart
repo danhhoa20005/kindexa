@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 
 import '../../../../core/errors/failure.dart';
+import '../../../../core/result/cancellation.dart';
 
 /// Trạng thái điểm danh hợp lệ theo hợp đồng API (`present|late|absent|absent_permission`).
 ///
@@ -165,3 +166,25 @@ class AttendanceSaveOutcome extends Equatable {
   @override
   List<Object?> get props => [rows];
 }
+
+/// Tóm tắt đơn xin nghỉ đang hiệu lực của học sinh trong ngày điểm danh (đã duyệt hoặc chờ BGH duyệt).
+class AttendanceLeaveNotice extends Equatable {
+  const AttendanceLeaveNotice({required this.studentId, required this.status, required this.reason});
+
+  final String studentId;
+  final String status;
+  final String reason;
+
+  bool get isApproved => status == 'approved';
+  bool get isPending => status == 'pending';
+
+  @override
+  List<Object?> get props => [studentId, status, reason];
+}
+
+/// Port tra cứu đơn xin nghỉ theo lớp và ngày (được nối ở Composition Root để tránh phụ thuộc vòng giữa feature).
+typedef AttendanceLeaveLookup = Future<Map<String, AttendanceLeaveNotice>> Function({
+  required String classroomId,
+  required String dateKey,
+  Cancellation? cancellation,
+});

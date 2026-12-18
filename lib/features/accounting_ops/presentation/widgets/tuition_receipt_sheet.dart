@@ -156,6 +156,7 @@ class _ReceiptDetailCard extends StatelessWidget {
           MoneyRow(label: l10n.acctMealFeeLabel, value: Formatters.money(receipt.mealFee)),
           if (receipt.busFee > 0) MoneyRow(label: l10n.acctBusFeeShortLabel, value: Formatters.money(receipt.busFee)),
           if (receipt.extraFee > 0) MoneyRow(label: l10n.acctSurchargeLabel, value: Formatters.money(receipt.extraFee)),
+          for (final item in receipt.additionalItems) MoneyRow(label: item.name, value: Formatters.money(item.amount)),
           if (receipt.discount > 0)
             MoneyRow(label: l10n.acctDeductionDiscountLabel, value: '-${Formatters.money(receipt.discount)}'),
           const Divider(height: AppSpacing.md),

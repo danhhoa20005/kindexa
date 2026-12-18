@@ -39,13 +39,15 @@ class _MenuCloneBodyState extends State<_MenuCloneBody> {
   late String _targetClassId = widget.classrooms.any((c) => c.id == widget.sourceMenu.classroomId)
       ? widget.sourceMenu.classroomId
       : (widget.classrooms.isNotEmpty ? widget.classrooms.first.id : '');
-  late DateTime _targetMonday = snapToMonday(
-    (widget.sourceMenu.startDate ?? SchoolTime.now()).add(const Duration(days: 7)),
-  );
+  late DateTime _targetMonday = () {
+    final base = widget.sourceMenu.startDate ?? SchoolTime.now();
+    final schoolBase = base.isUtc ? SchoolTime.toSchool(base) : base;
+    return snapToMonday(DateTime(schoolBase.year, schoolBase.month, schoolBase.day + 7));
+  }();
 
   void _submit() {
     if (_targetClassId.isEmpty) return;
-    final friday = _targetMonday.add(const Duration(days: 4));
+    final friday = DateTime(_targetMonday.year, _targetMonday.month, _targetMonday.day + 4);
     widget.bloc.add(
       ChefMenuCloned(
         sourceMenuId: widget.sourceMenu.id,
@@ -63,7 +65,7 @@ class _MenuCloneBodyState extends State<_MenuCloneBody> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
-    final friday = _targetMonday.add(const Duration(days: 4));
+    final friday = DateTime(_targetMonday.year, _targetMonday.month, _targetMonday.day + 4);
     final week = isoWeekNumber(_targetMonday);
 
     return SingleChildScrollView(

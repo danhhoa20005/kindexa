@@ -60,10 +60,18 @@ class _AccountantTuitionViewState extends State<AccountantTuitionView> {
   /// Mở `AC04` Chi tiết hóa đơn hợp nhất (tích hợp đường dẫn `AC03`, nhật ký điều chỉnh, lịch sử thu và thao tác hợp quyền).
   Future<void> _openInvoiceDetail(BuildContext context, AccountantTuitionState state, AccountantInvoice inv) async {
     final bloc = context.read<AccountantTuitionBloc>();
+    final samePeriod = inv.period.isEmpty || inv.period == state.month.periodKey;
+    final effectiveClosed = state.isPeriodClosed || !samePeriod;
     await showAccountantInvoiceDetailSheet(
       context,
       invoice: inv,
-      isPeriodClosed: state.isPeriodClosed,
+      isPeriodClosed: effectiveClosed,
+      canMutate: state.canMutate,
+      onSelectHistoryInvoice: (selected) {
+        if (context.mounted) {
+          _openInvoiceDetail(context, bloc.state, selected);
+        }
+      },
       onCollect: () async {
         final input = await showRecordPaymentSheet(context, invoice: inv, bloc: bloc);
         if (input != null && context.mounted) bloc.add(AccountantTuitionPaymentRecorded(input));

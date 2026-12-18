@@ -8,16 +8,26 @@ import '../../domain/entities/attendance_entities.dart';
 /// NOTE: [record] là sự thật từ server; [draftStatus]/[draftNote] là thao tác
 /// cục bộ chưa lưu. Không bao giờ coi bản nháp là đã lưu (không optimistic).
 class AttendanceRow extends Equatable {
-  const AttendanceRow({required this.student, this.record, this.draftStatus, this.draftNote = ''});
+  const AttendanceRow({required this.student, this.record, this.draftStatus, this.draftNote = '', this.leaveNotice});
 
   /// Khởi tạo bản nháp bằng dữ liệu server.
-  factory AttendanceRow.fromServer(StudentSummary student, AttendanceRecord? record) =>
-      AttendanceRow(student: student, record: record, draftStatus: record?.status, draftNote: record?.note ?? '');
+  factory AttendanceRow.fromServer(
+    StudentSummary student,
+    AttendanceRecord? record, {
+    AttendanceLeaveNotice? leaveNotice,
+  }) => AttendanceRow(
+    student: student,
+    record: record,
+    draftStatus: record?.status,
+    draftNote: record?.note ?? '',
+    leaveNotice: leaveNotice,
+  );
 
   final StudentSummary student;
   final AttendanceRecord? record;
   final AttendanceStatus? draftStatus;
   final String draftNote;
+  final AttendanceLeaveNotice? leaveNotice;
 
   String get studentId => student.id;
 
@@ -40,8 +50,9 @@ class AttendanceRow extends Equatable {
     record: record,
     draftStatus: clearStatus ? null : (status ?? draftStatus),
     draftNote: note ?? draftNote,
+    leaveNotice: leaveNotice,
   );
 
   @override
-  List<Object?> get props => [student, record, draftStatus, draftNote];
+  List<Object?> get props => [student, record, draftStatus, draftNote, leaveNotice];
 }

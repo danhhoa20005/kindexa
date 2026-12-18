@@ -15,7 +15,9 @@ class UnsupportedRolePage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final role = context.select<AuthBloc, String>((b) => b.state.session?.user.rawRole ?? '');
+    final (role, isSigningOut) = context.select<AuthBloc, (String, bool)>(
+      (b) => (b.state.session?.user.rawRole ?? '', b.state.isSigningOut),
+    );
     return Scaffold(
       body: SafeArea(
         child: Center(
@@ -32,7 +34,8 @@ class UnsupportedRolePage extends StatelessWidget {
                   label: l10n.authLogout,
                   icon: Icons.logout_rounded,
                   expand: false,
-                  onPressed: () => context.read<AuthBloc>().add(const AuthLogoutRequested()),
+                  loading: isSigningOut,
+                  onPressed: isSigningOut ? null : () => context.read<AuthBloc>().add(const AuthLogoutRequested()),
                 ),
               ),
             ),

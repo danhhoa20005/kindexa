@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/bloc/load_status.dart';
+import '../../../../core/errors/failure.dart';
 import '../../../../core/formatting/formatters.dart';
 import '../../../../core/localization/l10n.dart';
 import '../../../../core/theme/app_tokens.dart';
@@ -211,6 +212,12 @@ class _TransferHistorySheet extends StatelessWidget {
                 return const Padding(
                   padding: EdgeInsets.symmetric(vertical: AppSpacing.lg),
                   child: Center(child: CircularProgressIndicator()),
+                );
+              }
+              if (state.transferHistoryStatus == LoadStatus.failure) {
+                return AppErrorState(
+                  failure: state.actionFailure ?? state.failure ?? const UnknownFailure(),
+                  onRetry: () => context.read<HrStaffingBloc>().add(HrStudentTransferHistoryRequested(student.id)),
                 );
               }
               if (state.transferHistory.isEmpty) {

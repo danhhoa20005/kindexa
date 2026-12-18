@@ -133,49 +133,74 @@ class _ClassStudentsViewState extends State<ClassStudentsView> {
     }
   }
 
+  void _closeSearch() {
+    setState(() => _showSearch = false);
+    if (_searchController.text.isNotEmpty) {
+      _searchController.clear();
+    }
+    final bloc = context.read<ClassStudentsBloc>();
+    if (bloc.state.search.isNotEmpty) {
+      bloc.add(const ClassStudentsSearchChanged(''));
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return Scaffold(
-      body: MultiBlocListener(
-        listeners: [
-          BlocListener<ClassStudentsBloc, ClassStudentsState>(
-            listenWhen: (a, b) => a.classroomId != b.classroomId,
-            listener: (_, _) => _searchController.clear(),
-          ),
-          BlocListener<ClassStudentsBloc, ClassStudentsState>(
-            listenWhen: (a, b) => b.failure != null && a.failure != b.failure && b.status.hasContent,
-            listener: (context, s) =>
-                ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(failureMessage(l10n, s.failure!)))),
-          ),
-        ],
-        child: Column(
-          children: [
-            HnManagementTopBar(
-              title: l10n.classroomsTitle,
-              showBrandLogo: false,
-              actions: [
-                HnTopBarIconButton(
-                  icon: _showSearch ? Icons.close_rounded : Icons.search_rounded,
-                  tooltip: l10n.commonSearch,
-                  active: _showSearch,
-                  onTap: () {
-                    setState(() => _showSearch = !_showSearch);
-                    if (!_showSearch && _searchController.text.isNotEmpty) {
-                      _searchController.clear();
-                      context.read<ClassStudentsBloc>().add(const ClassStudentsSearchChanged(''));
-                    }
-                  },
-                ),
-              ],
+    final hasActiveSearch = context.select<ClassStudentsBloc, bool>((b) => b.state.search.trim().isNotEmpty);
+    final searchOpen = _showSearch || hasActiveSearch;
+    return PopScope(
+      canPop: !searchOpen,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop && searchOpen) {
+          _closeSearch();
+        }
+      },
+      child: Scaffold(
+        body: MultiBlocListener(
+          listeners: [
+            BlocListener<ClassStudentsBloc, ClassStudentsState>(
+              listenWhen: (a, b) => a.classroomId != b.classroomId || (a.search != b.search && b.search.isEmpty),
+              listener: (_, b) {
+                if (b.search.isEmpty && _searchController.text.isNotEmpty) {
+                  _searchController.clear();
+                }
+              },
             ),
-            Expanded(
-              child: BlocBuilder<ClassStudentsBloc, ClassStudentsState>(
-                builder: (context, state) =>
-                    state.classroomId == null ? const ClassScopeFallback() : _buildBody(context, state),
-              ),
+            BlocListener<ClassStudentsBloc, ClassStudentsState>(
+              listenWhen: (a, b) => b.failure != null && a.failure != b.failure && b.status.hasContent,
+              listener: (context, s) =>
+                  ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(failureMessage(l10n, s.failure!)))),
             ),
           ],
+          child: Column(
+            children: [
+              HnManagementTopBar(
+                title: l10n.classroomsTitle,
+                showBrandLogo: false,
+                actions: [
+                  HnTopBarIconButton(
+                    icon: searchOpen ? Icons.close_rounded : Icons.search_rounded,
+                    tooltip: l10n.commonSearch,
+                    active: searchOpen,
+                    onTap: () {
+                      if (searchOpen) {
+                        _closeSearch();
+                      } else {
+                        setState(() => _showSearch = true);
+                      }
+                    },
+                  ),
+                ],
+              ),
+              Expanded(
+                child: BlocBuilder<ClassStudentsBloc, ClassStudentsState>(
+                  builder: (context, state) =>
+                      state.classroomId == null ? const ClassScopeFallback() : _buildBody(context, state),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -290,18 +315,32 @@ class _ClassStudentsViewState extends State<ClassStudentsView> {
           header,
           if (attendanceEnabled) ClassStudentsFilterBar(state: state),
           Expanded(
-            child: AsyncContent(
-              status: state.status,
-              failure: state.failure,
-              lastUpdated: state.lastUpdated,
-              emptyTitle: state.search.isEmpty ? l10n.classroomsEmptyStudents : l10n.classroomsEmptySearch,
-              emptyIcon: Icons.person_search_outlined,
-              onRetry: () => bloc.add(
-                ClassStudentsRefreshed(attendanceEnabled: attendanceEnabled, nutritionEnabled: nutritionEnabled),
-              ),
-              onRefresh: refresh,
-              builder: (_) => const SizedBox.shrink(),
-            ),
+            child: state.status == LoadStatus.empty && state.search.trim().isNotEmpty
+                ? RefreshIndicator(
+                    onRefresh: refresh,
+                    child: ListView(
+                      physics: const AlwaysScrollableScrollPhysics(),
+                      children: [
+                        AppFilterEmptyState(
+                          title: l10n.classroomsEmptySearch,
+                          clearLabel: l10n.classroomsClearFilter,
+                          onClearFilter: _closeSearch,
+                        ),
+                      ],
+                    ),
+                  )
+                : AsyncContent(
+                    status: state.status,
+                    failure: state.failure,
+                    lastUpdated: state.lastUpdated,
+                    emptyTitle: state.search.isEmpty ? l10n.classroomsEmptyStudents : l10n.classroomsEmptySearch,
+                    emptyIcon: Icons.person_search_outlined,
+                    onRetry: () => bloc.add(
+                      ClassStudentsRefreshed(attendanceEnabled: attendanceEnabled, nutritionEnabled: nutritionEnabled),
+                    ),
+                    onRefresh: refresh,
+                    builder: (_) => const SizedBox.shrink(),
+                  ),
           ),
         ],
       );

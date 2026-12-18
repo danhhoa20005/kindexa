@@ -140,15 +140,18 @@ abstract final class PrincipalApprovalLabels {
 
   /// Dịch phân loại nhật ký kiểm toán HR.
   static String auditCategory(String raw) => switch (raw.toLowerCase().trim()) {
-    'leave' => PureL10n.pPrinAuditLeave(),
+    'leave' || 'requests' => PureL10n.pPrinAuditLeave(),
     'payroll' => PureL10n.pPrinAuditPayroll(),
     'timekeeping' || 'attendance' => PureL10n.pPrinAuditTimekeeping(),
-    'employee' || 'staff' || 'hr' => PureL10n.pPrinRoleHr(),
+    'profile' => PureL10n.pHrAuditCatProfile(),
+    'staffing' || 'handover' => PureL10n.pHrAuditCatStaffing(),
+    'accounts' || 'credentials' => PureL10n.pHrAuditCatAccounts(),
+    'internal' || 'announcement' => PureL10n.pHrAuditCatInternal(),
+    'employee' || 'staff' || 'hr' || 'recruitment' || 'development' => PureL10n.pPrinRoleHr(),
     'contract' => PureL10n.pPrinAuditContract(),
     'shift' => PureL10n.pPrinAuditShift(),
     'security' => PureL10n.pPrinAuditSecurity(),
-    'announcement' => PureL10n.pPrinAuditAnnouncement(),
-    'system' || 'audit' => PureL10n.pPrinRoleSystem(),
+    'system' || 'audit' || 'reports' => PureL10n.pHrAuditCatAudit(),
     '' => PureL10n.pPrinOther(),
     _ => raw,
   };
@@ -156,6 +159,14 @@ abstract final class PrincipalApprovalLabels {
   /// Dịch nguồn thao tác nhật ký kiểm toán HR.
   static String auditSource(String raw) => switch (raw.toLowerCase().trim()) {
     '' || 'system' => PureL10n.pPrinRoleSystem(),
+    'access' || 'accounts' => PureL10n.pHrAuditSrcAccounts(),
+    'security' => PureL10n.pHrAuditSrcSecurity(),
+    'payroll' => PureL10n.pHrAuditSrcPayroll(),
+    'timekeeping' => PureL10n.pPrinAuditTimekeeping(),
+    'employee_history' => PureL10n.pHrAuditSrcEmpHistory(),
+    'staffing' => PureL10n.pHrAuditSrcStaffing(),
+    'internal' => PureL10n.pHrAuditSrcInternal(),
+    'leave' => PureL10n.pPrinAuditLeave(),
     'mobile' => PureL10n.pPrinAuditSrcMobile(),
     'web' => PureL10n.pPrinAuditSrcWeb(),
     'api' => PureL10n.pPrinAuditSrcApi(),
@@ -163,6 +174,29 @@ abstract final class PrincipalApprovalLabels {
     'device' => PureL10n.pPrinAuditSrcDevice(),
     _ => raw,
   };
+
+  /// Dịch mã hành động kiểm toán HR sang nhãn bản địa hóa gọn rõ.
+  static String auditAction(String raw) {
+    final normalized = raw.trim();
+    return switch (normalized.toUpperCase()) {
+      'EMPLOYEE_CREATED' => PureL10n.pHrHistCreatedTitle(),
+      'EMPLOYEE_UPDATED' => PureL10n.pHrHistUpdatedTitle(),
+      'EMPLOYEE_RESIGNED' => PureL10n.pHrHistResignedTitle(),
+      'READ' => PureL10n.pHrAuditOpRead(),
+      'CHANGE' => PureL10n.pHrAuditOpChange(),
+      'EXPORT' => PureL10n.pHrAuditOpExport(),
+      'BLOCKED' => PureL10n.pHrAuditOpBlocked(),
+      _ =>
+        RegExp(r'^[A-Z0-9_]+$').hasMatch(normalized) && normalized.contains('_')
+            ? normalized
+                  .toLowerCase()
+                  .split('_')
+                  .where((w) => w.isNotEmpty)
+                  .map((w) => '${w[0].toUpperCase()}${w.substring(1)}')
+                  .join(' ')
+            : (normalized.isEmpty ? PureL10n.pHrHistDefaultTitle() : normalized),
+    };
+  }
 
   /// Dịch loại quyết định trong lịch sử phê duyệt (`PR12`).
   static String decisionType(String raw) => switch (raw.toLowerCase().trim()) {

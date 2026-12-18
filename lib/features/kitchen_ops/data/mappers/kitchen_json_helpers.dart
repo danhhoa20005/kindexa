@@ -36,6 +36,29 @@ extension KitchenJsonX on JsonMap {
     }
     return parsed;
   }
+
+  /// Đọc số thực hữu hạn cho giao dịch kho; chỉ cho phép `< 0` khi [allowNegative] là `true` (`spoilage`/`adjustment`).
+  double strictInventoryQuantityOr(String key, {required bool allowNegative, double fallback = 0}) {
+    if (!containsKey(key) || this[key] == null) return fallback;
+    final parsed = _parseStrictFiniteDouble(this[key]);
+    if (parsed == null || (!allowNegative && parsed < 0)) {
+      throw AppException(MalformedResponseFailure(message: 'Invalid inventory quantity for $key'));
+    }
+    return parsed;
+  }
+
+  /// Đọc số tiền giao dịch kho (hỗ trợ làm tròn số thập phân từ `0.5 kg * đơn giá` và số âm khi tiêu hủy/kiểm kê hao hụt).
+  int optionalInventoryMoney(String key, {required bool allowNegative, int fallback = 0}) {
+    const maxSafeVnd = 9007199254740991;
+    if (!containsKey(key) || this[key] == null) return fallback;
+    final raw = this[key];
+    if (raw is String && raw.trim().isEmpty) return fallback;
+    final parsed = _parseStrictFiniteDouble(raw);
+    if (parsed == null || (!allowNegative && parsed < 0) || parsed.abs() > maxSafeVnd) {
+      throw AppException(MalformedResponseFailure(message: 'Invalid inventory money for $key'));
+    }
+    return parsed.round();
+  }
 }
 
 double? _parseStrictFiniteDouble(Object? raw) {

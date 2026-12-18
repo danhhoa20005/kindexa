@@ -190,7 +190,7 @@ class ChefSafetyInventoryBloc extends Bloc<ChefSafetyInventoryEvent, ChefSafetyI
   }
 
   Future<void> _onInventoryStockWrite(ChefInventoryStockWriteEvent event, Emitter<ChefSafetyInventoryState> emit) {
-    final effectiveDate = state.dateKey.isNotEmpty ? state.dateKey : SchoolTime.todayKey(_clock());
+    final todayDate = SchoolTime.todayKey(_clock());
     return switch (event) {
       ChefIngredientCreated() => _runWrite(
         emit,
@@ -225,7 +225,7 @@ class ChefSafetyInventoryBloc extends Bloc<ChefSafetyInventoryEvent, ChefSafetyI
         () => _repo.exportInventoryFefo(
           ingredientId: event.ingredientId,
           quantity: event.quantity,
-          mealDateKey: effectiveDate,
+          mealDateKey: todayDate,
           mealType: event.mealType,
           reason: event.reason,
         ),

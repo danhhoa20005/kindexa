@@ -40,7 +40,7 @@ class TuitionDebtsSchedulesTab extends StatelessWidget {
     final theme = Theme.of(context);
     final semantic = context.semantic;
     final debts = state.debtReport;
-    final isClosed = state.isPeriodClosed;
+    final isClosed = state.isPeriodClosed || !state.canMutate;
     final busy = state.submitStatus.name == 'submitting';
     final (dBg, dFg) = AppStatusChip.toneColors(context, StatusTone.danger);
     final (wBg, wFg) = AppStatusChip.toneColors(context, StatusTone.warning);
@@ -81,7 +81,9 @@ class TuitionDebtsSchedulesTab extends StatelessWidget {
                     icon: Icons.notifications_active_outlined,
                     expand: false,
                     loading: busy,
-                    onPressed: (debts == null || debts.totalInvoices == 0) ? null : () => onRemindDebts(false),
+                    onPressed: (debts == null || debts.totalInvoices == 0 || !state.canMutate)
+                        ? null
+                        : () => onRemindDebts(false),
                   ),
                   AppButton(
                     label: l10n.acctRemindOverdueOnly,
@@ -89,7 +91,9 @@ class TuitionDebtsSchedulesTab extends StatelessWidget {
                     variant: AppButtonVariant.outlined,
                     expand: false,
                     loading: busy,
-                    onPressed: (debts == null || debts.overdueDebt == 0) ? null : () => onRemindDebts(true),
+                    onPressed: (debts == null || debts.overdueDebt == 0 || !state.canMutate)
+                        ? null
+                        : () => onRemindDebts(true),
                   ),
                 ],
               ),
@@ -201,6 +205,8 @@ class TuitionDebtsSchedulesTab extends StatelessWidget {
                         MoneyRow(label: l10n.acctBusFeeShortLabel, value: Formatters.money(schedule.busFee)),
                       if (schedule.extraFee > 0)
                         MoneyRow(label: l10n.acctExtraFeeShortLabel, value: Formatters.money(schedule.extraFee)),
+                      for (final item in schedule.additionalItems)
+                        MoneyRow(label: item.name, value: Formatters.money(item.amount)),
                       if (schedule.discount > 0)
                         MoneyRow(
                           label: l10n.acctDeductionDiscountLabel,

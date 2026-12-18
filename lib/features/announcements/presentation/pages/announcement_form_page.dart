@@ -103,9 +103,16 @@ class _AnnouncementFormViewState extends State<AnnouncementFormView> {
       (b) => (id: b.state.selected?.id, name: b.state.selected?.name),
     );
     final submitting = context.select<AnnouncementFormBloc, bool>((b) => b.state.status == SubmitStatus.submitting);
+    final unknownLocked = context.select<AnnouncementFormBloc, bool>(
+      (b) =>
+          b.state.status == SubmitStatus.failure &&
+          (b.state.failure is TimeoutFailure ||
+              b.state.failure is NetworkFailure ||
+              b.state.failure is MalformedResponseFailure),
+    );
     return FormGuardScope(
       isDirty: _isDirty,
-      saving: submitting,
+      saving: submitting || unknownLocked,
       child: Scaffold(
         appBar: AppBar(title: Text(l10n.announcementsNewTitle)),
         body: BlocConsumer<AnnouncementFormBloc, AnnouncementFormState>(
@@ -119,7 +126,11 @@ class _AnnouncementFormViewState extends State<AnnouncementFormView> {
               return;
             }
             if (state.status == SubmitStatus.failure && state.failure != null) {
-              if (state.failure is TimeoutFailure || state.failure is NetworkFailure) return;
+              if (state.failure is TimeoutFailure ||
+                  state.failure is NetworkFailure ||
+                  state.failure is MalformedResponseFailure) {
+                return;
+              }
               ScaffoldMessenger.of(context)
                 ..hideCurrentSnackBar()
                 ..showSnackBar(SnackBar(content: Text(_errorMessage(context, state.failure!))));
@@ -129,7 +140,9 @@ class _AnnouncementFormViewState extends State<AnnouncementFormView> {
             final submitting = state.status == SubmitStatus.submitting;
             final isUnknownWrite =
                 state.status == SubmitStatus.failure &&
-                (state.failure is TimeoutFailure || state.failure is NetworkFailure);
+                (state.failure is TimeoutFailure ||
+                    state.failure is NetworkFailure ||
+                    state.failure is MalformedResponseFailure);
             final hasClass = selectedClass.id != null && selectedClass.id!.isNotEmpty;
             return SafeArea(
               child: ListView(
@@ -212,11 +225,10 @@ class _AnnouncementFormViewState extends State<AnnouncementFormView> {
                   const SizedBox(height: AppSpacing.md),
                   AppTextField(
                     label: l10n.announcementsTitleLabel,
-                    hint: l10n.announcementsTitleHint,
                     controller: _titleController,
                     errorText: _titleError,
                     maxLength: AnnouncementRules.maxTitle,
-                    enabled: !submitting,
+                    enabled: !submitting && !isUnknownWrite,
                     textCapitalization: TextCapitalization.sentences,
                     textInputAction: TextInputAction.next,
                     onChanged: (_) {
@@ -226,12 +238,11 @@ class _AnnouncementFormViewState extends State<AnnouncementFormView> {
                   const SizedBox(height: AppSpacing.sm),
                   AppTextField(
                     label: l10n.announcementsContentLabel,
-                    hint: l10n.announcementsContentHint,
                     controller: _contentController,
                     errorText: _contentError,
                     maxLines: 6,
                     maxLength: AnnouncementRules.maxContent,
-                    enabled: !submitting,
+                    enabled: !submitting && !isUnknownWrite,
                     textCapitalization: TextCapitalization.sentences,
                     onChanged: (_) {
                       if (_contentError != null) setState(() => _contentError = null);

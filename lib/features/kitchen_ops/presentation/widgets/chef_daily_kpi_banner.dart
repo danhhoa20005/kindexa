@@ -80,6 +80,7 @@ class ChefDailyKpiBanner extends StatelessWidget {
             icon: Icons.help_outline_rounded,
             title: l10n.errorTimeoutMutation,
             message: failureMessage(l10n, state.writeRecoveryFailure!),
+            dismissible: false,
             action: onRetryDaily == null
                 ? null
                 : AppButton(

@@ -25,6 +25,7 @@ import '../features/auth/presentation/widgets/brand_mark.dart';
 import '../features/chat/presentation/bloc/chat_draft_memory.dart';
 import '../features/notifications/domain/usecases/push_payload_parser.dart';
 import '../features/notifications/presentation/bloc/push_notification_bloc.dart';
+import '../features/pickups/presentation/bloc/pickup_otp_reconciliation_memory.dart';
 import '../features/pickups/presentation/widgets/teacher_pickup_otp_sheet.dart';
 import '../features/principal_ops/presentation/widgets/internal_directive_sheet.dart';
 import '../features/settings/presentation/bloc/settings_bloc.dart';
@@ -34,6 +35,7 @@ import 'navigation/role_nav_registry.dart';
 import 'router/app_router.dart';
 import 'router/route_guard.dart';
 import 'shell/session_scope.dart';
+import 'shell/tenant_module_gate.dart';
 import 'theme/app_theme.dart';
 import 'theme/app_tokens.dart';
 
@@ -58,6 +60,7 @@ void purgeSessionImageCaches() {
   ChatDraftMemory.clearAll();
   PrincipalDirectiveDraftMemory.clear();
   TeacherPickupOtpSessionMemory.clear();
+  PickupOtpReconciliationMemory.clear();
   clearLucianPopupToasts();
 }
 
@@ -309,7 +312,8 @@ class _SchoolAppState extends State<SchoolApp> {
       return;
     }
     // SECURITY (AUD-08): Kiểm tra chặt cả trước và NGAY TRONG post-frame callback với danh tính phiên bất biến.
-    final redirect = resolveRedirect(authState, route);
+    final chatEnabled = isBuildChatEnabled();
+    final redirect = resolveRedirect(authState, route, chatEnabled: chatEnabled);
     if (redirect != null) return;
     final capturedIdentity = _sessionIdentity(authState);
     final capturedEpoch = _sessionEpoch;
@@ -321,7 +325,8 @@ class _SchoolAppState extends State<SchoolApp> {
       if (currentAuth.status != AuthStatus.authenticated) return;
       if (_sessionEpoch != capturedEpoch || _sessionIdentity(currentAuth) != capturedIdentity) return;
       if (pushBloc.state.sessionGeneration != capturedPushGen) return;
-      if (resolveRedirect(currentAuth, route) != null) return;
+      final buildChatEnabled = isBuildChatEnabled();
+      if (resolveRedirect(currentAuth, route, chatEnabled: buildChatEnabled) != null) return;
       final currentRole = currentAuth.role;
       final currentUser = currentAuth.session?.user;
       final currentTenant = currentAuth.session?.tenant;
@@ -333,6 +338,7 @@ class _SchoolAppState extends State<SchoolApp> {
                 user: currentUser,
                 tenant: currentTenant,
                 onlyVisible: true,
+                chatEnabled: buildChatEnabled,
               ) !=
               null;
       if (isShellTab) {

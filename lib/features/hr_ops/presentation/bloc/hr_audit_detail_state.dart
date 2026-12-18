@@ -28,6 +28,7 @@ class HrAuditDetailState extends Equatable {
   HrAuditDetailState copyWith({
     LoadStatus? detailStatus,
     HrAuditDetail? detail,
+    bool clearDetail = false,
     Failure? detailFailure,
     bool clearDetailFailure = false,
     LoadStatus? historyStatus,
@@ -38,7 +39,7 @@ class HrAuditDetailState extends Equatable {
     bool clearHistoryFailure = false,
   }) => HrAuditDetailState(
     detailStatus: detailStatus ?? this.detailStatus,
-    detail: detail ?? this.detail,
+    detail: clearDetail ? null : (detail ?? this.detail),
     detailFailure: clearDetailFailure ? null : (detailFailure ?? this.detailFailure),
     historyStatus: historyStatus ?? this.historyStatus,
     historyCategory: clearHistoryCategory ? null : (historyCategory ?? this.historyCategory),

@@ -7,7 +7,6 @@ import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/assets/app_kit_image.dart';
 import '../../../../core/assets/hoa_nang_kit_assets.dart';
 import '../../../../core/bloc/load_status.dart';
-import '../../../../core/errors/failure.dart';
 import '../../../../core/formatting/formatters.dart';
 import '../../../../core/localization/l10n.dart';
 import '../../../../core/widgets/app_dialogs.dart';
@@ -45,7 +44,7 @@ class ParentPickupView extends StatefulWidget {
 }
 
 class _ParentPickupViewState extends State<ParentPickupView> {
-  static const _profileRequestNewPath = '/parent/profile-requests/new';
+  static const _profileRequestNewPath = '/parent/profile-requests/new?section=pickers';
 
   @override
   void initState() {
@@ -122,8 +121,7 @@ class _ParentPickupViewState extends State<ParentPickupView> {
               showLucianPopupToast(ctx, message: state.cancelMessage ?? ctx.l10n.pickupsCancelSuccess);
             } else if (state.cancelStatus == SubmitStatus.failure &&
                 state.cancelFailure != null &&
-                state.cancelFailure is! TimeoutFailure &&
-                state.cancelFailure is! NetworkFailure) {
+                !ParentPickupState.isUnknownWriteFailure(state.cancelFailure)) {
               showLucianPopupToast(
                 ctx,
                 message: pickupFailureMessage(ctx.l10n, state.cancelFailure!),
@@ -143,8 +141,22 @@ class _ParentPickupViewState extends State<ParentPickupView> {
               Flexible(child: AppReadableText(l10n.pickupsParentTitle, singleLineOnly: true)),
             ],
           ),
-          actions: const [
-            Padding(
+          actions: [
+            BlocSelector<ChildSelectorBloc, ChildSelectorState, bool>(
+              selector: (s) => s.selected != null,
+              builder: (ctx, hasChild) {
+                if (!hasChild) return const SizedBox.shrink();
+                return IconButton(
+                  tooltip: l10n.pickupsPickDate,
+                  icon: const Icon(Icons.calendar_month_outlined),
+                  onPressed: () {
+                    final s = ctx.read<ParentPickupBloc>().state;
+                    if (!s.isCancelLocked) _pickScheduleDate(s.selectedDate);
+                  },
+                );
+              },
+            ),
+            const Padding(
               padding: EdgeInsets.only(right: AppSpacing.md),
               child: ExcludeSemantics(child: AppKitImage(asset: HoaNangKitAssets.mascotWave, size: 34)),
             ),
@@ -153,7 +165,9 @@ class _ParentPickupViewState extends State<ParentPickupView> {
         floatingActionButton: BlocSelector<ChildSelectorBloc, ChildSelectorState, bool>(
           selector: (s) => s.selected != null,
           builder: (ctx, hasChild) {
-            if (!hasChild) return const SizedBox.shrink();
+            // Danh sách đã có nút đăng ký, không che tên người đón bằng một nút trùng.
+            final hasList = ctx.select<ParentPickupBloc, bool>((bloc) => bloc.state.status.hasContent);
+            if (!hasChild || hasList) return const SizedBox.shrink();
             final label = l10n.pickupsRegisterAction;
             return FloatingActionButton.extended(
               onPressed: _openCreatePickup,

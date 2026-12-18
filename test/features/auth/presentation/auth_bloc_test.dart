@@ -382,5 +382,27 @@ void main() {
         const AuthState(status: AuthStatus.unauthenticated, signedOutReason: SignedOutReason.passwordChanged),
       ],
     );
+
+    blocTest<AuthBloc, AuthState>(
+      'AuthPasswordReconcileRequested gặp 401 AUTH_VERSION_MISMATCH → chuyển về passwordChanged thay vì sessionExpired',
+      setUp: () =>
+          when(() => repo.restoreSession())
+              .thenAnswer((_) async => const Result.failure(UnauthorizedFailure(code: 'AUTH_VERSION_MISMATCH'))),
+      build: build,
+      seed: () => const AuthState(status: AuthStatus.authenticated, session: _parent),
+      act: (b) => b.add(const AuthPasswordReconcileRequested()),
+      expect: () => [
+        const AuthState(status: AuthStatus.unauthenticated, signedOutReason: SignedOutReason.passwordChanged),
+      ],
+    );
+
+    blocTest<AuthBloc, AuthState>(
+      'AuthPasswordReconcileRequested khi /auth/me 200 OK → tăng passwordReconciledTick để mở khóa ChangePasswordPage',
+      setUp: () => when(() => repo.restoreSession()).thenAnswer((_) async => const Result.success(_parent)),
+      build: build,
+      seed: () => const AuthState(status: AuthStatus.authenticated, session: _parent),
+      act: (b) => b.add(const AuthPasswordReconcileRequested()),
+      expect: () => [const AuthState(status: AuthStatus.authenticated, session: _parent, passwordReconciledTick: 1)],
+    );
   });
 }

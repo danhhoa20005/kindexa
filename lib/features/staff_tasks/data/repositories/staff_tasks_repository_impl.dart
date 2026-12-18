@@ -71,7 +71,9 @@ class StaffTasksRepositoryImpl implements StaffTasksRepository {
     String? assignedTo,
     DateTime? dueDate,
     PrincipalTaskPriority priority = PrincipalTaskPriority.normal,
+    String? deduplicationKey,
   }) => guardResult(() async {
+    final cleanKey = deduplicationKey?.trim();
     final body = await _api.post(
       ApiEndpoints.principalTasks,
       body: {
@@ -81,6 +83,7 @@ class StaffTasksRepositoryImpl implements StaffTasksRepository {
         if (assignedTo != null && assignedTo.isNotEmpty) 'assignedTo': assignedTo,
         if (dueDate != null) 'dueDate': SchoolTime.dateKey(dueDate),
         'priority': priority.name,
+        if (cleanKey != null && cleanKey.isNotEmpty) 'deduplicationKey': cleanKey,
       },
     );
     return StaffTasksMapper.task(requireDataMap(body));

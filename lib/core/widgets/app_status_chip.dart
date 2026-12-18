@@ -80,12 +80,20 @@ class AppStatusChip extends StatelessWidget {
 /// giữ `FilterChip(showCheckmark: true)` chuẩn WCAG (`>= 48dp`), bổ sung nhún đàn hồi `0.94` khi chạm
 /// và nhịp bật nảy nhẹ (`400ms spring`) mỗi khi chuyển trạng thái chọn.
 class AppFilterChip extends StatefulWidget {
-  const AppFilterChip({super.key, required this.label, required this.selected, required this.onSelected, this.count});
+  const AppFilterChip({
+    super.key,
+    required this.label,
+    required this.selected,
+    required this.onSelected,
+    this.count,
+    this.compact = false,
+  });
 
   final String label;
   final bool selected;
   final ValueChanged<bool>? onSelected;
   final int? count;
+  final bool compact;
 
   @override
   State<AppFilterChip> createState() => _AppFilterChipState();
@@ -106,6 +114,8 @@ class _AppFilterChipState extends State<AppFilterChip> {
         duration: reduced ? Duration.zero : const Duration(milliseconds: 220),
         curve: const Cubic(0.34, 1.45, 0.64, 1.0),
         child: FilterChip(
+          padding: widget.compact ? EdgeInsets.zero : null,
+          labelPadding: widget.compact ? const EdgeInsets.symmetric(horizontal: AppSpacing.xxs) : null,
           label: Text(widget.count == null ? widget.label : '${widget.label} (${widget.count})'),
           selected: widget.selected,
           onSelected: widget.onSelected == null

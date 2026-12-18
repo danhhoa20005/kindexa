@@ -15,20 +15,53 @@ import 'hr_student_transfer_sheets.dart';
 export 'hr_student_transfer_sheets.dart';
 
 /// Phân đoạn 3 của Tab 2 — Tìm học sinh, xem lịch sử chuyển lớp và chuyển lớp (`Idempotency-Key`).
-class HrStudentTransferTab extends StatelessWidget {
+class HrStudentTransferTab extends StatefulWidget {
   const HrStudentTransferTab({super.key, required this.state});
 
   final HrStaffingState state;
 
   @override
+  State<HrStudentTransferTab> createState() => _HrStudentTransferTabState();
+}
+
+class _HrStudentTransferTabState extends State<HrStudentTransferTab> {
+  final TextEditingController _searchCtrl = TextEditingController();
+
+  @override
+  void initState() {
+    super.initState();
+    _searchCtrl.text = widget.state.studentSearch;
+  }
+
+  @override
+  void didUpdateWidget(covariant HrStudentTransferTab oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.state.studentSearch != _searchCtrl.text && widget.state.studentSearch.isEmpty) {
+      _searchCtrl.clear();
+    }
+  }
+
+  @override
+  void dispose() {
+    _searchCtrl.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final bloc = context.read<HrStaffingBloc>();
     final l10n = context.l10n;
+    final state = widget.state;
+    final hasSearch = state.studentSearch.trim().isNotEmpty;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        AppSearchBar(hint: l10n.hrOpsTransferSearchHint, onChanged: (q) => bloc.add(HrStudentSearchChanged(q))),
+        AppSearchBar(
+          controller: _searchCtrl,
+          hint: l10n.hrOpsTransferSearchHint,
+          onChanged: (q) => bloc.add(HrStudentSearchChanged(q)),
+        ),
         const SizedBox(height: AppSpacing.sm),
         if (state.studentsLoading)
           const Padding(
@@ -36,11 +69,21 @@ class HrStudentTransferTab extends StatelessWidget {
             child: Center(child: CircularProgressIndicator()),
           )
         else if (state.students.isEmpty)
-          AppEmptyState(
-            icon: Icons.child_care_outlined,
-            title: l10n.hrOpsTransferEmptyTitle,
-            message: l10n.hrOpsTransferEmptyMsg,
-          )
+          hasSearch
+              ? AppFilterEmptyState(
+                  title: l10n.hrOpsTransferEmptyTitle,
+                  message: l10n.hrOpsTransferEmptyMsg,
+                  clearLabel: l10n.commonClearFilter,
+                  onClearFilter: () {
+                    _searchCtrl.clear();
+                    bloc.add(const HrStudentSearchChanged(''));
+                  },
+                )
+              : AppEmptyState(
+                  icon: Icons.child_care_outlined,
+                  title: l10n.hrOpsTransferEmptyTitle,
+                  message: l10n.hrOpsTransferEmptyMsg,
+                )
         else
           for (final student in state.students) ...[
             _StudentTransferCard(
@@ -55,7 +98,7 @@ class HrStudentTransferTab extends StatelessWidget {
   }
 
   Future<void> _openTransferSheet(BuildContext context, HrStaffingBloc bloc, HrStudentItem student) async {
-    final targetOptions = state.classrooms.where((c) => c.id != student.classroomId).toList(growable: false);
+    final targetOptions = widget.state.classrooms.where((c) => c.id != student.classroomId).toList(growable: false);
     if (targetOptions.isEmpty) {
       showLucianPopupToast(context, message: context.l10n.hrOpsTransferNoOtherClass, tone: LucianToastTone.warning);
       return;

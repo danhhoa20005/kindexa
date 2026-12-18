@@ -564,9 +564,7 @@ void main() {
       expect(res.valueOrNull?.last.id, 'task-52');
     });
 
-    testWidgets('CreateTaskSheet disables submit on MalformedResponseFailure & StaffTasksView adapts FAB at 320dp', (
-      tester,
-    ) async {
+    testWidgets('StaffTasksView khóa nút tạo khi kết quả gửi chưa xác định', (tester) async {
       final bloc = _MockStaffTasksBloc();
       when(() => bloc.state).thenReturn(
         const StaffTasksState(
@@ -575,6 +573,21 @@ void main() {
           submitFailure: MalformedResponseFailure(),
         ),
       );
+      await tester.pumpWidget(
+        _wrapTestApp(BlocProvider<StaffTasksBloc>.value(value: bloc, child: const StaffTasksView(isExecutive: true))),
+      );
+      await tester.pumpAndSettle();
+      expect(tester.widget<FloatingActionButton>(find.byType(FloatingActionButton)).onPressed, isNull);
+      expect(find.byType(AppTextField), findsNothing);
+    });
+
+    testWidgets('CreateTaskSheet disables submit on MalformedResponseFailure & StaffTasksView adapts FAB at 320dp', (
+      tester,
+    ) async {
+      final bloc = _MockStaffTasksBloc();
+      final states = StreamController<StaffTasksState>.broadcast();
+      addTearDown(states.close);
+      whenListen(bloc, states.stream, initialState: const StaffTasksState(status: LoadStatus.empty));
 
       tester.view.physicalSize = const Size(320, 720);
       tester.view.devicePixelRatio = 1.0;
@@ -595,6 +608,15 @@ void main() {
 
       await tester.enterText(find.byType(AppTextField).first, 'Task title');
       await tester.pump();
+      expect(tester.widget<LucianMorphActionButton>(find.byType(LucianMorphActionButton)).onPressed, isNotNull);
+      states.add(
+        const StaffTasksState(
+          status: LoadStatus.empty,
+          submitStatus: SubmitStatus.failure,
+          submitFailure: MalformedResponseFailure(),
+        ),
+      );
+      await tester.pumpAndSettle();
       expect(find.byType(AppUnknownWriteState), findsAtLeastNWidgets(1));
       final morphBtn = tester.widget<LucianMorphActionButton>(find.byType(LucianMorphActionButton));
       expect(morphBtn.onPressed, isNull);

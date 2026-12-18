@@ -26,7 +26,7 @@ class ChefOpsResourcesTab extends StatelessWidget {
     final l10n = context.l10n;
     final bloc = context.read<ChefSafetyInventoryBloc>();
     final theme = Theme.of(context);
-    final busy = state.submitStatus == SubmitStatus.submitting;
+    final busy = state.submitStatus == SubmitStatus.submitting || state.hasUnknownWrite;
 
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),

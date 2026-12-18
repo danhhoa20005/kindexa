@@ -131,12 +131,14 @@ class ParentTodayStatusHero extends StatelessWidget {
       if (isConfirmedHandover) {
         headline = l10n.ptUpHandoverConfirmedTitle;
         heroTone = HnHeroTone.mint;
-        final rawPicker = pickupData?.pickerName.trim() ?? '';
-        final pickerLabel = rawPicker.isNotEmpty ? rawPicker : l10n.settingsRoleParent;
-        final confirmedTime = pickupData?.confirmedAt != null
-            ? Formatters.time(pickupData!.confirmedAt, locale)
-            : (checkOut ?? '—');
-        final handoverLine = l10n.ptUpHandoverConfirmedSub(pickerLabel, confirmedTime);
+        // Giờ ra về không xác nhận danh tính người trong lịch dự kiến hoặc đã hủy.
+        final confirmed = pickupData?.isConfirmed == true ? pickupData : null;
+        final picker = confirmed?.pickerName.trim() ?? '';
+        final time = confirmed?.confirmedAt;
+        final confirmedTime = time == null ? checkOut : Formatters.time(time, locale);
+        final handoverLine = picker.isNotEmpty
+            ? l10n.ptUpHandoverConfirmedSub(picker, confirmedTime ?? '—')
+            : l10n.parentHomeCheckOut(confirmedTime ?? '—');
         subtitle = checkIn != null ? '$handoverLine · ${l10n.parentHomeCheckIn(checkIn)}' : handoverLine;
       } else {
         headline = pres.label;
@@ -165,10 +167,18 @@ class ParentTodayStatusHero extends StatelessWidget {
 
       final footerItems = <Widget>[
         if (showScheduledLine)
-          AppReadableText(
-            l10n.ptUpScheduledPickupSub(scheduledPicker, scheduledTime),
-            style: theme.textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w700),
-            preferSingleLine: false,
+          Row(
+            children: [
+              Icon(Icons.schedule_rounded, size: 18, color: theme.colorScheme.onSurfaceVariant),
+              const SizedBox(width: AppSpacing.xs),
+              Expanded(
+                child: AppReadableText(
+                  l10n.ptUpScheduledPickupSub(scheduledPicker, scheduledTime),
+                  style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w700),
+                  preferSingleLine: false,
+                ),
+              ),
+            ],
           ),
         if (data != null && data.note.isNotEmpty && (checkIn != null || isConfirmedHandover))
           AppReadableText(

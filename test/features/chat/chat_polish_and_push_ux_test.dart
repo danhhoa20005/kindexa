@@ -282,7 +282,7 @@ void main() {
     );
 
     testWidgets(
-      'ChatThreadView hiển thị Đã xem · HH:mm, vạch Tin nhắn chưa đọc, banner lưu trữ, gợi ý nhanh và sửa trực tiếp tại ô nhập',
+      'ChatThreadView hiển thị Đã xem · HH:mm, vạch Tin nhắn chưa đọc, banner lưu trữ, sửa trực tiếp tại ô nhập',
       (tester) async {
         when(() => threadBloc.state).thenReturn(
           ChatThreadState(
@@ -409,7 +409,8 @@ void main() {
       await tester.pumpWidget(wrap(const ChatThreadView(conversationId: 'c1'), textScale: 2.0));
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
-      expect(find.text('Nhờ cô lưu ý giúp bé hôm nay ạ'), findsOneWidget);
+      expect(find.text('Nhờ cô lưu ý giúp bé hôm nay ạ'), findsNothing);
+      expect(find.byType(TextField), findsOneWidget);
     });
   });
 }

@@ -225,6 +225,7 @@ class HrPayrollCommsBloc extends Bloc<HrPayrollCommsEvent, HrPayrollCommsState> 
       state.copyWith(
         selectedAuditCategory: targetCategory,
         clearAuditCategory: clear,
+        clearAuditPage: true,
         auditRows: const [],
         loadingMoreAudit: true,
       ),

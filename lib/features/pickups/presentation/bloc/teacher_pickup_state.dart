@@ -51,7 +51,9 @@ final class TeacherPickupState extends Equatable {
     this.absentConflictMessage,
     this.pendingWrite,
     this.needsVerificationReload = false,
+    this.pendingWriteReadSucceeded = false,
     this.conflictReloaded = false,
+    this.reconciledWriteNotCommitted = false,
   });
 
   final String? classroomId;
@@ -78,8 +80,14 @@ final class TeacherPickupState extends Equatable {
   /// `true` khi lỗi mạng/timeout/phản hồi hỏng trên thao tác bàn giao/hoàn tác — cần đối soát hậu điều kiện.
   final bool needsVerificationReload;
 
+  /// `true` khi GET đúng lớp/ngày đã trả 200 OK nhưng hậu điều kiện chưa xuất hiện (cho phép giáo viên xác nhận thủ công).
+  final bool pendingWriteReadSucceeded;
+
   /// `true` khi 409 không phải ngoại lệ vắng (vd: đã bàn giao trên thiết bị khác) và roster tự tải lại.
   final bool conflictReloaded;
+
+  /// `true` khi lần tải đối soát xác nhận thao tác ghi chưa được server ghi nhận và đã tự gỡ khóa an toàn.
+  final bool reconciledWriteNotCommitted;
 
   bool get hasPendingWrite => needsVerificationReload || pendingWrite != null;
 
@@ -190,7 +198,9 @@ final class TeacherPickupState extends Equatable {
     String? Function()? absentConflictMessage,
     TeacherPendingPickupWrite? Function()? pendingWrite,
     bool? needsVerificationReload,
+    bool? pendingWriteReadSucceeded,
     bool? conflictReloaded,
+    bool? reconciledWriteNotCommitted,
   }) {
     return TeacherPickupState(
       classroomId: classroomId == null ? this.classroomId : classroomId(),
@@ -208,7 +218,9 @@ final class TeacherPickupState extends Equatable {
       absentConflictMessage: absentConflictMessage == null ? this.absentConflictMessage : absentConflictMessage(),
       pendingWrite: pendingWrite == null ? this.pendingWrite : pendingWrite(),
       needsVerificationReload: needsVerificationReload ?? this.needsVerificationReload,
+      pendingWriteReadSucceeded: pendingWriteReadSucceeded ?? this.pendingWriteReadSucceeded,
       conflictReloaded: conflictReloaded ?? this.conflictReloaded,
+      reconciledWriteNotCommitted: reconciledWriteNotCommitted ?? this.reconciledWriteNotCommitted,
     );
   }
 
@@ -229,6 +241,8 @@ final class TeacherPickupState extends Equatable {
     absentConflictMessage,
     pendingWrite,
     needsVerificationReload,
+    pendingWriteReadSucceeded,
     conflictReloaded,
+    reconciledWriteNotCommitted,
   ];
 }

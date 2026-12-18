@@ -98,6 +98,12 @@ class PersonalProfileSections extends StatelessWidget {
                     label: l10n.personalProfileSpousePhone,
                     value: PrivacyMask.phone(profile.familyInfo.spousePhone, revealed: revealed),
                   ),
+                if (profile.familyInfo.childrenCount > 0)
+                  InfoRow(
+                    icon: Icons.child_care_outlined,
+                    label: l10n.personalProfileChildrenCount,
+                    value: '${profile.familyInfo.childrenCount}',
+                  ),
                 if (profile.familyInfo.emergencyContactName.isNotEmpty)
                   InfoRow(
                     icon: Icons.contact_emergency_outlined,
@@ -113,6 +119,12 @@ class PersonalProfileSections extends StatelessWidget {
                     icon: Icons.phone_in_talk_outlined,
                     label: l10n.personalProfileEmergencyPhone,
                     value: PrivacyMask.phone(profile.familyInfo.emergencyContactPhone, revealed: revealed),
+                  ),
+                if (profile.familyInfo.familyNote.isNotEmpty)
+                  InfoRow(
+                    icon: Icons.notes_outlined,
+                    label: l10n.personalProfileFamilyNote,
+                    value: profile.familyInfo.familyNote,
                   ),
               ],
             ),

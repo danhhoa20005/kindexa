@@ -126,7 +126,7 @@ class _OverviewBody extends StatelessWidget {
                 periodInfo: state.periodInfo,
                 onChanged: (m) => bloc.add(AccountantOverviewMonthChanged(m)),
               ),
-              if (state.isPeriodClosed) PeriodClosedBanner(monthLabel: state.month.displayLabel),
+              if (state.periodInfo?.isClosed ?? false) PeriodClosedBanner(monthLabel: state.month.displayLabel),
               AccountantPartialFailureBanner(
                 state: state,
                 onRetry: () => bloc.add(const AccountantOverviewRefreshed()),
@@ -141,6 +141,9 @@ class _OverviewBody extends StatelessWidget {
                   maxLines: 3,
                   style: Theme.of(context).textTheme.titleLarge?.copyWith(color: heroTitleColor),
                 ),
+                progress: finance != null && finance.totalInvoices > 0 && state.financeReportFailure == null
+                    ? finance.paidCount / finance.totalInvoices
+                    : null,
                 subtitle: finance != null
                     ? l10n.acctHeroInvoiceSummary(finance.paidCount, finance.totalInvoices, finance.partialCount)
                     : (state.financeReportFailure != null
@@ -148,7 +151,7 @@ class _OverviewBody extends StatelessWidget {
                           : l10n.acctHeroDefaultSubtitle),
                 badge: AppStatusChip(
                   dense: true,
-                  label: totalPaid == null ? l10n.acctNotLoaded : l10n.acctPeriodBadge(state.month.periodKey),
+                  label: l10n.acctPeriodBadge(state.month.periodKey),
                   tone: StatusTone.warning,
                 ),
               ),

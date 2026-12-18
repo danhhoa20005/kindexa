@@ -8,6 +8,7 @@ import '../../../../core/localization/l10n.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/utils/idempotency.dart';
 import '../../../../core/widgets/app_dialogs.dart';
+import '../../../../core/widgets/app_inputs.dart';
 import '../../../../core/widgets/hn_segmented_tabs.dart';
 import '../../../../l10n/gen/app_localizations.dart';
 import '../bloc/principal_dashboard_bloc.dart';
@@ -153,12 +154,13 @@ class _InternalDirectiveSheetState extends State<_InternalDirectiveSheet> {
   }
 
   Future<void> _pickMeetingDate() async {
-    final now = DateTime.now();
-    final picked = await showDatePicker(
-      context: context,
-      initialDate: _meetingDate ?? now,
-      firstDate: DateTime(now.year, now.month, now.day),
-      lastDate: now.add(const Duration(days: 365)),
+    final now = SchoolTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final picked = await pickAppDate(
+      context,
+      initial: _meetingDate ?? today,
+      first: today,
+      last: DateTime(today.year + 1, today.month, today.day),
     );
     if (picked != null && mounted) {
       setState(() {

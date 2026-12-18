@@ -4,9 +4,11 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../app/di/injector.dart';
 import '../../../../app/router/app_paths.dart';
+import '../../../../app/shell/tenant_module_gate.dart';
 import '../../../../core/assets/hoa_nang_kit_assets.dart';
 import '../../../../core/bloc/load_status.dart';
 import '../../../../core/localization/l10n.dart';
+import '../../../../core/session/tenant_modules.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_dialogs.dart';
@@ -63,23 +65,25 @@ class OpsModuleDrilldownStrip extends StatelessWidget {
         tintForeground: dFg,
         onTap: () => _openLiveAlerts(context),
       ),
-      HnQuickTileItem(
-        label: l10n.prinTileAttendance,
-        icon: Icons.fact_check_outlined,
-        imageAsset: HoaNangKitAssets.moduleAttendance,
-        tintContainer: sBg,
-        tintForeground: sFg,
-        onTap: () => showPrincipalAttendanceDrilldownSheet(context),
-      ),
-      HnQuickTileItem(
-        label: l10n.prinTabHr,
-        icon: Icons.badge_outlined,
-        imageAsset: HoaNangKitAssets.moduleProfile,
-        tintContainer: iBg,
-        tintForeground: iFg,
-        onTap: () => showPrincipalHrDrilldownSheet(context),
-      ),
-      if (!isVicePrincipal)
+      if (isTenantModuleEnabled(context, TenantModules.attendance))
+        HnQuickTileItem(
+          label: l10n.prinTileAttendance,
+          icon: Icons.fact_check_outlined,
+          imageAsset: HoaNangKitAssets.moduleAttendance,
+          tintContainer: sBg,
+          tintForeground: sFg,
+          onTap: () => showPrincipalAttendanceDrilldownSheet(context),
+        ),
+      if (isAnyTenantModuleEnabled(context, const [TenantModules.hr, TenantModules.timekeeping]))
+        HnQuickTileItem(
+          label: l10n.prinTabHr,
+          icon: Icons.badge_outlined,
+          imageAsset: HoaNangKitAssets.moduleProfile,
+          tintContainer: iBg,
+          tintForeground: iFg,
+          onTap: () => showPrincipalHrDrilldownSheet(context),
+        ),
+      if (!isVicePrincipal && isTenantModuleEnabled(context, TenantModules.finance))
         HnQuickTileItem(
           label: l10n.prinTabFinance,
           icon: Icons.account_balance_wallet_outlined,
@@ -88,14 +92,15 @@ class OpsModuleDrilldownStrip extends StatelessWidget {
           tintForeground: pFg,
           onTap: () => showPrincipalFinanceDrilldownSheet(context, isVicePrincipal: false),
         ),
-      HnQuickTileItem(
-        label: l10n.prinTileKitchenStock,
-        icon: Icons.restaurant_menu_rounded,
-        imageAsset: HoaNangKitAssets.moduleMeal,
-        tintContainer: wBg,
-        tintForeground: wFg,
-        onTap: () => showPrincipalKitchenDrilldownSheet(context),
-      ),
+      if (isTenantModuleEnabled(context, TenantModules.nutrition))
+        HnQuickTileItem(
+          label: l10n.prinTileKitchenStock,
+          icon: Icons.restaurant_menu_rounded,
+          imageAsset: HoaNangKitAssets.moduleMeal,
+          tintContainer: wBg,
+          tintForeground: wFg,
+          onTap: () => showPrincipalKitchenDrilldownSheet(context),
+        ),
     ];
 
     if (!showHeader) return HnQuickTileGrid(items: tiles);

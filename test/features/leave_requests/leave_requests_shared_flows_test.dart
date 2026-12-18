@@ -421,11 +421,11 @@ void main() {
         expect(find.text('Hủy đơn nghỉ'), findsNothing);
         final listScrollable = find.descendant(of: find.byType(ListView), matching: find.byType(Scrollable)).first;
         await tester.scrollUntilVisible(
-          find.textContaining('liên hệ giáo viên lớp hoặc văn phòng'),
+          find.textContaining('liên hệ giáo viên hoặc nhà trường'),
           200,
           scrollable: listScrollable,
         );
-        expect(find.textContaining('liên hệ giáo viên lớp hoặc văn phòng'), findsOneWidget);
+        expect(find.textContaining('liên hệ giáo viên hoặc nhà trường'), findsOneWidget);
         verifyNever(() => listBloc.add(any(that: isA<LeaveRequestCancelRequested>())));
 
         // Kiểm tra LeaveRequestFormPage: ValueKey(child.id) + sheet xem lại trước gửi.
@@ -457,7 +457,7 @@ void main() {
 
         // Chưa gửi ngay — phải mở bottom sheet kiểm tra trước khi gửi.
         verifyNever(() => formBloc.add(any()));
-        expect(find.text('Kiểm tra đơn xin nghỉ trước khi gửi'), findsOneWidget);
+        expect(find.text('Kiểm tra đơn trước khi gửi'), findsOneWidget);
         expect(find.text('Bé Gia Hân'), findsOneWidget);
         expect(find.text('Lớp Mầm 1'), findsWidgets);
         expect(find.textContaining('1 ngày'), findsOneWidget);
@@ -477,8 +477,8 @@ void main() {
           studentId: 'stu-1',
           studentName: 'Bé Gia Hân',
           classroomId: 'cls-1',
-          startDate: '2026-12-05',
-          endDate: '2026-12-05',
+          startDate: '2026-12-07',
+          endDate: '2026-12-07',
           reason: 'Xin nghỉ phép khám răng',
           status: 'approved',
         );
@@ -487,8 +487,8 @@ void main() {
           studentId: 'stu-2',
           studentName: 'Bé Minh Khôi',
           classroomId: 'cls-1',
-          startDate: '2026-12-05',
-          endDate: '2026-12-05',
+          startDate: '2026-12-07',
+          endDate: '2026-12-07',
           reason: 'Gia đình có việc bận',
           status: 'approved',
         );
@@ -498,7 +498,7 @@ void main() {
             status: LoadStatus.success,
             classroomId: 'cls-1',
             allItems: [approvedUnmarked, approvedMismatch, _cancelledNov],
-            attendanceDateKey: '2026-12-05',
+            attendanceDateKey: '2026-12-07',
             attendanceByStudent: {'stu-2': 'present'},
           ),
         );
@@ -556,8 +556,8 @@ void main() {
           studentId: 'stu-1',
           studentName: 'Bé Gia Hân',
           classroomId: 'cls-1',
-          startDate: '2026-12-05',
-          endDate: '2026-12-05',
+          startDate: '2026-12-07',
+          endDate: '2026-12-07',
           reason: 'Xin nghỉ phép khám răng',
           status: 'approved',
         );
@@ -566,7 +566,7 @@ void main() {
             status: LoadStatus.success,
             classroomId: 'cls-1',
             allItems: [approvedUnmarked],
-            attendanceDateKey: '2026-12-05',
+            attendanceDateKey: '2026-12-07',
             attendanceFailure: NetworkFailure(),
           ),
         );

@@ -170,7 +170,7 @@ class ChefDailyBloc extends Bloc<ChefDailyEvent, ChefDailyState> {
         clearTodayMenu: todayMenuDay == null,
         lastUpdated: _clock(),
         clearFailure: true,
-        clearWriteRecoveryFailure: !opsFailed,
+        clearWriteRecoveryFailure: !opsFailed && recRes.isSuccess,
       ),
     );
   }

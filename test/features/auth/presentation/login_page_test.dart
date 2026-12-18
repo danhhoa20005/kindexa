@@ -84,17 +84,19 @@ void main() {
     expect(find.text('Giới thiệu'), findsNothing);
   });
 
-  testWidgets('hiển thị ô mã trường khi SCHOOL_CODE_REQUIRED', (tester) async {
+  testWidgets('hiển thị ô mã trường khi SCHOOL_CODE_REQUIRED và điền sẵn lastSchoolCode', (tester) async {
     when(() => authBloc.state).thenReturn(
       const AuthState(
         status: AuthStatus.unauthenticated,
         loginStatus: SubmitStatus.failure,
         loginFailure: UnauthorizedFailure(code: 'SCHOOL_CODE_REQUIRED'),
         requiresSchoolCode: true,
+        lastSchoolCode: 'HOANANG-A',
       ),
     );
     await tester.pumpWidget(_wrap(authBloc));
     expect(find.text('Mã trường'), findsOneWidget);
+    expect(find.text('HOANANG-A'), findsOneWidget);
     expect(find.textContaining('nhiều trường'), findsWidgets);
   });
 

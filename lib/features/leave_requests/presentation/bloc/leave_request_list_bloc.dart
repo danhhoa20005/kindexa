@@ -52,7 +52,8 @@ class LeaveRequestListBloc extends Bloc<LeaveRequestListEvent, LeaveRequestListS
     final cancellation = _cancellation = Cancellation();
     final generation = ++_generation;
     final sameScope = studentId == state.studentId && classroomId == state.classroomId;
-    final keepContent = isRefresh && sameScope && state.status.hasContent;
+    final hasLoadedData = state.status.hasContent || state.allItems.isNotEmpty || state.lastUpdated != null;
+    final keepContent = isRefresh && sameScope && hasLoadedData;
     final initialStatusFilter = sameScope ? state.statusFilter : null;
     final initialMonthFilter = sameScope ? state.monthFilter : null;
 
@@ -97,7 +98,10 @@ class LeaveRequestListBloc extends Bloc<LeaveRequestListEvent, LeaveRequestListS
       },
       (items) {
         final clearUnknownCancel =
-            isRefresh && (state.cancelFailure is TimeoutFailure || state.cancelFailure is NetworkFailure);
+            isRefresh &&
+            (state.cancelFailure is TimeoutFailure ||
+                state.cancelFailure is NetworkFailure ||
+                state.cancelFailure is MalformedResponseFailure);
         final nextState = LeaveRequestListState(
           status: LoadStatus.success,
           studentId: studentId,

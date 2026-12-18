@@ -10,6 +10,8 @@ import '../../../../core/bloc/load_status.dart';
 import '../../../../core/localization/l10n.dart';
 import '../../../../core/session/tenant_modules.dart';
 import '../../../../core/theme/app_tokens.dart';
+import '../../../../core/widgets/app_states.dart';
+import '../../../../core/widgets/app_status_chip.dart';
 import '../../../../core/widgets/async_content.dart';
 import '../../../../core/widgets/hn_management_layout.dart';
 import '../../../../core/widgets/hn_segmented_tabs.dart';
@@ -206,24 +208,36 @@ class _HrDirectoryBody extends StatelessWidget {
               else
                 HrTodayTriageCard(state: state),
               const SizedBox(height: AppSpacing.sm),
-              HnSegmentedTabs<HrDirectorySegment>(
-                selected: state.segment,
-                onChanged: (seg) => bloc.add(HrDirectorySegmentChanged(seg)),
-                options: [
-                  HnSegmentOption(
-                    value: HrDirectorySegment.employees,
-                    label: l10n.hrOpsSegEmployees,
-                    icon: Icons.badge_outlined,
-                  ),
-                  HnSegmentOption(
-                    value: HrDirectorySegment.accounts,
-                    label: l10n.hrOpsSegAccounts,
-                    icon: Icons.manage_accounts_outlined,
-                  ),
-                ],
-              ),
-              const SizedBox(height: AppSpacing.sm),
-              if (state.segment == HrDirectorySegment.employees)
+              if (state.partialFailure != null) ...[
+                AppNoticeBanner(
+                  tone: StatusTone.warning,
+                  message: failureMessage(l10n, state.partialFailure!),
+                  actionLabel: l10n.commonRetry,
+                  onAction: () => bloc.add(const HrDirectoryRefreshed()),
+                ),
+                const SizedBox(height: AppSpacing.sm),
+              ],
+              if (isTenantModuleEnabled(context, TenantModules.accounts)) ...[
+                HnSegmentedTabs<HrDirectorySegment>(
+                  selected: state.segment,
+                  onChanged: (seg) => bloc.add(HrDirectorySegmentChanged(seg)),
+                  options: [
+                    HnSegmentOption(
+                      value: HrDirectorySegment.employees,
+                      label: l10n.hrOpsSegEmployees,
+                      icon: Icons.badge_outlined,
+                    ),
+                    HnSegmentOption(
+                      value: HrDirectorySegment.accounts,
+                      label: l10n.hrOpsSegAccounts,
+                      icon: Icons.manage_accounts_outlined,
+                    ),
+                  ],
+                ),
+                const SizedBox(height: AppSpacing.sm),
+              ],
+              if (state.segment == HrDirectorySegment.employees ||
+                  !isTenantModuleEnabled(context, TenantModules.accounts))
                 HrEmployeesTab(state: state, currentUserId: currentUserId)
               else
                 HrAccountsTab(state: state, currentUserId: currentUserId),

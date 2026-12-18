@@ -182,7 +182,7 @@ class MethodChannelSystemNotificationService implements SystemNotificationServic
     if (trimmedTitle.isEmpty && trimmedBody.isEmpty) return;
     try {
       await _channel.invokeMethod<void>('showNotification', <String, Object?>{
-        'id': id,
+        'id': id & 0x7fffffff,
         'channel': channel.code,
         'title': trimmedTitle,
         'body': trimmedBody,
@@ -201,7 +201,10 @@ class MethodChannelSystemNotificationService implements SystemNotificationServic
     final trimmed = tag.trim();
     if (trimmed.isEmpty) return;
     try {
-      await _channel.invokeMethod<void>('cancelByTag', <String, Object?>{'tag': trimmed, 'id': id ?? trimmed.hashCode});
+      await _channel.invokeMethod<void>('cancelByTag', <String, Object?>{
+        'tag': trimmed,
+        'id': (id ?? trimmed.hashCode) & 0x7fffffff,
+      });
     } on MissingPluginException {
       // Bỏ qua an toàn trong môi trường test.
     } on PlatformException {

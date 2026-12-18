@@ -414,7 +414,7 @@ void main() {
     await tester.enterText(find.byType(TextField).first, '18');
     await tester.tap(find.text('Xác nhận'));
     await tester.pumpAndSettle();
-    expect(find.text('Vui lòng nhập lý do khi số suất nhận khác số bếp giao'), findsOneWidget);
+    expect(find.text('Nêu lý do nếu số suất nhận khác số bếp giao.'), findsOneWidget);
     verifyNever(() => nutritionBloc.add(any(that: isA<NutritionMealReceiptSubmitted>())));
 
     // Nhập ghi chú và bấm Xác nhận → chuyển sang bước Xem lại trước khi gửi.

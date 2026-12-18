@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 
 import '../../../../app/theme/app_tokens.dart';
-import '../../../../core/assets/app_svg.dart';
 import '../../../../core/localization/l10n.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/app_haptics.dart';
 import '../../../../core/widgets/app_readable_text.dart';
 import '../../../../core/widgets/hn_card_grid.dart';
 import '../../../../core/widgets/hn_icon_pod.dart';
+import '../../../../core/widgets/hn_quick_tile_grid.dart';
 import 'facebook_menu_catalog.dart';
 
 /// Dùng một cặp màu nền và chữ cho từng nhóm để icon và nhãn luôn đủ tương phản.
@@ -102,9 +102,7 @@ class FacebookWorkSectionHeader extends StatelessWidget {
   }
 }
 
-/// Lưới thẻ lối tắt công việc trên [HnCardGrid]:
-/// - Khi nhóm có 1 mục duy nhất (ví dụ `Tài chính -> Học phí`): tự dàn thẻ ngang toàn chiều rộng, không để khoảng trống nửa hàng.
-/// - Khi nhóm có từ 2 mục trở lên: dàn lưới 2 cột đồng đều chiều cao, tự thu gọn 1 cột ở màn hẹp/chữ 200%.
+/// Danh sách theo nhóm công việc. Chỉ chia cột khi còn đủ chỗ cho tên chức năng.
 class FacebookShortcutCardGrid extends StatelessWidget {
   const FacebookShortcutCardGrid({
     super.key,
@@ -128,18 +126,25 @@ class FacebookShortcutCardGrid extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (visibleItems.length == 1)
-          _FacebookShortcutHorizontalCard(item: visibleItems.first)
-        else
-          HnCardGrid(
-            columns: 2,
-            compactColumns: 1,
-            compactWidth: 290,
-            compactTextScale: 1.75,
-            spacing: 10,
-            runSpacing: 10,
-            children: [for (final item in visibleItems) _FacebookShortcutCard(item: item)],
-          ),
+        LayoutBuilder(
+          builder: (context, constraints) {
+            // Bề rộng còn lại sau lề hai bên của danh sách trên máy tính bảng.
+            final split =
+                constraints.maxWidth >= AppBreakpoints.mediumMin - AppSpacing.xl * 2 &&
+                MediaQuery.textScalerOf(context).scale(1) < 1.35 &&
+                visibleItems.length > 1;
+            final rows = [for (final item in visibleItems) _ShortcutRow(item: item)];
+            if (!split) return HnGroupedCard(children: rows);
+            return HnCardGrid(
+              columns: 2,
+              spacing: AppSpacing.gridGap,
+              runSpacing: AppSpacing.xs,
+              children: [
+                for (final row in rows) HnGroupedCard(children: [row]),
+              ],
+            );
+          },
+        ),
         if (hasOverflow) ...[
           const SizedBox(height: AppSpacing.xs),
           FacebookMoreButton(
@@ -217,163 +222,27 @@ class FacebookMoreButton extends StatelessWidget {
   }
 }
 
-Widget _buildShortcutPod(ActivityTone tone, FacebookMenuShortcut item) {
-  if (item.imageAsset != null) {
-    return HnIconPod(
-      asset: item.imageAsset!,
-      tintContainer: tone.container,
-      tintForeground: tone.foreground,
-      size: 40,
-      iconSize: 25,
-      borderRadius: 11,
-      elevated: false,
-      fallbackIcon: item.icon,
-    );
-  }
-  return ExcludeSemantics(
-    child: Container(
-      width: 40,
-      height: 40,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        color: tone.container,
-        borderRadius: BorderRadius.circular(11),
-        border: Border.all(color: Color.lerp(tone.container, tone.foreground, 0.18)!),
-      ),
-      child: Icon(item.icon, size: 21, color: tone.foreground),
-    ),
-  );
-}
-
-class _FacebookShortcutCard extends StatelessWidget {
-  const _FacebookShortcutCard({required this.item});
+class _ShortcutRow extends StatelessWidget {
+  const _ShortcutRow({required this.item});
 
   final FacebookMenuShortcut item;
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
     final tone = _shortcutTone(context, item.accentColor);
-    final border = Color.lerp(tone.container, tone.foreground, 0.16)!;
-
     return Semantics(
       button: true,
-      label: item.title,
-      child: AppPressScale(
-        onTap: item.onTap,
-        pressedScale: 0.97,
-        child: Container(
-          constraints: const BoxConstraints(minHeight: 78),
-          decoration: BoxDecoration(
-            color: Color.lerp(scheme.surface, tone.container, 0.48),
-            borderRadius: AppRadius.card,
-            border: Border.all(color: border, width: AppSizes.borderWidth),
-            boxShadow: [BoxShadow(color: border, offset: const Offset(0, 3))],
-          ),
-          child: Material(
-            color: Colors.transparent,
-            borderRadius: AppRadius.card,
-            clipBehavior: Clip.antiAlias,
-            child: InkWell(
-              onTap: () {
-                AppHaptics.selection();
-                item.onTap();
-              },
-              child: Padding(
-                padding: const EdgeInsets.all(AppSpacing.sm),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisAlignment: MainAxisAlignment.start,
-                  children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        _buildShortcutPod(tone, item),
-                        Icon(Icons.chevron_right_rounded, size: AppSizes.iconSm, color: tone.foreground),
-                      ],
-                    ),
-                    const SizedBox(height: AppSpacing.xs),
-                    AppReadableText(
-                      item.title,
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        fontWeight: FontWeight.w800,
-                        height: 1.3,
-                        color: tone.foreground,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _FacebookShortcutHorizontalCard extends StatelessWidget {
-  const _FacebookShortcutHorizontalCard({required this.item});
-
-  final FacebookMenuShortcut item;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
-    final tone = _shortcutTone(context, item.accentColor);
-    final border = Color.lerp(tone.container, tone.foreground, 0.16)!;
-
-    return Semantics(
-      button: true,
-      label: item.title,
-      child: AppPressScale(
-        onTap: item.onTap,
-        pressedScale: 0.98,
-        child: Container(
-          constraints: const BoxConstraints(minHeight: 58),
-          decoration: BoxDecoration(
-            color: Color.lerp(scheme.surface, tone.container, 0.48),
-            borderRadius: AppRadius.card,
-            border: Border.all(color: border, width: AppSizes.borderWidth),
-            boxShadow: [BoxShadow(color: border, offset: const Offset(0, 3))],
-          ),
-          child: Material(
-            color: Colors.transparent,
-            borderRadius: AppRadius.card,
-            clipBehavior: Clip.antiAlias,
-            child: InkWell(
-              onTap: () {
-                AppHaptics.selection();
-                item.onTap();
-              },
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: AppSpacing.xs + 2),
-                child: Row(
-                  children: [
-                    _buildShortcutPod(tone, item),
-                    const SizedBox(width: AppSpacing.sm + 2),
-                    Expanded(
-                      child: AppReadableText(
-                        item.title,
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          fontWeight: FontWeight.w800,
-                          height: 1.3,
-                          color: tone.foreground,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: AppSpacing.xs),
-                    ExcludeSemantics(
-                      child: Icon(Icons.chevron_right_rounded, size: 22, color: scheme.onSurfaceVariant),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ),
+      child: HnGroupedRow(
+        title: item.title,
+        icon: item.icon,
+        imageAsset: item.imageAsset,
+        tintContainer: tone.container,
+        tintForeground: tone.foreground,
+        showChevron: true,
+        onTap: () {
+          AppHaptics.selection();
+          item.onTap();
+        },
       ),
     );
   }

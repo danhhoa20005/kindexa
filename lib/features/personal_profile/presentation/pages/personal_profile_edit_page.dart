@@ -50,11 +50,18 @@ class _PersonalProfileEditPageState extends State<PersonalProfileEditPage> {
   late String _maritalStatus = widget.initial.familyInfo.maritalStatus;
   late String _emergencyRelation = widget.initial.familyInfo.emergencyContactRelation;
   late String _bankName = widget.initial.employee?.bankAccount.bankName ?? '';
+  String? _initialTenantId;
+  bool _syncingForm = false;
   bool _dirty = false;
 
   @override
   void initState() {
     super.initState();
+    try {
+      _initialTenantId = context.read<AuthBloc>().state.session?.tenant.id;
+    } on ProviderNotFoundException {
+      // NOTE: widget dựng độc lập trong test không có AuthBloc.
+    }
     for (final c in [
       _fullName,
       _phone,
@@ -73,7 +80,52 @@ class _PersonalProfileEditPageState extends State<PersonalProfileEditPage> {
   }
 
   void _markDirty() {
+    if (_syncingForm) return;
     if (!_dirty) setState(() => _dirty = true);
+  }
+
+  void _syncAuthProfile(PersonalProfile profile) {
+    try {
+      context.read<AuthBloc>().add(
+        AuthUserProfileSynced(
+          fullName: profile.fullName,
+          phone: profile.phone,
+          email: profile.email,
+          userId: profile.userId,
+          tenantId: _initialTenantId,
+        ),
+      );
+    } on ProviderNotFoundException {
+      // NOTE: widget dựng độc lập trong test không có AuthBloc.
+    }
+  }
+
+  void _applyProfileToForm(PersonalProfile profile) {
+    _syncingForm = true;
+    try {
+      _fullName.text = profile.fullName;
+      _phone.text = profile.phone;
+      _email.text = profile.email;
+      _address.text = profile.address;
+      _hometown.text = profile.hometown;
+      _spouseName.text = profile.familyInfo.spouseName;
+      _spousePhone.text = profile.familyInfo.spousePhone;
+      _emergencyName.text = profile.familyInfo.emergencyContactName;
+      _emergencyPhone.text = profile.familyInfo.emergencyContactPhone;
+      _bankNumber.text = profile.employee?.bankAccount.accountNumber ?? '';
+      _bankHolder.text = profile.employee?.bankAccount.accountHolder ?? '';
+    } finally {
+      _syncingForm = false;
+    }
+    setState(() {
+      _gender = profile.gender;
+      _ethnicity = profile.ethnicity.trim().isEmpty ? 'Kinh' : profile.ethnicity.trim();
+      _birthDateKey = profile.birthDate == null ? '' : SchoolTime.dateKey(profile.birthDate!);
+      _maritalStatus = profile.familyInfo.maritalStatus;
+      _emergencyRelation = profile.familyInfo.emergencyContactRelation;
+      _bankName = profile.employee?.bankAccount.bankName ?? '';
+      _dirty = false;
+    });
   }
 
   @override
@@ -168,21 +220,7 @@ class _PersonalProfileEditPageState extends State<PersonalProfileEditPage> {
         if (state.submitStatus == SubmitStatus.success) {
           final updated = state.profile;
           if (updated != null) {
-            try {
-              final authBloc = context.read<AuthBloc>();
-              final session = authBloc.state.session;
-              authBloc.add(
-                AuthUserProfileSynced(
-                  fullName: updated.fullName,
-                  phone: updated.phone,
-                  email: updated.email,
-                  userId: session?.user.id,
-                  tenantId: session?.tenant.id,
-                ),
-              );
-            } on ProviderNotFoundException {
-              // NOTE: widget dựng độc lập trong test không có AuthBloc.
-            }
+            _syncAuthProfile(updated);
           }
           if (_dirty) setState(() => _dirty = false);
           final nav = Navigator.of(context);
@@ -192,6 +230,12 @@ class _PersonalProfileEditPageState extends State<PersonalProfileEditPage> {
             showLucianPopupToast(context, message: l10n.personalProfileSaveSuccess);
             GoRouter.maybeOf(context)?.go(AppPaths.personalProfile);
           }
+          return;
+        }
+        if (state.submitStatus == SubmitStatus.idle && state.profile != null) {
+          final reconciled = state.profile!;
+          _syncAuthProfile(reconciled);
+          _applyProfileToForm(reconciled);
         }
       },
       builder: (context, state) {
@@ -202,6 +246,7 @@ class _PersonalProfileEditPageState extends State<PersonalProfileEditPage> {
             (state.submitFailure is TimeoutFailure ||
                 state.submitFailure is NetworkFailure ||
                 state.submitFailure is MalformedResponseFailure);
+        final locked = saving || isUnknownWrite;
         final ethnicityOptions = PreschoolEnums.ethnicities.contains(_ethnicity)
             ? PreschoolEnums.ethnicities
             : [...PreschoolEnums.ethnicities, _ethnicity];
@@ -227,23 +272,26 @@ class _PersonalProfileEditPageState extends State<PersonalProfileEditPage> {
                       ),
                       const SizedBox(height: AppSpacing.md),
                     ],
-                    AppTextField(label: l10n.personalProfileFullName, controller: _fullName, enabled: !saving),
+                    AppTextField(label: l10n.personalProfileFullName, controller: _fullName, enabled: !locked),
                     const SizedBox(height: AppSpacing.sm),
                     AppTextField(
                       label: l10n.settingsPhoneLabel,
                       controller: _phone,
                       keyboardType: TextInputType.phone,
-                      enabled: !saving,
+                      enabled: !locked,
                     ),
                     const SizedBox(height: AppSpacing.sm),
                     AppTextField(
                       label: l10n.settingsEmailLabel,
                       controller: _email,
                       keyboardType: TextInputType.emailAddress,
-                      enabled: !saving,
+                      enabled: !locked,
                     ),
                     const SizedBox(height: AppSpacing.sm),
                     DropdownButtonFormField<String>(
+                      isExpanded: true,
+                      itemHeight: null,
+                      key: ValueKey('gender-$_gender'),
                       initialValue: const {'', 'male', 'female', 'other'}.contains(_gender) ? _gender : '',
                       decoration: InputDecoration(labelText: l10n.personalProfileGender),
                       items: [
@@ -252,7 +300,7 @@ class _PersonalProfileEditPageState extends State<PersonalProfileEditPage> {
                         DropdownMenuItem(value: 'female', child: Text(l10n.personalProfileGenderFemale)),
                         DropdownMenuItem(value: 'other', child: Text(l10n.personalProfileGenderOther)),
                       ],
-                      onChanged: saving
+                      onChanged: locked
                           ? null
                           : (v) => setState(() {
                               _gender = v ?? '';
@@ -268,16 +316,19 @@ class _PersonalProfileEditPageState extends State<PersonalProfileEditPage> {
                         _birthDateKey.isEmpty ? l10n.commonNotAvailable : Formatters.dateKeyDisplay(_birthDateKey),
                       ),
                       trailing: const Icon(Icons.calendar_today_outlined),
-                      onTap: saving ? null : _pickBirthDate,
+                      onTap: locked ? null : _pickBirthDate,
                     ),
                     DropdownButtonFormField<String>(
+                      isExpanded: true,
+                      itemHeight: null,
+                      key: ValueKey('ethnicity-$_ethnicity'),
                       initialValue: _ethnicity,
                       decoration: InputDecoration(labelText: l10n.personalProfileEthnicity),
                       items: [
                         for (final e in ethnicityOptions)
                           DropdownMenuItem(value: e, child: Text(PreschoolEnums.ethnicityLabel(e, locale))),
                       ],
-                      onChanged: saving
+                      onChanged: locked
                           ? null
                           : (v) => setState(() {
                               _ethnicity = v ?? 'Kinh';
@@ -285,11 +336,14 @@ class _PersonalProfileEditPageState extends State<PersonalProfileEditPage> {
                             }),
                     ),
                     const SizedBox(height: AppSpacing.sm),
-                    AppTextField(label: l10n.personalProfileAddress, controller: _address, enabled: !saving),
+                    AppTextField(label: l10n.personalProfileAddress, controller: _address, enabled: !locked),
                     const SizedBox(height: AppSpacing.sm),
-                    AppTextField(label: l10n.personalProfileHometown, controller: _hometown, enabled: !saving),
+                    AppTextField(label: l10n.personalProfileHometown, controller: _hometown, enabled: !locked),
                     const SizedBox(height: AppSpacing.md),
                     DropdownButtonFormField<String>(
+                      isExpanded: true,
+                      itemHeight: null,
+                      key: ValueKey('marital-$_maritalStatus'),
                       initialValue: PreschoolEnums.maritalStatusLabelsFor(locale).containsKey(_maritalStatus)
                           ? _maritalStatus
                           : '',
@@ -299,7 +353,7 @@ class _PersonalProfileEditPageState extends State<PersonalProfileEditPage> {
                         for (final e in PreschoolEnums.maritalStatusLabelsFor(locale).entries)
                           DropdownMenuItem(value: e.key, child: Text(e.value)),
                       ],
-                      onChanged: saving
+                      onChanged: locked
                           ? null
                           : (v) => setState(() {
                               _maritalStatus = v ?? '';
@@ -307,22 +361,25 @@ class _PersonalProfileEditPageState extends State<PersonalProfileEditPage> {
                             }),
                     ),
                     const SizedBox(height: AppSpacing.sm),
-                    AppTextField(label: l10n.personalProfileSpouseName, controller: _spouseName, enabled: !saving),
+                    AppTextField(label: l10n.personalProfileSpouseName, controller: _spouseName, enabled: !locked),
                     const SizedBox(height: AppSpacing.sm),
                     AppTextField(
                       label: l10n.personalProfileSpousePhone,
                       controller: _spousePhone,
                       keyboardType: TextInputType.phone,
-                      enabled: !saving,
+                      enabled: !locked,
                     ),
                     const SizedBox(height: AppSpacing.sm),
                     AppTextField(
                       label: l10n.personalProfileEmergencyName,
                       controller: _emergencyName,
-                      enabled: !saving,
+                      enabled: !locked,
                     ),
                     const SizedBox(height: AppSpacing.sm),
                     DropdownButtonFormField<String>(
+                      isExpanded: true,
+                      itemHeight: null,
+                      key: ValueKey('emergency-rel-$_emergencyRelation'),
                       initialValue: PreschoolEnums.familyRelationLabelsFor(locale).containsKey(_emergencyRelation)
                           ? _emergencyRelation
                           : '',
@@ -332,7 +389,7 @@ class _PersonalProfileEditPageState extends State<PersonalProfileEditPage> {
                         for (final e in PreschoolEnums.familyRelationLabelsFor(locale).entries)
                           DropdownMenuItem(value: e.key, child: Text(e.value)),
                       ],
-                      onChanged: saving
+                      onChanged: locked
                           ? null
                           : (v) => setState(() {
                               _emergencyRelation = v ?? '';
@@ -344,11 +401,14 @@ class _PersonalProfileEditPageState extends State<PersonalProfileEditPage> {
                       label: l10n.personalProfileEmergencyPhone,
                       controller: _emergencyPhone,
                       keyboardType: TextInputType.phone,
-                      enabled: !saving,
+                      enabled: !locked,
                     ),
                     if (hasEmployee) ...[
                       const SizedBox(height: AppSpacing.md),
                       DropdownButtonFormField<String>(
+                        isExpanded: true,
+                        itemHeight: null,
+                        key: ValueKey('bank-$_bankName'),
                         initialValue: PreschoolEnums.bankLabelsFor(locale).containsKey(_bankName) ? _bankName : '',
                         decoration: InputDecoration(labelText: l10n.personalProfileBankName),
                         items: [
@@ -356,7 +416,7 @@ class _PersonalProfileEditPageState extends State<PersonalProfileEditPage> {
                           for (final e in PreschoolEnums.bankLabelsFor(locale).entries)
                             DropdownMenuItem(value: e.key, child: Text(e.value)),
                         ],
-                        onChanged: saving
+                        onChanged: locked
                             ? null
                             : (v) => setState(() {
                                 _bankName = v ?? '';
@@ -364,13 +424,13 @@ class _PersonalProfileEditPageState extends State<PersonalProfileEditPage> {
                               }),
                       ),
                       const SizedBox(height: AppSpacing.sm),
-                      AppTextField(label: l10n.personalProfileBankAccount, controller: _bankNumber, enabled: !saving),
+                      AppTextField(label: l10n.personalProfileBankAccount, controller: _bankNumber, enabled: !locked),
                       const SizedBox(height: AppSpacing.sm),
                       AppTextField(
                         label: l10n.personalProfileBankHolder,
                         controller: _bankHolder,
                         textCapitalization: TextCapitalization.characters,
-                        enabled: !saving,
+                        enabled: !locked,
                       ),
                     ],
                     if (state.submitFailure != null && !isUnknownWrite) ...[

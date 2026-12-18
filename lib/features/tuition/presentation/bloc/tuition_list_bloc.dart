@@ -52,7 +52,8 @@ class TuitionListBloc extends Bloc<TuitionListEvent, TuitionListState> {
         if (failure is CancelledFailure) return;
         emit(state.copyWith(status: sameScope ? LoadStatus.success : LoadStatus.failure, failure: failure));
       },
-      (invoices) {
+      (rawInvoices) {
+        final invoices = TuitionListState.sortInvoicesChronologically(rawInvoices);
         final now = _clock();
         final String? resolvedPeriod;
         if (isRefresh && sameScope) {

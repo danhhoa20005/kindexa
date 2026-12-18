@@ -58,8 +58,13 @@ class HrQuickActionBloc extends Bloc<HrQuickActionEvent, HrQuickActionState> {
       _opsRepo.getEmployees(status: 'active'),
     ).wait;
     if (emit.isDone) return;
-    if (staffingRes is Err<StaffingOverview> && empRes is Err<List<HrEmployee>>) {
-      emit(state.copyWith(replacementDataStatus: LoadStatus.failure, failure: staffingRes.failure));
+    if (staffingRes is Err<StaffingOverview> || empRes is Err<List<HrEmployee>>) {
+      emit(
+        state.copyWith(
+          replacementDataStatus: LoadStatus.failure,
+          failure: staffingRes.failureOrNull ?? empRes.failureOrNull,
+        ),
+      );
       return;
     }
     emit(
@@ -73,6 +78,7 @@ class HrQuickActionBloc extends Bloc<HrQuickActionEvent, HrQuickActionState> {
   }
 
   Future<void> _onReplacementSubmitted(HrQuickReplacementSubmitted e, Emitter<HrQuickActionState> emit) async {
+    if (state.submitStatus == SubmitStatus.submitting) return;
     emit(state.copyWith(submitStatus: SubmitStatus.submitting, clearActionFailure: true, clearActionMessage: true));
     final res = await _opsRepo.createReplacement(
       date: e.date,

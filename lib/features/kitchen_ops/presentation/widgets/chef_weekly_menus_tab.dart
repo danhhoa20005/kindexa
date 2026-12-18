@@ -133,7 +133,7 @@ class ChefWeeklyMenusTab extends StatelessWidget {
                     bloc: bloc,
                     classroomId: selectedClass.id,
                     classroomName: selectedClass.name,
-                    dishes: state.dishes,
+                    dishes: state.editorDishes,
                   ),
           ),
           const SizedBox(height: AppSpacing.sm),
@@ -150,7 +150,7 @@ class ChefWeeklyMenusTab extends StatelessWidget {
             ChefWeeklyMenuCard(
               menu: menu,
               classrooms: state.classrooms,
-              dishes: state.dishes,
+              dishes: state.editorDishes,
               isKitchenHelper: isKitchenHelper,
               busy: busy,
             ),

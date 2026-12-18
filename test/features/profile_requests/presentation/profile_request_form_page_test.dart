@@ -74,6 +74,27 @@ void main() {
     );
   }
 
+  testWidgets('Phụ huynh đọc được các lựa chọn hồ sơ ở 320 px, chữ 200%', (tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(320, 568);
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    final childBloc = ChildSelectorBloc(GetMyChildren(studentRepo))..add(const ChildSelectorStarted());
+    final formBloc = ProfileRequestFormBloc(
+      getStudentDetail: GetStudentDetail(studentRepo),
+      createRequest: CreateProfileChangeRequest(profileRepo),
+    );
+    await tester.pumpWidget(buildApp(childBloc, formBloc));
+    await tester.pumpAndSettle();
+    final bloodType = find.text('O+');
+    await tester.ensureVisible(bloodType);
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(bloodType, findsOneWidget);
+  });
+
   testWidgets('P1-11 SAFETY: chuyển sang Bé B khi prefill Bé B lỗi phải xóa sạch dữ liệu Bé A', (tester) async {
     when(() => studentRepo.getStudentDetail('s2', cancellation: any(named: 'cancellation')))
         .thenAnswer((_) async => const Result.failure(NetworkFailure()));

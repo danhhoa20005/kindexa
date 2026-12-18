@@ -44,6 +44,7 @@ final class StaffTaskCreated extends StaffTasksEvent {
     this.assignedTo,
     this.dueDate,
     this.priority = PrincipalTaskPriority.normal,
+    this.deduplicationKey,
   });
 
   final String title;
@@ -52,9 +53,10 @@ final class StaffTaskCreated extends StaffTasksEvent {
   final String? assignedTo;
   final DateTime? dueDate;
   final PrincipalTaskPriority priority;
+  final String? deduplicationKey;
 
   @override
-  List<Object?> get props => [title, department, description, assignedTo, dueDate, priority];
+  List<Object?> get props => [title, department, description, assignedTo, dueDate, priority, deduplicationKey];
 }
 
 final class StaffTaskStatusUpdated extends StaffTasksEvent {

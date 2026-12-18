@@ -45,6 +45,7 @@ class PrincipalApprovalsBloc extends Bloc<PrincipalApprovalsEvent, PrincipalAppr
   final PrincipalOpsRepository _repo;
   int _loadGen = 0;
   Cancellation? _loadCancel;
+  Object? _recoverySegment;
 
   @override
   Future<void> close() {
@@ -100,19 +101,35 @@ class PrincipalApprovalsBloc extends Bloc<PrincipalApprovalsEvent, PrincipalAppr
     switch (event) {
       case ApprovalsRefreshed():
         final prevRecovery = state.writeRecoveryFailure;
+        final matchesOrigin =
+            _recoverySegment == null ||
+            _recoverySegment == (state.isVicePrincipal ? state.vpSegment : state.principalSegment);
         emit(_loadingState(status: LoadStatus.refreshing));
-        await _loadActive(emit, restoreRecoveryOnFailure: prevRecovery);
+        await _loadActive(emit, restoreRecoveryOnFailure: prevRecovery, clearRecoveryOnFullSuccess: matchesOrigin);
       case ApprovalsMonthChanged(:final month):
+        final prevRecovery = state.writeRecoveryFailure;
         emit(_loadingState(month: month, clearMonthScoped: true));
-        await _loadActive(emit);
+        await _loadActive(emit, restoreRecoveryOnFailure: prevRecovery, clearRecoveryOnFullSuccess: false);
       case PrincipalSegmentChanged(:final segment):
+        final prevRecovery = state.writeRecoveryFailure;
         final allowed = state.allowedPrincipalSegments;
-        emit(_loadingState(principalSegment: allowed.contains(segment) ? segment : allowed.first));
-        await _loadActive(emit);
+        final nextSeg = allowed.contains(segment) ? segment : allowed.first;
+        emit(_loadingState(principalSegment: nextSeg));
+        await _loadActive(
+          emit,
+          restoreRecoveryOnFailure: prevRecovery,
+          clearRecoveryOnFullSuccess: _recoverySegment == null || _recoverySegment == nextSeg,
+        );
       case VicePrincipalSegmentChanged(:final segment):
+        final prevRecovery = state.writeRecoveryFailure;
         final allowed = state.allowedVpSegments;
-        emit(_loadingState(vpSegment: allowed.contains(segment) ? segment : allowed.first));
-        await _loadActive(emit);
+        final nextSeg = allowed.contains(segment) ? segment : allowed.first;
+        emit(_loadingState(vpSegment: nextSeg));
+        await _loadActive(
+          emit,
+          restoreRecoveryOnFailure: prevRecovery,
+          clearRecoveryOnFullSuccess: _recoverySegment == null || _recoverySegment == nextSeg,
+        );
     }
   }
 
@@ -452,13 +469,15 @@ class PrincipalApprovalsBloc extends Bloc<PrincipalApprovalsEvent, PrincipalAppr
       return;
     }
     final partial = failures.firstOrNull;
+    final shouldClearRecovery = partial == null && clearRecoveryOnFullSuccess;
+    if (shouldClearRecovery) _recoverySegment = null;
     emit(
       onSuccess().copyWith(
         status: LoadStatus.success,
         clearFailure: true,
         partialFailure: partial,
         clearPartialFailure: partial == null,
-        clearWriteRecoveryFailure: partial == null && clearRecoveryOnFullSuccess,
+        clearWriteRecoveryFailure: shouldClearRecovery,
         lastUpdated: DateTime.now(),
       ),
     );
@@ -497,6 +516,11 @@ class PrincipalApprovalsBloc extends Bloc<PrincipalApprovalsEvent, PrincipalAppr
             failure is NetworkFailure ||
             failure is MalformedResponseFailure ||
             failure is ConflictFailure;
+        if (isRecovery) {
+          _recoverySegment = state.isVicePrincipal ? state.vpSegment : state.principalSegment;
+        } else {
+          _recoverySegment = null;
+        }
         emit(
           state.copyWith(
             submitStatus: SubmitStatus.failure,

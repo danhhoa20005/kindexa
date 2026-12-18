@@ -123,7 +123,12 @@ class ParentTodayRibbonSection extends StatelessWidget {
     final sleepVal = personalOrUnrecorded(personalData?.sleep);
     final activityVal = personalOrUnrecorded(personalData?.activities);
     final healthVal = personalOrUnrecorded(personalData?.health);
+    final hasPersonalMeals = personalData?.meals.trim().isNotEmpty ?? false;
+    final hasPersonalSleep = personalData?.sleep.trim().isNotEmpty ?? false;
+    final hasPersonalActivities = personalData?.activities.trim().isNotEmpty ?? false;
     final hasPersonalHealth = personalData?.health.trim().isNotEmpty ?? false;
+    final hasAnyPersonalRecord = hasPersonalMeals || hasPersonalSleep || hasPersonalActivities || hasPersonalHealth;
+    final hasSharedClassContent = !classLoadFailed && classData != null && classData.hasSharedContent;
 
     final viewportWidth = MediaQuery.sizeOf(context).width;
     final textScale = MediaQuery.textScalerOf(context).scale(1);
@@ -187,6 +192,16 @@ class ParentTodayRibbonSection extends StatelessWidget {
                             onRetry: retryPersonal,
                           )
                         else ...[
+                          if (!personalLoadFailed && !hasAnyPersonalRecord && !classLoadFailed) ...[
+                            if (effectiveClass.failure != null) ...[
+                              _StaleSourceRefreshBanner(sourceTitle: l10n.ptUpClassCareLoadError, onRetry: retryClass),
+                              const SizedBox(height: AppSpacing.xs),
+                            ],
+                            if (hasSharedClassContent) ...[
+                              _SharedClassCareSubCard(classData: classData, locale: locale, onTap: onCareTap),
+                              const SizedBox(height: AppSpacing.sm),
+                            ],
+                          ],
                           if (personalLoadFailed)
                             _UnverifiedErrorCard(
                               title: l10n.ptUpPersonalCareLoadError,
@@ -203,53 +218,63 @@ class ParentTodayRibbonSection extends StatelessWidget {
                               ),
                               const SizedBox(height: AppSpacing.xs),
                             ],
-                            HnCardGrid(
-                              key: const ValueKey('parent_personal_care_grid'),
-                              columns: useTwoColumnGrid ? 2 : 1,
-                              compactColumns: 1,
-                              compactWidth: 260,
-                              compactTextScale: 1.35,
-                              spacing: AppSpacing.xs + 2,
-                              runSpacing: AppSpacing.xs + 2,
-                              children: [
-                                _PersonalCareSlotCard(
-                                  title: l10n.parentHomeMealsShort,
-                                  value: mealVal,
-                                  isRecorded: personalData?.meals.trim().isNotEmpty ?? false,
-                                  imageAsset: AppAssets.careMeal,
-                                  icon: Icons.restaurant_rounded,
-                                  tone: act.meal,
-                                  onTap: onCareTap,
-                                ),
-                                _PersonalCareSlotCard(
-                                  title: l10n.parentHomeSleepShort,
-                                  value: sleepVal,
-                                  isRecorded: personalData?.sleep.trim().isNotEmpty ?? false,
-                                  imageAsset: AppAssets.careSleep,
-                                  icon: Icons.bedtime_rounded,
-                                  tone: act.sleep,
-                                  onTap: onCareTap,
-                                ),
-                                _PersonalCareSlotCard(
-                                  title: l10n.parentHomeActivityShort,
-                                  value: activityVal,
-                                  isRecorded: personalData?.activities.trim().isNotEmpty ?? false,
-                                  imageAsset: AppAssets.careActivity,
-                                  icon: Icons.palette_rounded,
-                                  tone: act.learning,
-                                  onTap: onCareTap,
-                                ),
-                                _PersonalCareSlotCard(
-                                  title: l10n.parentHomeCareHealth,
-                                  value: healthVal,
-                                  isRecorded: hasPersonalHealth,
-                                  imageAsset: AppAssets.careHealth,
-                                  icon: Icons.health_and_safety_rounded,
-                                  tone: act.care,
-                                  onTap: onHealthTap ?? onCareTap,
-                                ),
-                              ],
-                            ),
+                            if (!hasAnyPersonalRecord)
+                              _CalmNoPersonalNoteCard(
+                                title: l10n.ptUpPersonalNotRecorded,
+                                subtitle: hasSharedClassContent
+                                    ? l10n.ptCalmPersonalWithClassSub
+                                    : l10n.ptCalmPersonalMorningSub,
+                                tone: act.care,
+                                onTap: onCareTap,
+                              )
+                            else
+                              HnCardGrid(
+                                key: const ValueKey('parent_personal_care_grid'),
+                                columns: useTwoColumnGrid ? 2 : 1,
+                                compactColumns: 1,
+                                compactWidth: 260,
+                                compactTextScale: 1.35,
+                                spacing: AppSpacing.xs + 2,
+                                runSpacing: AppSpacing.xs + 2,
+                                children: [
+                                  _PersonalCareSlotCard(
+                                    title: l10n.parentHomeMealsShort,
+                                    value: mealVal,
+                                    isRecorded: hasPersonalMeals,
+                                    imageAsset: AppAssets.careMeal,
+                                    icon: Icons.restaurant_rounded,
+                                    tone: act.meal,
+                                    onTap: onCareTap,
+                                  ),
+                                  _PersonalCareSlotCard(
+                                    title: l10n.parentHomeSleepShort,
+                                    value: sleepVal,
+                                    isRecorded: hasPersonalSleep,
+                                    imageAsset: AppAssets.careSleep,
+                                    icon: Icons.bedtime_rounded,
+                                    tone: act.sleep,
+                                    onTap: onCareTap,
+                                  ),
+                                  _PersonalCareSlotCard(
+                                    title: l10n.parentHomeActivityShort,
+                                    value: activityVal,
+                                    isRecorded: hasPersonalActivities,
+                                    imageAsset: AppAssets.careActivity,
+                                    icon: Icons.palette_rounded,
+                                    tone: act.learning,
+                                    onTap: onCareTap,
+                                  ),
+                                  _PersonalCareSlotCard(
+                                    title: l10n.parentHomeCareHealth,
+                                    value: healthVal,
+                                    isRecorded: hasPersonalHealth,
+                                    imageAsset: AppAssets.careHealth,
+                                    icon: Icons.health_and_safety_rounded,
+                                    tone: act.care,
+                                    onTap: onHealthTap ?? onCareTap,
+                                  ),
+                                ],
+                              ),
                           ],
                           if (classLoadFailed) ...[
                             const SizedBox(height: AppSpacing.sm),
@@ -260,12 +285,12 @@ class ParentTodayRibbonSection extends StatelessWidget {
                                   : l10n.parentHomeUnverifiedCareBody,
                               onRetry: retryClass,
                             ),
-                          ] else ...[
+                          ] else if (personalLoadFailed || hasAnyPersonalRecord) ...[
                             if (effectiveClass.failure != null) ...[
                               const SizedBox(height: AppSpacing.sm),
                               _StaleSourceRefreshBanner(sourceTitle: l10n.ptUpClassCareLoadError, onRetry: retryClass),
                             ],
-                            if (classData != null && classData.hasSharedContent) ...[
+                            if (hasSharedClassContent) ...[
                               const SizedBox(height: AppSpacing.sm),
                               _SharedClassCareSubCard(classData: classData, locale: locale, onTap: onCareTap),
                             ],
@@ -328,8 +353,8 @@ class _PersonalCareSlotCard extends StatelessWidget {
     return AppCard(
       onTap: onTap,
       semanticLabel: '$title: $value',
-      color: Color.lerp(scheme.surface, tone.container, 0.56),
-      borderColor: Color.lerp(tone.container, tone.foreground, 0.16),
+      color: Color.lerp(scheme.surface, tone.container, 0.24),
+      borderColor: Color.lerp(scheme.outlineVariant, tone.container, 0.4),
       padding: const EdgeInsets.all(AppSpacing.sm),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -360,11 +385,65 @@ class _PersonalCareSlotCard extends StatelessWidget {
           const SizedBox(height: 6),
           Text(
             value,
-            style: theme.textTheme.bodySmall?.copyWith(
+            style: theme.textTheme.bodyMedium?.copyWith(
               color: isRecorded ? scheme.onSurface : scheme.onSurfaceVariant,
               fontWeight: isRecorded ? FontWeight.w600 : FontWeight.w500,
               height: 1.35,
             ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _CalmNoPersonalNoteCard extends StatelessWidget {
+  const _CalmNoPersonalNoteCard({required this.title, required this.subtitle, required this.tone, required this.onTap});
+
+  final String title;
+  final String subtitle;
+  final ActivityTone tone;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    return AppCard(
+      key: const ValueKey('parent_personal_care_calm_empty'),
+      onTap: onTap,
+      color: Color.lerp(scheme.surface, tone.container, 0.16),
+      borderColor: Color.lerp(scheme.outlineVariant, tone.container, 0.34),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm + 2, vertical: AppSpacing.xs + 4),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(top: 2),
+            child: Icon(Icons.check_circle_outline_rounded, size: 18, color: tone.foreground),
+          ),
+          const SizedBox(width: AppSpacing.xs + 2),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  title,
+                  style: theme.textTheme.bodyMedium?.copyWith(color: scheme.onSurface, fontWeight: FontWeight.w700),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  subtitle,
+                  style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant, height: 1.32),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: AppSpacing.xxs),
+          Padding(
+            padding: const EdgeInsets.only(top: 2),
+            child: Icon(Icons.chevron_right_rounded, size: AppSizes.iconMetadata, color: scheme.onSurfaceVariant),
           ),
         ],
       ),

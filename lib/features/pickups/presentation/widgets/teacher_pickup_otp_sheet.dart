@@ -13,73 +13,12 @@ import '../../../../core/widgets/app_states.dart';
 import '../../../../core/widgets/app_status_chip.dart';
 import '../../../../core/widgets/app_text_field.dart';
 import '../../domain/entities/pickup_entities.dart';
-import '../bloc/pickup_otp_reconciliation_memory.dart';
 import '../bloc/teacher_pickup_otp_bloc.dart';
+import '../bloc/teacher_pickup_otp_session_memory.dart';
 import 'pickup_record_card.dart';
 import 'teacher_pickup_otp_verify_step.dart';
 
-/// Bộ nhớ tạm trong RAM theo phiên đăng nhập giữ yêu cầu OTP đón hộ còn hiệu lực 10 phút (`S-19`).
-///
-/// SECURITY: Chỉ lưu `challengeId`, 4 số cuối SĐT đã che và `expiresAt` trong RAM; không lưu mã OTP
-/// hay dữ liệu nhạy cảm xuống đĩa và tự xóa sạch khi xác minh xong, hết hạn, đặt lại hoặc đăng xuất.
-final class TeacherPickupOtpSessionMemory {
-  TeacherPickupOtpSessionMemory._();
-
-  static final Map<String, ({PickupStudentSearchItem student, PickupOtpChallenge challenge})> _byStudentId = {};
-
-  static bool _isValidUnexpired(PickupOtpChallenge challenge, DateTime current) {
-    final expiresAt = challenge.expiresAt;
-    if (expiresAt == null) return false;
-    return current.toUtc().isBefore(expiresAt.toUtc());
-  }
-
-  static ({PickupStudentSearchItem student, PickupOtpChallenge challenge})? readUnexpired(
-    String studentId, {
-    DateTime? now,
-  }) {
-    final entry = _byStudentId[studentId];
-    if (entry == null) return null;
-    final current = now ?? DateTime.now();
-    if (!_isValidUnexpired(entry.challenge, current)) {
-      _byStudentId.remove(studentId);
-      PickupOtpReconciliationMemory.clearChallenge(entry.challenge.challengeId);
-      return null;
-    }
-    return entry;
-  }
-
-  static ({PickupStudentSearchItem student, PickupOtpChallenge challenge})? latestUnexpired({DateTime? now}) {
-    final current = now ?? DateTime.now();
-    _byStudentId.removeWhere((_, e) {
-      final valid = _isValidUnexpired(e.challenge, current);
-      if (!valid) PickupOtpReconciliationMemory.clearChallenge(e.challenge.challengeId);
-      return !valid;
-    });
-    if (_byStudentId.isEmpty) return null;
-    return _byStudentId.values.last;
-  }
-
-  static void save(PickupStudentSearchItem student, PickupOtpChallenge challenge, {DateTime? now}) {
-    if (!_isValidUnexpired(challenge, now ?? DateTime.now())) {
-      _byStudentId.remove(student.id);
-      return;
-    }
-    _byStudentId[student.id] = (student: student, challenge: challenge);
-  }
-
-  static void remove(String? studentId) {
-    if (studentId == null) return;
-    final removed = _byStudentId.remove(studentId);
-    if (removed != null) {
-      PickupOtpReconciliationMemory.clearChallenge(removed.challenge.challengeId);
-    }
-  }
-
-  static void clear() {
-    _byStudentId.clear();
-    PickupOtpReconciliationMemory.clear();
-  }
-}
+export '../bloc/teacher_pickup_otp_session_memory.dart';
 
 /// Mở bottom sheet xác minh người đón hộ bằng OTP 6 số (Khoa `/pickups/pickup-otp`).
 Future<PickupRecord?> showTeacherPickupOtpSheet(
@@ -170,7 +109,7 @@ class _TeacherPickupOtpSheetState extends State<TeacherPickupOtpSheet> {
   bool _hasUnsavedWork(TeacherPickupOtpState state) => !state.isWaitingOtp && _hasDraftFields;
 
   Future<void> _confirmClose(BuildContext context, TeacherPickupOtpState state) async {
-    if (state.isBusy) return;
+    if (state.isBusy || state.unknownOutcome) return;
     if (!_hasUnsavedWork(state)) {
       Navigator.of(context).pop();
       return;
@@ -275,7 +214,7 @@ class _TeacherPickupOtpSheetState extends State<TeacherPickupOtpSheet> {
         builder: (context, state) {
           final requesting = state.requestStatus == SubmitStatus.submitting;
           final verifying = state.verifyStatus == SubmitStatus.submitting;
-          final guardPop = state.isBusy || _hasUnsavedWork(state);
+          final guardPop = state.isBusy || state.unknownOutcome || _hasUnsavedWork(state);
           return PopScope(
             canPop: !guardPop,
             onPopInvokedWithResult: (didPop, _) {
@@ -300,7 +239,9 @@ class _TeacherPickupOtpSheetState extends State<TeacherPickupOtpSheet> {
                         IconButton(
                           tooltip: l10n.commonClose,
                           constraints: const BoxConstraints(minWidth: AppSizes.minTouch, minHeight: AppSizes.minTouch),
-                          onPressed: state.isBusy ? null : () => _confirmClose(context, state),
+                          onPressed: (state.isBusy || state.unknownOutcome)
+                              ? null
+                              : () => _confirmClose(context, state),
                           icon: const Icon(Icons.close_rounded),
                         ),
                       ],
@@ -346,6 +287,7 @@ class _TeacherPickupOtpSheetState extends State<TeacherPickupOtpSheet> {
     final l10n = context.l10n;
     final locale = Localizations.localeOf(context).languageCode;
     final selected = state.selectedStudent;
+    final locked = requesting || state.isBusy || state.unknownOutcome;
     final stackHeader =
         MediaQuery.sizeOf(context).width < AppBreakpoints.compactMax ||
         MediaQuery.textScalerOf(context).scale(1) >= 1.4;
@@ -353,7 +295,7 @@ class _TeacherPickupOtpSheetState extends State<TeacherPickupOtpSheet> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (selected == null) ...[
-          _buildStudentSearch(context, state),
+          _buildStudentSearch(context, state, locked: locked),
         ] else ...[
           AppCard(
             child: stackHeader
@@ -367,7 +309,7 @@ class _TeacherPickupOtpSheetState extends State<TeacherPickupOtpSheet> {
                         alignment: Alignment.centerRight,
                         child: TextButton(
                           style: TextButton.styleFrom(minimumSize: const Size(AppSizes.minTouch, AppSizes.minTouch)),
-                          onPressed: state.isBusy
+                          onPressed: locked
                               ? null
                               : () => context.read<TeacherPickupOtpBloc>().add(const TeacherPickupOtpStudentCleared()),
                           child: Text(l10n.pickupsOtpChangeStudent),
@@ -389,7 +331,7 @@ class _TeacherPickupOtpSheetState extends State<TeacherPickupOtpSheet> {
                       ),
                       TextButton(
                         style: TextButton.styleFrom(minimumSize: const Size(AppSizes.minTouch, AppSizes.minTouch)),
-                        onPressed: state.isBusy
+                        onPressed: locked
                             ? null
                             : () => context.read<TeacherPickupOtpBloc>().add(const TeacherPickupOtpStudentCleared()),
                         child: Text(l10n.pickupsOtpChangeStudent),
@@ -398,13 +340,13 @@ class _TeacherPickupOtpSheetState extends State<TeacherPickupOtpSheet> {
                   ),
           ),
           const SizedBox(height: AppSpacing.sm),
-          AppTextField(label: l10n.pickupsOtpPickerName, controller: _fullName, enabled: !requesting),
+          AppTextField(label: l10n.pickupsOtpPickerName, controller: _fullName, enabled: !locked),
           const SizedBox(height: AppSpacing.xs),
           AppTextField(
             label: l10n.pickupsOtpPickerPhone,
             controller: _phone,
             keyboardType: TextInputType.phone,
-            enabled: !requesting,
+            enabled: !locked,
           ),
           const SizedBox(height: AppSpacing.xs),
           if (stackHeader) ...[
@@ -416,7 +358,7 @@ class _TeacherPickupOtpSheetState extends State<TeacherPickupOtpSheet> {
                 for (final r in PreschoolEnums.pickerRelations)
                   DropdownMenuItem(value: r, child: Text(PreschoolEnums.pickerRelationLabel(r, locale))),
               ],
-              onChanged: requesting
+              onChanged: locked
                   ? null
                   : (v) => setState(() => _relationship = v ?? PreschoolEnums.defaultPickerRelation),
             ),
@@ -426,7 +368,7 @@ class _TeacherPickupOtpSheetState extends State<TeacherPickupOtpSheet> {
               controller: _idLast4,
               keyboardType: TextInputType.number,
               maxLength: 4,
-              enabled: !requesting,
+              enabled: !locked,
             ),
             const SizedBox(height: AppSpacing.xs),
             DropdownButtonFormField<String>(
@@ -437,16 +379,14 @@ class _TeacherPickupOtpSheetState extends State<TeacherPickupOtpSheet> {
                 for (final v in PreschoolEnums.vehicleTypes)
                   DropdownMenuItem(value: v, child: Text(PreschoolEnums.vehicleTypeLabel(v, locale))),
               ],
-              onChanged: requesting
-                  ? null
-                  : (v) => setState(() => _vehicleType = v ?? PreschoolEnums.defaultVehicleType),
+              onChanged: locked ? null : (v) => setState(() => _vehicleType = v ?? PreschoolEnums.defaultVehicleType),
             ),
             const SizedBox(height: AppSpacing.xs),
             AppTextField(
               label: l10n.profileReqPickerVehiclePlate,
               controller: _vehiclePlate,
               textCapitalization: TextCapitalization.characters,
-              enabled: !requesting,
+              enabled: !locked,
             ),
           ] else ...[
             Row(
@@ -462,7 +402,7 @@ class _TeacherPickupOtpSheetState extends State<TeacherPickupOtpSheet> {
                       for (final r in PreschoolEnums.pickerRelations)
                         DropdownMenuItem(value: r, child: Text(PreschoolEnums.pickerRelationLabel(r, locale))),
                     ],
-                    onChanged: requesting
+                    onChanged: locked
                         ? null
                         : (v) => setState(() => _relationship = v ?? PreschoolEnums.defaultPickerRelation),
                   ),
@@ -475,7 +415,7 @@ class _TeacherPickupOtpSheetState extends State<TeacherPickupOtpSheet> {
                     controller: _idLast4,
                     keyboardType: TextInputType.number,
                     maxLength: 4,
-                    enabled: !requesting,
+                    enabled: !locked,
                   ),
                 ),
               ],
@@ -494,7 +434,7 @@ class _TeacherPickupOtpSheetState extends State<TeacherPickupOtpSheet> {
                       for (final v in PreschoolEnums.vehicleTypes)
                         DropdownMenuItem(value: v, child: Text(PreschoolEnums.vehicleTypeLabel(v, locale))),
                     ],
-                    onChanged: requesting
+                    onChanged: locked
                         ? null
                         : (v) => setState(() => _vehicleType = v ?? PreschoolEnums.defaultVehicleType),
                   ),
@@ -506,7 +446,7 @@ class _TeacherPickupOtpSheetState extends State<TeacherPickupOtpSheet> {
                     label: l10n.profileReqPickerVehiclePlate,
                     controller: _vehiclePlate,
                     textCapitalization: TextCapitalization.characters,
-                    enabled: !requesting,
+                    enabled: !locked,
                   ),
                 ),
               ],
@@ -548,7 +488,7 @@ class _TeacherPickupOtpSheetState extends State<TeacherPickupOtpSheet> {
     );
   }
 
-  Widget _buildStudentSearch(BuildContext context, TeacherPickupOtpState state) {
+  Widget _buildStudentSearch(BuildContext context, TeacherPickupOtpState state, {required bool locked}) {
     final l10n = context.l10n;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -557,6 +497,7 @@ class _TeacherPickupOtpSheetState extends State<TeacherPickupOtpSheet> {
           label: l10n.pickupsSearchHint,
           controller: _search,
           prefixIcon: Icons.search,
+          enabled: !locked,
           onChanged: (q) => context.read<TeacherPickupOtpBloc>().add(TeacherPickupOtpSearchChanged(q)),
         ),
         const SizedBox(height: AppSpacing.xs),
@@ -566,7 +507,9 @@ class _TeacherPickupOtpSheetState extends State<TeacherPickupOtpSheet> {
           AppErrorState(
             failure: state.searchFailure!,
             compact: true,
-            onRetry: () => context.read<TeacherPickupOtpBloc>().add(TeacherPickupOtpSearchChanged(_search.text)),
+            onRetry: locked
+                ? null
+                : () => context.read<TeacherPickupOtpBloc>().add(TeacherPickupOtpSearchChanged(_search.text)),
           )
         else if (state.searchStatus == LoadStatus.empty)
           Padding(
@@ -588,9 +531,12 @@ class _TeacherPickupOtpSheetState extends State<TeacherPickupOtpSheet> {
               final s = state.searchResults[i];
               return ListTile(
                 minTileHeight: AppSizes.minTouch,
+                enabled: !locked,
                 title: Text(s.fullName),
                 subtitle: Text([s.className, s.studentCode].where((v) => v.isNotEmpty).join(' · ')),
-                onTap: () => context.read<TeacherPickupOtpBloc>().add(TeacherPickupOtpStudentSelected(s)),
+                onTap: locked
+                    ? null
+                    : () => context.read<TeacherPickupOtpBloc>().add(TeacherPickupOtpStudentSelected(s)),
               );
             },
           ),
@@ -600,12 +546,14 @@ class _TeacherPickupOtpSheetState extends State<TeacherPickupOtpSheet> {
               child: AppErrorState(
                 failure: state.searchFailure!,
                 compact: true,
-                onRetry: () => context.read<TeacherPickupOtpBloc>().add(const TeacherPickupOtpSearchNextPage()),
+                onRetry: locked
+                    ? null
+                    : () => context.read<TeacherPickupOtpBloc>().add(const TeacherPickupOtpSearchNextPage()),
               ),
             ),
           if (state.hasMoreSearchResults)
             TextButton.icon(
-              onPressed: state.isLoadingMore
+              onPressed: (state.isLoadingMore || locked)
                   ? null
                   : () => context.read<TeacherPickupOtpBloc>().add(const TeacherPickupOtpSearchNextPage()),
               icon: state.isLoadingMore

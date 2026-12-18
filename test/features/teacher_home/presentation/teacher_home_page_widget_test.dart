@@ -288,9 +288,9 @@ void main() {
       expect(find.byType(DietaryAlertsSection), findsNothing);
       expect(find.byType(TeacherTodayBentoGrid), findsOneWidget);
 
-      // T-03: Huy hiệu Đã đón về tách riêng trên thẻ sĩ số và tag Chưa ĐD 24 trên checklist đón trả.
+      // T-03: Huy hiệu Đã đón về tách riêng trên thẻ sĩ số và số trẻ chưa điểm danh trên checklist đón trả.
       expect(find.text('Đã đón về: 1'), findsOneWidget);
-      expect(find.text('Chưa ĐD 24'), findsOneWidget);
+      expect(find.text('Chưa điểm danh: 24'), findsOneWidget);
 
       // Kiểm chứng trực tiếp widget DietaryAlertsSection độc lập vẫn giữ cảnh báo stale-error an toàn:
       var retriedDietary = false;
@@ -426,9 +426,9 @@ void main() {
       expect(find.text('Cả lớp nghỉ'), findsOneWidget);
 
       // 1) Push sang /teacher/attendance rồi pop quay về -> tự động refresh.
-      await tester.ensureVisible(find.text('Điểm danh'));
+      await tester.ensureVisible(find.text('Điểm danh lớp'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Điểm danh'));
+      await tester.tap(find.text('Điểm danh lớp'));
       await tester.pumpAndSettle();
       expect(find.text('Đóng điểm danh'), findsOneWidget);
       await tester.tap(find.text('Đóng điểm danh'));

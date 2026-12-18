@@ -82,11 +82,11 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Lớp Mầm 1'), findsOneWidget);
-    expect(find.text('Xem lại trước khi gửi'), findsOneWidget);
+    expect(find.text('Xem trước'), findsOneWidget);
 
-    await tester.tap(find.text('Xem lại trước khi gửi'));
+    await tester.tap(find.text('Xem trước'));
     await tester.pumpAndSettle();
-    expect(find.text('Xem lại sổ chăm sóc'), findsOneWidget);
+    expect(find.text('Xem trước sổ'), findsOneWidget);
     await tester.scrollUntilVisible(find.text('Bé ăn ngon'), 200, scrollable: find.byType(Scrollable).last);
     expect(find.text('Bé ăn ngon'), findsWidgets);
 
@@ -117,18 +117,18 @@ void main() {
     await tester.pumpWidget(buildApp());
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Hoàn tác thay đổi'));
+    await tester.tap(find.text('Hoàn tác'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Hoàn tác bản nháp sổ chăm sóc?'), findsOneWidget);
-    expect(find.text('Các nội dung bạn vừa nhập cho ngày này sẽ trở về bản đã gửi trước đó.'), findsOneWidget);
+    expect(find.text('Hoàn tác thay đổi?'), findsOneWidget);
+    expect(find.text('Bỏ các thay đổi chưa gửi của ngày này.'), findsOneWidget);
     verifyNever(() => careBloc.add(const TeacherCareDraftDiscarded()));
 
     await tester.tap(find.text('Hủy'));
     await tester.pumpAndSettle();
     verifyNever(() => careBloc.add(const TeacherCareDraftDiscarded()));
 
-    await tester.tap(find.text('Hoàn tác thay đổi'));
+    await tester.tap(find.text('Hoàn tác'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Bỏ thay đổi'));
     await tester.pumpAndSettle();
@@ -291,7 +291,7 @@ void main() {
     await tester.pumpAndSettle();
 
     // Chuyển sang bước Xem trước trước khi lưu.
-    await tester.tap(find.text('Xem lại trước khi gửi'));
+    await tester.tap(find.text('Xem trước'));
     await tester.pumpAndSettle();
     expect(find.text('Xem trước nội dung gửi phụ huynh'), findsOneWidget);
     expect(find.textContaining('Sổ bé của phụ huynh bé Bé Gia Hân'), findsOneWidget);

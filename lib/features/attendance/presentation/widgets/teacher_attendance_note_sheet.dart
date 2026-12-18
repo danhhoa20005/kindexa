@@ -49,14 +49,7 @@ class _NoteSheetState extends State<_NoteSheet> {
           children: [
             Text(l10n.attendanceNoteSheetTitle(widget.studentName), style: Theme.of(context).textTheme.titleMedium),
             const SizedBox(height: AppSpacing.sm),
-            AppTextField(
-              label: l10n.commonNote,
-              hint: l10n.attendanceNoteHint,
-              controller: _controller,
-              maxLines: 3,
-              maxLength: 500,
-              autofocus: true,
-            ),
+            AppTextField(label: l10n.commonNote, controller: _controller, maxLines: 3, maxLength: 500, autofocus: true),
             const SizedBox(height: AppSpacing.sm),
             Row(
               children: [

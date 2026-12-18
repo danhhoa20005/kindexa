@@ -27,6 +27,7 @@ class TeacherRosterTile extends StatelessWidget {
     this.readOnly = false,
     this.locked = false,
     this.onVerifyOtp,
+    this.onMessageParent,
   });
 
   final PickupRosterItem item;
@@ -37,6 +38,7 @@ class TeacherRosterTile extends StatelessWidget {
   final bool readOnly;
   final bool locked;
   final VoidCallback? onVerifyOtp;
+  final VoidCallback? onMessageParent;
 
   String? _authorizedPickersSummary(String locale) {
     if (item.departed || item.hasActiveSchedule || item.pickerOptions.isEmpty) return null;
@@ -227,6 +229,13 @@ class TeacherRosterTile extends StatelessWidget {
                   ),
                   if (!stacked && primaryHandoverBtn != null) ...[
                     const SizedBox(width: AppSpacing.xs),
+                    if (onMessageParent != null)
+                      IconButton(
+                        tooltip: l10n.classroomsMessageParent,
+                        constraints: const BoxConstraints(minWidth: AppSizes.minTouch, minHeight: AppSizes.minTouch),
+                        onPressed: disabled ? null : onMessageParent,
+                        icon: const Icon(Icons.chat_bubble_outline_rounded, size: 20),
+                      ),
                     if (canQuickOtp) ...[
                       IconButton(
                         tooltip: l10n.rdPickupVerifyOtpBtn,
@@ -241,12 +250,24 @@ class TeacherRosterTile extends StatelessWidget {
                 ],
               ),
               if (stacked && primaryHandoverBtn != null) ...[const SizedBox(height: AppSpacing.xs), primaryHandoverBtn],
-              if (stacked && canQuickOtp) ...[
+              if (stacked && (canQuickOtp || onMessageParent != null)) ...[
                 const SizedBox(height: AppSpacing.xxs),
-                TextButton.icon(
-                  onPressed: disabled ? null : onVerifyOtp,
-                  icon: const Icon(Icons.pin_outlined, size: AppSizes.iconSm),
-                  label: Text(l10n.rdPickupVerifyOtpBtn),
+                Wrap(
+                  spacing: AppSpacing.xs,
+                  children: [
+                    if (onMessageParent != null)
+                      TextButton.icon(
+                        onPressed: disabled ? null : onMessageParent,
+                        icon: const Icon(Icons.chat_bubble_outline_rounded, size: AppSizes.iconSm),
+                        label: Text(l10n.classroomsMessageParent),
+                      ),
+                    if (canQuickOtp)
+                      TextButton.icon(
+                        onPressed: disabled ? null : onVerifyOtp,
+                        icon: const Icon(Icons.pin_outlined, size: AppSizes.iconSm),
+                        label: Text(l10n.rdPickupVerifyOtpBtn),
+                      ),
+                  ],
                 ),
               ],
               ?undoRow,

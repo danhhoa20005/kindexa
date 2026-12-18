@@ -66,6 +66,44 @@ void main() {
 
   tearDown(() async => sl.reset());
 
+  testWidgets('Tác vụ kế toán xuống hàng ở 320dp, chữ 200% và vẫn bấm được cả hai nút', (tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(320, 844);
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final actions = <String>[];
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.build(RoleTheme.teacher, Brightness.dark),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        locale: const Locale('en'),
+        home: Scaffold(
+          body: MediaQuery(
+            data: const MediaQueryData(size: Size(320, 844), textScaler: TextScaler.linear(2)),
+            child: SingleChildScrollView(
+              child: AccountantTriageStrip(
+                state: AccountantOverviewState(),
+                onFindTuition: () => actions.add('tuition'),
+                onOpenCommitments: () => actions.add('expenses'),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    for (final label in ['Find tuition', 'Expenses & Payroll']) {
+      final button = find.text(label);
+      await tester.ensureVisible(button);
+      await tester.pumpAndSettle();
+      await tester.tap(button);
+      await tester.pumpAndSettle();
+    }
+    expect(actions, ['tuition', 'expenses']);
+  });
+
   testWidgets('AccountantHomePage hiển thị 4 KPI, tỷ lệ thu theo lớp, mua sắm và cảnh báo kỳ đã khóa', (tester) async {
     const month = AccountingMonth(year: 2026, month: 12);
     when(() => overviewBloc.state).thenReturn(

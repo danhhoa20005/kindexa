@@ -32,7 +32,28 @@ class HrAccountsTab extends StatefulWidget {
 
 class _HrAccountsTabState extends State<HrAccountsTab> {
   static const int _initialCap = 5;
+  final TextEditingController _searchCtrl = TextEditingController();
   bool _showAll = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _searchCtrl.text = widget.state.accountSearchQuery;
+  }
+
+  @override
+  void didUpdateWidget(covariant HrAccountsTab oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.state.accountSearchQuery != _searchCtrl.text && widget.state.accountSearchQuery.isEmpty) {
+      _searchCtrl.clear();
+    }
+  }
+
+  @override
+  void dispose() {
+    _searchCtrl.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -42,7 +63,8 @@ class _HrAccountsTabState extends State<HrAccountsTab> {
     final currentUserId = widget.currentUserId;
     final items = state.filteredAccounts;
     final busy = state.submitStatus == SubmitStatus.submitting;
-    final canCap = state.searchQuery.trim().isEmpty && items.length > _initialCap;
+    final hasSearch = state.accountSearchQuery.trim().isNotEmpty;
+    final canCap = !hasSearch && items.length > _initialCap;
     final visibleItems = (canCap && !_showAll) ? items.take(_initialCap).toList(growable: false) : items;
 
     return Column(
@@ -73,14 +95,28 @@ class _HrAccountsTabState extends State<HrAccountsTab> {
           ],
         ),
         const SizedBox(height: AppSpacing.sm),
-        AppSearchBar(hint: l10n.hrOpsAccSearchHint, onChanged: (q) => bloc.add(HrDirectorySearchChanged(q))),
+        AppSearchBar(
+          controller: _searchCtrl,
+          hint: l10n.hrOpsAccSearchHint,
+          onChanged: (q) => bloc.add(HrDirectorySearchChanged(q)),
+        ),
         const SizedBox(height: AppSpacing.sm),
         if (items.isEmpty)
-          AppEmptyState(
-            title: l10n.hrOpsAccEmptyTitle,
-            message: l10n.hrOpsAccEmptyMsg,
-            icon: Icons.manage_accounts_outlined,
-          )
+          hasSearch
+              ? AppFilterEmptyState(
+                  title: l10n.hrOpsAccEmptyTitle,
+                  message: l10n.hrOpsAccEmptyMsg,
+                  clearLabel: l10n.commonClearFilter,
+                  onClearFilter: () {
+                    _searchCtrl.clear();
+                    bloc.add(const HrDirectorySearchChanged(''));
+                  },
+                )
+              : AppEmptyState(
+                  title: l10n.hrOpsAccEmptyTitle,
+                  message: l10n.hrOpsAccEmptyMsg,
+                  icon: Icons.manage_accounts_outlined,
+                )
         else ...[
           for (final acc in visibleItems) ...[
             _AccountCard(
