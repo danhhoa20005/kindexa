@@ -104,11 +104,7 @@ class _AnnouncementFormViewState extends State<AnnouncementFormView> {
     );
     final submitting = context.select<AnnouncementFormBloc, bool>((b) => b.state.status == SubmitStatus.submitting);
     final unknownLocked = context.select<AnnouncementFormBloc, bool>(
-      (b) =>
-          b.state.status == SubmitStatus.failure &&
-          (b.state.failure is TimeoutFailure ||
-              b.state.failure is NetworkFailure ||
-              b.state.failure is MalformedResponseFailure),
+      (b) => b.state.status == SubmitStatus.failure && (b.state.failure?.isUnknownWriteOutcome ?? false),
     );
     return FormGuardScope(
       isDirty: _isDirty,
@@ -126,9 +122,7 @@ class _AnnouncementFormViewState extends State<AnnouncementFormView> {
               return;
             }
             if (state.status == SubmitStatus.failure && state.failure != null) {
-              if (state.failure is TimeoutFailure ||
-                  state.failure is NetworkFailure ||
-                  state.failure is MalformedResponseFailure) {
+              if (state.failure!.isUnknownWriteOutcome) {
                 return;
               }
               ScaffoldMessenger.of(context)
@@ -139,10 +133,7 @@ class _AnnouncementFormViewState extends State<AnnouncementFormView> {
           builder: (context, state) {
             final submitting = state.status == SubmitStatus.submitting;
             final isUnknownWrite =
-                state.status == SubmitStatus.failure &&
-                (state.failure is TimeoutFailure ||
-                    state.failure is NetworkFailure ||
-                    state.failure is MalformedResponseFailure);
+                state.status == SubmitStatus.failure && (state.failure?.isUnknownWriteOutcome ?? false);
             final hasClass = selectedClass.id != null && selectedClass.id!.isNotEmpty;
             return SafeArea(
               child: ListView(

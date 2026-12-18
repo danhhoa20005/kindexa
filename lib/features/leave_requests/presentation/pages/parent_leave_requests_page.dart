@@ -8,7 +8,6 @@ import '../../../../app/shell/selection_scope.dart';
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/assets/hoa_nang_kit_assets.dart';
 import '../../../../core/bloc/load_status.dart';
-import '../../../../core/errors/failure.dart';
 import '../../../../core/formatting/formatters.dart';
 import '../../../../core/localization/l10n.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -131,11 +130,7 @@ class _ParentLeaveRequestsView extends StatelessWidget {
             ),
             BlocListener<LeaveRequestListBloc, LeaveRequestListState>(
               listenWhen: (a, b) =>
-                  a.cancelTick != b.cancelTick &&
-                  b.cancelFailure != null &&
-                  b.cancelFailure is! TimeoutFailure &&
-                  b.cancelFailure is! NetworkFailure &&
-                  b.cancelFailure is! MalformedResponseFailure,
+                  a.cancelTick != b.cancelTick && b.cancelFailure != null && !b.cancelFailure!.isUnknownWriteOutcome,
               listener: (context, state) => ScaffoldMessenger.of(context)
                 ..hideCurrentSnackBar()
                 ..showSnackBar(SnackBar(content: Text(leaveCancelFailureMessage(l10n, state.cancelFailure!)))),
@@ -202,10 +197,7 @@ class _LeaveRequestList extends StatelessWidget {
     final items = state.visibleItems;
     final months = state.availableMonths;
 
-    final hasUnknownCancel =
-        state.cancelFailure is TimeoutFailure ||
-        state.cancelFailure is NetworkFailure ||
-        state.cancelFailure is MalformedResponseFailure;
+    final hasUnknownCancel = state.cancelFailure?.isUnknownWriteOutcome ?? false;
 
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),

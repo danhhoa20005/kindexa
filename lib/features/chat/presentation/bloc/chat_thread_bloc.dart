@@ -311,8 +311,7 @@ class ChatThreadBloc extends Bloc<ChatThreadEvent, ChatThreadState> {
       // SECURITY/UX (HN-R08): Không tự gửi lại; tách biệt timeout/mất mạng/lỗi phân tích phản hồi
       // (unknown — yêu cầu kiểm tra trước khi gửi lại để tránh trùng tin) khỏi lỗi xác định (failed).
       (failure) {
-        final isAmbiguous =
-            failure is TimeoutFailure || failure is NetworkFailure || failure is MalformedResponseFailure;
+        final isAmbiguous = failure.isUnknownWriteOutcome;
         final nextState = isAmbiguous ? DeliveryState.unknown : DeliveryState.failed;
         final updated = state.items
             .map((item) => item.key == localKey ? item.copyWith(delivery: nextState, failure: failure) : item)

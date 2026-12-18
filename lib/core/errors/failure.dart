@@ -39,6 +39,11 @@ sealed class Failure extends Equatable {
   /// true khi hệ thống đang bật chế độ bảo trì toàn cục (`503 MAINTENANCE_MODE`).
   bool get isMaintenanceMode => this is MaintenanceFailure || code == 'MAINTENANCE_MODE';
 
+  /// true khi thao tác ghi đã gửi đi nhưng chưa rõ máy chủ đã lưu hay chưa
+  /// (timeout, mất mạng hoặc phản hồi sai định dạng); cần khóa gửi lại và đối soát trước.
+  bool get isUnknownWriteOutcome =>
+      this is TimeoutFailure || this is NetworkFailure || this is MalformedResponseFailure;
+
   @override
   List<Object?> get props => [runtimeType, message, code, requestId];
 }

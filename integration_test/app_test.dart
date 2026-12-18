@@ -131,6 +131,47 @@ class _JourneyAdapter implements HttpClientAdapter {
         'pagination': {'page': 1, 'limit': 20, 'total': 0, 'totalPages': 1},
       });
     }
+    if (p.contains('/daily-reports')) {
+      return _ok({
+        'data': [
+          {
+            '_id': 'dr1',
+            'studentId': 's1',
+            'dateKey': '2026-12-18',
+            'meals': 'Ăn hết suất trưa',
+            'sleep': 'Ngủ ngon 120 phút',
+          },
+        ],
+      });
+    }
+    if (p.contains('/tuition')) {
+      return _ok({
+        'data': [
+          {
+            '_id': 'inv1',
+            'studentId': 's1',
+            'month': '12-2026',
+            'totalAmount': 2500000,
+            'paidAmount': 2500000,
+            'remainingAmount': 0,
+            'status': 'paid',
+          },
+        ],
+      });
+    }
+    if (p.contains('/attendance')) {
+      return _ok({
+        'data': [
+          {
+            '_id': 'att1',
+            'studentId': 's1',
+            'classroomId': 'c1',
+            'attendDate': '2026-12-18T00:00:00Z',
+            'status': 'present',
+          },
+        ],
+      });
+    }
     return _ok({'success': true, 'data': <Object?>[]});
   }
 
@@ -211,14 +252,24 @@ void main() {
     await tester.tap(find.text('Đăng nhập').first);
     await tester.pumpAndSettle();
 
-    // 2. Vào Parent Shell — thấy tên bé và đủ 5 tab.
+    // 2. Vào Parent Shell — thấy tên bé và đủ 5 luồng chính (Trang chủ, Sổ bé, Đón trẻ, Menu/Học phí).
     expect(find.textContaining('Gia Hân'), findsWidgets);
     await tester.tap(find.text('Sổ bé'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Đón trẻ'));
     await tester.pumpAndSettle();
+    if (liveUrl.isEmpty) expect(find.textContaining('Chị Ngọc'), findsWidgets);
     await tester.tap(find.text('Menu').last);
     await tester.pumpAndSettle();
+    if (find.text('Học phí').evaluate().isNotEmpty) {
+      await tester.tap(find.text('Học phí').first);
+      await tester.pumpAndSettle();
+      final backBtn = find.byType(BackButton);
+      if (backBtn.evaluate().isNotEmpty) {
+        await tester.tap(backBtn.first);
+        await tester.pumpAndSettle();
+      }
+    }
 
     // 3. Đăng xuất từ Menu.
     await _signOut(tester);
@@ -230,12 +281,21 @@ void main() {
     await tester.tap(find.text('Đăng nhập').first);
     await tester.pumpAndSettle();
 
-    // 5. Vào Teacher Shell — thấy tên lớp.
+    // 5. Vào Teacher Shell — thấy tên lớp, danh sách lớp & màn Điểm danh.
     expect(find.text('Lớp Mầm 1'), findsWidgets);
     await tester.tap(find.text('Lớp học'));
     await tester.pumpAndSettle();
     expect(find.textContaining('Gia Hân'), findsWidgets);
     if (liveUrl.isEmpty) expect(find.textContaining('Minh Khôi'), findsNothing);
+    if (find.text('Điểm danh').evaluate().isNotEmpty) {
+      await tester.tap(find.text('Điểm danh').first);
+      await tester.pumpAndSettle();
+      final backBtn = find.byType(BackButton);
+      if (backBtn.evaluate().isNotEmpty) {
+        await tester.tap(backBtn.first);
+        await tester.pumpAndSettle();
+      }
+    }
 
     for (final (staffRole, expectedTab) in const <(String, String)>[
       ('principal', 'Phê duyệt'),

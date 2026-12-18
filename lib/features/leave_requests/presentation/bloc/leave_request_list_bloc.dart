@@ -97,11 +97,7 @@ class LeaveRequestListBloc extends Bloc<LeaveRequestListEvent, LeaveRequestListS
         emit(state.copyWith(status: fallbackStatus, failure: failure));
       },
       (items) {
-        final clearUnknownCancel =
-            isRefresh &&
-            (state.cancelFailure is TimeoutFailure ||
-                state.cancelFailure is NetworkFailure ||
-                state.cancelFailure is MalformedResponseFailure);
+        final clearUnknownCancel = isRefresh && (state.cancelFailure?.isUnknownWriteOutcome ?? false);
         final nextState = LeaveRequestListState(
           status: LoadStatus.success,
           studentId: studentId,
