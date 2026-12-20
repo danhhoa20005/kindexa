@@ -95,7 +95,7 @@ class _AppPressScaleState extends State<AppPressScale> {
 
   @override
   Widget build(BuildContext context) {
-    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    final reduceMotion = context.shouldReduceMotion;
     final scale = (!reduceMotion && _pressed) ? widget.pressedScale : 1.0;
 
     return Listener(
@@ -104,8 +104,8 @@ class _AppPressScaleState extends State<AppPressScale> {
       onPointerCancel: widget.onTap == null ? null : (_) => _setPressed(false),
       child: AnimatedScale(
         scale: scale,
-        duration: reduceMotion ? Duration.zero : AppDurations.press,
-        curve: Curves.easeOutCubic,
+        duration: reduceMotion ? Duration.zero : (_pressed ? AppDurations.press : AppDurations.release),
+        curve: _pressed ? Curves.easeOutCubic : AppCurves.spatialFast,
         child: widget.child,
       ),
     );

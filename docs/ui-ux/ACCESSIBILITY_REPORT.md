@@ -1,0 +1,25 @@
+# ACCESSIBILITY_REPORT.md — Báo Cáo Kiểm Toán Trợ Năng Toàn Diện (WCAG 2.2 AA/AAA)
+
+- **Dự án:** Kindexa Mobile (`school_mobile` `0.3.4+12`)
+- **Chuẩn đối chiếu:** WCAG 2.2 Level AA/AAA, Apple Accessibility Human Interface Guidelines (VoiceOver, Dynamic Type `200%`, Reduce Motion), Android Accessibility (TalkBack, Font Scale `2.0x`, `48×48dp` Touch Targets).
+
+---
+
+## 1. Kết Quả Kiểm Chứng Theo 7 Hạng Mục Trợ Năng Cốt Lõi
+
+| Hạng mục | Tiêu chuẩn mục tiêu | Kết quả thực tế trong Kindexa Mobile | Bằng chứng mã nguồn & Bộ kiểm thử |
+|---|---|---|---|
+| **1. Phóng chữ lớn & Màn hình hẹp (`320dp @ 200%` Text Scale)** | Không tràn pixel (`RenderFlex overflow = 0`), không mất chữ, không che khuất nút hành động ở `320×568 @ TextScaler.linear(2.0)` và xoay ngang `568×320`. | **ĐẠT (`PASS`):** Lề trang tự thu về `12dp` (`AppSpacing.screenGutter`), `FAB` tự rút gọn về dạng icon ở `< 360dp` hoặc `scale >= 1.5`, thanh lọc chuyển sang cuộn ngang/Wrap, `AppBar` tự nới chiều cao khi cỡ chữ lớn (`TeacherAttendancePage`). | `test/core/widgets/readable_navigation_reflow_test.dart`, `test/core/widgets/app_readable_text_and_scale_test.dart`, `test/qa/kindexa_kx08_accessibility_and_charts_test.dart`, `test/qa/goat_design_system_motion_responsive_test.dart`. |
+| **2. Vùng chạm tối thiểu (`Minimum Target Size`)** | Mọi phần tử tương tác đạt `>= 48×48dp` (`AppSizes.minTouch = 48.0`, vượt mức `24×24` WCAG 2.5.8 AA và đạt mức `44–48dp` AAA / Material 3). | **ĐẠT (`PASS`):** `AppButton`, `HnTopBarIconButton`, `HnTopBarAccountButton`, `LucianBellButton`, `LucianNotchedNavBar`, `AppFilterChip` và nút tuần `SchedulePage` đều khóa cứng `minWidth/minHeight >= 48dp`. | `lib/core/widgets/hn_role_account_button.dart`, `lib/core/widgets/hn_management_layout.dart`, `test/core/widgets/adaptive_nav_accessibility_test.dart`, `test/qa/goat_design_system_motion_responsive_test.dart`. |
+| **3. Tương phản màu sắc (`Color Contrast` Light & Dark)** | Văn bản thường `>= 4.5:1`, văn bản lớn & thành phần UI `>= 3.0:1` trên cả Light và Dark mode. | **ĐẠT (`PASS`):** Bảng màu `SemanticColors.light` & `SemanticColors.dark` và 5 cặp `avatarLightTones` / `avatarDarkTones` đạt tương phản `>= 5.7:1`; `OnboardingPage` và `SplashPage` bổ sung lớp phủ tối (`darkBackground` scrim) bảo vệ độ tương phản ở chế độ Dark. | `lib/core/theme/app_colors.dart`, `lib/features/auth/presentation/pages/onboarding_page.dart`, `test/core/widgets/green_sunshine_widgets_test.dart`. |
+| **4. Không phụ thuộc đơn sắc (`Non-Color Status Cues`)** | Không bao giờ chỉ dùng màu Đỏ/Xanh để phân biệt trạng thái cho người mù màu. | **ĐẠT (`PASS`):** `AppStatusChip` và thẻ điểm danh/đón trả luôn kết hợp **Viền màu + Biểu tượng ngữ nghĩa (`Icons.*`) + Nhãn chữ tiếng Việt/Anh** rõ ràng. | `lib/core/widgets/app_status_chip.dart`, `lib/core/widgets/status_presentation.dart`. |
+| **5. Trình đọc màn hình (`TalkBack / VoiceOver Semantics`)** | Nhãn đọc rõ nghĩa, thông báo lỗi/hết phiên có `liveRegion: true`, hình trang trí bọc `ExcludeSemantics`, cây con ẩn không lọt vào focus đọc màn hình. | **ĐẠT (`PASS`):** `HnTopBarIconButton`, `HnTopBarAccountButton`, `LucianBellButton` khai báo `Semantics(button: true, label: ...)`; `_SignedOutBanner` bật `Semantics(liveRegion: true)`; `AppExpandableBar` tháo hoàn toàn ô tìm kiếm khỏi widget tree khi đóng (`SizedBox.shrink()`). | `lib/core/widgets/app_responsive_frame.dart`, `lib/features/auth/presentation/pages/login_page.dart`, `lib/features/settings/presentation/pages/privacy_page.dart`. |
+| **6. Giảm chuyển động (`Reduced Motion` & `Accessible Navigation`)** | Tôn trọng `MediaQuery.disableAnimationsOf` & `accessibleNavigationOf`; không để bộ đếm/banner treo vô hạn khi bật trợ năng. | **ĐẠT (`PASS`):** `context.shouldReduceMotion` tắt hoàn toàn lò xo `HnSpringScale`, thị sai `OnboardingPage`, hiệu ứng nở `LucianSectionSwitcher` và trượt `AppExpandableBar` (`Duration.zero`); banner hoàn tác điểm danh vẫn tự đóng an toàn sau `6s` dưới `accessibleNavigation=true` (`S-12`). | `lib/core/theme/app_motion_tokens.dart`, `test/core/widgets/lucian_a11y_reduced_motion_test.dart`, `test/qa/kindexa_android_qa_report_regression_test.dart`. |
+| **7. Điều hướng bàn phím & Tiêu điểm biểu mẫu (`Focus & Input Flow`)** | Chuỗi `TextInputAction.next` → `done`, giữ nguyên dữ liệu & focus khi mở bàn phím ảo hoặc xoay ngang/dọc. | **ĐẠT (`PASS`):** `LoginPage` giữ cố định độ sâu cây `LoginForm` qua mọi lần ẩn/hiện bàn phím và xoay màn hình; `ChangePasswordPage` nối chuỗi `FocusNode` mượt mà kèm `AutofillGroup`. | `lib/features/auth/presentation/pages/login_page.dart`, `test/features/auth/presentation/login_page_test.dart`. |
+
+---
+
+## 2. Khuyến Nghị Duy Trì Khi Mở Rộng Tương Lai
+
+- Mọi màn hình hoặc bottom sheet mới bắt buộc bọc nội dung trong `AppResponsiveFrame` / `AppResponsiveFrame.form` và thêm ít nhất 1 ca kiểm thử widget ở cấu hình `320×568 @ TextScaler.linear(2.0)` cho cả tiếng Việt (`vi`) và tiếng Anh (`en`).
+- Mọi hiệu ứng chuyển động mới bắt buộc đọc thời lượng qua `context.motionDuration(...)` hoặc kiểm tra `context.shouldReduceMotion` từ `lib/core/theme/app_motion_tokens.dart`.

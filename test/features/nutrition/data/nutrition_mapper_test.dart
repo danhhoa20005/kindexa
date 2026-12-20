@@ -312,6 +312,31 @@ void main() {
       );
     });
 
+    test(
+      'FR-002: dietaryAlerts và allergyWarnings fallback sang fullName hoặc studentId.fullName khi studentName rỗng',
+      () {
+        final alerts = NutritionMapper.dietaryAlerts({
+          'success': true,
+          'classroomName': 'Lớp Mầm 1',
+          'data': [
+            {
+              'studentId': 's1',
+              'studentName': '   ',
+              'fullName': 'Nguyễn Ngọc Bảo Hân',
+              'allergies': ['Tôm'],
+            },
+            {
+              'studentId': {'_id': 's2', 'fullName': 'Trần Minh Khôi'},
+              'allergies': ['Đậu phộng'],
+            },
+          ],
+        });
+        expect(alerts.alerts[0].studentName, 'Nguyễn Ngọc Bảo Hân');
+        expect(alerts.alerts[1].studentId, 's2');
+        expect(alerts.alerts[1].studentName, 'Trần Minh Khôi');
+      },
+    );
+
     test('T-10: mealServing và plannedClassServings giữ null khi thiếu số liệu (tuyệt đối không ép về 0)', () {
       final record = NutritionMapper.mealServing({
         '_id': 'ms-null',

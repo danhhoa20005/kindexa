@@ -107,25 +107,38 @@ class _PickupReviewSheet extends StatelessWidget {
               ),
             ),
             const SizedBox(height: AppSpacing.md),
-            Row(
-              children: [
-                Expanded(
-                  child: AppButton(
-                    label: l10n.commonEdit,
-                    variant: AppButtonVariant.outlined,
-                    onPressed: () => Navigator.of(context).pop(false),
+            if (MediaQuery.sizeOf(context).width < 360 || MediaQuery.textScalerOf(context).scale(1) >= 1.35) ...[
+              AppButton(
+                label: l10n.commonConfirmSend,
+                icon: Icons.check_rounded,
+                onPressed: () => Navigator.of(context).pop(true),
+              ),
+              const SizedBox(height: AppSpacing.xs),
+              AppButton(
+                label: l10n.commonEdit,
+                variant: AppButtonVariant.outlined,
+                onPressed: () => Navigator.of(context).pop(false),
+              ),
+            ] else
+              Row(
+                children: [
+                  Expanded(
+                    child: AppButton(
+                      label: l10n.commonEdit,
+                      variant: AppButtonVariant.outlined,
+                      onPressed: () => Navigator.of(context).pop(false),
+                    ),
                   ),
-                ),
-                const SizedBox(width: AppSpacing.sm),
-                Expanded(
-                  child: AppButton(
-                    label: l10n.commonConfirmSend,
-                    icon: Icons.check_rounded,
-                    onPressed: () => Navigator.of(context).pop(true),
+                  const SizedBox(width: AppSpacing.sm),
+                  Expanded(
+                    child: AppButton(
+                      label: l10n.commonConfirmSend,
+                      icon: Icons.check_rounded,
+                      onPressed: () => Navigator.of(context).pop(true),
+                    ),
                   ),
-                ),
-              ],
-            ),
+                ],
+              ),
           ],
         ),
       ),

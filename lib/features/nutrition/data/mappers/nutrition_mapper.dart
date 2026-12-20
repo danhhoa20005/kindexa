@@ -115,7 +115,7 @@ abstract final class NutritionMapper {
     }
     return MenuAllergyWarning(
       studentId: AllergySafetyParser.requireStudentId(json, context: 'menu allergy warning'),
-      studentName: AllergySafetyParser.strictOptionalString(json, 'studentName', context: 'menu allergy warning') ?? '',
+      studentName: _resolveStudentName(json, context: 'menu allergy warning'),
       allergenMatched: allergenMatched,
       diseaseMatched: diseaseMatched,
       dishName: AllergySafetyParser.strictOptionalString(json, 'dishName', context: 'menu allergy warning') ?? '',
@@ -229,8 +229,7 @@ abstract final class NutritionMapper {
     );
     return StudentDietaryAlert(
       studentId: AllergySafetyParser.requireStudentId(json, context: 'nutrition dietary alert'),
-      studentName:
-          AllergySafetyParser.strictOptionalString(json, 'studentName', context: 'nutrition dietary alert') ?? '',
+      studentName: _resolveStudentName(json, context: 'nutrition dietary alert'),
       allergies: List<StudentAllergyItem>.unmodifiable([
         for (final entry in entries)
           StudentAllergyItem(allergen: entry.allergen, severity: entry.severity, note: entry.note),
@@ -239,5 +238,25 @@ abstract final class NutritionMapper {
       medicalNote:
           AllergySafetyParser.strictOptionalString(json, 'medicalNote', context: 'nutrition dietary alert') ?? '',
     );
+  }
+
+  static String _resolveStudentName(JsonMap json, {required String context}) {
+    final direct = AllergySafetyParser.strictOptionalString(json, 'studentName', context: context);
+    if (direct != null && direct.isNotEmpty) return direct;
+    final full = AllergySafetyParser.strictOptionalString(json, 'fullName', context: context);
+    if (full != null && full.isNotEmpty) return full;
+    final rawStudent = json['studentId'];
+    if (rawStudent is Map) {
+      final studentMap = Map<String, Object?>.from(rawStudent);
+      final nestedFull = AllergySafetyParser.strictOptionalString(
+        studentMap,
+        'fullName',
+        context: '$context.studentId',
+      );
+      if (nestedFull != null && nestedFull.isNotEmpty) return nestedFull;
+      final nestedName = AllergySafetyParser.strictOptionalString(studentMap, 'name', context: '$context.studentId');
+      if (nestedName != null && nestedName.isNotEmpty) return nestedName;
+    }
+    return '';
   }
 }

@@ -7,6 +7,7 @@ import '../../../../core/localization/l10n.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_inputs.dart';
+import '../../../../core/widgets/app_skeleton.dart';
 import '../../../../core/widgets/app_states.dart';
 import '../../../../core/widgets/app_status_chip.dart';
 import '../../../../core/widgets/lucian_inline_alert.dart';
@@ -76,8 +77,8 @@ class _GuardArrivalTabState extends State<GuardArrivalTab> {
         ],
         if (state.studentsLoading)
           const Padding(
-            padding: EdgeInsets.symmetric(vertical: AppSpacing.md),
-            child: Center(child: CircularProgressIndicator()),
+            padding: EdgeInsets.symmetric(vertical: AppSpacing.xs),
+            child: AppSkeleton(itemCount: 3),
           )
         else if (state.students.isEmpty && (state.searchQuery.trim().isNotEmpty || _searchCtrl.text.trim().isNotEmpty))
           AppFilterEmptyState(

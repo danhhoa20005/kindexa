@@ -23,6 +23,7 @@ class HnStatusHeroCard extends StatelessWidget {
     this.subtitle,
     this.badge,
     this.mascotAsset,
+    this.trailingSummary,
     this.tone = HnHeroTone.mint,
     this.onTap,
     this.footer,
@@ -37,6 +38,7 @@ class HnStatusHeroCard extends StatelessWidget {
   final String? subtitle;
   final Widget? badge;
   final String? mascotAsset;
+  final Widget? trailingSummary;
   final HnHeroTone tone;
   final VoidCallback? onTap;
   final Widget? footer;
@@ -130,7 +132,10 @@ class HnStatusHeroCard extends StatelessWidget {
                         ],
                       ),
                     ),
-                    if (showMascot) ...[
+                    if (trailingSummary != null) ...[
+                      const SizedBox(width: AppSpacing.sm),
+                      Expanded(child: trailingSummary!),
+                    ] else if (showMascot) ...[
                       const SizedBox(width: AppSpacing.sm),
                       ExcludeSemantics(
                         child: AppKitImage(asset: mascotAsset!, size: AppSizes.avatarLg + AppSpacing.sm),
@@ -174,7 +179,8 @@ class HnStatItem {
 
 /// Dải 3 cột chỉ số bằng nhau chuẩn quản lý (`.stats`) dùng **Lucian #098** cuộn số mượt.
 class HnStatStrip extends StatelessWidget {
-  const HnStatStrip({super.key, required this.items});
+  const HnStatStrip({super.key, required this.items, this.fitPair = false});
+  final bool fitPair;
 
   final List<HnStatItem> items;
 
@@ -188,7 +194,32 @@ class HnStatStrip extends StatelessWidget {
       builder: (context, constraints) {
         final textScale = MediaQuery.textScalerOf(context).scale(1);
         final hasLongValue = items.any((i) => i.value.length >= 11);
-        final compact = constraints.maxWidth < 330 || textScale >= 1.35 || (hasLongValue && constraints.maxWidth < 480);
+        final fitsPair =
+            fitPair &&
+            items.length == 2 &&
+            items.every((item) {
+              final painter = TextPainter(
+                text: TextSpan(
+                  text: item.value,
+                  style: theme.textTheme.titleLarge?.copyWith(
+                    fontSize: 22,
+                    fontWeight: FontWeight.w800,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
+                ),
+                textDirection: Directionality.of(context),
+                textScaler: MediaQuery.textScalerOf(context),
+              )..layout();
+              final fits =
+                  painter.width <=
+                  (constraints.maxWidth - AppSpacing.xs) / 2 - 2 * (AppSpacing.xs + AppSizes.borderWidth);
+              painter.dispose();
+              return fits;
+            });
+        final compact =
+            constraints.maxWidth < 330 ||
+            textScale >= 1.35 ||
+            (hasLongValue && !fitsPair && constraints.maxWidth < 480);
         if (compact) {
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,

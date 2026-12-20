@@ -170,14 +170,12 @@ List<StudentAllergyItem> _resolveSubmittedAllergies(
   ProfileChangeFormInput input,
   List<StudentAllergyItem> baseAllergies,
 ) {
-  if (input.allergyItems != null) {
-    return mergeAllergyInputs(
-      current: input.allergyItems!,
-      pendingRaw: input.allergiesRaw,
-      baselineItems: baseAllergies,
-    );
-  }
-  return mergeAllergyInputs(current: const [], pendingRaw: input.allergiesRaw, baselineItems: baseAllergies);
+  return mergeAllergyInputs(
+    current: input.allergyItems ?? const [],
+    pendingRaw: input.allergiesRaw,
+    defaultSeverity: input.pendingAllergySeverity,
+    baselineItems: baseAllergies,
+  );
 }
 
 Map<String, Object?>? _buildDiseaseDiff(ProfileChangeFormInput input, StudentDetail? baseline) {

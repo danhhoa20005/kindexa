@@ -136,12 +136,14 @@ class _AttendanceBody extends StatelessWidget {
                 ),
               ],
               const SizedBox(height: AppSpacing.sm),
-              if (state.segment == HrAttendanceSegment.daily)
-                HrDailyAttendanceTab(state: state)
-              else if (state.segment == HrAttendanceSegment.leave)
-                HrLeaveOverviewTab(state: state)
-              else
-                HrBiometricsTab(state: state),
+              LucianSectionSwitcher(
+                sectionKey: ValueKey<HrAttendanceSegment>(state.segment),
+                child: switch (state.segment) {
+                  HrAttendanceSegment.daily => HrDailyAttendanceTab(state: state),
+                  HrAttendanceSegment.leave => HrLeaveOverviewTab(state: state),
+                  HrAttendanceSegment.biometrics => HrBiometricsTab(state: state),
+                },
+              ),
             ],
           ),
         ),

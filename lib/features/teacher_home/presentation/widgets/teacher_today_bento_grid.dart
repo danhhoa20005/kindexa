@@ -4,15 +4,14 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../app/shell/tenant_module_gate.dart';
 import '../../../../app/theme/app_tokens.dart';
-import '../../../../core/assets/app_svg.dart';
 import '../../../../core/formatting/formatters.dart';
 import '../../../../core/localization/l10n.dart';
 import '../../../../core/session/tenant_modules.dart';
 import '../../../../core/theme/app_colors.dart';
-import '../../../../core/utils/app_haptics.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_readable_text.dart';
 import '../../../../core/widgets/app_status_chip.dart';
+import '../../../../core/widgets/home_quick_action.dart';
 import '../../../../core/widgets/lucian_checklist_card.dart';
 import '../../../../core/widgets/lucian_rolling_metric.dart';
 import '../../domain/entities/teacher_home_entities.dart';
@@ -45,10 +44,38 @@ class TeacherTodayBentoGrid extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.xs + 2),
         ],
+        if (isTenantModuleEnabled(context, TenantModules.nutrition) &&
+            (state.dietaryAlerts.failure != null || (state.dietaryAlerts.data?.count ?? 0) > 0)) ...[
+          _DietaryNotice(slice: state.dietaryAlerts),
+          const SizedBox(height: AppSpacing.xs),
+        ],
         const _TeacherHeroQuickPills(),
         const SizedBox(height: AppSpacing.sm),
         _TeacherDailyChecklist(state: state),
       ],
+    );
+  }
+}
+
+class _DietaryNotice extends StatelessWidget {
+  const _DietaryNotice({required this.slice});
+  final SectionSlice<DietaryAlertsOverview> slice;
+
+  @override
+  Widget build(BuildContext context) {
+    final failed = slice.failure != null;
+    final sem = context.semantic;
+    return HomeQuickAction(
+      key: const ValueKey('teacher_dietary_notice'),
+      label: failed
+          ? context.l10n.teacherHomeDietaryLoadFailed
+          : context.l10n.teacherHomeDietaryAlertsCount(slice.data!.count),
+      icon: failed ? Icons.refresh_rounded : Icons.medical_services_outlined,
+      bg: sem.warningContainer,
+      fg: sem.warning,
+      onTap: failed
+          ? () => context.read<TeacherHomeBloc>().add(const TeacherHomeSectionRetried(TeacherHomeSection.dietaryAlerts))
+          : () => pushFromTeacherHome(context, TeacherHomePaths.menu),
     );
   }
 }
@@ -65,125 +92,36 @@ class _TeacherHeroQuickPills extends StatelessWidget {
     final canPickups = isTenantModuleEnabled(context, TenantModules.pickups);
     if (!canAttendance && !canPickups) return const SizedBox.shrink();
 
-    final sem = context.semantic;
+    final scheme = Theme.of(context).colorScheme;
+    final tactile = context.tactile;
     final pills = <Widget>[
       if (canAttendance)
-        _TeacherThumbPill(
+        HomeQuickAction(
           key: const ValueKey('teacher_hero_pill_attendance'),
           label: l10n.attendanceTeacherTitle,
           icon: Icons.fact_check_rounded,
-          bg: sem.successContainer,
-          fg: sem.success,
+          bg: tactile.brandFace,
+          fg: tactile.onBrandFace,
+          borderColor: tactile.brandDepth,
+          lipColor: tactile.brandDepth,
+          elevated3d: true,
           onTap: () => pushFromTeacherHome(context, TeacherHomePaths.attendance),
         ),
       if (canPickups)
-        _TeacherThumbPill(
+        HomeQuickAction(
           key: const ValueKey('teacher_hero_pill_pickup'),
           label: l10n.menuShortcutStudentPickups,
           icon: Icons.directions_walk_rounded,
-          bg: sem.infoContainer,
-          fg: sem.info,
+          bg: scheme.surface,
+          fg: scheme.primary,
+          borderColor: tactile.outlineSubtle,
+          lipColor: tactile.secondaryDepth,
+          elevated3d: true,
           onTap: () => pushFromTeacherHome(context, TeacherHomePaths.pickups),
         ),
     ];
 
-    if (pills.length == 1) return pills.single;
-
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final stack = constraints.maxWidth < 280 || MediaQuery.textScalerOf(context).scale(1) >= 1.65;
-        if (stack) {
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              pills[0],
-              const SizedBox(height: AppSpacing.xs),
-              pills[1],
-            ],
-          );
-        }
-        return IntrinsicHeight(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Expanded(child: pills[0]),
-              const SizedBox(width: AppSpacing.xs),
-              Expanded(child: pills[1]),
-            ],
-          ),
-        );
-      },
-    );
-  }
-}
-
-class _TeacherThumbPill extends StatelessWidget {
-  const _TeacherThumbPill({
-    super.key,
-    required this.label,
-    required this.icon,
-    required this.bg,
-    required this.fg,
-    required this.onTap,
-  });
-
-  final String label;
-  final IconData icon;
-  final Color bg;
-  final Color fg;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    const radius = AppRadius.buttonRadius;
-    return Semantics(
-      button: true,
-      label: label,
-      child: AppPressScale(
-        onTap: onTap,
-        pressedScale: 0.96,
-        child: Container(
-          decoration: BoxDecoration(
-            color: bg,
-            borderRadius: radius,
-            border: Border.all(color: Color.lerp(bg, fg, 0.28)!, width: AppSizes.borderWidth),
-            boxShadow: [BoxShadow(color: Color.lerp(bg, fg, 0.44)!, offset: const Offset(0, 3))],
-          ),
-          child: Material(
-            color: Colors.transparent,
-            borderRadius: radius,
-            clipBehavior: Clip.antiAlias,
-            child: InkWell(
-              onTap: () {
-                AppHaptics.selection();
-                onTap();
-              },
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: AppSizes.minTouch),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.xs),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(icon, size: 18, color: fg),
-                      const SizedBox(width: AppSpacing.xxs + 2),
-                      Flexible(
-                        child: AppReadableText(
-                          label,
-                          style: theme.textTheme.labelLarge?.copyWith(color: fg, fontWeight: FontWeight.w800),
-                          singleLineOnly: true,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
+    return HomeActionRow(actions: pills);
   }
 }
 
@@ -205,8 +143,8 @@ class _AttendanceHeroAndMeter extends StatelessWidget {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
     final semantic = context.semantic;
-    final tone = context.activityColors.learning;
     final showProgressRing =
         MediaQuery.sizeOf(context).width >= 350 && MediaQuery.textScalerOf(context).scale(16) <= 20;
 
@@ -243,11 +181,16 @@ class _AttendanceHeroAndMeter extends StatelessWidget {
 
         // Điểm danh đang thực hiện là tiến độ công việc. Giữ màu đỏ cho cảnh báo và trạng thái vắng.
         final needsAttention = data.hasExactHeadcount && data.totalStudents > 0 && !allDone;
-        final accent = allDone ? semantic.success : tone.foreground;
-        final heroCardColor = Color.lerp(scheme.surface, allDone ? semantic.successContainer : tone.container, 0.52)!;
+        final accent = allDone ? semantic.success : scheme.primary;
+        final heroCardColor = Color.lerp(
+          scheme.surface,
+          allDone ? semantic.successContainer : scheme.primaryContainer,
+          isDark ? 0.34 : 0.38,
+        )!;
         final heroBorderColor = Color.lerp(heroCardColor, accent, 0.22)!;
 
         return AppCard(
+          elevated3d: true,
           color: heroCardColor,
           borderColor: heroBorderColor,
           padding: const EdgeInsets.all(AppSpacing.sm),
@@ -482,7 +425,12 @@ class _TeacherDailyChecklist extends StatelessWidget {
     ];
     if (entries.isEmpty) return const SizedBox.shrink();
 
-    final items = [for (final e in entries) e.item];
+    final items = [
+      for (final e in entries)
+        if (!e.item.completed) e.item,
+      for (final e in entries)
+        if (e.item.completed) e.item,
+    ];
     final doneCount = entries.where((e) => e.verifyState == _ChecklistVerifyState.done).length;
     final todoEntries = entries.where((e) => e.verifyState == _ChecklistVerifyState.todo).toList(growable: false);
     final unverifiedCount = entries.where((e) => e.verifyState == _ChecklistVerifyState.unverified).length;

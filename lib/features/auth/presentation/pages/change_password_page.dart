@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../app/di/injector.dart';
@@ -40,6 +41,8 @@ class _ChangePasswordFormState extends State<_ChangePasswordForm> {
   final _current = TextEditingController();
   final _new = TextEditingController();
   final _confirm = TextEditingController();
+  final _newFocus = FocusNode();
+  final _confirmFocus = FocusNode();
 
   bool get _isDirty => _current.text.isNotEmpty || _new.text.isNotEmpty || _confirm.text.isNotEmpty;
 
@@ -52,7 +55,19 @@ class _ChangePasswordFormState extends State<_ChangePasswordForm> {
   }
 
   void _onChanged() {
-    if (mounted) setState(() {});
+    if (!mounted) return;
+    final bloc = context.read<ChangePasswordBloc>();
+    if (bloc.state.status == SubmitStatus.failure) {
+      bloc.add(const ChangePasswordErrorCleared());
+    }
+    setState(() {});
+  }
+
+  void _submit() {
+    FocusScope.of(context).unfocus();
+    context.read<ChangePasswordBloc>().add(
+      ChangePasswordSubmitted(currentPassword: _current.text, newPassword: _new.text, confirmPassword: _confirm.text),
+    );
   }
 
   @override
@@ -66,6 +81,8 @@ class _ChangePasswordFormState extends State<_ChangePasswordForm> {
     _confirm
       ..removeListener(_onChanged)
       ..dispose();
+    _newFocus.dispose();
+    _confirmFocus.dispose();
     super.dispose();
   }
 
@@ -77,7 +94,10 @@ class _ChangePasswordFormState extends State<_ChangePasswordForm> {
       listener: (context, _) => context.read<ChangePasswordBloc>().add(const ChangePasswordUnknownCleared()),
       child: BlocConsumer<ChangePasswordBloc, ChangePasswordState>(
         listenWhen: (a, b) => b.status == SubmitStatus.success && a.status != b.status,
-        listener: (context, _) => context.read<AuthBloc>().add(const AuthPasswordChanged()),
+        listener: (context, _) {
+          TextInput.finishAutofillContext();
+          context.read<AuthBloc>().add(const AuthPasswordChanged());
+        },
         builder: (context, state) {
           final busy = state.status == SubmitStatus.submitting;
           final failure = state.status == SubmitStatus.failure ? state.failure : null;
@@ -105,11 +125,12 @@ class _ChangePasswordFormState extends State<_ChangePasswordForm> {
           final gutter = AppSpacing.screenGutter(MediaQuery.sizeOf(context).width);
           return FormGuardScope(
             isDirty: _isDirty && state.status != SubmitStatus.success,
-            saving: busy,
+            saving: locked,
             child: Center(
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: AppSizes.maxFormWidth),
                 child: AutofillGroup(
+                  onDisposeAction: AutofillContextAction.cancel,
                   child: ListView(
                     padding: EdgeInsets.fromLTRB(gutter, AppSpacing.md, gutter, AppSpacing.xl),
                     children: [
@@ -131,42 +152,39 @@ class _ChangePasswordFormState extends State<_ChangePasswordForm> {
                         enabled: !locked,
                         errorText: currentErr,
                         textInputAction: TextInputAction.next,
+                        onSubmitted: (_) => _newFocus.requestFocus(),
                         autofillHints: const [AutofillHints.password],
                       ),
                       const SizedBox(height: AppSpacing.sm),
                       AppTextField(
                         label: l10n.passwordNew,
                         controller: _new,
+                        focusNode: _newFocus,
                         obscure: true,
                         enabled: !locked,
                         maxLength: 72,
                         errorText: newErr,
                         textInputAction: TextInputAction.next,
+                        onSubmitted: (_) => _confirmFocus.requestFocus(),
                         autofillHints: const [AutofillHints.newPassword],
                       ),
                       const SizedBox(height: AppSpacing.xs),
                       AppTextField(
                         label: l10n.passwordConfirm,
                         controller: _confirm,
+                        focusNode: _confirmFocus,
                         obscure: true,
                         enabled: !locked,
+                        maxLength: 72,
                         errorText: confirmErr,
+                        textInputAction: TextInputAction.done,
+                        onSubmitted: (_) {
+                          if (!locked) _submit();
+                        },
                         autofillHints: const [AutofillHints.newPassword],
                       ),
                       const SizedBox(height: AppSpacing.xl),
-                      AppButton(
-                        label: l10n.passwordSubmit,
-                        loading: busy,
-                        onPressed: isUnknownWrite
-                            ? null
-                            : () => context.read<ChangePasswordBloc>().add(
-                                ChangePasswordSubmitted(
-                                  currentPassword: _current.text,
-                                  newPassword: _new.text,
-                                  confirmPassword: _confirm.text,
-                                ),
-                              ),
-                      ),
+                      AppButton(label: l10n.passwordSubmit, loading: busy, onPressed: isUnknownWrite ? null : _submit),
                     ],
                   ),
                 ),

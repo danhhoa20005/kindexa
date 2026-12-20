@@ -109,6 +109,25 @@ void main() {
     verify(() => listBloc.add(const FeedbackListRefreshed())).called(1);
   });
 
+  testWidgets('Bộ đếm chỉ hiện khi nhập hoặc sắp hết giới hạn', (tester) async {
+    when(() => formBloc.state).thenReturn(const FeedbackFormState());
+    await tester.pumpWidget(_wrap(const FeedbackFormPage(), childBloc: childBloc));
+    await tester.pumpAndSettle();
+    expect(find.text('0/160'), findsNothing);
+    expect(find.text('0/3000'), findsNothing);
+    final subject = find.byType(TextField).first;
+    await tester.enterText(subject, 'Lớp');
+    await tester.pumpAndSettle();
+    expect(find.text('3/160'), findsOneWidget);
+    await tester.enterText(find.byType(TextField).last, 'Đề nghị');
+    await tester.pumpAndSettle();
+    expect(find.text('3/160'), findsNothing);
+    await tester.enterText(subject, 'a' * 150);
+    FocusManager.instance.primaryFocus?.unfocus();
+    await tester.pumpAndSettle();
+    expect(find.text('150/160'), findsOneWidget);
+  });
+
   testWidgets('FeedbackFormPage kiểm tra lỗi nhập liệu và gửi góp ý hợp lệ', (tester) async {
     when(() => formBloc.state).thenReturn(const FeedbackFormState());
 

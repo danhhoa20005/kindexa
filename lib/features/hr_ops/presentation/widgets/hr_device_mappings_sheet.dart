@@ -9,6 +9,7 @@ import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_dialogs.dart';
 import '../../../../core/widgets/app_readable_text.dart';
+import '../../../../core/widgets/app_skeleton.dart';
 import '../../../../core/widgets/app_states.dart';
 import '../../../../core/widgets/app_status_chip.dart';
 import '../../../../core/widgets/app_text_field.dart';
@@ -178,8 +179,8 @@ class _DeviceMappingsSheetState extends State<_DeviceMappingsSheet> {
               builder: (context, state) {
                 if (state.selectedDeviceId == widget.device.id && state.mappingsStatus == LoadStatus.loading) {
                   return const Padding(
-                    padding: EdgeInsets.symmetric(vertical: AppSpacing.md),
-                    child: Center(child: CircularProgressIndicator()),
+                    padding: EdgeInsets.symmetric(vertical: AppSpacing.xs),
+                    child: AppSkeleton(itemCount: 2, showAvatar: false),
                   );
                 }
                 if (state.mappingsStatus == LoadStatus.failure || state.selectedDeviceId != widget.device.id) {

@@ -203,6 +203,7 @@ class PrincipalHomeView extends StatelessWidget {
                       tooltip: l10n.prinSendInternalDirective,
                       onTap: () => showInternalDirectiveSheet(context, bloc: bloc),
                     ),
+                  const HnRoleAccountButton(role: UserRole.principal),
                 ],
               ),
               Expanded(

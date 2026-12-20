@@ -84,49 +84,51 @@ class GuardVisitorsDeliveriesView extends StatelessWidget {
                     ),
                   ],
                 ),
-                Padding(
-                  padding: EdgeInsets.fromLTRB(gutter, AppSpacing.xs, gutter, AppSpacing.xs),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      AppDateSelector(
-                        date: selectedDate,
-                        onChanged: (d) =>
-                            context.read<GuardLogsBloc>().add(GuardLogsLoaded(dateKey: SchoolTime.dateKey(d))),
-                      ),
-                      const SizedBox(height: AppSpacing.xs),
-                      HnSegmentedTabs<GuardLogsSegment>(
-                        selected: state.segment,
-                        onChanged: (seg) => context.read<GuardLogsBloc>().add(GuardLogsSegmentChanged(seg)),
-                        options: [
-                          HnSegmentOption(value: GuardLogsSegment.visitors, label: l10n.guardLogsVisitorsTab),
-                          HnSegmentOption(value: GuardLogsSegment.deliveries, label: l10n.guardLogsDeliveriesTab),
-                        ],
-                      ),
-                      if (state.unknownOutcome) ...[
-                        const SizedBox(height: AppSpacing.xs),
-                        AppUnknownWriteState(
-                          title: l10n.guardUnknownOutcomeTitle,
-                          message: l10n.guardUnknownOutcomeFallback,
-                          reconcileLabel: l10n.guardReloadStatusBtn,
-                          onReconcile: () => context.read<GuardLogsBloc>().add(const GuardLogsRefreshed()),
+                AppResponsiveFrame(
+                  child: Padding(
+                    padding: EdgeInsets.fromLTRB(gutter, AppSpacing.xs, gutter, AppSpacing.xs),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        AppDateSelector(
+                          date: selectedDate,
+                          onChanged: (d) =>
+                              context.read<GuardLogsBloc>().add(GuardLogsLoaded(dateKey: SchoolTime.dateKey(d))),
                         ),
-                      ],
-                      if (state.partialFailure != null) ...[
                         const SizedBox(height: AppSpacing.xs),
-                        LucianInlineAlert(
-                          tone: LucianAlertTone.warning,
-                          title: l10n.commonStaleData,
-                          message: failureMessage(l10n, state.partialFailure!),
-                          action: AppButton(
-                            label: l10n.commonRetry,
-                            variant: AppButtonVariant.outlined,
-                            expand: false,
-                            onPressed: () => context.read<GuardLogsBloc>().add(const GuardLogsRefreshed()),
+                        HnSegmentedTabs<GuardLogsSegment>(
+                          selected: state.segment,
+                          onChanged: (seg) => context.read<GuardLogsBloc>().add(GuardLogsSegmentChanged(seg)),
+                          options: [
+                            HnSegmentOption(value: GuardLogsSegment.visitors, label: l10n.guardLogsVisitorsTab),
+                            HnSegmentOption(value: GuardLogsSegment.deliveries, label: l10n.guardLogsDeliveriesTab),
+                          ],
+                        ),
+                        if (state.unknownOutcome) ...[
+                          const SizedBox(height: AppSpacing.xs),
+                          AppUnknownWriteState(
+                            title: l10n.guardUnknownOutcomeTitle,
+                            message: l10n.guardUnknownOutcomeFallback,
+                            reconcileLabel: l10n.guardReloadStatusBtn,
+                            onReconcile: () => context.read<GuardLogsBloc>().add(const GuardLogsRefreshed()),
                           ),
-                        ),
+                        ],
+                        if (state.partialFailure != null) ...[
+                          const SizedBox(height: AppSpacing.xs),
+                          LucianInlineAlert(
+                            tone: LucianAlertTone.warning,
+                            title: l10n.commonStaleData,
+                            message: failureMessage(l10n, state.partialFailure!),
+                            action: AppButton(
+                              label: l10n.commonRetry,
+                              variant: AppButtonVariant.outlined,
+                              expand: false,
+                              onPressed: () => context.read<GuardLogsBloc>().add(const GuardLogsRefreshed()),
+                            ),
+                          ),
+                        ],
                       ],
-                    ],
+                    ),
                   ),
                 ),
                 Expanded(
@@ -140,9 +142,14 @@ class GuardVisitorsDeliveriesView extends StatelessWidget {
                       final bloc = context.read<GuardLogsBloc>()..add(const GuardLogsRefreshed());
                       await awaitBlocIdle(bloc, (s) => s.status.isBusy);
                     },
-                    builder: (_) => state.segment == GuardLogsSegment.visitors
-                        ? GuardVisitorsTab(state: state, isToday: isToday)
-                        : GuardDeliveriesTab(state: state, isToday: isToday),
+                    builder: (_) => AppResponsiveFrame(
+                      child: LucianSectionSwitcher(
+                        sectionKey: ValueKey<GuardLogsSegment>(state.segment),
+                        child: state.segment == GuardLogsSegment.visitors
+                            ? GuardVisitorsTab(state: state, isToday: isToday)
+                            : GuardDeliveriesTab(state: state, isToday: isToday),
+                      ),
+                    ),
                   ),
                 ),
               ],

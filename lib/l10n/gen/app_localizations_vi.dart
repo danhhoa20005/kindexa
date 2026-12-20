@@ -1964,10 +1964,10 @@ class AppLocalizationsVi extends AppLocalizations {
   String get announcementsEmptyMessage => 'Thông báo mới của lớp sẽ hiện ở đây.';
 
   @override
-  String get announcementsTargetClass => 'Lớp nhận thông báo';
+  String get announcementsTargetClass => 'Lớp nhận tin';
 
   @override
-  String get announcementsTitleLabel => 'Tiêu đề thông báo';
+  String get announcementsTitleLabel => 'Tiêu đề';
 
   @override
   String get announcementsTitleError => 'Tiêu đề cần 1–160 ký tự.';
@@ -1990,7 +1990,7 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get announcementsCreatedSuccess => 'Đã gửi thông báo tới phụ huynh lớp.';
+  String get announcementsCreatedSuccess => 'Đã gửi tới phụ huynh lớp.';
 
   @override
   String announcementsByAuthor(String author, String time) {
@@ -2223,7 +2223,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get chatNewMessage => 'Tin nhắn mới';
 
   @override
-  String get chatSearchHint => 'Tìm theo tên người nhận, bé hoặc lớp';
+  String get chatSearchHint => 'Tìm người, bé hoặc lớp';
 
   @override
   String get chatEmptyTitle => 'Chưa có cuộc trò chuyện';
@@ -2232,7 +2232,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get chatEmptyMessage => 'Bắt đầu trao đổi trực tiếp với giáo viên hoặc phụ huynh.';
 
   @override
-  String get chatSearchEmptyTitle => 'Không tìm thấy cuộc trò chuyện phù hợp';
+  String get chatSearchEmptyTitle => 'Không tìm thấy trò chuyện';
 
   @override
   String get chatNoMessagesPreview => 'Chưa có tin nhắn';
@@ -2246,17 +2246,17 @@ class AppLocalizationsVi extends AppLocalizations {
   String get chatContactsTitle => 'Tin nhắn mới';
 
   @override
-  String get chatContactsSearchHint => 'Tìm theo tên, tên bé hoặc lớp';
+  String get chatContactsSearchHint => 'Tìm người, bé hoặc lớp';
 
   @override
-  String get chatContactsEmptyTitle => 'Chưa có liên hệ khả dụng';
+  String get chatContactsEmptyTitle => 'Chưa có liên hệ';
 
   @override
   String get chatContactsEmptyMessage =>
       'Danh bạ chỉ hiển thị giáo viên chủ nhiệm hoặc phụ huynh đang liên kết với học sinh.';
 
   @override
-  String get chatThreadEmptyTitle => 'Chưa có tin nhắn nào';
+  String get chatThreadEmptyTitle => 'Chưa có tin nhắn';
 
   @override
   String get chatThreadEmptyMessage => 'Hãy gửi tin nhắn đầu tiên để bắt đầu trao đổi.';
@@ -2338,7 +2338,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get chatSafetyAction => 'Hướng dẫn an toàn & phản ánh vi phạm';
 
   @override
-  String get chatSafetyTitle => 'An toàn trao đổi trong nhà trường';
+  String get chatSafetyTitle => 'An toàn khi nhắn tin';
 
   @override
   String get chatSafetyBody =>
@@ -2363,7 +2363,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get rdChatFilterAllClasses => 'Tất cả các lớp';
 
   @override
-  String get rdChatEmptyArchivedTitle => 'Chưa có hội thoại lưu trữ';
+  String get rdChatEmptyArchivedTitle => 'Chưa có tin lưu trữ';
 
   @override
   String chatFilterUnread(int count) {
@@ -2435,7 +2435,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get chatSafetyOpenSupportLink => 'Mở kênh hỗ trợ nhà trường';
 
   @override
-  String get chatReportReasonLabel => 'Lý do báo cáo tới Ban Giám hiệu';
+  String get chatReportReasonLabel => 'Lý do báo cáo';
 
   @override
   String get chatReportReasonInappropriate => 'Nội dung chưa phù hợp môi trường sư phạm';
@@ -2453,7 +2453,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get chatReportReasonPrivacy => 'Chia sẻ thông tin cá nhân không phù hợp';
 
   @override
-  String get chatReportSubmitBtn => 'Gửi báo cáo chính thức tới Ban Giám hiệu';
+  String get chatReportSubmitBtn => 'Gửi Ban Giám hiệu';
 
   @override
   String get chatReportSubmittedToast => 'Đã gửi báo cáo tin nhắn tới Ban Giám hiệu nhà trường.';
@@ -2552,7 +2552,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get classroomsEmergencyContact => 'Liên hệ khẩn cấp';
 
   @override
-  String get classroomsAuthorizedPickersTitle => 'Người được phép đón trẻ';
+  String get classroomsAuthorizedPickersTitle => 'Người được phép đón';
 
   @override
   String get classroomsNoPickers => 'Chưa có người được ủy quyền đón trẻ.';
@@ -2570,13 +2570,13 @@ class AppLocalizationsVi extends AppLocalizations {
   String get classroomsNoVaccinations => 'Chưa có thông tin tiêm chủng.';
 
   @override
-  String get classroomsAttendance30dTitle => 'Điểm danh 30 ngày gần nhất';
+  String get classroomsAttendance30dTitle => 'Điểm danh 30 ngày';
 
   @override
   String get classroomsNoAttendance30d => 'Chưa có điểm danh trong 30 ngày qua.';
 
   @override
-  String get classroomsMessageParent => 'Nhắn tin phụ huynh';
+  String get classroomsMessageParent => 'Nhắn phụ huynh';
 
   @override
   String get classroomsHeadcount => 'Sĩ số';
@@ -2620,10 +2620,10 @@ class AppLocalizationsVi extends AppLocalizations {
   String get rdClsStudentFormAddTitle => 'Thêm học sinh vào lớp';
 
   @override
-  String get rdClsStudentFormEditTitle => 'Cập nhật thông tin học sinh';
+  String get rdClsStudentFormEditTitle => 'Sửa hồ sơ học sinh';
 
   @override
-  String get rdClsStudentFormPreviewTitle => 'Xem trước thông tin học sinh';
+  String get rdClsStudentFormPreviewTitle => 'Xem lại hồ sơ';
 
   @override
   String get rdClsStudentFormSaved => 'Đã lưu thông tin học sinh thành công.';
@@ -2644,7 +2644,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get rdClsGrowthAddBtn => 'Ghi cân đo';
 
   @override
-  String get rdClsGrowthSheetTitle => 'Ghi nhận cân nặng & chiều cao';
+  String get rdClsGrowthSheetTitle => 'Ghi cân đo';
 
   @override
   String get rdClsGrowthMonthLabel => 'Tháng đo (YYYY-MM)';
@@ -2677,7 +2677,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get rdClsVaxAddBtn => 'Thêm mũi tiêm';
 
   @override
-  String get rdClsVaxSheetTitle => 'Ghi nhận mũi tiêm chủng';
+  String get rdClsVaxSheetTitle => 'Ghi mũi tiêm';
 
   @override
   String get rdClsVaxNameLabel => 'Tên vắc-xin';
@@ -2953,7 +2953,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get authLoginTitle => 'Đăng nhập';
 
   @override
-  String get authLoginSubtitle => 'Cổng thông tin dành cho Phụ huynh, Giáo viên và Nhân sự nhà trường';
+  String get authLoginSubtitle => 'Phụ huynh & Nhân sự nhà trường';
 
   @override
   String get authUsername => 'Tên đăng nhập';
@@ -2987,7 +2987,7 @@ class AppLocalizationsVi extends AppLocalizations {
       'Vui lòng liên hệ văn phòng nhà trường để được cấp lại mật khẩu. Ứng dụng không hỗ trợ tự đặt lại mật khẩu.';
 
   @override
-  String get authNoRegistration => 'Tài khoản do nhà trường cấp. Ứng dụng không hỗ trợ tự đăng ký.';
+  String get authNoRegistration => 'Tài khoản trường cấp · không hỗ trợ tự đăng ký';
 
   @override
   String get authInvalidCredentials => 'Tên đăng nhập hoặc mật khẩu không đúng.';
@@ -3758,6 +3758,33 @@ class AppLocalizationsVi extends AppLocalizations {
   String get rdCareHistoryAllDatesBtn => 'Xem tất cả ngày';
 
   @override
+  String get dailyCareActivitiesHint => 'Hoạt động học, vui chơi và tâm trạng chung của lớp...';
+
+  @override
+  String get dailyCareMealsHint => 'Tình hình ăn uống, khẩu phần và món các con thích...';
+
+  @override
+  String get dailyCareSleepHint => 'Khung giờ ngủ trưa và chất lượng giấc ngủ của lớp...';
+
+  @override
+  String get dailyCareHealthHint => 'Sức khỏe, vệ sinh và sinh hoạt chung trong ngày...';
+
+  @override
+  String get dailyCareSearchStudentHint => 'Tìm tên hoặc mã học sinh...';
+
+  @override
+  String get dailyCareNoMatchingStudent => 'Không tìm thấy học sinh phù hợp.';
+
+  @override
+  String get dailyCareSleepQuickRangesLabel => 'Chọn nhanh khung giờ ngủ trưa';
+
+  @override
+  String get dailyCareFooterEmptyHint => 'Nhập ít nhất 1 mục nhận xét chung hoặc 1 lưu ý riêng để gửi sổ';
+
+  @override
+  String get dailyCareRecordedBadge => 'Đã ghi';
+
+  @override
   String get feedbackTitle => 'Góp ý nhà trường';
 
   @override
@@ -3767,7 +3794,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get feedbackNewAction => 'Gửi góp ý mới';
 
   @override
-  String get feedbackEmptyTitle => 'Chưa có góp ý nào';
+  String get feedbackEmptyTitle => 'Chưa có góp ý';
 
   @override
   String get feedbackEmptyMessage => 'Chỉ ban quản lý nhà trường nhận được góp ý.';
@@ -3814,7 +3841,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get feedbackSubmitted => 'Đã gửi góp ý tới nhà trường.';
 
   @override
-  String get feedbackSchoolResponse => 'Phản hồi từ nhà trường';
+  String get feedbackSchoolResponse => 'Nhà trường phản hồi';
 
   @override
   String feedbackResponder(String name, String time) {
@@ -3842,7 +3869,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get feedbackHeroSubtitle => 'Trao đổi riêng với Ban quản lý';
 
   @override
-  String get feedbackPrivacyAlertTitle => 'Bảo mật & cam kết phản hồi';
+  String get feedbackPrivacyAlertTitle => 'Bảo mật góp ý';
 
   @override
   String get feedbackPrivacyAlertMessage => 'Ban giám hiệu nhận góp ý riêng và phản hồi trong 24 giờ làm việc.';
@@ -5288,7 +5315,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get healthTitle => 'Sức khỏe của bé';
 
   @override
-  String get healthProfileTitle => 'Hồ sơ học sinh';
+  String get healthProfileTitle => 'Hồ sơ bé';
 
   @override
   String get healthHeightLabel => 'Chiều cao';
@@ -5363,7 +5390,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get healthEmergencyEmpty => 'Chưa cập nhật liên hệ khẩn cấp.';
 
   @override
-  String get healthRequestUpdateButton => 'Gửi yêu cầu cập nhật hồ sơ';
+  String get healthRequestUpdateButton => 'Đề nghị sửa hồ sơ';
 
   @override
   String get healthProfileRequestUpdateButton => 'Yêu cầu cập nhật hồ sơ';
@@ -5473,7 +5500,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get healthGrowthSequenceAxisNote => 'Thiếu ngày đo nên biểu đồ xếp theo thứ tự lần đo.';
 
   @override
-  String get healthGrowthDataTableHeader => 'Bảng số liệu các lần đo';
+  String get healthGrowthDataTableHeader => 'Các lần đo';
 
   @override
   String get hrOpsPrevMonth => 'Tháng trước';
@@ -9556,10 +9583,10 @@ class AppLocalizationsVi extends AppLocalizations {
   String get notificationsAllMarkedRead => 'Đã đánh dấu tất cả là đã đọc.';
 
   @override
-  String get notificationsEmptyTitle => 'Chưa có thông báo nào';
+  String get notificationsEmptyTitle => 'Chưa có thông báo';
 
   @override
-  String get notificationsEmptyUnreadTitle => 'Không có thông báo chưa đọc';
+  String get notificationsEmptyUnreadTitle => 'Đã đọc hết thông báo';
 
   @override
   String get notificationsEmptyMessage => 'Thông báo của trường và lớp sẽ hiện ở đây.';
@@ -9674,7 +9701,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get nutritionDietCustom => 'Tùy chỉnh';
 
   @override
-  String get nutritionDietaryAlertsTitle => 'Cảnh báo dị ứng của lớp';
+  String get nutritionDietaryAlertsTitle => 'Dị ứng';
 
   @override
   String nutritionDietaryAlertsCount(int count) {
@@ -9685,7 +9712,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get nutritionDietaryAlertsNone => 'Chưa ghi nhận dị ứng hoặc chế độ ăn y tế.';
 
   @override
-  String get nutritionBlockedAllergens => 'Dị nguyên cần tránh';
+  String get nutritionBlockedAllergens => 'Cần tránh';
 
   @override
   String get nutritionMedicalReviewBadge => 'Cần lưu ý y tế';
@@ -9712,7 +9739,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get nutritionStatusArchived => 'Đã lưu trữ';
 
   @override
-  String get nutritionServingTitle => 'Nhận suất ăn của lớp';
+  String get nutritionServingTitle => 'Suất ăn lớp';
 
   @override
   String nutritionServingPlanned(int count) {
@@ -9741,10 +9768,10 @@ class AppLocalizationsVi extends AppLocalizations {
   String get nutritionServingReadyConfirm => 'Bếp đã giao, chờ giáo viên xác nhận.';
 
   @override
-  String get nutritionServingConfirmedBadge => 'Đã xác nhận nhận suất';
+  String get nutritionServingConfirmedBadge => 'Đã nhận suất';
 
   @override
-  String get nutritionServingConfirmAction => 'Xác nhận nhận suất';
+  String get nutritionServingConfirmAction => 'Xác nhận đã nhận';
 
   @override
   String get nutritionServingCountLabel => 'Số suất thực nhận';
@@ -9755,13 +9782,13 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get nutritionServingNoteLabel => 'Ghi chú (bắt buộc nếu lệch số suất)';
+  String get nutritionServingNoteLabel => 'Bắt buộc ghi chú nếu lệch suất';
 
   @override
   String get nutritionServingNoteRequired => 'Nêu lý do nếu số suất nhận khác số bếp giao.';
 
   @override
-  String get nutritionServingConfirmSuccess => 'Đã xác nhận nhận suất ăn cho lớp.';
+  String get nutritionServingConfirmSuccess => 'Đã xác nhận số suất ăn.';
 
   @override
   String get nutritionServingTodayOnly => 'Chỉ xác nhận nhận suất cho ngày hôm nay.';
@@ -9824,7 +9851,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String rdNutrPlannedServings(String count) {
-    return 'Suất dự kiến theo sĩ số: $count';
+    return 'Theo sĩ số: $count suất';
   }
 
   @override
@@ -9836,7 +9863,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get rdNutrServingStatusNone => 'Bếp chưa cập nhật số suất giao cho ngày này.';
 
   @override
-  String get rdNutrReceiptPreviewTitle => 'Xem lại xác nhận nhận suất ăn';
+  String get rdNutrReceiptPreviewTitle => 'Kiểm tra số suất nhận';
 
   @override
   String rdNutrReceiptPreviewBody(String className, String dateLabel, String delivered, String received) {
@@ -10045,7 +10072,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get personalProfileEditAction => 'Chỉnh sửa hồ sơ';
 
   @override
-  String get personalProfileEditTitle => 'Cập nhật hồ sơ cá nhân';
+  String get personalProfileEditTitle => 'Sửa hồ sơ cá nhân';
 
   @override
   String get personalProfileSaveSuccess => 'Đã lưu cập nhật hồ sơ cá nhân.';
@@ -10063,7 +10090,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get personalProfileSectionLegal => 'Giấy tờ pháp lý & bảo hiểm';
 
   @override
-  String get personalProfileSectionBank => 'Tài khoản ngân hàng & lương';
+  String get personalProfileSectionBank => 'Ngân hàng và lương';
 
   @override
   String get personalProfileSectionClasses => 'Lớp phụ trách';
@@ -10090,7 +10117,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get personalProfileBirthDate => 'Ngày sinh';
 
   @override
-  String get personalProfileAddress => 'Địa chỉ hiện tại';
+  String get personalProfileAddress => 'Địa chỉ';
 
   @override
   String get personalProfileHometown => 'Quê quán';
@@ -10156,7 +10183,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get personalProfileContract => 'Hợp đồng';
 
   @override
-  String get personalProfileQualification => 'Trình độ chuyên môn';
+  String get personalProfileQualification => 'Chuyên môn';
 
   @override
   String get personalProfileBankName => 'Ngân hàng';
@@ -10333,7 +10360,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get pickupsHandoverSheetTitle => 'Xác nhận bàn giao trẻ';
 
   @override
-  String get pickupsScheduledOptionLabel => 'Lịch phụ huynh đã đăng ký';
+  String get pickupsScheduledOptionLabel => 'Người đón theo lịch hẹn';
 
   @override
   String get pickupsOtherPickersLabel => 'Người đón trong hồ sơ bé';
@@ -10368,7 +10395,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get pickupsHandoverSuccess => 'Đã xác nhận bàn giao trẻ.';
 
   @override
-  String get pickupsAbsentWarningBanner => 'Bé được ghi nhận vắng. Kiểm tra kỹ trước khi bàn giao.';
+  String get pickupsAbsentWarningBanner => 'Bé đang vắng mặt — kiểm tra kỹ trước khi bàn giao.';
 
   @override
   String get pickupsAbsentConfirmTitle => 'Học sinh đang điểm danh vắng';
@@ -10434,10 +10461,10 @@ class AppLocalizationsVi extends AppLocalizations {
   String get pickupsPickerPhotoLabel => 'Ảnh người đón đã đăng ký';
 
   @override
-  String get pickupsPickerNoPhoto => 'Chưa có ảnh. Hãy đối chiếu giấy tờ tùy thân.';
+  String get pickupsPickerNoPhoto => 'Chưa có ảnh — đối chiếu CCCD/giấy tờ.';
 
   @override
-  String get pickupsPickerPhotoFailed => 'Không tải được ảnh. Hãy đối chiếu giấy tờ tùy thân.';
+  String get pickupsPickerPhotoFailed => 'Lỗi tải ảnh — đối chiếu CCCD/giấy tờ.';
 
   @override
   String get pickupsConflictReloaded => 'Trạng thái đã đổi trên thiết bị khác. Đã tải lại danh sách.';
@@ -10455,16 +10482,16 @@ class AppLocalizationsVi extends AppLocalizations {
   String get pickupsOtpPickerName => 'Họ tên người đón hộ';
 
   @override
-  String get pickupsOtpPickerPhone => 'Số điện thoại người đón hộ';
+  String get pickupsOtpPickerPhone => 'SĐT người đón hộ';
 
   @override
-  String get pickupsOtpRelationship => 'Quan hệ với bé';
+  String get pickupsOtpRelationship => 'Quan hệ';
 
   @override
-  String get pickupsOtpIdLast4 => '4 số cuối CCCD (không bắt buộc)';
+  String get pickupsOtpIdLast4 => '4 số cuối CCCD';
 
   @override
-  String get pickupsOtpSendAction => 'Gửi mã OTP tới phụ huynh';
+  String get pickupsOtpSendAction => 'Gửi mã OTP cho phụ huynh';
 
   @override
   String pickupsOtpSentHint(String last4, String expiry) {
@@ -10493,7 +10520,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get pickupsOtpErrorCode => 'Mã OTP phải gồm đúng 6 chữ số.';
 
   @override
-  String get pickupsOtpChangeStudent => 'Đổi học sinh';
+  String get pickupsOtpChangeStudent => 'Đổi bé';
 
   @override
   String get pickupsOtpSearchEmpty => 'Không tìm thấy học sinh phù hợp.';
@@ -10510,8 +10537,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get pickupsOtpExpired => 'OTP đã hết hạn. Hãy quay lại để gửi mã mới.';
 
   @override
-  String get pickupsOtpHandoverSeparationNotice =>
-      'OTP chỉ tạo lịch đón hộ. Giáo viên vẫn cần xác nhận bàn giao trên danh sách lớp.';
+  String get pickupsOtpHandoverSeparationNotice => 'OTP chỉ tạo lịch đón hộ; cần xác nhận bàn giao tại lớp.';
 
   @override
   String get pickupsOtpUnknownOutcome =>
@@ -13163,25 +13189,25 @@ class AppLocalizationsVi extends AppLocalizations {
   String get profileReqTitle => 'Yêu cầu cập nhật hồ sơ';
 
   @override
-  String get profileReqCreateTitle => 'Gửi yêu cầu cập nhật';
+  String get profileReqCreateTitle => 'Cập nhật hồ sơ';
 
   @override
   String get profileReqNewButton => 'Tạo yêu cầu';
 
   @override
-  String get profileReqEmptyTitle => 'Chưa có yêu cầu nào';
+  String get profileReqEmptyTitle => 'Chưa có yêu cầu';
 
   @override
   String get profileReqEmptyMessage => 'Gửi thay đổi hồ sơ để nhà trường xét duyệt.';
 
   @override
-  String get profileReqChangesHeader => 'Thông tin đề nghị thay đổi';
+  String get profileReqChangesHeader => 'Thay đổi đề xuất';
 
   @override
   String get profileReqReviewNote => 'Phản hồi nhà trường';
 
   @override
-  String get profileReqPrefillWarning => 'Không tải được hồ sơ hiện tại. Bạn vẫn có thể nhập thông tin cần cập nhật.';
+  String get profileReqPrefillWarning => 'Không tải được hồ sơ hiện tại. Bạn vẫn có thể nhập thay đổi.';
 
   @override
   String get profileReqFormIntro => 'Nhà trường chỉ nhận những mục bạn sửa.';
@@ -13238,7 +13264,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get profileReqSubmitSuccess => 'Đã gửi yêu cầu. Nhà trường duyệt trước khi áp dụng.';
 
   @override
-  String get profileReqNoChangesError => 'Bạn chưa thay đổi thông tin nào.';
+  String get profileReqNoChangesError => 'Chưa có thay đổi.';
 
   @override
   String get profileReqInvalidPickerError => 'Tối đa 10 người đón. Mỗi người cần họ tên hợp lệ.';
@@ -13297,7 +13323,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get rdProfReqCurrentEmpty => 'Chưa cập nhật';
 
   @override
-  String get rdProfReqPreviewTitle => 'Xem lại thông tin đề nghị sửa';
+  String get rdProfReqPreviewTitle => 'Xem lại thay đổi';
 
   @override
   String get rdProfReqPreviewSubtitle => 'Kiểm tra các thay đổi trước khi gửi.';
@@ -13458,10 +13484,10 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get ptUpMenuParentGroupChild => 'Thông tin của bé';
+  String get ptUpMenuParentGroupChild => 'Hồ sơ và sức khỏe';
 
   @override
-  String get ptUpMenuParentGroupDaily => 'Sinh hoạt và học tập';
+  String get ptUpMenuParentGroupDaily => 'Sinh hoạt lớp';
 
   @override
   String get ptUpMenuParentGroupFinance => 'Tài chính';
@@ -13596,7 +13622,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String ptUpAnnouncementAudienceNote(String className) {
-    return 'Đối tượng nhận: Phụ huynh lớp $className';
+    return 'Phụ huynh · $className';
   }
 
   @override
@@ -13733,7 +13759,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get settingsSupportMessage =>
-      'Vui lòng liên hệ trực tiếp văn phòng hoặc ban quản lý nhà trường khi cần hỗ trợ tài khoản, hồ sơ học sinh hoặc học phí.';
+      'Nhà trường là đơn vị trực tiếp cấp tài khoản, quản lý hồ sơ học sinh, bàn giao đón trả và hỗ trợ phụ huynh/nhân sự theo từng cơ sở. Vui lòng liên hệ văn phòng hoặc Ban Giám hiệu nhà trường, hoặc mở Trung tâm hỗ trợ để xem hướng dẫn chi tiết.';
 
   @override
   String settingsSupportSchool(String name, String code) {
@@ -13747,42 +13773,42 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get settingsPrivacyIntro =>
-      'Ứng dụng chỉ hiển thị dữ liệu thuộc phạm vi tài khoản và trường của bạn do hệ thống nhà trường quản lý.';
+      'Chính sách quyền riêng tư và bảo vệ dữ liệu trẻ em dành cho người dùng trưởng thành (18+) sử dụng nền tảng quản lý mầm non Kindexa theo phân quyền của nhà trường.';
 
   @override
   String get settingsPrivacyStorageTitle => 'Dữ liệu lưu trên thiết bị';
 
   @override
   String get settingsPrivacyStorageBody =>
-      'Thiết bị chỉ lưu phiên đăng nhập trong kho bảo mật của hệ điều hành và các tùy chọn hiển thị (giao diện, cỡ chữ, ngôn ngữ, rung phản hồi).';
+      'Thiết bị chỉ lưu mã phiên đăng nhập trong kho bảo mật phần cứng của hệ điều hành (Keychain / Encrypted Storage, không đồng bộ đám mây) và các tùy chọn giao diện không định danh cá nhân (ngôn ngữ, cỡ chữ, rung phản hồi).';
 
   @override
   String get settingsPrivacyNoCacheTitle => 'Dữ liệu nhạy cảm không lưu xuống đĩa';
 
   @override
   String get settingsPrivacyNoCacheBody =>
-      'Hồ sơ học sinh, thông tin sức khỏe, tin nhắn trao đổi và dữ liệu học phí không được lưu trữ lâu dài trên máy và sẽ được xóa khỏi bộ nhớ khi bạn đăng xuất.';
+      'Hồ sơ học sinh, thông tin sức khỏe, dị ứng, danh sách đón trả, tin nhắn trao đổi, bảng lương và dữ liệu học phí chỉ xử lý trong bộ nhớ tạm khi mở ứng dụng, được che trên màn hình đa nhiệm và xóa sạch ngay khi đăng xuất.';
 
   @override
   String get settingsPrivacyAccessTitle => 'Kiểm soát quyền truy cập';
 
   @override
   String get settingsPrivacyAccessBody =>
-      'Mọi yêu cầu dữ liệu đều được máy chủ nhà trường xác thực theo vai trò và phạm vi học sinh/lớp được phân công. Ứng dụng không thu thập dữ liệu quảng cáo và không thực hiện thanh toán trực tuyến.';
+      'Mọi truy vấn đều truyền qua kết nối mã hóa HTTPS/TLS và được máy chủ nhà trường kiểm chứng theo cơ sở (tenant), vai trò và đúng phạm vi học sinh/lớp được phân công. Ứng dụng không chứa quảng cáo, không theo dõi liên ứng dụng và không bán dữ liệu cá nhân.';
 
   @override
   String get settingsPrivacyContactTitle => 'Yêu cầu chỉnh sửa hoặc hỗ trợ';
 
   @override
   String get settingsPrivacyContactBody =>
-      'Khi cần cập nhật quyền truy cập, cấp lại mật khẩu hoặc xóa tài khoản, vui lòng liên hệ trực tiếp văn phòng nhà trường.';
+      'Phụ huynh có thể gửi đề nghị đính chính hồ sơ của bé ngay trong mục Yêu cầu cập nhật hồ sơ. Khi cần cấp lại mật khẩu, thu hồi phiên từ xa, tạm khóa hoặc yêu cầu xóa tài khoản, vui lòng liên hệ trực tiếp văn phòng nhà trường hoặc qua liên kết chính thức bên dưới.';
 
   @override
   String get settingsPrivacyDeletionTitle => 'Quyền dữ liệu & xóa tài khoản';
 
   @override
   String get settingsPrivacyDeletionBody =>
-      'Tài khoản người lớn (phụ huynh, giáo viên, nhân sự) do nhà trường cấp: (1) Tạm khóa tài khoản đình chỉ ngay quyền đăng nhập trên mọi thiết bị nhưng giữ nguyên dữ liệu; (2) Yêu cầu xóa tài khoản sẽ xóa thông tin tài khoản cá nhân theo quy trình xác minh của nhà trường. Hồ sơ học sinh, điểm danh và sức khỏe của trẻ được nhà trường lưu giữ theo thời hạn pháp luật giáo dục quy định và không tự động bị xóa khi khóa hoặc xóa tài khoản phụ huynh.';
+      'Tài khoản người lớn (phụ huynh, giáo viên, nhân sự) hoàn toàn do nhà trường cấp (không có tự đăng ký công khai): (1) Tạm khóa tài khoản đình chỉ ngay quyền đăng nhập trên mọi thiết bị nhưng giữ nguyên dữ liệu để mở lại khi cần; (2) Yêu cầu xóa tài khoản sẽ xóa thông tin tài khoản đăng nhập cá nhân sau bước xác minh danh tính của nhà trường. Hồ sơ học sinh, điểm danh và sức khỏe của trẻ cùng chứng từ kế toán được nhà trường lưu giữ theo nghĩa vụ pháp luật giáo dục và không tự động bị xóa khi khóa hoặc xóa tài khoản phụ huynh.';
 
   @override
   String get settingsOfficialLinksTitle => 'Liên kết chính thức của nhà trường';
@@ -13807,35 +13833,36 @@ class AppLocalizationsVi extends AppLocalizations {
   String get settingsTerms => 'Điều khoản sử dụng';
 
   @override
-  String get settingsTermsIntro => 'Quy định sử dụng cổng thông tin Kindexa dành cho phụ huynh và nhân sự nhà trường.';
+  String get settingsTermsIntro =>
+      'Điều khoản sử dụng, quy tắc an toàn trẻ em và miễn trừ y tế áp dụng cho phụ huynh/người giám hộ hợp pháp và nhân sự nhà trường trên nền tảng Kindexa.';
 
   @override
-  String get settingsTermsAccountsTitle => 'Tài khoản do nhà trường cấp';
+  String get settingsTermsAccountsTitle => 'Tài khoản do nhà trường cấp (Đối tượng 18+)';
 
   @override
   String get settingsTermsAccountsBody =>
-      'Mỗi tài khoản gắn với một vai trò và phạm vi học sinh/lớp cụ thể do nhà trường phân công. Vui lòng giữ bí mật mật khẩu và không chia sẻ tài khoản cho người khác.';
+      'Ứng dụng chỉ dành cho người trưởng thành (phụ huynh/người giám hộ hợp pháp và cán bộ, giáo viên, nhân viên được nhà trường cấp tài khoản); trẻ em không trực tiếp đăng nhập sử dụng. Người dùng có trách nhiệm bảo mật mật khẩu, không chia sẻ tài khoản và thông báo ngay cho nhà trường khi mất thiết bị.';
 
   @override
-  String get settingsTermsMessagingTitle => 'Chuẩn mực trao đổi nội bộ';
+  String get settingsTermsMessagingTitle => 'Chuẩn mực trao đổi nội bộ & kiểm duyệt nội dung';
 
   @override
   String get settingsTermsMessagingBody =>
-      'Tính năng nhắn tin chỉ kết nối phụ huynh đã xác minh và giáo viên chủ nhiệm liên quan đến học sinh. Hãy trao đổi lịch sự, tôn trọng; khi phát hiện nội dung không phù hợp, bạn có thể lưu trữ cuộc trò chuyện và phản ánh trực tiếp với Ban Giám hiệu hoặc văn phòng nhà trường.';
+      'Tính năng nhắn tin và góp ý chỉ kết nối phụ huynh đã xác minh với giáo viên chủ nhiệm hoặc Ban Giám hiệu liên quan đến học sinh. Nghiêm cấm nội dung quấy rối, đe dọa, sai sự thật hoặc xâm phạm quyền riêng tư trẻ em; người dùng có thể lưu trữ hội thoại và báo cáo vi phạm trực tiếp cho Ban Giám hiệu để kiểm duyệt, khóa quyền nhắn tin hoặc thu hồi tài khoản vi phạm.';
 
   @override
   String get settingsTermsHealthDisclaimerTitle => 'Miễn trừ y tế đối với hồ sơ sức khỏe';
 
   @override
   String get settingsTermsHealthDisclaimerBody =>
-      'Thông tin sức khỏe, dị ứng, cân đo và sổ chăm sóc hằng ngày chỉ phục vụ theo dõi sinh hoạt tại trường, KHÔNG phải chẩn đoán hay tư vấn y khoa. Khi trẻ có dấu hiệu bất thường về sức khỏe, vui lòng tham vấn bác sĩ hoặc cơ sở y tế có chuyên môn.';
+      'Thông tin sức khỏe, dị ứng, thực đơn dinh dưỡng, cân đo và sổ chăm sóc hằng ngày chỉ phục vụ theo dõi sinh hoạt bán trú tại trường, KHÔNG phải thiết bị y tế, chẩn đoán hay tư vấn y khoa. Khi trẻ có dấu hiệu bất thường hoặc tình huống cấp cứu, vui lòng liên hệ ngay bác sĩ hoặc cơ sở y tế có chuyên môn.';
 
   @override
   String get settingsTermsSupportTitle => 'Hỗ trợ & liên hệ';
 
   @override
   String get settingsTermsSupportBody =>
-      'Mọi yêu cầu hỗ trợ kỹ thuật, điều chỉnh hồ sơ, khiếu nại nội dung hoặc yêu cầu quyền dữ liệu được tiếp nhận trực tiếp tại văn phòng nhà trường.';
+      'Mọi yêu cầu hỗ trợ kỹ thuật, đính chính hồ sơ, phản ánh nội dung vi phạm hoặc thực hiện quyền chủ thể dữ liệu được tiếp nhận trực tiếp tại văn phòng nhà trường và Trung tâm hỗ trợ Kindexa.';
 
   @override
   String get settingsMenuYourShortcuts => 'Lối tắt của bạn';
@@ -14045,7 +14072,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get menuShortcutStudentPickups => 'Đón trả trẻ';
 
   @override
-  String get menuShortcutClassMenuAllergies => 'Thực đơn & Dị ứng lớp';
+  String get menuShortcutClassMenuAllergies => 'Thực đơn và dị ứng';
 
   @override
   String get menuShortcutStudentLeaves => 'Đơn xin nghỉ học sinh';
@@ -14390,13 +14417,13 @@ class AppLocalizationsVi extends AppLocalizations {
   String get brandKitTagPlayful => 'Vui nhộn';
 
   @override
-  String get rdMenuTeacherGroupClass => 'Công việc lớp học';
+  String get rdMenuTeacherGroupClass => 'Lớp học';
 
   @override
   String get rdMenuTeacherGroupCare => 'Chăm sóc & bữa ăn';
 
   @override
-  String get rdMenuTeacherGroupPersonal => 'Công việc & hồ sơ cá nhân';
+  String get rdMenuTeacherGroupPersonal => 'Công việc và hồ sơ';
 
   @override
   String get rdMenuShortcutCareHistory => 'Lịch sử chăm sóc';
@@ -14658,7 +14685,172 @@ class AppLocalizationsVi extends AppLocalizations {
       'Xóa thông tin tài khoản người dùng sau khi đối chiếu danh tính. Các hồ sơ bắt buộc theo quy định giáo dục và kế toán (học bạ, điểm danh, bàn giao trẻ, chứng từ học phí) được lưu trữ theo thời hạn luật định của nhà trường.';
 
   @override
-  String get payrollTitle => 'Phiếu lương của tôi';
+  String get settingsPrivacySummaryBadge =>
+      'Không quảng cáo · Không theo dõi liên ứng dụng · Tuân thủ bảo vệ dữ liệu trẻ em';
+
+  @override
+  String get settingsPrivacyCategoriesTitle => 'Danh mục dữ liệu xử lý & mục đích';
+
+  @override
+  String get settingsPrivacyCategoriesBody =>
+      'Nhà trường là Bên kiểm soát dữ liệu học vụ; ứng dụng chỉ truyền và hiển thị dữ liệu phục vụ vận hành trường học (App Functionality): (1) Tài khoản & liên hệ người lớn do trường cấp; (2) Hồ sơ học sinh, điểm danh, đơn nghỉ & người đón ủy quyền/OTP; (3) Sổ chăm sóc, dinh dưỡng, cân đo & cảnh báo dị ứng; (4) Tin nhắn nội bộ & góp ý; (5) Tra cứu học phí và hồ sơ công/lương nhân sự (che mặc định số nhạy cảm); (6) Mã cài đặt thông báo đẩy (FID) chỉ khi bạn bật quyền thông báo.';
+
+  @override
+  String get settingsPrivacyChildrenTitle => 'Bảo vệ dữ liệu trẻ em & giới hạn độ tuổi (18+)';
+
+  @override
+  String get settingsPrivacyChildrenBody =>
+      'Kindexa dành riêng cho cha mẹ/người giám hộ hợp pháp và nhân sự trưởng thành (18+); trẻ em không tự tạo tài khoản hay trực tiếp sử dụng. Dữ liệu của trẻ không bao giờ dùng cho tiếp thị, phân tích hành vi bên thứ ba hoặc huấn luyện AI ngoài phạm vi trường. Ứng dụng không thu thập sinh trắc học từ điện thoại cá nhân (phân hệ chấm công chỉ đối chiếu mã máy chấm công tại cổng trường).';
+
+  @override
+  String get settingsPrivacyPermissionsTitle => 'Quyền truy cập thiết bị tối thiểu';
+
+  @override
+  String get settingsPrivacyPermissionsBody =>
+      'Ứng dụng chỉ sử dụng kết nối mạng mã hóa HTTPS, quyền thông báo hệ thống tùy chọn (bạn có thể tắt bất kỳ lúc nào trong Cài đặt thiết bị) và rung phản hồi xúc giác. Ứng dụng không yêu cầu quyền truy cập danh bạ, vị trí nền, micro, tin nhắn SMS hay bộ nhớ tệp rộng.';
+
+  @override
+  String get settingsTermsPickupSafetyTitle => 'An toàn bàn giao trẻ & xác thực người đón';
+
+  @override
+  String get settingsTermsPickupSafetyBody =>
+      'Phụ huynh chịu trách nhiệm bảo mật mã OTP đón trẻ và cập nhật chính xác thông tin người đón được ủy quyền. Để bảo đảm an toàn tuyệt đối cho trẻ mầm non, giáo viên và bảo vệ có quyền kiểm tra giấy tờ tùy thân thực tế và từ chối bàn giao nếu thông tin người đón chưa được xác minh hợp lệ.';
+
+  @override
+  String get settingsTermsTuitionTitle => 'Học phí & dịch vụ giáo dục trực tiếp tại trường';
+
+  @override
+  String get settingsTermsTuitionBody =>
+      'Ứng dụng được cung cấp miễn phí, không bán gói thuê bao hay nội dung kỹ thuật số trong ứng dụng (không In-App Purchase). Thông tin học phí và biên thu hiển thị cho phụ huynh chỉ ở chế độ tra cứu đối với dịch vụ nuôi dạy trực tiếp tại nhà trường.';
+
+  @override
+  String get settingsTermsLiabilityTitle => 'Quyền sở hữu trí tuệ & trách nhiệm dữ liệu';
+
+  @override
+  String get settingsTermsLiabilityBody =>
+      'Phần mềm, giao diện và bộ nhận diện Kindexa thuộc quyền sở hữu hợp pháp của đơn vị phát triển. Nội dung học vụ, thông báo, thực đơn và chứng từ hiển thị trong từng cơ sở do nhà trường đó quản trị và chịu trách nhiệm về tính chính xác theo quy định pháp luật hiện hành.';
+
+  @override
+  String get settingsSupportPageTitle => 'Trung tâm hỗ trợ';
+
+  @override
+  String get settingsSupportIntro =>
+      'Hướng dẫn hỗ trợ tài khoản, an toàn đón trả trẻ, phản ánh nội dung và thực hiện quyền dữ liệu cá nhân trên Kindexa.';
+
+  @override
+  String get settingsSupportPublicSchoolNotice =>
+      'Mỗi trường mầm non quản lý độc lập danh sách phụ huynh, học sinh và nhân sự của cơ sở mình. Sau khi đăng nhập, ứng dụng sẽ hiển thị đúng tên và mã cơ sở đang phụ trách tài khoản của bạn.';
+
+  @override
+  String get settingsSupportAccountTitle => 'Tài khoản, mật khẩu & thu hồi thiết bị';
+
+  @override
+  String get settingsSupportAccountBody =>
+      'Tài khoản được văn phòng nhà trường cấp theo vai trò. Bạn có thể tự đổi mật khẩu hoặc chọn \"Đăng xuất khỏi tất cả thiết bị\" trong mục Tài khoản & bảo mật khi đổi hoặc mất điện thoại; nếu quên mật khẩu hoặc cần mở khóa, vui lòng liên hệ quản trị nhà trường.';
+
+  @override
+  String get settingsSupportSafetyPickupTitle => 'Hồ sơ bé, dị ứng & bàn giao đón trả';
+
+  @override
+  String get settingsSupportSafetyPickupBody =>
+      'Khi cần điều chỉnh thông tin sức khỏe, dị ứng thực phẩm hoặc danh sách người đón hộ, phụ huynh gửi đề nghị trong ứng dụng hoặc báo trực tiếp giáo viên chủ nhiệm và văn phòng trường để xác minh trước giờ ăn hoặc giờ tan học.';
+
+  @override
+  String get settingsSupportUgcTitle => 'Phản ánh tin nhắn & an toàn cộng đồng';
+
+  @override
+  String get settingsSupportUgcBody =>
+      'Nếu phát hiện tin nhắn hoặc nội dung trao đổi không phù hợp, bạn có thể lưu trữ cuộc trò chuyện trong ứng dụng và thông báo ngay cho Ban Giám hiệu nhà trường để kiểm duyệt, khóa quyền nhắn tin vi phạm mà không làm gián đoạn thông báo khẩn cấp.';
+
+  @override
+  String get settingsSupportDataRightsTitle => 'Quyền dữ liệu, xóa tài khoản & chẩn đoán kỹ thuật';
+
+  @override
+  String get settingsSupportDataRightsBody =>
+      'Bạn có quyền tra cứu, đề nghị đính chính, tạm khóa khẩn cấp hoặc gửi yêu cầu xóa tài khoản cá nhân theo quy định bảo vệ dữ liệu cá nhân. Khi gặp sự cố kết nối, bạn có thể mở \"Chẩn đoán kỹ thuật\" trong Menu để lấy mã lỗi ẩn danh (không chứa dữ liệu trẻ) gửi bộ phận kỹ thuật.';
+
+  @override
+  String get settingsOpenSupportCenter => 'Mở Trung tâm hỗ trợ';
+
+  @override
+  String get settingsLegalCrossLinksTitle => 'Tài liệu pháp lý & hỗ trợ liên quan';
+
+  @override
+  String get settingsHomeWidgetsTitle => 'Tiện ích màn hình chính';
+
+  @override
+  String get settingsHomeWidgetsSubtitle => 'Xem nhanh điểm danh, lịch đón & sĩ số ngoài màn hình';
+
+  @override
+  String get settingsHomeWidgetsSheetIntro =>
+      'Tiện ích tự động đổi nội dung theo tài khoản Phụ huynh hoặc Giáo viên đang đăng nhập, ẩn mã OTP/y tế nhạy cảm và tự xóa sạch khi đăng xuất.';
+
+  @override
+  String get settingsHomeWidgetTodayTitle => 'Thẻ Hôm nay (4×2)';
+
+  @override
+  String get settingsHomeWidgetTodayDesc => 'Hiện trạng thái điểm danh, lịch đón hoặc sĩ số lớp kèm 2 nút mở nhanh.';
+
+  @override
+  String get settingsHomeWidgetCompactTitle => 'Ô Gọn nhẹ (2×2)';
+
+  @override
+  String get settingsHomeWidgetCompactDesc => 'Ô vuông nhỏ hiển thị nhanh trạng thái của bé hoặc sĩ số lớp hiện tại.';
+
+  @override
+  String get settingsHomeWidgetPinBtn => 'Ghim ra màn hình';
+
+  @override
+  String get settingsHomeWidgetPinSent => 'Đã gửi yêu cầu ghim tiện ích ra màn hình chính.';
+
+  @override
+  String get settingsHomeWidgetManualGuide =>
+      'Mẹo: Bạn cũng có thể nhấn giữ khoảng trống ngoài màn hình chính điện thoại -> chọn Tiện ích (Widgets) -> tìm Kindexa để thêm.';
+
+  @override
+  String homeWidgetCareLine(String summary) {
+    return 'Ăn/Ngủ: $summary';
+  }
+
+  @override
+  String get homeWidgetCarePending => 'Sổ chăm sóc: Chưa có cập nhật hôm nay';
+
+  @override
+  String get homeWidgetPickupPending => 'Lịch đón: Chưa đăng ký hôm nay';
+
+  @override
+  String homeWidgetTeacherPresentMetric(int present, int total) {
+    return '$present/$total có mặt';
+  }
+
+  @override
+  String homeWidgetTeacherPickupLine(int waiting, int departed, int absent) {
+    return 'Chờ đón: $waiting · Đã về: $departed · Vắng: $absent';
+  }
+
+  @override
+  String homeWidgetTeacherUnmarkedLine(int count) {
+    return 'Còn $count bé chưa điểm danh';
+  }
+
+  @override
+  String get homeWidgetTeacherCareSent => 'Sổ chăm sóc lớp: Đã gửi hôm nay';
+
+  @override
+  String get homeWidgetTeacherCarePending => 'Sổ chăm sóc lớp: Chưa gửi';
+
+  @override
+  String homeWidgetStaffReadyLine(String role) {
+    return 'Chạm để mở bàn làm việc $role';
+  }
+
+  @override
+  String homeWidgetUpdatedShort(String time) {
+    return 'Cập nhật $time';
+  }
+
+  @override
+  String get payrollTitle => 'Phiếu lương';
 
   @override
   String payrollPeriodLabel(int month, int year) {
@@ -14752,7 +14944,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get payrollPrivacyNote => 'Thông tin lương chỉ hiển thị trong phiên và không lưu vào thiết bị.';
 
   @override
-  String get staffLeaveTitle => 'Đơn nghỉ phép của tôi';
+  String get staffLeaveTitle => 'Đơn nghỉ phép';
 
   @override
   String get staffLeaveCreateTitle => 'Tạo đơn nghỉ phép';
@@ -14814,7 +15006,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get staffLeaveSubmit => 'Gửi đơn nghỉ phép';
 
   @override
-  String get staffLeaveSubmitSuccess => 'Đã gửi đơn xin nghỉ phép chờ phê duyệt.';
+  String get staffLeaveSubmitSuccess => 'Đã gửi đơn, chờ duyệt.';
 
   @override
   String get staffLeaveRejectionReason => 'Lý do từ chối';
@@ -14823,7 +15015,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get staffLeaveApprovedBy => 'Người duyệt';
 
   @override
-  String get staffLeaveReviewTitle => 'Kiểm tra đơn xin nghỉ phép';
+  String get staffLeaveReviewTitle => 'Kiểm tra đơn nghỉ phép';
 
   @override
   String get staffLeaveReviewSubtitle => 'Kiểm tra loại nghỉ, thời gian và lý do.';
@@ -14843,7 +15035,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get staffTasksCompleteDialogTitle => 'Báo cáo hoàn tất nhiệm vụ';
 
   @override
-  String get staffTasksCompleteResultLabel => 'Ghi chú kết quả (không bắt buộc)';
+  String get staffTasksCompleteResultLabel => 'Kết quả (tùy chọn)';
 
   @override
   String get staffTasksCompleteConfirmAction => 'Xác nhận hoàn tất';
@@ -14909,7 +15101,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get staffTasksFilterAllStatuses => 'Mọi trạng thái';
 
   @override
-  String get staffTasksFilterEmptyTitle => 'Không có nhiệm vụ phù hợp bộ lọc';
+  String get staffTasksFilterEmptyTitle => 'Không có việc phù hợp';
 
   @override
   String get staffTasksFilterEmptyMessage => 'Thử chọn mốc thời gian khác hoặc xóa bộ lọc để xem toàn bộ nhiệm vụ.';
@@ -14967,7 +15159,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get staffTasksStatCompleted => 'Hoàn thành';
 
   @override
-  String get staffTasksProgressTitle => 'Tiến độ hoàn thành công việc';
+  String get staffTasksProgressTitle => 'Tiến độ công việc';
 
   @override
   String staffTasksProgressSummary(int done, int total) {
@@ -14981,11 +15173,10 @@ class AppLocalizationsVi extends AppLocalizations {
   String get staffTasksMeterPending => 'Chờ nhận';
 
   @override
-  String get staffTasksChecklistTitle => 'Danh sách đầu việc ưu tiên';
+  String get staffTasksChecklistTitle => 'Việc ưu tiên';
 
   @override
-  String get staffTasksChecklistDetailSubtitle =>
-      'Chạm vào đầu việc bất kỳ để xem chi tiết, lịch sử xử lý và cập nhật tiến độ';
+  String get staffTasksChecklistDetailSubtitle => 'Trạng thái từng việc';
 
   @override
   String get staffTasksChecklistExecutiveSubtitle => 'Theo dõi trạng thái hoàn tất của các bộ phận';
@@ -15075,7 +15266,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get rdTaskOpenInternalNotices => 'Thông báo nội bộ';
 
   @override
-  String get timekeepingTitle => 'Chấm công của tôi';
+  String get timekeepingTitle => 'Chấm công';
 
   @override
   String get timekeepingRecordsTab => 'Lịch sử công';
@@ -15226,7 +15417,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get timekeepingTimesheetConfirmAction => 'Xác nhận đúng';
 
   @override
-  String get timekeepingTimesheetDisputeAction => 'Phản hồi sai lệch';
+  String get timekeepingTimesheetDisputeAction => 'Báo sai lệch';
 
   @override
   String get timekeepingTimesheetConfirmTitle => 'Xác nhận bảng công?';
@@ -15240,7 +15431,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get timekeepingTimesheetDisputeTitle => 'Phản hồi bảng công';
 
   @override
-  String get timekeepingTimesheetDisputeLabel => 'Nội dung cần HR kiểm tra';
+  String get timekeepingTimesheetDisputeLabel => 'Nội dung cần kiểm tra';
 
   @override
   String get timekeepingTimesheetDisputeConfirmTitle => 'Gửi phản hồi tới HR?';
@@ -15335,7 +15526,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String rdTkDayDetailTitle(String dateLabel) {
-    return 'Chi tiết ngày công — $dateLabel';
+    return 'Ngày công $dateLabel';
   }
 
   @override
@@ -15389,10 +15580,10 @@ class AppLocalizationsVi extends AppLocalizations {
   String get rdTkScheduleSubBadge => 'Lịch dạy thay';
 
   @override
-  String get rdTkScheduleShiftDetailTitle => 'Chi tiết ca làm & phân công';
+  String get rdTkScheduleShiftDetailTitle => 'Chi tiết ca làm';
 
   @override
-  String get rdTkScheduleSchoolNotices => 'Thông báo nội bộ nhà trường';
+  String get rdTkScheduleSchoolNotices => 'Tin nội bộ';
 
   @override
   String get studentsSwitchChild => 'Chọn bé';
@@ -15646,10 +15837,10 @@ class AppLocalizationsVi extends AppLocalizations {
   String get tuitionDetailTitle => 'Chi tiết hóa đơn';
 
   @override
-  String get tuitionSummaryDueLabel => 'Tổng số tiền còn phải đóng';
+  String get tuitionSummaryDueLabel => 'Còn phải đóng';
 
   @override
-  String get tuitionSummaryAllPaid => 'Đã hoàn tất các khoản học phí';
+  String get tuitionSummaryAllPaid => 'Đã đóng đủ';
 
   @override
   String tuitionSummaryUnpaidCount(int count) {
@@ -15707,7 +15898,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get tuitionPaymentsTitle => 'Lịch sử thanh toán';
 
   @override
-  String get tuitionPaymentsEmpty => 'Chưa có giao dịch thanh toán nào.';
+  String get tuitionPaymentsEmpty => 'Chưa có thanh toán';
 
   @override
   String get tuitionTapToViewReceipt => 'Chạm để xem biên lai';
@@ -15837,7 +16028,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get tuitionDueDateNoteTitle => 'Lưu ý hạn đóng & biên lai điện tử';
 
   @override
-  String get tuitionDueDateNoteSubtitle => 'Tự cập nhật sau khi nhà trường xác nhận thu';
+  String get tuitionDueDateNoteSubtitle => 'Cập nhật khi trường xác nhận thu';
 
   @override
   String get tuitionDueDateNoteBody => 'Mở hóa đơn để xem giao dịch, điều chỉnh và biên lai.';

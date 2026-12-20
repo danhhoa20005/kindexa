@@ -39,7 +39,7 @@
   "settingsHapticsSubtitle": "Rung nhẹ khi xác nhận thao tác",
   "settingsPrivacy": "Quyền riêng tư",
   "settingsSupport": "Hỗ trợ & liên hệ nhà trường",
-  "settingsSupportMessage": "Vui lòng liên hệ trực tiếp văn phòng hoặc ban quản lý nhà trường khi cần hỗ trợ tài khoản, hồ sơ học sinh hoặc học phí.",
+  "settingsSupportMessage": "Nhà trường là đơn vị trực tiếp cấp tài khoản, quản lý hồ sơ học sinh, bàn giao đón trả và hỗ trợ phụ huynh/nhân sự theo từng cơ sở. Vui lòng liên hệ văn phòng hoặc Ban Giám hiệu nhà trường, hoặc mở Trung tâm hỗ trợ để xem hướng dẫn chi tiết.",
   "settingsSupportSchool": "Đơn vị: {name} ({code})",
   "@settingsSupportSchool": {
     "placeholders": {
@@ -59,17 +59,17 @@
       }
     }
   },
-  "settingsPrivacyIntro": "Ứng dụng chỉ hiển thị dữ liệu thuộc phạm vi tài khoản và trường của bạn do hệ thống nhà trường quản lý.",
+  "settingsPrivacyIntro": "Chính sách quyền riêng tư và bảo vệ dữ liệu trẻ em dành cho người dùng trưởng thành (18+) sử dụng nền tảng quản lý mầm non Kindexa theo phân quyền của nhà trường.",
   "settingsPrivacyStorageTitle": "Dữ liệu lưu trên thiết bị",
-  "settingsPrivacyStorageBody": "Thiết bị chỉ lưu phiên đăng nhập trong kho bảo mật của hệ điều hành và các tùy chọn hiển thị (giao diện, cỡ chữ, ngôn ngữ, rung phản hồi).",
+  "settingsPrivacyStorageBody": "Thiết bị chỉ lưu mã phiên đăng nhập trong kho bảo mật phần cứng của hệ điều hành (Keychain / Encrypted Storage, không đồng bộ đám mây) và các tùy chọn giao diện không định danh cá nhân (ngôn ngữ, cỡ chữ, rung phản hồi).",
   "settingsPrivacyNoCacheTitle": "Dữ liệu nhạy cảm không lưu xuống đĩa",
-  "settingsPrivacyNoCacheBody": "Hồ sơ học sinh, thông tin sức khỏe, tin nhắn trao đổi và dữ liệu học phí không được lưu trữ lâu dài trên máy và sẽ được xóa khỏi bộ nhớ khi bạn đăng xuất.",
+  "settingsPrivacyNoCacheBody": "Hồ sơ học sinh, thông tin sức khỏe, dị ứng, danh sách đón trả, tin nhắn trao đổi, bảng lương và dữ liệu học phí chỉ xử lý trong bộ nhớ tạm khi mở ứng dụng, được che trên màn hình đa nhiệm và xóa sạch ngay khi đăng xuất.",
   "settingsPrivacyAccessTitle": "Kiểm soát quyền truy cập",
-  "settingsPrivacyAccessBody": "Mọi yêu cầu dữ liệu đều được máy chủ nhà trường xác thực theo vai trò và phạm vi học sinh/lớp được phân công. Ứng dụng không thu thập dữ liệu quảng cáo và không thực hiện thanh toán trực tuyến.",
+  "settingsPrivacyAccessBody": "Mọi truy vấn đều truyền qua kết nối mã hóa HTTPS/TLS và được máy chủ nhà trường kiểm chứng theo cơ sở (tenant), vai trò và đúng phạm vi học sinh/lớp được phân công. Ứng dụng không chứa quảng cáo, không theo dõi liên ứng dụng và không bán dữ liệu cá nhân.",
   "settingsPrivacyContactTitle": "Yêu cầu chỉnh sửa hoặc hỗ trợ",
-  "settingsPrivacyContactBody": "Khi cần cập nhật quyền truy cập, cấp lại mật khẩu hoặc xóa tài khoản, vui lòng liên hệ trực tiếp văn phòng nhà trường.",
+  "settingsPrivacyContactBody": "Phụ huynh có thể gửi đề nghị đính chính hồ sơ của bé ngay trong mục Yêu cầu cập nhật hồ sơ. Khi cần cấp lại mật khẩu, thu hồi phiên từ xa, tạm khóa hoặc yêu cầu xóa tài khoản, vui lòng liên hệ trực tiếp văn phòng nhà trường hoặc qua liên kết chính thức bên dưới.",
   "settingsPrivacyDeletionTitle": "Quyền dữ liệu & xóa tài khoản",
-  "settingsPrivacyDeletionBody": "Tài khoản người lớn (phụ huynh, giáo viên, nhân sự) do nhà trường cấp: (1) Tạm khóa tài khoản đình chỉ ngay quyền đăng nhập trên mọi thiết bị nhưng giữ nguyên dữ liệu; (2) Yêu cầu xóa tài khoản sẽ xóa thông tin tài khoản cá nhân theo quy trình xác minh của nhà trường. Hồ sơ học sinh, điểm danh và sức khỏe của trẻ được nhà trường lưu giữ theo thời hạn pháp luật giáo dục quy định và không tự động bị xóa khi khóa hoặc xóa tài khoản phụ huynh.",
+  "settingsPrivacyDeletionBody": "Tài khoản người lớn (phụ huynh, giáo viên, nhân sự) hoàn toàn do nhà trường cấp (không có tự đăng ký công khai): (1) Tạm khóa tài khoản đình chỉ ngay quyền đăng nhập trên mọi thiết bị nhưng giữ nguyên dữ liệu để mở lại khi cần; (2) Yêu cầu xóa tài khoản sẽ xóa thông tin tài khoản đăng nhập cá nhân sau bước xác minh danh tính của nhà trường. Hồ sơ học sinh, điểm danh và sức khỏe của trẻ cùng chứng từ kế toán được nhà trường lưu giữ theo nghĩa vụ pháp luật giáo dục và không tự động bị xóa khi khóa hoặc xóa tài khoản phụ huynh.",
   "settingsOfficialLinksTitle": "Liên kết chính thức của nhà trường",
   "settingsOfficialLinksNotConfigured": "Các trang thông tin trực tuyến (Chính sách quyền riêng tư, Điều khoản, Hỗ trợ, Yêu cầu xóa tài khoản) hiện chưa được cấu hình. Vui lòng liên hệ văn phòng nhà trường khi cần văn bản đầy đủ.",
   "settingsLinkPrivacyPolicy": "Chính sách quyền riêng tư (Web)",
@@ -77,15 +77,15 @@
   "settingsLinkSupport": "Trung tâm hỗ trợ (Web)",
   "settingsLinkAccountDeletion": "Yêu cầu xóa tài khoản (Web)",
   "settingsTerms": "Điều khoản sử dụng",
-  "settingsTermsIntro": "Quy định sử dụng cổng thông tin Kindexa dành cho phụ huynh và nhân sự nhà trường.",
-  "settingsTermsAccountsTitle": "Tài khoản do nhà trường cấp",
-  "settingsTermsAccountsBody": "Mỗi tài khoản gắn với một vai trò và phạm vi học sinh/lớp cụ thể do nhà trường phân công. Vui lòng giữ bí mật mật khẩu và không chia sẻ tài khoản cho người khác.",
-  "settingsTermsMessagingTitle": "Chuẩn mực trao đổi nội bộ",
-  "settingsTermsMessagingBody": "Tính năng nhắn tin chỉ kết nối phụ huynh đã xác minh và giáo viên chủ nhiệm liên quan đến học sinh. Hãy trao đổi lịch sự, tôn trọng; khi phát hiện nội dung không phù hợp, bạn có thể lưu trữ cuộc trò chuyện và phản ánh trực tiếp với Ban Giám hiệu hoặc văn phòng nhà trường.",
+  "settingsTermsIntro": "Điều khoản sử dụng, quy tắc an toàn trẻ em và miễn trừ y tế áp dụng cho phụ huynh/người giám hộ hợp pháp và nhân sự nhà trường trên nền tảng Kindexa.",
+  "settingsTermsAccountsTitle": "Tài khoản do nhà trường cấp (Đối tượng 18+)",
+  "settingsTermsAccountsBody": "Ứng dụng chỉ dành cho người trưởng thành (phụ huynh/người giám hộ hợp pháp và cán bộ, giáo viên, nhân viên được nhà trường cấp tài khoản); trẻ em không trực tiếp đăng nhập sử dụng. Người dùng có trách nhiệm bảo mật mật khẩu, không chia sẻ tài khoản và thông báo ngay cho nhà trường khi mất thiết bị.",
+  "settingsTermsMessagingTitle": "Chuẩn mực trao đổi nội bộ & kiểm duyệt nội dung",
+  "settingsTermsMessagingBody": "Tính năng nhắn tin và góp ý chỉ kết nối phụ huynh đã xác minh với giáo viên chủ nhiệm hoặc Ban Giám hiệu liên quan đến học sinh. Nghiêm cấm nội dung quấy rối, đe dọa, sai sự thật hoặc xâm phạm quyền riêng tư trẻ em; người dùng có thể lưu trữ hội thoại và báo cáo vi phạm trực tiếp cho Ban Giám hiệu để kiểm duyệt, khóa quyền nhắn tin hoặc thu hồi tài khoản vi phạm.",
   "settingsTermsHealthDisclaimerTitle": "Miễn trừ y tế đối với hồ sơ sức khỏe",
-  "settingsTermsHealthDisclaimerBody": "Thông tin sức khỏe, dị ứng, cân đo và sổ chăm sóc hằng ngày chỉ phục vụ theo dõi sinh hoạt tại trường, KHÔNG phải chẩn đoán hay tư vấn y khoa. Khi trẻ có dấu hiệu bất thường về sức khỏe, vui lòng tham vấn bác sĩ hoặc cơ sở y tế có chuyên môn.",
+  "settingsTermsHealthDisclaimerBody": "Thông tin sức khỏe, dị ứng, thực đơn dinh dưỡng, cân đo và sổ chăm sóc hằng ngày chỉ phục vụ theo dõi sinh hoạt bán trú tại trường, KHÔNG phải thiết bị y tế, chẩn đoán hay tư vấn y khoa. Khi trẻ có dấu hiệu bất thường hoặc tình huống cấp cứu, vui lòng liên hệ ngay bác sĩ hoặc cơ sở y tế có chuyên môn.",
   "settingsTermsSupportTitle": "Hỗ trợ & liên hệ",
-  "settingsTermsSupportBody": "Mọi yêu cầu hỗ trợ kỹ thuật, điều chỉnh hồ sơ, khiếu nại nội dung hoặc yêu cầu quyền dữ liệu được tiếp nhận trực tiếp tại văn phòng nhà trường.",
+  "settingsTermsSupportBody": "Mọi yêu cầu hỗ trợ kỹ thuật, đính chính hồ sơ, phản ánh nội dung vi phạm hoặc thực hiện quyền chủ thể dữ liệu được tiếp nhận trực tiếp tại văn phòng nhà trường và Trung tâm hỗ trợ Kindexa.",
   "settingsMenuYourShortcuts": "Lối tắt của bạn",
   "settingsMenuAllShortcuts": "Tất cả lối tắt",
   "settingsMenuSearchResults": "Kết quả tìm kiếm ({count})",
@@ -174,7 +174,7 @@
   "menuShortcutPrincipalTasks": "Nhiệm vụ Ban Giám hiệu",
   "menuShortcutClassAttendance": "Điểm danh lớp",
   "menuShortcutStudentPickups": "Đón trả trẻ",
-  "menuShortcutClassMenuAllergies": "Thực đơn & Dị ứng lớp",
+  "menuShortcutClassMenuAllergies": "Thực đơn và dị ứng",
   "menuShortcutStudentLeaves": "Đơn xin nghỉ học sinh",
   "brandKitTitle": "Bộ nhận diện Kindexa",
   "brandKitTabLogo": "Logo",
@@ -289,9 +289,9 @@
   "brandKitTagNurturing": "Nuôi dưỡng",
   "brandKitTagSafety": "An toàn",
   "brandKitTagPlayful": "Vui nhộn",
-  "rdMenuTeacherGroupClass": "Công việc lớp học",
+  "rdMenuTeacherGroupClass": "Lớp học",
   "rdMenuTeacherGroupCare": "Chăm sóc & bữa ăn",
-  "rdMenuTeacherGroupPersonal": "Công việc & hồ sơ cá nhân",
+  "rdMenuTeacherGroupPersonal": "Công việc và hồ sơ",
   "rdMenuShortcutCareHistory": "Lịch sử chăm sóc",
   "rdMenuShortcutCareHistorySub": "Xem lại sổ lớp theo ngày",
   "settingsCheckForUpdates": "Kiểm tra cập nhật",
@@ -400,5 +400,102 @@
   "settingsPrivacyLockOutcomeTitle": "1. Tạm khóa / thu hồi quyền đăng nhập",
   "settingsPrivacyLockOutcomeBody": "Đình chỉ ngay lập tức phiên đăng nhập hiện tại trên mọi thiết bị (khi mất máy hoặc tạm ngừng công tác/theo học), có thể khôi phục khi văn phòng nhà trường xác minh.",
   "settingsPrivacyEraseOutcomeTitle": "2. Xóa tài khoản cá nhân & lưu giữ hồ sơ học vụ",
-  "settingsPrivacyEraseOutcomeBody": "Xóa thông tin tài khoản người dùng sau khi đối chiếu danh tính. Các hồ sơ bắt buộc theo quy định giáo dục và kế toán (học bạ, điểm danh, bàn giao trẻ, chứng từ học phí) được lưu trữ theo thời hạn luật định của nhà trường."
+  "settingsPrivacyEraseOutcomeBody": "Xóa thông tin tài khoản người dùng sau khi đối chiếu danh tính. Các hồ sơ bắt buộc theo quy định giáo dục và kế toán (học bạ, điểm danh, bàn giao trẻ, chứng từ học phí) được lưu trữ theo thời hạn luật định của nhà trường.",
+  "settingsPrivacySummaryBadge": "Không quảng cáo · Không theo dõi liên ứng dụng · Tuân thủ bảo vệ dữ liệu trẻ em",
+  "settingsPrivacyCategoriesTitle": "Danh mục dữ liệu xử lý & mục đích",
+  "settingsPrivacyCategoriesBody": "Nhà trường là Bên kiểm soát dữ liệu học vụ; ứng dụng chỉ truyền và hiển thị dữ liệu phục vụ vận hành trường học (App Functionality): (1) Tài khoản & liên hệ người lớn do trường cấp; (2) Hồ sơ học sinh, điểm danh, đơn nghỉ & người đón ủy quyền/OTP; (3) Sổ chăm sóc, dinh dưỡng, cân đo & cảnh báo dị ứng; (4) Tin nhắn nội bộ & góp ý; (5) Tra cứu học phí và hồ sơ công/lương nhân sự (che mặc định số nhạy cảm); (6) Mã cài đặt thông báo đẩy (FID) chỉ khi bạn bật quyền thông báo.",
+  "settingsPrivacyChildrenTitle": "Bảo vệ dữ liệu trẻ em & giới hạn độ tuổi (18+)",
+  "settingsPrivacyChildrenBody": "Kindexa dành riêng cho cha mẹ/người giám hộ hợp pháp và nhân sự trưởng thành (18+); trẻ em không tự tạo tài khoản hay trực tiếp sử dụng. Dữ liệu của trẻ không bao giờ dùng cho tiếp thị, phân tích hành vi bên thứ ba hoặc huấn luyện AI ngoài phạm vi trường. Ứng dụng không thu thập sinh trắc học từ điện thoại cá nhân (phân hệ chấm công chỉ đối chiếu mã máy chấm công tại cổng trường).",
+  "settingsPrivacyPermissionsTitle": "Quyền truy cập thiết bị tối thiểu",
+  "settingsPrivacyPermissionsBody": "Ứng dụng chỉ sử dụng kết nối mạng mã hóa HTTPS, quyền thông báo hệ thống tùy chọn (bạn có thể tắt bất kỳ lúc nào trong Cài đặt thiết bị) và rung phản hồi xúc giác. Ứng dụng không yêu cầu quyền truy cập danh bạ, vị trí nền, micro, tin nhắn SMS hay bộ nhớ tệp rộng.",
+  "settingsTermsPickupSafetyTitle": "An toàn bàn giao trẻ & xác thực người đón",
+  "settingsTermsPickupSafetyBody": "Phụ huynh chịu trách nhiệm bảo mật mã OTP đón trẻ và cập nhật chính xác thông tin người đón được ủy quyền. Để bảo đảm an toàn tuyệt đối cho trẻ mầm non, giáo viên và bảo vệ có quyền kiểm tra giấy tờ tùy thân thực tế và từ chối bàn giao nếu thông tin người đón chưa được xác minh hợp lệ.",
+  "settingsTermsTuitionTitle": "Học phí & dịch vụ giáo dục trực tiếp tại trường",
+  "settingsTermsTuitionBody": "Ứng dụng được cung cấp miễn phí, không bán gói thuê bao hay nội dung kỹ thuật số trong ứng dụng (không In-App Purchase). Thông tin học phí và biên thu hiển thị cho phụ huynh chỉ ở chế độ tra cứu đối với dịch vụ nuôi dạy trực tiếp tại nhà trường.",
+  "settingsTermsLiabilityTitle": "Quyền sở hữu trí tuệ & trách nhiệm dữ liệu",
+  "settingsTermsLiabilityBody": "Phần mềm, giao diện và bộ nhận diện Kindexa thuộc quyền sở hữu hợp pháp của đơn vị phát triển. Nội dung học vụ, thông báo, thực đơn và chứng từ hiển thị trong từng cơ sở do nhà trường đó quản trị và chịu trách nhiệm về tính chính xác theo quy định pháp luật hiện hành.",
+  "settingsSupportPageTitle": "Trung tâm hỗ trợ",
+  "settingsSupportIntro": "Hướng dẫn hỗ trợ tài khoản, an toàn đón trả trẻ, phản ánh nội dung và thực hiện quyền dữ liệu cá nhân trên Kindexa.",
+  "settingsSupportPublicSchoolNotice": "Mỗi trường mầm non quản lý độc lập danh sách phụ huynh, học sinh và nhân sự của cơ sở mình. Sau khi đăng nhập, ứng dụng sẽ hiển thị đúng tên và mã cơ sở đang phụ trách tài khoản của bạn.",
+  "settingsSupportAccountTitle": "Tài khoản, mật khẩu & thu hồi thiết bị",
+  "settingsSupportAccountBody": "Tài khoản được văn phòng nhà trường cấp theo vai trò. Bạn có thể tự đổi mật khẩu hoặc chọn \"Đăng xuất khỏi tất cả thiết bị\" trong mục Tài khoản & bảo mật khi đổi hoặc mất điện thoại; nếu quên mật khẩu hoặc cần mở khóa, vui lòng liên hệ quản trị nhà trường.",
+  "settingsSupportSafetyPickupTitle": "Hồ sơ bé, dị ứng & bàn giao đón trả",
+  "settingsSupportSafetyPickupBody": "Khi cần điều chỉnh thông tin sức khỏe, dị ứng thực phẩm hoặc danh sách người đón hộ, phụ huynh gửi đề nghị trong ứng dụng hoặc báo trực tiếp giáo viên chủ nhiệm và văn phòng trường để xác minh trước giờ ăn hoặc giờ tan học.",
+  "settingsSupportUgcTitle": "Phản ánh tin nhắn & an toàn cộng đồng",
+  "settingsSupportUgcBody": "Nếu phát hiện tin nhắn hoặc nội dung trao đổi không phù hợp, bạn có thể lưu trữ cuộc trò chuyện trong ứng dụng và thông báo ngay cho Ban Giám hiệu nhà trường để kiểm duyệt, khóa quyền nhắn tin vi phạm mà không làm gián đoạn thông báo khẩn cấp.",
+  "settingsSupportDataRightsTitle": "Quyền dữ liệu, xóa tài khoản & chẩn đoán kỹ thuật",
+  "settingsSupportDataRightsBody": "Bạn có quyền tra cứu, đề nghị đính chính, tạm khóa khẩn cấp hoặc gửi yêu cầu xóa tài khoản cá nhân theo quy định bảo vệ dữ liệu cá nhân. Khi gặp sự cố kết nối, bạn có thể mở \"Chẩn đoán kỹ thuật\" trong Menu để lấy mã lỗi ẩn danh (không chứa dữ liệu trẻ) gửi bộ phận kỹ thuật.",
+  "settingsOpenSupportCenter": "Mở Trung tâm hỗ trợ",
+  "settingsLegalCrossLinksTitle": "Tài liệu pháp lý & hỗ trợ liên quan",
+  "settingsHomeWidgetsTitle": "Tiện ích màn hình chính",
+  "settingsHomeWidgetsSubtitle": "Xem nhanh điểm danh, lịch đón & sĩ số ngoài màn hình",
+  "settingsHomeWidgetsSheetIntro": "Tiện ích tự động đổi nội dung theo tài khoản Phụ huynh hoặc Giáo viên đang đăng nhập, ẩn mã OTP/y tế nhạy cảm và tự xóa sạch khi đăng xuất.",
+  "settingsHomeWidgetTodayTitle": "Thẻ Hôm nay (4×2)",
+  "settingsHomeWidgetTodayDesc": "Hiện trạng thái điểm danh, lịch đón hoặc sĩ số lớp kèm 2 nút mở nhanh.",
+  "settingsHomeWidgetCompactTitle": "Ô Gọn nhẹ (2×2)",
+  "settingsHomeWidgetCompactDesc": "Ô vuông nhỏ hiển thị nhanh trạng thái của bé hoặc sĩ số lớp hiện tại.",
+  "settingsHomeWidgetPinBtn": "Ghim ra màn hình",
+  "settingsHomeWidgetPinSent": "Đã gửi yêu cầu ghim tiện ích ra màn hình chính.",
+  "settingsHomeWidgetManualGuide": "Mẹo: Bạn cũng có thể nhấn giữ khoảng trống ngoài màn hình chính điện thoại -> chọn Tiện ích (Widgets) -> tìm Kindexa để thêm.",
+  "homeWidgetCareLine": "Ăn/Ngủ: {summary}",
+  "@homeWidgetCareLine": {
+    "placeholders": {
+      "summary": {
+        "type": "String"
+      }
+    }
+  },
+  "homeWidgetCarePending": "Sổ chăm sóc: Chưa có cập nhật hôm nay",
+  "homeWidgetPickupPending": "Lịch đón: Chưa đăng ký hôm nay",
+  "homeWidgetTeacherPresentMetric": "{present}/{total} có mặt",
+  "@homeWidgetTeacherPresentMetric": {
+    "placeholders": {
+      "present": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "homeWidgetTeacherPickupLine": "Chờ đón: {waiting} · Đã về: {departed} · Vắng: {absent}",
+  "@homeWidgetTeacherPickupLine": {
+    "placeholders": {
+      "waiting": {
+        "type": "int"
+      },
+      "departed": {
+        "type": "int"
+      },
+      "absent": {
+        "type": "int"
+      }
+    }
+  },
+  "homeWidgetTeacherUnmarkedLine": "Còn {count} bé chưa điểm danh",
+  "@homeWidgetTeacherUnmarkedLine": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeWidgetTeacherCareSent": "Sổ chăm sóc lớp: Đã gửi hôm nay",
+  "homeWidgetTeacherCarePending": "Sổ chăm sóc lớp: Chưa gửi",
+  "homeWidgetStaffReadyLine": "Chạm để mở bàn làm việc {role}",
+  "@homeWidgetStaffReadyLine": {
+    "placeholders": {
+      "role": {
+        "type": "String"
+      }
+    }
+  },
+  "homeWidgetUpdatedShort": "Cập nhật {time}",
+  "@homeWidgetUpdatedShort": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  }
 }

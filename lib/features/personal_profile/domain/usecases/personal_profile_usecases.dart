@@ -2,6 +2,7 @@ import '../../../../core/errors/failure.dart';
 import '../../../../core/formatting/formatters.dart';
 import '../../../../core/result/cancellation.dart';
 import '../../../../core/result/result.dart';
+import '../../../../core/utils/vietnamese_search.dart';
 import '../entities/personal_profile_entities.dart';
 import '../repositories/personal_profile_repository.dart';
 
@@ -22,7 +23,6 @@ class UpdatePersonalProfile {
   final PersonalProfileRepository _repository;
   final DateTime Function() _clock;
 
-  static final RegExp _phoneRegex = RegExp(r'^[0-9+().\s-]{8,20}$');
   static final RegExp _emailRegex = RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$');
   static final RegExp _dateRegex = RegExp(r'^\d{4}-\d{2}-\d{2}$');
 
@@ -32,7 +32,7 @@ class UpdatePersonalProfile {
       return Future.value(const Result.failure(ValidationFailure(code: 'PROFILE_FULLNAME_INVALID')));
     }
     final phone = input.phone.trim();
-    if (phone.isNotEmpty && !_phoneRegex.hasMatch(phone)) {
+    if (phone.isNotEmpty && !VietnameseSearch.isValidPhone(phone)) {
       return Future.value(const Result.failure(ValidationFailure(code: 'PROFILE_PHONE_INVALID')));
     }
     final email = input.email.trim().toLowerCase();
@@ -40,11 +40,11 @@ class UpdatePersonalProfile {
       return Future.value(const Result.failure(ValidationFailure(code: 'PROFILE_EMAIL_INVALID')));
     }
     final spousePhone = input.familyInfo.spousePhone.trim();
-    if (spousePhone.isNotEmpty && !_phoneRegex.hasMatch(spousePhone)) {
+    if (spousePhone.isNotEmpty && !VietnameseSearch.isValidPhone(spousePhone)) {
       return Future.value(const Result.failure(ValidationFailure(code: 'PROFILE_PHONE_INVALID')));
     }
     final emergencyPhone = input.familyInfo.emergencyContactPhone.trim();
-    if (emergencyPhone.isNotEmpty && !_phoneRegex.hasMatch(emergencyPhone)) {
+    if (emergencyPhone.isNotEmpty && !VietnameseSearch.isValidPhone(emergencyPhone)) {
       return Future.value(const Result.failure(ValidationFailure(code: 'PROFILE_PHONE_INVALID')));
     }
     final birthDateKey = input.birthDateKey.trim();

@@ -73,24 +73,26 @@ class ParentAttendanceView extends StatelessWidget {
               final synced = state.studentId == selectedChild.id;
               return Column(
                 children: [
-                  Padding(
-                    padding: EdgeInsets.fromLTRB(gutter, AppSpacing.xs, gutter, 0),
-                    child: BlocBuilder<ChildSelectorBloc, ChildSelectorState>(
-                      buildWhen: (a, b) => a.selectedId != b.selectedId || a.children != b.children,
-                      builder: (ctx, childState) {
-                        final child = childState.selected;
-                        if (child == null) return const SizedBox.shrink();
-                        return HnContextSelectorCard(
-                          leading: AppAvatar(name: child.fullName, size: 38),
-                          title: child.fullName,
-                          subtitle: child.className.isNotEmpty ? child.className : null,
-                          semanticLabel: childState.hasMultiple ? l10n.studentsSwitchChild : child.fullName,
-                          onTap: childState.hasMultiple ? () => showChildPicker(ctx) : null,
-                        );
-                      },
+                  AppResponsiveFrame(
+                    child: Padding(
+                      padding: EdgeInsets.fromLTRB(gutter, AppSpacing.xs, gutter, 0),
+                      child: BlocBuilder<ChildSelectorBloc, ChildSelectorState>(
+                        buildWhen: (a, b) => a.selectedId != b.selectedId || a.children != b.children,
+                        builder: (ctx, childState) {
+                          final child = childState.selected;
+                          if (child == null) return const SizedBox.shrink();
+                          return HnContextSelectorCard(
+                            leading: AppAvatar(name: child.fullName, size: 38),
+                            title: child.fullName,
+                            subtitle: child.className.isNotEmpty ? child.className : null,
+                            semanticLabel: childState.hasMultiple ? l10n.studentsSwitchChild : child.fullName,
+                            onTap: childState.hasMultiple ? () => showChildPicker(ctx) : null,
+                          );
+                        },
+                      ),
                     ),
                   ),
-                  _MonthBar(month: month),
+                  AppResponsiveFrame(child: _MonthBar(month: month)),
                   Expanded(
                     child: AsyncContent(
                       status: !synced
@@ -105,7 +107,9 @@ class ParentAttendanceView extends StatelessWidget {
                         bloc.add(const ParentAttendanceRefreshed());
                         await awaitBlocIdle(bloc, (s) => s.status.isBusy);
                       },
-                      builder: (_) => _Body(state: state, month: month),
+                      builder: (_) => AppResponsiveFrame(
+                        child: _Body(state: state, month: month),
+                      ),
                     ),
                   ),
                 ],
@@ -202,9 +206,10 @@ class _BodyState extends State<_Body> {
     final absentAll = tally.absent + tally.absentPermission;
     final rate = total == 0 ? 0 : ((attended / total) * 100).round();
 
+    final gutter = AppSpacing.screenGutter(MediaQuery.sizeOf(context).width);
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
-      padding: AppSpacing.page,
+      padding: EdgeInsets.fromLTRB(gutter, AppSpacing.md, gutter, AppSpacing.lg),
       children: [
         HnPageHeading(
           title: l10n.attendanceSummaryTitle,

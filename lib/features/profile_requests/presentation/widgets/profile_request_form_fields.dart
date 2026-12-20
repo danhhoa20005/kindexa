@@ -44,6 +44,8 @@ class ProfileRequestFormFields extends StatelessWidget {
     required this.bloodType,
     required this.allergyItems,
     required this.pickers,
+    this.pendingAllergySeverity = 'moderate',
+    this.onPendingAllergySeverityChanged,
     required this.onBirthDateChanged,
     required this.onGenderChanged,
     required this.onEthnicityChanged,
@@ -76,6 +78,8 @@ class ProfileRequestFormFields extends StatelessWidget {
   final String bloodType;
   final List<StudentAllergyItem> allergyItems;
   final List<EditablePickerInput> pickers;
+  final String pendingAllergySeverity;
+  final ValueChanged<String>? onPendingAllergySeverityChanged;
   final ValueChanged<String> onBirthDateChanged;
   final ValueChanged<String> onGenderChanged;
   final ValueChanged<String> onEthnicityChanged;
@@ -154,10 +158,6 @@ class ProfileRequestFormFields extends StatelessWidget {
                     child: Text(l10n.profileReqPrefillWarning, style: theme.textTheme.bodySmall),
                   ),
                 ),
-              Text(
-                l10n.profileReqFormIntro,
-                style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-              ),
               if (focusPickers) ...[
                 AppSectionHeader(title: l10n.profileReqPickersSection),
                 PickersEditorSection(pickers: pickers, enabled: !locked, onChanged: onPickersChanged),
@@ -261,6 +261,7 @@ class ProfileRequestFormFields extends StatelessWidget {
           controller: fullNameController,
           enabled: !locked,
           textCapitalization: TextCapitalization.words,
+          counterOnFocus: true,
           maxLength: ProfileChangeWhitelist.maxFullNameLength,
         ),
         const SizedBox(height: AppSpacing.sm),
@@ -347,8 +348,11 @@ class ProfileRequestFormFields extends StatelessWidget {
         ),
         const SizedBox(height: AppSpacing.sm),
         AllergiesEditorSection(
+          key: ValueKey('allergies-$studentId'),
           items: allergyItems,
           pendingController: allergiesController,
+          pendingSeverity: pendingAllergySeverity,
+          onPendingSeverityChanged: onPendingAllergySeverityChanged,
           enabled: !locked,
           baselineItems: baseline?.resolvedAllergyItems ?? const [],
           onChanged: onAllergiesChanged,

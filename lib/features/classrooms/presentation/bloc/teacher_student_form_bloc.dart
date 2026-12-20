@@ -45,7 +45,7 @@ class TeacherStudentFormBloc extends Bloc<TeacherStudentFormEvent, TeacherStuden
     on<TeacherStudentFormReconcileDistinctConfirmed>(_onDistinctConfirmed);
   }
 
-  static final RegExp _phoneRe = RegExp(r'^(0|\+84)\d{9,10}$');
+  static final RegExp _phoneRe = RegExp(r'^(0\d{9,10}|\+84[1-9]\d{8,9})$');
   static final Set<String> _validBlood = {'', ...PreschoolEnums.bloodTypes};
   static const _maxReconcilePages = 100;
 

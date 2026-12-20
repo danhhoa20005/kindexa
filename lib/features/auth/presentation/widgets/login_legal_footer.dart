@@ -29,8 +29,30 @@ class LoginLegalFooter extends StatelessWidget {
 
   Future<void> _showSupportDialog(BuildContext context) {
     final l = context.l10n;
+    final router = GoRouter.maybeOf(context);
     final supportUrl = _resolveConfig()?.supportUrl?.trim();
     if (supportUrl == null || supportUrl.isEmpty) {
+      if (router != null) {
+        return showDialog<void>(
+          context: context,
+          builder: (dialogCtx) => AlertDialog(
+            scrollable: true,
+            icon: Icon(Icons.support_agent_rounded, color: Theme.of(dialogCtx).colorScheme.primary),
+            title: Text(l.settingsSupport),
+            content: Text(l.settingsSupportMessage, style: Theme.of(dialogCtx).textTheme.bodyMedium),
+            actions: [
+              TextButton(
+                onPressed: () {
+                  Navigator.of(dialogCtx).pop();
+                  router.push(AppPaths.support);
+                },
+                child: Text(l.settingsOpenSupportCenter),
+              ),
+              TextButton(onPressed: () => Navigator.of(dialogCtx).pop(), child: Text(l.commonClose)),
+            ],
+          ),
+        );
+      }
       return showLucianDialog<void>(
         context: context,
         builder: (_) => LucianConfirmDialog(
@@ -46,6 +68,7 @@ class LoginLegalFooter extends StatelessWidget {
     return showDialog<void>(
       context: context,
       builder: (dialogCtx) => AlertDialog(
+        scrollable: true,
         icon: Icon(Icons.support_agent_rounded, color: Theme.of(dialogCtx).colorScheme.primary),
         title: Text(l.settingsSupport),
         content: Column(
@@ -57,36 +80,121 @@ class LoginLegalFooter extends StatelessWidget {
             _SupportUrlRow(url: supportUrl, linkLauncher: linkLauncher),
           ],
         ),
-        actions: [TextButton(onPressed: () => Navigator.of(dialogCtx).pop(), child: Text(l.commonClose))],
+        actions: [
+          if (router != null)
+            TextButton(
+              onPressed: () {
+                Navigator.of(dialogCtx).pop();
+                router.push(AppPaths.support);
+              },
+              child: Text(l.settingsOpenSupportCenter),
+            ),
+          TextButton(onPressed: () => Navigator.of(dialogCtx).pop(), child: Text(l.commonClose)),
+        ],
       ),
     );
+  }
+
+  static double _measureWidth(
+    String text, {
+    required TextStyle? style,
+    required TextScaler scaler,
+    required TextDirection direction,
+  }) {
+    final painter = TextPainter(
+      text: TextSpan(text: text, style: style),
+      textScaler: scaler,
+      textDirection: direction,
+      maxLines: 1,
+    )..layout();
+    final width = painter.width;
+    painter.dispose();
+    return width;
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
+    final muted = theme.colorScheme.onSurfaceVariant;
+    final textStyle = theme.textTheme.bodySmall?.copyWith(color: muted, fontWeight: FontWeight.w700);
+    const hPad = AppSpacing.xxs + 2;
     final linkStyle = TextButton.styleFrom(
       minimumSize: const Size(AppSizes.minTouch, AppSizes.minTouch),
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs, vertical: AppSpacing.xs),
-      foregroundColor: theme.colorScheme.onSurfaceVariant,
-      textStyle: theme.textTheme.labelMedium?.copyWith(fontWeight: FontWeight.w700),
+      padding: const EdgeInsets.symmetric(horizontal: hPad),
+      foregroundColor: muted,
+      textStyle: textStyle,
+    );
+    final dot = ExcludeSemantics(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 2),
+        child: Text('·', style: textStyle?.copyWith(color: muted.withValues(alpha: 0.55))),
+      ),
     );
 
-    return Wrap(
-      alignment: WrapAlignment.center,
-      crossAxisAlignment: WrapCrossAlignment.center,
-      spacing: AppSpacing.xxs,
-      runSpacing: AppSpacing.xxs,
-      children: [
-        TextButton(
-          style: linkStyle,
-          onPressed: () => context.push(AppPaths.privacy),
-          child: Text(l10n.settingsPrivacy),
-        ),
-        TextButton(style: linkStyle, onPressed: () => context.push(AppPaths.terms), child: Text(l10n.settingsTerms)),
-        TextButton(style: linkStyle, onPressed: () => _showSupportDialog(context), child: Text(l10n.authSupportShort)),
-      ],
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final scaler = MediaQuery.textScalerOf(context);
+        final dir = Directionality.of(context);
+        double btnWidth(String label) {
+          final w = _measureWidth(label, style: textStyle, scaler: scaler, direction: dir) + hPad * 2 + 2;
+          return w < AppSizes.minTouch ? AppSizes.minTouch : w;
+        }
+
+        final dotWidth = _measureWidth('·', style: textStyle, scaler: scaler, direction: dir) + 6;
+        final totalSingleLine =
+            btnWidth(l10n.settingsPrivacy) +
+            btnWidth(l10n.settingsTerms) +
+            btnWidth(l10n.authSupportShort) +
+            dotWidth * 2;
+        final stacked = scaler.scale(1) >= 1.35 || totalSingleLine > constraints.maxWidth;
+        if (stacked) {
+          return Wrap(
+            alignment: WrapAlignment.center,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: AppSpacing.xs,
+            children: [
+              TextButton(
+                style: linkStyle,
+                onPressed: () => context.push(AppPaths.privacy),
+                child: Text(l10n.settingsPrivacy),
+              ),
+              TextButton(
+                style: linkStyle,
+                onPressed: () => context.push(AppPaths.terms),
+                child: Text(l10n.settingsTerms),
+              ),
+              TextButton(
+                style: linkStyle,
+                onPressed: () => _showSupportDialog(context),
+                child: Text(l10n.authSupportShort),
+              ),
+            ],
+          );
+        }
+        return Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            TextButton(
+              style: linkStyle,
+              onPressed: () => context.push(AppPaths.privacy),
+              child: Text(l10n.settingsPrivacy),
+            ),
+            dot,
+            TextButton(
+              style: linkStyle,
+              onPressed: () => context.push(AppPaths.terms),
+              child: Text(l10n.settingsTerms),
+            ),
+            dot,
+            TextButton(
+              style: linkStyle,
+              onPressed: () => _showSupportDialog(context),
+              child: Text(l10n.authSupportShort),
+            ),
+          ],
+        );
+      },
     );
   }
 }

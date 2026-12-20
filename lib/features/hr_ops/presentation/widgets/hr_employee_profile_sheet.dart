@@ -12,6 +12,7 @@ import '../../../../core/utils/privacy_mask.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_dialogs.dart';
+import '../../../../core/widgets/app_skeleton.dart';
 import '../../../../core/widgets/app_states.dart';
 import '../../../../core/widgets/app_status_chip.dart';
 import '../../../../core/widgets/lucian_inline_alert.dart';
@@ -229,8 +230,8 @@ class _InlineHistorySection extends StatelessWidget {
       builder: (context, state) {
         if (state.profileStatus == LoadStatus.loading) {
           return const Padding(
-            padding: EdgeInsets.symmetric(vertical: AppSpacing.md),
-            child: Center(child: CircularProgressIndicator()),
+            padding: EdgeInsets.symmetric(vertical: AppSpacing.xs),
+            child: AppSkeleton(itemCount: 2, showAvatar: false),
           );
         }
         if (state.profileStatus == LoadStatus.failure) {

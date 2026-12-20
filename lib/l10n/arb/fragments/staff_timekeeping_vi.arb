@@ -1,5 +1,5 @@
 {
-  "timekeepingTitle": "Chấm công của tôi",
+  "timekeepingTitle": "Chấm công",
   "timekeepingRecordsTab": "Lịch sử công",
   "timekeepingCorrectionsTab": "Điều chỉnh",
   "timekeepingEmptyRecords": "Chưa có dữ liệu chấm công gần đây.",
@@ -100,7 +100,7 @@
   "timekeepingTimesheetDisputed": "Có phản hồi",
   "timekeepingTimesheetConfirmed": "Đã xác nhận",
   "timekeepingTimesheetConfirmAction": "Xác nhận đúng",
-  "timekeepingTimesheetDisputeAction": "Phản hồi sai lệch",
+  "timekeepingTimesheetDisputeAction": "Báo sai lệch",
   "timekeepingTimesheetConfirmTitle": "Xác nhận bảng công?",
   "timekeepingTimesheetConfirmMessage": "Bạn xác nhận số ngày công kỳ {period} là chính xác?",
   "@timekeepingTimesheetConfirmMessage": {
@@ -111,7 +111,7 @@
     }
   },
   "timekeepingTimesheetDisputeTitle": "Phản hồi bảng công",
-  "timekeepingTimesheetDisputeLabel": "Nội dung cần HR kiểm tra",
+  "timekeepingTimesheetDisputeLabel": "Nội dung cần kiểm tra",
   "timekeepingTimesheetDisputeConfirmTitle": "Gửi phản hồi tới HR?",
   "timekeepingTimesheetDisputeConfirmMessage": "Bộ phận nhân sự sẽ rà soát bảng công kỳ {period} theo phản hồi của bạn.",
   "@timekeepingTimesheetDisputeConfirmMessage": {
@@ -155,7 +155,7 @@
   "timekeepingSourceManual": "Thủ công",
   "timekeepingSourceCorrection": "Điều chỉnh",
   "timekeepingSourceMerged": "Tổng hợp",
-  "rdTkDayDetailTitle": "Chi tiết ngày công — {dateLabel}",
+  "rdTkDayDetailTitle": "Ngày công {dateLabel}",
   "@rdTkDayDetailTitle": {
     "placeholders": {
       "dateLabel": {
@@ -189,6 +189,6 @@
   "rdTkScheduleWeekNext": "Tuần sau",
   "rdTkScheduleMainBadge": "Lịch dạy chính",
   "rdTkScheduleSubBadge": "Lịch dạy thay",
-  "rdTkScheduleShiftDetailTitle": "Chi tiết ca làm & phân công",
-  "rdTkScheduleSchoolNotices": "Thông báo nội bộ nhà trường"
+  "rdTkScheduleShiftDetailTitle": "Chi tiết ca làm",
+  "rdTkScheduleSchoolNotices": "Tin nội bộ"
 }

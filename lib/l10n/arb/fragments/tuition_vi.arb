@@ -1,8 +1,8 @@
 {
   "tuitionTitle": "Học phí",
   "tuitionDetailTitle": "Chi tiết hóa đơn",
-  "tuitionSummaryDueLabel": "Tổng số tiền còn phải đóng",
-  "tuitionSummaryAllPaid": "Đã hoàn tất các khoản học phí",
+  "tuitionSummaryDueLabel": "Còn phải đóng",
+  "tuitionSummaryAllPaid": "Đã đóng đủ",
   "tuitionSummaryUnpaidCount": "{count} hóa đơn chưa đóng đủ",
   "@tuitionSummaryUnpaidCount": {
     "placeholders": {
@@ -34,7 +34,7 @@
   "tuitionExtraFee": "Phụ thu",
   "tuitionDiscount": "Giảm trừ",
   "tuitionPaymentsTitle": "Lịch sử thanh toán",
-  "tuitionPaymentsEmpty": "Chưa có giao dịch thanh toán nào.",
+  "tuitionPaymentsEmpty": "Chưa có thanh toán",
   "tuitionTapToViewReceipt": "Chạm để xem biên lai",
   "tuitionAdjustmentsTitle": "Điều chỉnh học phí",
   "tuitionAdjustmentsEmpty": "Không có điều chỉnh nào cho hóa đơn này.",
@@ -109,7 +109,7 @@
   "tuitionPaymentGuideTitle": "Hướng dẫn thanh toán & biên lai",
   "tuitionPaymentGuideSubtitle": "Đối soát trực tiếp với kế toán",
   "tuitionDueDateNoteTitle": "Lưu ý hạn đóng & biên lai điện tử",
-  "tuitionDueDateNoteSubtitle": "Tự cập nhật sau khi nhà trường xác nhận thu",
+  "tuitionDueDateNoteSubtitle": "Cập nhật khi trường xác nhận thu",
   "tuitionDueDateNoteBody": "Mở hóa đơn để xem giao dịch, điều chỉnh và biên lai.",
   "tuitionCopyReceiptNumber": "Sao chép số biên lai",
   "tuitionCopyTxnRef": "Sao chép mã giao dịch",

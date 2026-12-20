@@ -109,6 +109,7 @@ class LucianSectionSwitcher extends StatelessWidget {
   const LucianSectionSwitcher({
     super.key,
     required this.child,
+    this.sectionKey,
     this.duration = const Duration(milliseconds: 240),
     this.reverseDuration = const Duration(milliseconds: 150),
   });
@@ -116,12 +117,14 @@ class LucianSectionSwitcher extends StatelessWidget {
   static const Curve lucianEase = Cubic(0.2, 0.8, 0.2, 1.0);
 
   final Widget child;
+  final Object? sectionKey;
   final Duration duration;
   final Duration reverseDuration;
 
   @override
   Widget build(BuildContext context) {
     final reduced = MediaQuery.disableAnimationsOf(context);
+    final effectiveChild = sectionKey == null ? child : KeyedSubtree(key: ValueKey<Object>(sectionKey!), child: child);
     return AnimatedSwitcher(
       duration: reduced ? Duration.zero : duration,
       reverseDuration: reduced ? Duration.zero : reverseDuration,
@@ -136,7 +139,7 @@ class LucianSectionSwitcher extends StatelessWidget {
         if (reduced) return entry;
         return _LucianBloomTransition(animation: animation, slideIn: false, child: entry);
       },
-      child: child,
+      child: effectiveChild,
     );
   }
 }
@@ -252,14 +255,23 @@ class AsyncContent extends StatelessWidget {
   }
 
   Widget _scrollable(Widget child) => LayoutBuilder(
-    builder: (context, constraints) => SingleChildScrollView(
-      physics: const AlwaysScrollableScrollPhysics(),
-      padding: AppSpacing.page,
-      child: ConstrainedBox(
-        constraints: BoxConstraints(minHeight: constraints.hasBoundedHeight ? constraints.maxHeight * 0.6 : 0),
-        child: child,
-      ),
-    ),
+    builder: (context, constraints) {
+      final gutter = AppSpacing.screenGutter(constraints.maxWidth);
+      return SingleChildScrollView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: EdgeInsets.fromLTRB(gutter, AppSpacing.xs, gutter, AppSpacing.xl),
+        child: Align(
+          alignment: Alignment.topCenter,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              maxWidth: AppSizes.maxContentWidth,
+              minHeight: constraints.hasBoundedHeight ? constraints.maxHeight * 0.6 : 0,
+            ),
+            child: child,
+          ),
+        ),
+      );
+    },
   );
 }
 

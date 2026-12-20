@@ -17,11 +17,11 @@ class HandoverSheetHeader extends StatelessWidget {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     return Padding(
-      padding: const EdgeInsets.fromLTRB(AppSpacing.md, 0, AppSpacing.xs, AppSpacing.xs),
+      padding: const EdgeInsets.fromLTRB(AppSpacing.md, 0, AppSpacing.xxs, AppSpacing.xs),
       child: Row(
         children: [
-          AppAvatar(name: item.fullName, size: 38),
-          const SizedBox(width: AppSpacing.xs + 2),
+          AppAvatar(name: item.fullName, size: 36),
+          const SizedBox(width: AppSpacing.xs),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -30,12 +30,17 @@ class HandoverSheetHeader extends StatelessWidget {
                   l10n.pickupsHandoverSheetTitle,
                   style: theme.textTheme.labelMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                 ),
-                Text(item.fullName, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
+                Text(
+                  item.fullName,
+                  style: theme.textTheme.titleMedium?.copyWith(fontSize: 16, fontWeight: FontWeight.w800),
+                ),
               ],
             ),
           ),
           IconButton(
             tooltip: l10n.commonClose,
+            padding: EdgeInsets.zero,
+            constraints: const BoxConstraints(minWidth: AppSizes.minTouch, minHeight: AppSizes.minTouch),
             onPressed: () => Navigator.of(context).pop(),
             icon: const Icon(Icons.close),
           ),
@@ -210,24 +215,27 @@ class HandoverPickerOptionCard extends StatelessWidget {
         side: BorderSide(color: selected ? semantic.success : scheme.outlineVariant, width: selected ? 2 : 1),
       ),
       clipBehavior: Clip.antiAlias,
-      child: RadioListTile<String>(
-        value: value,
-        dense: true,
-        contentPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs, vertical: 2),
-        title: Text(title, style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800)),
-        subtitle: (subtitle.isEmpty && extra == null)
-            ? null
-            : Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  if (subtitle.isNotEmpty) Text(subtitle, style: theme.textTheme.bodySmall),
-                  if (extra != null)
-                    Text(
-                      extra!,
-                      style: theme.textTheme.bodySmall?.copyWith(color: scheme.primary, fontWeight: FontWeight.w700),
-                    ),
-                ],
-              ),
+      child: ListTileTheme(
+        data: const ListTileThemeData(horizontalTitleGap: AppSpacing.xs, minLeadingWidth: 20),
+        child: RadioListTile<String>(
+          value: value,
+          dense: true,
+          contentPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs, vertical: 2),
+          title: Text(title, style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800)),
+          subtitle: (subtitle.isEmpty && extra == null)
+              ? null
+              : Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    if (subtitle.isNotEmpty) Text(subtitle, style: theme.textTheme.bodySmall),
+                    if (extra != null)
+                      Text(
+                        extra!,
+                        style: theme.textTheme.bodySmall?.copyWith(color: scheme.primary, fontWeight: FontWeight.w700),
+                      ),
+                  ],
+                ),
+        ),
       ),
     );
   }

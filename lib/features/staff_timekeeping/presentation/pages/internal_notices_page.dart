@@ -10,6 +10,7 @@ import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_status_chip.dart';
 import '../../../../core/widgets/async_content.dart';
+import '../../../../core/widgets/hn_management_layout.dart';
 import '../../../../core/widgets/status_presentation.dart';
 import '../../domain/entities/staff_timekeeping_entities.dart';
 import '../bloc/internal_notices_bloc.dart';
@@ -55,28 +56,33 @@ class InternalNoticesView extends StatelessWidget {
                   final bloc = context.read<InternalNoticesBloc>()..add(const InternalNoticesRefreshed());
                   await awaitBlocIdle(bloc, (s) => s.status.isBusy);
                 },
-                builder: (context) => ListView.separated(
-                  physics: const AlwaysScrollableScrollPhysics(),
-                  padding: AppSpacing.page,
-                  itemCount: state.items.length + (state.lastUpdated != null ? 1 : 0) + (state.hasMore ? 1 : 0),
-                  separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.sm),
-                  itemBuilder: (context, index) {
-                    var cursor = index;
-                    if (state.lastUpdated != null) {
-                      if (cursor == 0) return LastUpdatedLabel(time: state.lastUpdated);
-                      cursor -= 1;
-                    }
-                    if (cursor >= state.items.length) {
-                      return AppButton(
-                        label: l10n.timekeepingLoadMore,
-                        variant: AppButtonVariant.outlined,
-                        loading: state.loadingMore,
-                        onPressed: () => context.read<InternalNoticesBloc>().add(const InternalNoticesLoadMore()),
-                      );
-                    }
-                    return _NoticeCard(notice: state.items[cursor]);
-                  },
-                ),
+                builder: (context) {
+                  final gutter = AppSpacing.screenGutter(MediaQuery.sizeOf(context).width);
+                  return AppResponsiveFrame(
+                    child: ListView.separated(
+                      physics: const AlwaysScrollableScrollPhysics(),
+                      padding: EdgeInsets.fromLTRB(gutter, AppSpacing.md, gutter, AppSpacing.md),
+                      itemCount: state.items.length + (state.lastUpdated != null ? 1 : 0) + (state.hasMore ? 1 : 0),
+                      separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.sm),
+                      itemBuilder: (context, index) {
+                        var cursor = index;
+                        if (state.lastUpdated != null) {
+                          if (cursor == 0) return LastUpdatedLabel(time: state.lastUpdated);
+                          cursor -= 1;
+                        }
+                        if (cursor >= state.items.length) {
+                          return AppButton(
+                            label: l10n.timekeepingLoadMore,
+                            variant: AppButtonVariant.outlined,
+                            loading: state.loadingMore,
+                            onPressed: () => context.read<InternalNoticesBloc>().add(const InternalNoticesLoadMore()),
+                          );
+                        }
+                        return _NoticeCard(notice: state.items[cursor]);
+                      },
+                    ),
+                  );
+                },
               );
             },
           ),

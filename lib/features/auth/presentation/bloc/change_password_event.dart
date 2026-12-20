@@ -29,3 +29,7 @@ final class ChangePasswordSubmitted extends ChangePasswordEvent {
 final class ChangePasswordUnknownCleared extends ChangePasswordEvent {
   const ChangePasswordUnknownCleared();
 }
+
+final class ChangePasswordErrorCleared extends ChangePasswordEvent {
+  const ChangePasswordErrorCleared();
+}

@@ -7,6 +7,7 @@ import 'package:school_mobile/app/theme/app_theme.dart';
 import 'package:school_mobile/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:school_mobile/features/auth/presentation/pages/onboarding_page.dart';
 import 'package:school_mobile/features/auth/presentation/widgets/login_form.dart';
+import 'package:school_mobile/features/auth/presentation/widgets/onboarding_pill_button.dart';
 import 'package:school_mobile/l10n/gen/app_localizations.dart';
 
 class _MockAuthBloc extends MockBloc<AuthEvent, AuthState> implements AuthBloc {}
@@ -20,12 +21,18 @@ Widget _app(Widget child) => MaterialApp(
 );
 
 void main() {
-  testWidgets('C02: OnboardingPage có nút Bỏ qua góc trên phải và trang cuối hiện Bắt đầu', (tester) async {
+  testWidgets('C02/FR-014: OnboardingPage có nút Bỏ qua >= 48dp ở slide 1-2 và tự ẩn khóa chạm ở trang cuối Bắt đầu', (
+    tester,
+  ) async {
     var skipped = false;
     await tester.pumpWidget(_app(OnboardingPage(onCompleted: () => skipped = true)));
     await tester.pumpAndSettle();
 
-    expect(find.text('Bỏ qua'), findsOneWidget);
+    final skipBtn = find.byType(OnboardingSkipPillButton);
+    expect(skipBtn, findsOneWidget);
+    final skipSize = tester.getSize(skipBtn);
+    expect(skipSize.width, greaterThanOrEqualTo(48));
+    expect(skipSize.height, greaterThanOrEqualTo(48));
     await tester.tap(find.text('Bỏ qua'));
     await tester.pumpAndSettle();
     expect(skipped, isTrue);
@@ -35,9 +42,12 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Tiếp tục'));
     await tester.pumpAndSettle();
+    expect(find.text('Bỏ qua').hitTestable(), findsOneWidget);
+
     await tester.tap(find.text('Tiếp tục'));
     await tester.pumpAndSettle();
 
+    expect(find.text('Bỏ qua').hitTestable(), findsNothing);
     expect(find.text('Bắt đầu'), findsOneWidget);
     await tester.tap(find.text('Bắt đầu'));
     await tester.pumpAndSettle();

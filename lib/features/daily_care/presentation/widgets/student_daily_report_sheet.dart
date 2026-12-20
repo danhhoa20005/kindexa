@@ -12,7 +12,6 @@ import '../../../../core/widgets/app_dialogs.dart';
 import '../../../../core/widgets/app_skeleton.dart';
 import '../../../../core/widgets/app_states.dart';
 import '../../../../core/widgets/app_status_chip.dart';
-import '../../../../core/widgets/app_text_field.dart';
 import '../../../../core/widgets/lucian_inline_alert.dart';
 import '../../../nutrition/domain/entities/nutrition_entities.dart';
 import '../../domain/entities/care_entities.dart';
@@ -21,6 +20,7 @@ import 'care_allergy_callout.dart';
 import 'care_content_card.dart';
 import 'care_sent_banner.dart';
 import 'sleep_time_helper.dart';
+import 'teacher_care_fields_section.dart';
 
 /// Mở bottom sheet soạn & lưu nhật ký riêng của một trẻ (`PUT /students/:id/daily-reports`).
 ///
@@ -166,7 +166,10 @@ class _StudentDailyReportSheetState extends State<_StudentDailyReportSheet> {
     if (formatted == null || !mounted) return;
     final current = _sleep.text.trim();
     final updated = current.isEmpty ? formatted : '$current\n$formatted';
-    if (updated.length > kCareFieldMaxLength) return;
+    if (updated.length > kCareFieldMaxLength) {
+      setState(() => _localError = context.l10n.dailyCareErrorTooLong);
+      return;
+    }
     _sleep.value = TextEditingValue(
       text: updated,
       selection: TextSelection.collapsed(offset: updated.length),
@@ -266,13 +269,14 @@ class _StudentDailyReportSheetState extends State<_StudentDailyReportSheet> {
             padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
             child: DraggableScrollableSheet(
               expand: false,
-              initialChildSize: 0.85,
+              initialChildSize: 0.86,
               minChildSize: 0.5,
               maxChildSize: 0.95,
               builder: (context, scrollController) => SafeArea(
-                child: Column(
-                  children: [
-                    Padding(
+                child: LayoutBuilder(
+                  builder: (context, constraints) {
+                    final compactHeight = constraints.maxHeight < 280;
+                    final header = Padding(
                       padding: const EdgeInsets.fromLTRB(AppSpacing.md, 0, AppSpacing.md, AppSpacing.xs),
                       child: Row(
                         children: [
@@ -284,7 +288,7 @@ class _StudentDailyReportSheetState extends State<_StudentDailyReportSheet> {
                                   _previewing
                                       ? l10n.rdCareStudentPreviewTitle
                                       : l10n.dailyCarePersonalTitle(widget.studentName),
-                                  style: theme.textTheme.titleMedium,
+                                  style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
                                 ),
                                 const SizedBox(height: 2),
                                 Text(
@@ -296,160 +300,180 @@ class _StudentDailyReportSheetState extends State<_StudentDailyReportSheet> {
                           ),
                           IconButton(
                             tooltip: l10n.commonClose,
-                            onPressed: submitting ? null : () => _handleClose(context, submitting),
+                            onPressed: writeLocked ? null : () => _handleClose(context, writeLocked),
                             icon: const Icon(Icons.close),
                           ),
                         ],
                       ),
-                    ),
-                    const Divider(height: 1),
-                    Expanded(
-                      child: switch (state.status) {
-                        LoadStatus.initial || LoadStatus.loading => const Padding(
-                          padding: AppSpacing.page,
-                          child: AppSkeleton(lines: 2, showAvatar: false, itemCount: 3),
-                        ),
-                        LoadStatus.failure when state.failure != null => AppErrorState(
-                          failure: state.failure!,
-                          onRetry: () => context.read<StudentDailyReportBloc>().add(
-                            StudentDailyReportStarted(studentId: widget.studentId, dateKey: widget.dateKey),
-                          ),
-                        ),
-                        _ => ListView(
-                          controller: scrollController,
-                          padding: AppSpacing.page,
-                          children: [
-                            if (hasUnknownWrite) ...[
-                              AppUnknownWriteState(
-                                title: l10n.attendanceUnknownSaveTitle,
-                                message: state.submitFailure is TimeoutFailure
-                                    ? l10n.errorTimeoutMutation
-                                    : l10n.acctUnknownWriteFallback,
-                                reconcileLabel: l10n.attendanceReloadStatus,
-                                onReconcile: () => _reconcileReload(context),
+                    );
+                    final footer = state.status == LoadStatus.success
+                        ? DecoratedBox(
+                            decoration: BoxDecoration(
+                              color: theme.colorScheme.surface,
+                              border: Border(top: BorderSide(color: theme.colorScheme.outlineVariant)),
+                            ),
+                            child: Padding(
+                              padding: const EdgeInsets.fromLTRB(
+                                AppSpacing.md,
+                                AppSpacing.sm,
+                                AppSpacing.md,
+                                AppSpacing.md,
                               ),
-                              const SizedBox(height: AppSpacing.sm),
-                            ],
-                            if (inlineError != null) ...[
-                              AppInlineErrorText(message: inlineError),
-                              const SizedBox(height: AppSpacing.sm),
-                            ],
-                            if (_previewing) ...[
-                              AppNoticeBanner(
-                                tone: StatusTone.info,
-                                icon: Icons.visibility_outlined,
-                                message: l10n.rdCareStudentPreviewSub(widget.studentName),
-                              ),
-                              const SizedBox(height: AppSpacing.sm),
-                              CareContentCard(
-                                title: l10n.dailyCarePersonalReport,
-                                subtitle: headerMeta,
-                                content: _currentContent().trimmed,
-                                tone: StatusTone.primary,
-                                headerIcon: Icons.child_care_rounded,
-                              ),
-                            ] else ...[
-                              if (existing != null) ...[
-                                LucianInlineAlert(
-                                  tone: _isDirty ? LucianAlertTone.warning : LucianAlertTone.success,
-                                  icon: _isDirty ? Icons.edit_outlined : Icons.check_circle_outline_rounded,
-                                  title: _isDirty
-                                      ? l10n.dailyCareUnsaved
-                                      : formatCareSentBanner(
-                                          l10n,
-                                          sentAt: existing.sentAt,
-                                          recordedByName: existing.recordedByName,
+                              child: _previewing
+                                  ? Column(
+                                      mainAxisSize: MainAxisSize.min,
+                                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                                      children: [
+                                        AppButton(
+                                          label: l10n.commonSave,
+                                          icon: Icons.check_rounded,
+                                          loading: submitting,
+                                          onPressed: submitting || hasUnknownWrite
+                                              ? null
+                                              : () => context.read<StudentDailyReportBloc>().add(
+                                                  StudentDailyReportSubmitted(_currentContent()),
+                                                ),
                                         ),
-                                  message: _isDirty
-                                      ? formatCareSentBanner(
-                                          l10n,
-                                          sentAt: existing.sentAt,
-                                          recordedByName: existing.recordedByName,
-                                        )
-                                      : l10n.rdCareStudentPreviewSub(widget.studentName),
-                                ),
-                                const SizedBox(height: AppSpacing.sm),
-                              ],
-                              for (final field in CareField.values) ...[
-                                if (field == CareField.meals && showMealCallout) ...[
-                                  ChildDietaryAlertCallout(
+                                        const SizedBox(height: AppSpacing.xs),
+                                        AppButton(
+                                          label: l10n.commonBack,
+                                          icon: Icons.arrow_back_rounded,
+                                          variant: AppButtonVariant.outlined,
+                                          onPressed: submitting ? null : () => setState(() => _previewing = false),
+                                        ),
+                                      ],
+                                    )
+                                  : AppButton(
+                                      label: l10n.dailyCarePreview,
+                                      icon: Icons.visibility_outlined,
+                                      onPressed: submitting || hasUnknownWrite ? null : () => _openPreview(context),
+                                    ),
+                            ),
+                          )
+                        : null;
+                    final bodyChildren = <Widget>[
+                      if (hasUnknownWrite) ...[
+                        AppUnknownWriteState(
+                          title: l10n.attendanceUnknownSaveTitle,
+                          message: state.submitFailure is TimeoutFailure
+                              ? l10n.errorTimeoutMutation
+                              : l10n.acctUnknownWriteFallback,
+                          reconcileLabel: l10n.attendanceReloadStatus,
+                          onReconcile: () => _reconcileReload(context),
+                        ),
+                        const SizedBox(height: AppSpacing.sm),
+                      ],
+                      if (inlineError != null) ...[
+                        AppInlineErrorText(message: inlineError),
+                        const SizedBox(height: AppSpacing.sm),
+                      ],
+                      if (_previewing) ...[
+                        AppNoticeBanner(
+                          tone: StatusTone.info,
+                          icon: Icons.visibility_outlined,
+                          message: l10n.rdCareStudentPreviewSub(widget.studentName),
+                        ),
+                        const SizedBox(height: AppSpacing.sm),
+                        CareContentCard(
+                          title: l10n.dailyCarePersonalReport,
+                          subtitle: headerMeta,
+                          content: _currentContent().trimmed,
+                          tone: StatusTone.primary,
+                          headerIcon: Icons.child_care_rounded,
+                        ),
+                      ] else ...[
+                        if (existing != null) ...[
+                          LucianInlineAlert(
+                            tone: _isDirty ? LucianAlertTone.warning : LucianAlertTone.success,
+                            icon: _isDirty ? Icons.edit_outlined : Icons.check_circle_outline_rounded,
+                            title: _isDirty
+                                ? l10n.dailyCareUnsaved
+                                : formatCareSentBanner(
+                                    l10n,
+                                    sentAt: existing.sentAt,
+                                    recordedByName: existing.recordedByName,
+                                  ),
+                            message: _isDirty
+                                ? formatCareSentBanner(
+                                    l10n,
+                                    sentAt: existing.sentAt,
+                                    recordedByName: existing.recordedByName,
+                                  )
+                                : l10n.rdCareStudentPreviewSub(widget.studentName),
+                          ),
+                          const SizedBox(height: AppSpacing.sm),
+                        ],
+                        for (final field in CareField.values) ...[
+                          CareFieldComposerCard(
+                            field: field,
+                            controller: _controllerOf(field),
+                            enabled: !writeLocked,
+                            headerTrailing: field == CareField.sleep
+                                ? ActionChip(
+                                    materialTapTargetSize: MaterialTapTargetSize.padded,
+                                    avatar: Icon(Icons.schedule_rounded, size: 18, color: theme.colorScheme.primary),
+                                    label: Text(l10n.dailyCareSleepPickAction),
+                                    onPressed: writeLocked ? null : _pickSleepTime,
+                                  )
+                                : null,
+                            topNotice: field == CareField.meals && showMealCallout
+                                ? ChildDietaryAlertCallout(
                                     studentName: widget.studentName,
                                     alert: widget.dietaryAlert,
                                     unverifiedSource: widget.unverifiedAllergySource,
-                                  ),
-                                  const SizedBox(height: AppSpacing.xs),
-                                ],
-                                if (field == CareField.sleep)
-                                  Padding(
-                                    padding: const EdgeInsets.only(bottom: AppSpacing.xxs),
-                                    child: Align(
-                                      alignment: Alignment.centerRight,
-                                      child: ActionChip(
-                                        materialTapTargetSize: MaterialTapTargetSize.padded,
-                                        avatar: Icon(
-                                          Icons.schedule_rounded,
-                                          size: 18,
-                                          color: theme.colorScheme.primary,
-                                        ),
-                                        label: Text(l10n.dailyCareSleepPickAction),
-                                        onPressed: submitting ? null : _pickSleepTime,
-                                      ),
-                                    ),
-                                  ),
-                                Builder(
-                                  builder: (ctx) {
-                                    final (icon, label) = careFieldMeta(l10n, field);
-                                    return AppTextField(
-                                      label: label,
-                                      controller: _controllerOf(field),
-                                      prefixIcon: icon,
-                                      maxLines: 3,
-                                      maxLength: kCareFieldMaxLength,
-                                      enabled: !writeLocked,
-                                    );
-                                  },
-                                ),
-                                const SizedBox(height: AppSpacing.sm),
-                              ],
-                            ],
+                                  )
+                                : null,
+                          ),
+                          const SizedBox(height: AppSpacing.xs),
+                        ],
+                      ],
+                    ];
+
+                    if (compactHeight && state.status == LoadStatus.success) {
+                      return SingleChildScrollView(
+                        controller: scrollController,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            header,
+                            const Divider(height: 1),
+                            Padding(
+                              padding: AppSpacing.page,
+                              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: bodyChildren),
+                            ),
+                            ?footer,
                           ],
                         ),
-                      },
-                    ),
-                    if (state.status == LoadStatus.success)
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.xs, AppSpacing.md, AppSpacing.md),
-                        child: _previewing
-                            ? Column(
-                                mainAxisSize: MainAxisSize.min,
-                                crossAxisAlignment: CrossAxisAlignment.stretch,
-                                children: [
-                                  AppButton(
-                                    label: l10n.commonSave,
-                                    icon: Icons.check_rounded,
-                                    loading: submitting,
-                                    onPressed: submitting || hasUnknownWrite
-                                        ? null
-                                        : () => context.read<StudentDailyReportBloc>().add(
-                                            StudentDailyReportSubmitted(_currentContent()),
-                                          ),
-                                  ),
-                                  const SizedBox(height: AppSpacing.xs),
-                                  AppButton(
-                                    label: l10n.commonBack,
-                                    icon: Icons.arrow_back_rounded,
-                                    variant: AppButtonVariant.outlined,
-                                    onPressed: submitting ? null : () => setState(() => _previewing = false),
-                                  ),
-                                ],
-                              )
-                            : AppButton(
-                                label: l10n.dailyCarePreview,
-                                icon: Icons.visibility_outlined,
-                                onPressed: submitting || hasUnknownWrite ? null : () => _openPreview(context),
+                      );
+                    }
+
+                    return Column(
+                      children: [
+                        header,
+                        const Divider(height: 1),
+                        Expanded(
+                          child: switch (state.status) {
+                            LoadStatus.initial || LoadStatus.loading => const Padding(
+                              padding: AppSpacing.page,
+                              child: AppSkeleton(lines: 2, showAvatar: false, itemCount: 3),
+                            ),
+                            LoadStatus.failure when state.failure != null => AppErrorState(
+                              failure: state.failure!,
+                              onRetry: () => context.read<StudentDailyReportBloc>().add(
+                                StudentDailyReportStarted(studentId: widget.studentId, dateKey: widget.dateKey),
                               ),
-                      ),
-                  ],
+                            ),
+                            _ => ListView(
+                              controller: scrollController,
+                              padding: AppSpacing.page,
+                              children: bodyChildren,
+                            ),
+                          },
+                        ),
+                        ?footer,
+                      ],
+                    );
+                  },
                 ),
               ),
             ),

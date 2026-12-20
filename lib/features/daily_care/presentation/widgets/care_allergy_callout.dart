@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/errors/failure.dart';
 import '../../../../core/localization/l10n.dart';
@@ -24,7 +25,7 @@ AppStatusChip buildStudentAllergyBadge(StudentDietaryAlert alert, [String? local
   );
 }
 
-/// Khối cảnh báo dị ứng thực phẩm hiển thị ngay trên ô nhập Bữa ăn (`T03`/`T16`/`T-07`).
+/// Khối cảnh báo dị ứng thực phẩm hiển thị ngay trong mục Bữa ăn (`T03`/`T16`/`T-07`).
 ///
 /// SECURITY:
 /// - Khi tải cảnh báo dị ứng thất bại (`failure != null`), tuyệt đối không hiển thị
@@ -37,18 +38,21 @@ class CareAllergyCallout extends StatelessWidget {
     this.alerts,
     this.failure,
     this.unverifiedSource = false,
+    this.studentNamesById = const {},
     required this.onRetry,
   });
 
   final ClassroomDietaryAlerts? alerts;
   final Failure? failure;
   final bool unverifiedSource;
+  final Map<String, String> studentNamesById;
   final VoidCallback onRetry;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
+    final semantic = context.semantic;
     final data = alerts;
 
     if (failure != null) {
@@ -68,7 +72,7 @@ class CareAllergyCallout extends StatelessWidget {
           ),
           if (data != null && data.alerts.isNotEmpty) ...[
             const SizedBox(height: AppSpacing.xs),
-            _AllergyStudentsCard(data: data, stale: true),
+            _AllergyStudentsCard(data: data, stale: true, studentNamesById: studentNamesById),
           ],
         ],
       );
@@ -85,18 +89,32 @@ class CareAllergyCallout extends StatelessWidget {
     }
 
     if (data.alerts.isEmpty) {
-      return LucianInlineAlert(
-        tone: LucianAlertTone.info,
-        icon: Icons.verified_user_outlined,
-        title: l10n.dailyCareMealSafetyTitle,
-        message: l10n.nutritionDietaryAlertsNone,
+      return Container(
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.xs),
+        decoration: BoxDecoration(
+          color: semantic.successContainer.withValues(alpha: 0.65),
+          borderRadius: AppRadius.input,
+          border: Border.all(color: semantic.success.withValues(alpha: 0.28)),
+        ),
+        child: Row(
+          children: [
+            Icon(Icons.verified_user_outlined, size: 18, color: semantic.success),
+            const SizedBox(width: AppSpacing.xs),
+            Expanded(
+              child: Text(
+                '${l10n.dailyCareMealSafetyTitle} · ${l10n.nutritionDietaryAlertsNone}',
+                style: theme.textTheme.bodySmall?.copyWith(color: semantic.success, fontWeight: FontWeight.w700),
+              ),
+            ),
+          ],
+        ),
       );
     }
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _AllergyStudentsCard(data: data, stale: false),
+        _AllergyStudentsCard(data: data, stale: false, studentNamesById: studentNamesById),
         if (data.blockedAllergens.isNotEmpty) ...[
           const SizedBox(height: AppSpacing.xxs),
           Semantics(
@@ -112,7 +130,7 @@ class CareAllergyCallout extends StatelessWidget {
   }
 }
 
-/// Cảnh báo dị ứng / lưu ý y tế của riêng một trẻ đặt ngay phía trên mục Bữa ăn trong `StudentDailyReportSheet` (`T-08`).
+/// Cảnh báo dị ứng / lưu ý y tế của riêng một trẻ đặt ngay trong mục Bữa ăn của `StudentDailyReportSheet` (`T-08`).
 class ChildDietaryAlertCallout extends StatelessWidget {
   const ChildDietaryAlertCallout({super.key, required this.studentName, this.alert, this.unverifiedSource = false});
 
@@ -129,8 +147,14 @@ class ChildDietaryAlertCallout extends StatelessWidget {
 
     if (hasAlert) {
       final theme = Theme.of(context);
-      return AppCard(
+      final semantic = context.semantic;
+      return Container(
         padding: const EdgeInsets.all(AppSpacing.sm),
+        decoration: BoxDecoration(
+          color: semantic.dangerContainer.withValues(alpha: 0.45),
+          borderRadius: AppRadius.input,
+          border: Border.all(color: semantic.danger.withValues(alpha: 0.35)),
+        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -170,16 +194,20 @@ class ChildDietaryAlertCallout extends StatelessWidget {
 }
 
 class _AllergyStudentsCard extends StatelessWidget {
-  const _AllergyStudentsCard({required this.data, required this.stale});
+  const _AllergyStudentsCard({required this.data, required this.stale, required this.studentNamesById});
 
   final ClassroomDietaryAlerts data;
   final bool stale;
+  final Map<String, String> studentNamesById;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
+    final semantic = context.semantic;
     return AppCard(
+      color: semantic.dangerContainer.withValues(alpha: 0.28),
+      borderColor: semantic.danger.withValues(alpha: 0.4),
       padding: const EdgeInsets.all(AppSpacing.sm),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -207,7 +235,7 @@ class _AllergyStudentsCard extends StatelessWidget {
           const SizedBox(height: AppSpacing.xs),
           for (var i = 0; i < data.alerts.length; i++) ...[
             if (i > 0) const Divider(height: AppSpacing.sm),
-            _AllergyItemRow(alert: data.alerts[i]),
+            _AllergyItemRow(alert: data.alerts[i], fallbackName: studentNamesById[data.alerts[i].studentId]),
           ],
         ],
       ),
@@ -216,13 +244,17 @@ class _AllergyStudentsCard extends StatelessWidget {
 }
 
 class _AllergyItemRow extends StatelessWidget {
-  const _AllergyItemRow({required this.alert});
+  const _AllergyItemRow({required this.alert, this.fallbackName});
 
   final StudentDietaryAlert alert;
+  final String? fallbackName;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final direct = alert.studentName.trim();
+    final fallback = fallbackName?.trim() ?? '';
+    final displayName = direct.isNotEmpty ? direct : (fallback.isNotEmpty ? fallback : alert.studentId);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -231,7 +263,7 @@ class _AllergyItemRow extends StatelessWidget {
           runSpacing: AppSpacing.xxs,
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
-            Text(alert.studentName, style: theme.textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w700)),
+            Text(displayName, style: theme.textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w700)),
             buildStudentAllergyBadge(alert),
           ],
         ),

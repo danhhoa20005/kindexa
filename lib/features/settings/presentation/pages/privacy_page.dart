@@ -1,16 +1,20 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../app/config/app_config.dart';
 import '../../../../app/di/injector.dart';
+import '../../../../app/router/app_paths.dart';
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/localization/l10n.dart';
 import '../../../../core/platform/external_link_launcher.dart';
 import '../../../../core/theme/app_colors.dart';
-import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/hn_mascot.dart';
-import '../../../../core/widgets/lucian_copy_button.dart';
+import '../../../auth/domain/entities/auth_entities.dart';
+import '../../../auth/presentation/bloc/auth_bloc.dart';
+import '../widgets/legal_support_sections.dart';
 
-/// Trang thông tin quyền riêng tư, quyền dữ liệu & xóa tài khoản trung thực (HN-007 / HN-008 / HN9-014).
+/// Trang thông tin quyền riêng tư, bảo vệ dữ liệu trẻ em, quyền dữ liệu & xóa tài khoản
+/// chuẩn yêu cầu nhà phát hành Apple App Store & Google Play (HN-007 / HN-008 / HN9-014).
 ///
 /// Truy cập được cả TRƯỚC đăng nhập (`/privacy`) và SAU đăng nhập (`/<role>/privacy`).
 class PrivacyPage extends StatelessWidget {
@@ -26,16 +30,34 @@ class PrivacyPage extends StatelessWidget {
     return sl.isRegistered<AppConfig>() ? sl<AppConfig>() : null;
   }
 
+  UserRole? _maybeRole(BuildContext context) {
+    try {
+      return context.select<AuthBloc, UserRole?>((b) => b.state.role);
+    } on ProviderNotFoundException {
+      return null;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final act = context.activityColors;
     final config = _resolveConfig();
+    final role = _maybeRole(context);
+    final hasValidRole = role != null && role != UserRole.unsupported;
 
     final sections = [
+      (
+        Icons.fact_check_outlined,
+        act.learning,
+        l10n.settingsPrivacyCategoriesTitle,
+        l10n.settingsPrivacyCategoriesBody,
+      ),
+      (Icons.child_care_outlined, act.care, l10n.settingsPrivacyChildrenTitle, l10n.settingsPrivacyChildrenBody),
       (Icons.lock_outline_rounded, act.care, l10n.settingsPrivacyStorageTitle, l10n.settingsPrivacyStorageBody),
       (Icons.no_sim_outlined, act.learning, l10n.settingsPrivacyNoCacheTitle, l10n.settingsPrivacyNoCacheBody),
+      (Icons.tune_rounded, act.attendance, l10n.settingsPrivacyPermissionsTitle, l10n.settingsPrivacyPermissionsBody),
       (Icons.verified_user_outlined, act.attendance, l10n.settingsPrivacyAccessTitle, l10n.settingsPrivacyAccessBody),
       (
         Icons.manage_accounts_outlined,
@@ -65,13 +87,18 @@ class PrivacyPage extends StatelessWidget {
       if (config?.accountDeletionUrl != null) (l10n.settingsLinkAccountDeletion, config!.accountDeletionUrl!),
     ];
 
+    final termsTarget = hasValidRole ? AppPaths.forRole(role, AppPaths.terms) : AppPaths.terms;
+    final supportTarget = hasValidRole ? AppPaths.forRole(role, AppPaths.support) : AppPaths.support;
+    final gutter = AppSpacing.screenGutter(MediaQuery.sizeOf(context).width);
+
     return Scaffold(
       appBar: AppBar(title: Text(l10n.settingsPrivacy)),
-      body: Center(
+      body: Align(
+        alignment: Alignment.topCenter,
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: AppSizes.maxContentWidth),
           child: SingleChildScrollView(
-            padding: AppSpacing.page,
+            padding: EdgeInsets.fromLTRB(gutter, AppSpacing.md, gutter, AppSpacing.md),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -81,18 +108,20 @@ class PrivacyPage extends StatelessWidget {
                   Center(
                     child: ExcludeSemantics(
                       child: Container(
-                        width: 56,
-                        height: 56,
+                        width: AppSizes.fabMinSize,
+                        height: AppSizes.fabMinSize,
                         alignment: Alignment.center,
                         decoration: BoxDecoration(
                           color: theme.colorScheme.primaryContainer,
-                          borderRadius: BorderRadius.circular(18),
+                          borderRadius: AppRadius.dialog,
                         ),
                         child: Icon(Icons.verified_user_outlined, size: 28, color: theme.colorScheme.primary),
                       ),
                     ),
                   ),
                 const SizedBox(height: AppSpacing.md),
+                LegalComplianceBadge(label: l10n.settingsPrivacySummaryBadge),
+                const SizedBox(height: AppSpacing.sm),
                 Text(
                   l10n.settingsPrivacyIntro,
                   style: theme.textTheme.bodyLarge?.copyWith(color: theme.colorScheme.onSurfaceVariant),
@@ -100,10 +129,18 @@ class PrivacyPage extends StatelessWidget {
                 ),
                 const SizedBox(height: AppSpacing.lg),
                 for (final section in sections) ...[
-                  _LegalInfoCard(icon: section.$1, tone: section.$2, title: section.$3, body: section.$4),
+                  LegalSectionCard(icon: section.$1, tone: section.$2, title: section.$3, body: section.$4),
                   const SizedBox(height: AppSpacing.sm),
                 ],
-                _OfficialLinksCard(
+                LegalCrossLinksCard(
+                  items: [
+                    (icon: Icons.gavel_outlined, label: l10n.settingsTerms, path: termsTarget),
+                    (icon: Icons.support_agent_outlined, label: l10n.settingsSupportPageTitle, path: supportTarget),
+                  ],
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                OfficialLegalLinksCard(
+                  keyPrefix: 'privacy',
                   title: l10n.settingsOfficialLinksTitle,
                   emptyNotice: l10n.settingsOfficialLinksNotConfigured,
                   links: configuredLinks,
@@ -113,139 +150,6 @@ class PrivacyPage extends StatelessWidget {
             ),
           ),
         ),
-      ),
-    );
-  }
-}
-
-class _LegalInfoCard extends StatelessWidget {
-  const _LegalInfoCard({required this.icon, required this.tone, required this.title, required this.body});
-
-  final IconData icon;
-  final ActivityTone tone;
-  final String title;
-  final String body;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return AppCard(
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            width: 40,
-            height: 40,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: tone.container,
-              borderRadius: AppRadius.input,
-              border: Border.all(color: tone.foreground.withValues(alpha: 0.24), width: 1.5),
-            ),
-            child: Icon(icon, color: tone.foreground, size: 22),
-          ),
-          const SizedBox(width: AppSpacing.sm),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(title, style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800)),
-                const SizedBox(height: AppSpacing.xxs),
-                Text(body, style: theme.textTheme.bodyMedium),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _OfficialLinksCard extends StatelessWidget {
-  const _OfficialLinksCard({
-    required this.title,
-    required this.emptyNotice,
-    required this.links,
-    required this.linkLauncher,
-  });
-
-  final String title;
-  final String emptyNotice;
-  final List<(String, String)> links;
-  final ExternalLinkLauncher linkLauncher;
-
-  Future<void> _openLink(BuildContext context, String url) async {
-    final opened = await linkLauncher.open(url);
-    if (!opened && context.mounted) {
-      ScaffoldMessenger.maybeOf(context)
-        ?..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(content: Text(context.l10n.settingsExternalLinkOpenFailed)));
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
-    final tone = context.activityColors.learning;
-
-    return AppCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Container(
-                width: 40,
-                height: 40,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: tone.container,
-                  borderRadius: AppRadius.input,
-                  border: Border.all(color: tone.foreground.withValues(alpha: 0.24), width: 1.5),
-                ),
-                child: Icon(Icons.public_outlined, color: tone.foreground, size: 22),
-              ),
-              const SizedBox(width: AppSpacing.sm),
-              Expanded(
-                child: Text(title, style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800)),
-              ),
-            ],
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          if (links.isEmpty)
-            Text(emptyNotice, style: theme.textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant))
-          else
-            for (var i = 0; i < links.length; i++) ...[
-              if (i > 0) const Divider(height: AppSpacing.md),
-              Row(
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(links[i].$1, style: theme.textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w700)),
-                        const SizedBox(height: AppSpacing.xxs),
-                        SelectableText(
-                          links[i].$2,
-                          style: theme.textTheme.bodySmall?.copyWith(color: context.tactile.linkText),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(width: AppSpacing.xs),
-                  IconButton(
-                    key: ValueKey<String>('privacy.openLink.$i'),
-                    tooltip: context.l10n.settingsOpenExternalLink,
-                    constraints: const BoxConstraints(minWidth: AppSizes.minTouch, minHeight: AppSizes.minTouch),
-                    onPressed: () => _openLink(context, links[i].$2),
-                    icon: const Icon(Icons.open_in_new_rounded),
-                  ),
-                  LucianCopyButton(text: links[i].$2),
-                ],
-              ),
-            ],
-        ],
       ),
     );
   }

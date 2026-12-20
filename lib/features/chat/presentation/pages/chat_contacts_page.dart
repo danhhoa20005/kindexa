@@ -10,6 +10,7 @@ import '../../../../core/localization/l10n.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_inputs.dart';
+import '../../../../core/widgets/app_responsive_frame.dart';
 import '../../../../core/widgets/app_states.dart';
 import '../../../../core/widgets/app_status_chip.dart';
 import '../../../../core/widgets/async_content.dart';
@@ -123,89 +124,98 @@ class _ChatContactsViewState extends State<ChatContactsView> {
           final teacherClasses = isTeacher ? state.availableClasses : const <String>[];
           final parentStudentOptions = !isTeacher ? state.availableStudentOptions : const <ChatStudentFilterOption>[];
 
+          final gutter = AppSpacing.screenGutter(MediaQuery.sizeOf(context).width);
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.xs, AppSpacing.md, AppSpacing.xs),
-                child: AppSearchBar(
-                  controller: _searchController,
-                  hint: l10n.chatContactsSearchHint,
-                  onChanged: (q) => bloc.add(ChatContactsSearchChanged(q)),
+              AppResponsiveFrame(
+                child: Padding(
+                  padding: EdgeInsets.fromLTRB(gutter, AppSpacing.xs, gutter, AppSpacing.xs),
+                  child: AppSearchBar(
+                    controller: _searchController,
+                    hint: l10n.chatContactsSearchHint,
+                    onChanged: (q) => bloc.add(ChatContactsSearchChanged(q)),
+                  ),
                 ),
               ),
               if (isTeacher && (teacherClasses.isNotEmpty || state.hasClassFilter))
-                SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.xxs),
-                  child: Row(
-                    children: [
-                      Padding(
-                        padding: const EdgeInsets.only(right: AppSpacing.xs),
-                        child: AppFilterChip(
-                          label: l10n.rdChatFilterAllClasses,
-                          selected: state.classFilter == null,
-                          onSelected: (_) => bloc.add(const ChatContactsClassFilterChanged(null)),
-                        ),
-                      ),
-                      for (final cls in teacherClasses)
+                AppResponsiveFrame(
+                  child: SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    padding: EdgeInsets.symmetric(horizontal: gutter, vertical: AppSpacing.xxs),
+                    child: Row(
+                      children: [
                         Padding(
                           padding: const EdgeInsets.only(right: AppSpacing.xs),
                           child: AppFilterChip(
-                            label: cls,
-                            selected: state.classFilter == cls,
-                            onSelected: (_) => bloc.add(ChatContactsClassFilterChanged(cls)),
+                            label: l10n.rdChatFilterAllClasses,
+                            selected: state.classFilter == null,
+                            onSelected: (_) => bloc.add(const ChatContactsClassFilterChanged(null)),
                           ),
                         ),
-                    ],
+                        for (final cls in teacherClasses)
+                          Padding(
+                            padding: const EdgeInsets.only(right: AppSpacing.xs),
+                            child: AppFilterChip(
+                              label: cls,
+                              selected: state.classFilter == cls,
+                              onSelected: (_) => bloc.add(ChatContactsClassFilterChanged(cls)),
+                            ),
+                          ),
+                      ],
+                    ),
                   ),
                 ),
               if (isTeacher && state.hasStudentFilter)
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.xxs),
-                  child: Wrap(
-                    spacing: AppSpacing.xs,
-                    children: [
-                      AppFilterChip(
-                        label: l10n.rdChatFilterAllChildren,
-                        selected: false,
-                        onSelected: (_) => _clearAllFilters(bloc, state),
-                      ),
-                      if (state.studentFilter != null && state.studentFilter!.trim().isNotEmpty)
+                AppResponsiveFrame(
+                  child: Padding(
+                    padding: EdgeInsets.symmetric(horizontal: gutter, vertical: AppSpacing.xxs),
+                    child: Wrap(
+                      spacing: AppSpacing.xs,
+                      children: [
                         AppFilterChip(
-                          label: state.studentFilter!.trim(),
-                          selected: true,
+                          label: l10n.rdChatFilterAllChildren,
+                          selected: false,
                           onSelected: (_) => _clearAllFilters(bloc, state),
                         ),
-                    ],
+                        if (state.studentFilter != null && state.studentFilter!.trim().isNotEmpty)
+                          AppFilterChip(
+                            label: state.studentFilter!.trim(),
+                            selected: true,
+                            onSelected: (_) => _clearAllFilters(bloc, state),
+                          ),
+                      ],
+                    ),
                   ),
                 ),
               if (!isTeacher && (parentStudentOptions.length > 1 || state.hasStudentFilter))
-                SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.xxs),
-                  child: Row(
-                    children: [
-                      Padding(
-                        padding: const EdgeInsets.only(right: AppSpacing.xs),
-                        child: AppFilterChip(
-                          label: l10n.rdChatFilterAllChildren,
-                          selected: !state.hasStudentFilter,
-                          onSelected: (_) => bloc.add(const ChatContactsStudentFilterChanged(null)),
-                        ),
-                      ),
-                      for (final option in parentStudentOptions)
+                AppResponsiveFrame(
+                  child: SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    padding: EdgeInsets.symmetric(horizontal: gutter, vertical: AppSpacing.xxs),
+                    child: Row(
+                      children: [
                         Padding(
                           padding: const EdgeInsets.only(right: AppSpacing.xs),
                           child: AppFilterChip(
-                            label: option.label,
-                            selected: state.isStudentOptionSelected(option),
-                            onSelected: (_) => bloc.add(
-                              ChatContactsStudentFilterChanged(option.studentName, studentId: option.studentId),
-                            ),
+                            label: l10n.rdChatFilterAllChildren,
+                            selected: !state.hasStudentFilter,
+                            onSelected: (_) => bloc.add(const ChatContactsStudentFilterChanged(null)),
                           ),
                         ),
-                    ],
+                        for (final option in parentStudentOptions)
+                          Padding(
+                            padding: const EdgeInsets.only(right: AppSpacing.xs),
+                            child: AppFilterChip(
+                              label: option.label,
+                              selected: state.isStudentOptionSelected(option),
+                              onSelected: (_) => bloc.add(
+                                ChatContactsStudentFilterChanged(option.studentName, studentId: option.studentId),
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
                   ),
                 ),
               Expanded(
@@ -221,11 +231,13 @@ class _ChatContactsViewState extends State<ChatContactsView> {
                   emptyIcon: Icons.contacts_outlined,
                   onRetry: () => bloc.add(const ChatContactsStarted()),
                   onRefresh: () => _refresh(context),
-                  builder: (_) => _ContactsList(
-                    state: state,
-                    isTeacher: isTeacher,
-                    onSelect: (contact) => bloc.add(ChatContactOpened(contact)),
-                    onClearFilter: () => _clearAllFilters(bloc, state),
+                  builder: (_) => AppResponsiveFrame(
+                    child: _ContactsList(
+                      state: state,
+                      isTeacher: isTeacher,
+                      onSelect: (contact) => bloc.add(ChatContactOpened(contact)),
+                      onClearFilter: () => _clearAllFilters(bloc, state),
+                    ),
                   ),
                 ),
               ),
@@ -287,10 +299,11 @@ class _ContactsList extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final visible = state.visible;
+    final gutter = AppSpacing.screenGutter(MediaQuery.sizeOf(context).width);
     if (visible.isEmpty) {
       return ListView(
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: AppSpacing.page,
+        padding: EdgeInsets.fromLTRB(gutter, AppSpacing.md, gutter, AppSpacing.lg),
         children: [
           AppEmptyState(
             title: l10n.chatSearchEmptyTitle,
@@ -313,7 +326,7 @@ class _ContactsList extends StatelessWidget {
     final entries = _buildEntries(visible);
     return ListView.separated(
       physics: const AlwaysScrollableScrollPhysics(),
-      padding: AppSpacing.page,
+      padding: EdgeInsets.fromLTRB(gutter, AppSpacing.md, gutter, AppSpacing.lg),
       itemCount: entries.length,
       separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.xs),
       itemBuilder: (context, index) {

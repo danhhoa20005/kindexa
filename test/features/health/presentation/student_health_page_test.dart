@@ -114,8 +114,8 @@ void main() {
     expect(find.text('A+'), findsOneWidget);
     await tester.scrollUntilVisible(find.text('Sởi (Mũi 2)'), 200);
     expect(find.text('Sởi (Mũi 2)'), findsOneWidget);
-    await tester.scrollUntilVisible(find.text('Gửi yêu cầu cập nhật hồ sơ'), 200);
-    expect(find.text('Gửi yêu cầu cập nhật hồ sơ'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('Đề nghị sửa hồ sơ'), 200);
+    expect(find.text('Đề nghị sửa hồ sơ'), findsOneWidget);
   });
 
   testWidgets('P2-24: StudentHealthView định dạng số mũi tiêm theo locale tiếng Anh (Dose 2)', (tester) async {
@@ -402,7 +402,7 @@ void main() {
       expect(find.textContaining('09/2026: 93.0 cm'), findsOneWidget);
 
       // 2. Khi cả feedback và pickups đều tắt -> ẩn nút gửi yêu cầu cập nhật trên cả Health & Profile.
-      expect(find.text('Gửi yêu cầu cập nhật hồ sơ'), findsNothing);
+      expect(find.text('Đề nghị sửa hồ sơ'), findsNothing);
       await tester.pumpWidget(wrapWithAuth(const StudentProfileView()));
       await tester.pumpAndSettle();
       expect(find.text('Đề nghị cập nhật hồ sơ'), findsNothing);

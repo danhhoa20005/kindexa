@@ -178,29 +178,32 @@ class AccountantCashbookView extends StatelessWidget {
                             ],
                           ),
                           const SizedBox(height: AppSpacing.md),
-                          switch (state.segment) {
-                            CashbookSegment.ledger => CashbookLedgerView(
-                              state: state,
-                              onReconcileDay: (day) async {
-                                final input = await showDailyReconciliationSheet(context, day: day);
-                                if (input != null && context.mounted) bloc.add(AccountantReconciliationSaved(input));
-                              },
-                              onTapEntry: (entry) => showAccountantTransactionDetailSheet(
-                                context,
-                                item: transactionItemFromCashbook(entry),
-                                isPeriodClosed: state.isPeriodClosed,
+                          LucianSectionSwitcher(
+                            sectionKey: ValueKey<CashbookSegment>(state.segment),
+                            child: switch (state.segment) {
+                              CashbookSegment.ledger => CashbookLedgerView(
+                                state: state,
+                                onReconcileDay: (day) async {
+                                  final input = await showDailyReconciliationSheet(context, day: day);
+                                  if (input != null && context.mounted) bloc.add(AccountantReconciliationSaved(input));
+                                },
+                                onTapEntry: (entry) => showAccountantTransactionDetailSheet(
+                                  context,
+                                  item: transactionItemFromCashbook(entry),
+                                  isPeriodClosed: state.isPeriodClosed,
+                                ),
+                                onLoadMoreEntries: () => bloc.add(const AccountantCashbookMoreEntriesLoaded()),
                               ),
-                              onLoadMoreEntries: () => bloc.add(const AccountantCashbookMoreEntriesLoaded()),
-                            ),
-                            CashbookSegment.audit => PayrollAuditTrailView(
-                              logs: state.auditLogs,
-                              periodInfo: state.periodInfo,
-                              totalCount: state.auditTotal,
-                              hasMore: state.hasMoreAudit,
-                              loadingMore: state.loadingMoreAudit,
-                              onLoadMore: () => bloc.add(const AccountantAuditMoreLoaded()),
-                            ),
-                          },
+                              CashbookSegment.audit => PayrollAuditTrailView(
+                                logs: state.auditLogs,
+                                periodInfo: state.periodInfo,
+                                totalCount: state.auditTotal,
+                                hasMore: state.hasMoreAudit,
+                                loadingMore: state.loadingMoreAudit,
+                                onLoadMore: () => bloc.add(const AccountantAuditMoreLoaded()),
+                              ),
+                            },
+                          ),
                         ],
                       ),
                     ),

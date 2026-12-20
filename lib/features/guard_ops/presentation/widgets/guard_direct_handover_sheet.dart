@@ -188,40 +188,55 @@ class _DirectHandoverSheetBodyState extends State<_DirectHandoverSheetBody> {
           const SizedBox(height: AppSpacing.xs),
           AppTextField(label: l10n.guardVerifiedOtpIdField, controller: _otpCtrl),
           const SizedBox(height: AppSpacing.xs),
-          CheckboxListTile(
-            contentPadding: EdgeInsets.zero,
-            controlAffinity: ListTileControlAffinity.leading,
-            value: _identityVerified,
-            onChanged: (v) => setState(() => _identityVerified = v ?? false),
-            title: Text(l10n.guardDirectIdentityCheck),
+          ListTileTheme(
+            data: const ListTileThemeData(horizontalTitleGap: AppSpacing.xxs, minLeadingWidth: 20),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                CheckboxListTile(
+                  dense: true,
+                  contentPadding: EdgeInsets.zero,
+                  controlAffinity: ListTileControlAffinity.leading,
+                  value: _identityVerified,
+                  onChanged: (v) => setState(() => _identityVerified = v ?? false),
+                  title: Text(l10n.guardDirectIdentityCheck, style: theme.textTheme.bodyMedium),
+                ),
+                if (_requiresPhoto && selected != null) ...[
+                  const SizedBox(height: AppSpacing.xs),
+                  GuardPickerPhotoCard(photoUrl: selected.photoUrl, pickerName: selected.fullName),
+                  CheckboxListTile(
+                    dense: true,
+                    contentPadding: EdgeInsets.zero,
+                    controlAffinity: ListTileControlAffinity.leading,
+                    value: _photoCompared,
+                    onChanged: (v) => setState(() => _photoCompared = v ?? false),
+                    title: Text(l10n.guardPhotoComparedCheckbox, style: theme.textTheme.bodyMedium),
+                  ),
+                ],
+                if (_requiresVehicle)
+                  CheckboxListTile(
+                    dense: true,
+                    contentPadding: EdgeInsets.zero,
+                    controlAffinity: ListTileControlAffinity.leading,
+                    value: _vehicleCompared,
+                    onChanged: (v) => setState(() => _vehicleCompared = v ?? false),
+                    title: Text(
+                      l10n.guardDirectVehicleCheck(selected?.vehiclePlate ?? ''),
+                      style: theme.textTheme.bodyMedium,
+                    ),
+                  ),
+                if (widget.item.isAbsent)
+                  CheckboxListTile(
+                    dense: true,
+                    contentPadding: EdgeInsets.zero,
+                    controlAffinity: ListTileControlAffinity.leading,
+                    value: _forceAbsent,
+                    onChanged: (v) => setState(() => _forceAbsent = v ?? false),
+                    title: Text(l10n.guardDirectAbsentOverride, style: theme.textTheme.bodyMedium),
+                  ),
+              ],
+            ),
           ),
-          if (_requiresPhoto && selected != null) ...[
-            const SizedBox(height: AppSpacing.xs),
-            GuardPickerPhotoCard(photoUrl: selected.photoUrl, pickerName: selected.fullName),
-            CheckboxListTile(
-              contentPadding: EdgeInsets.zero,
-              controlAffinity: ListTileControlAffinity.leading,
-              value: _photoCompared,
-              onChanged: (v) => setState(() => _photoCompared = v ?? false),
-              title: Text(l10n.guardPhotoComparedCheckbox),
-            ),
-          ],
-          if (_requiresVehicle)
-            CheckboxListTile(
-              contentPadding: EdgeInsets.zero,
-              controlAffinity: ListTileControlAffinity.leading,
-              value: _vehicleCompared,
-              onChanged: (v) => setState(() => _vehicleCompared = v ?? false),
-              title: Text(l10n.guardDirectVehicleCheck(selected?.vehiclePlate ?? '')),
-            ),
-          if (widget.item.isAbsent)
-            CheckboxListTile(
-              contentPadding: EdgeInsets.zero,
-              controlAffinity: ListTileControlAffinity.leading,
-              value: _forceAbsent,
-              onChanged: (v) => setState(() => _forceAbsent = v ?? false),
-              title: Text(l10n.guardDirectAbsentOverride),
-            ),
           const SizedBox(height: AppSpacing.xs),
           AppTextField(label: l10n.guardHandoverNoteField, controller: _noteCtrl, maxLength: 500, maxLines: 2),
           const SizedBox(height: AppSpacing.md),

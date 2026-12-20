@@ -16,10 +16,12 @@ Future<T?> showLucianBottomSheet<T>(
   required WidgetBuilder builder,
   bool scrollControlled = true,
   bool expandable = true,
+  bool useRootNavigator = true,
 }) {
   return showModalBottomSheet<T>(
     context: context,
     isScrollControlled: scrollControlled,
+    useRootNavigator: useRootNavigator,
     useSafeArea: true,
     showDragHandle: false,
     backgroundColor: Colors.transparent,

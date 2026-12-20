@@ -158,7 +158,10 @@ class PrincipalReportsView extends StatelessWidget {
                             ),
                           ],
                           const SizedBox(height: AppSpacing.sm),
-                          _buildContent(state),
+                          LucianSectionSwitcher(
+                            sectionKey: ValueKey<Object>(isVicePrincipal ? state.vpSegment : state.executiveSegment),
+                            child: _buildContent(state),
+                          ),
                           if (state.lastUpdated != null) ...[
                             const SizedBox(height: AppSpacing.sm),
                             LastUpdatedLabel(time: state.lastUpdated),

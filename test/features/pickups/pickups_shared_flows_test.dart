@@ -58,6 +58,9 @@ void main() {
 
   group('STT 28, 29, 33, 68, 69 — Enum translation & TeacherPickupBloc date history', () {
     test('formatPickerRelationLabel và formatPickerVehicleLabel dịch đúng mã tiếng Anh sang vi/en', () {
+      expect(formatPickerRelationLabel('grandparent', 'vi'), 'Ông / Bà');
+      expect(formatPickerRelationLabel('grandmother', 'en'), 'Grandmother');
+      expect(formatPickerRelationLabel('Người thân khác', 'vi'), 'Người thân khác');
       expect(formatPickerRelationLabel('father', 'vi'), 'Bố');
       expect(formatPickerRelationLabel('mother', 'vi'), 'Mẹ');
       expect(formatPickerRelationLabel('father', 'en'), 'Father');

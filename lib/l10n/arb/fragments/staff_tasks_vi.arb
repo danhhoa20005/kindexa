@@ -1,6 +1,6 @@
 {
   "staffTasksCompleteDialogTitle": "Báo cáo hoàn tất nhiệm vụ",
-  "staffTasksCompleteResultLabel": "Ghi chú kết quả (không bắt buộc)",
+  "staffTasksCompleteResultLabel": "Kết quả (tùy chọn)",
   "staffTasksCompleteConfirmAction": "Xác nhận hoàn tất",
   "staffTasksReviewDialogTitle": "Yêu cầu bộ phận xem lại",
   "staffTasksReviewNoteLabel": "Ý kiến chỉ đạo",
@@ -41,7 +41,7 @@
     }
   },
   "staffTasksFilterAllStatuses": "Mọi trạng thái",
-  "staffTasksFilterEmptyTitle": "Không có nhiệm vụ phù hợp bộ lọc",
+  "staffTasksFilterEmptyTitle": "Không có việc phù hợp",
   "staffTasksFilterEmptyMessage": "Thử chọn mốc thời gian khác hoặc xóa bộ lọc để xem toàn bộ nhiệm vụ.",
   "staffTasksDetailListHeader": "Chi tiết công việc ({count})",
   "@staffTasksDetailListHeader": {
@@ -73,7 +73,7 @@
   "staffTasksStatPending": "Chờ xử lý",
   "staffTasksStatActive": "Đang làm",
   "staffTasksStatCompleted": "Hoàn thành",
-  "staffTasksProgressTitle": "Tiến độ hoàn thành công việc",
+  "staffTasksProgressTitle": "Tiến độ công việc",
   "staffTasksProgressSummary": "{done}/{total} xong",
   "@staffTasksProgressSummary": {
     "placeholders": {
@@ -87,8 +87,8 @@
   },
   "staffTasksMeterReview": "Xem lại",
   "staffTasksMeterPending": "Chờ nhận",
-  "staffTasksChecklistTitle": "Danh sách đầu việc ưu tiên",
-  "staffTasksChecklistDetailSubtitle": "Chạm vào đầu việc bất kỳ để xem chi tiết, lịch sử xử lý và cập nhật tiến độ",
+  "staffTasksChecklistTitle": "Việc ưu tiên",
+  "staffTasksChecklistDetailSubtitle": "Trạng thái từng việc",
   "staffTasksChecklistExecutiveSubtitle": "Theo dõi trạng thái hoàn tất của các bộ phận",
   "staffTasksChecklistStaffSubtitle": "Mở công việc để nhận hoặc báo hoàn tất.",
   "staffTasksChecklistAllDone": "Tất cả đầu việc trong danh sách đã hoàn thành",

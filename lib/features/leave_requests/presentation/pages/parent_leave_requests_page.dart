@@ -100,11 +100,15 @@ class _ParentLeaveRequestsView extends StatelessWidget {
       bottomNavigationBar: hasChild
           ? SafeArea(
               top: false,
-              minimum: EdgeInsets.fromLTRB(gutter, AppSpacing.xs, gutter, AppSpacing.md),
-              child: AppButton(
-                label: l10n.leaveRequestsNewAction,
-                icon: Icons.add_rounded,
-                onPressed: () => _create(context),
+              child: AppResponsiveFrame(
+                child: Padding(
+                  padding: EdgeInsets.fromLTRB(gutter, AppSpacing.xs, gutter, AppSpacing.md),
+                  child: AppButton(
+                    label: l10n.leaveRequestsNewAction,
+                    icon: Icons.add_rounded,
+                    onPressed: () => _create(context),
+                  ),
+                ),
               ),
             )
           : null,
@@ -138,21 +142,23 @@ class _ParentLeaveRequestsView extends StatelessWidget {
           ],
           child: Column(
             children: [
-              Padding(
-                padding: EdgeInsets.fromLTRB(gutter, AppSpacing.xs, gutter, 0),
-                child: BlocBuilder<ChildSelectorBloc, ChildSelectorState>(
-                  buildWhen: (a, b) => a.selectedId != b.selectedId || a.children != b.children,
-                  builder: (ctx, childState) {
-                    final child = childState.selected;
-                    if (child == null) return const SizedBox.shrink();
-                    return HnContextSelectorCard(
-                      leading: AppAvatar(name: child.fullName, size: 38),
-                      title: child.fullName,
-                      subtitle: child.className.isNotEmpty ? child.className : null,
-                      semanticLabel: childState.hasMultiple ? l10n.studentsSwitchChild : child.fullName,
-                      onTap: childState.hasMultiple ? () => showChildPicker(ctx) : null,
-                    );
-                  },
+              AppResponsiveFrame(
+                child: Padding(
+                  padding: EdgeInsets.fromLTRB(gutter, AppSpacing.xs, gutter, 0),
+                  child: BlocBuilder<ChildSelectorBloc, ChildSelectorState>(
+                    buildWhen: (a, b) => a.selectedId != b.selectedId || a.children != b.children,
+                    builder: (ctx, childState) {
+                      final child = childState.selected;
+                      if (child == null) return const SizedBox.shrink();
+                      return HnContextSelectorCard(
+                        leading: AppAvatar(name: child.fullName, size: 38),
+                        title: child.fullName,
+                        subtitle: child.className.isNotEmpty ? child.className : null,
+                        semanticLabel: childState.hasMultiple ? l10n.studentsSwitchChild : child.fullName,
+                        onTap: childState.hasMultiple ? () => showChildPicker(ctx) : null,
+                      );
+                    },
+                  ),
                 ),
               ),
               Expanded(
@@ -168,10 +174,12 @@ class _ParentLeaveRequestsView extends StatelessWidget {
                     emptyTitle: l10n.leaveRequestsEmptyTitle,
                     emptyMessage: l10n.leaveRequestsEmptyParentMessage,
                     emptyIcon: Icons.event_busy_outlined,
-                    builder: (_) => _LeaveRequestList(
-                      state: state,
-                      currentUserId: currentUserId,
-                      onCancelRequest: (item) => _confirmCancel(context, item, selectedChild.fullName),
+                    builder: (_) => AppResponsiveFrame(
+                      child: _LeaveRequestList(
+                        state: state,
+                        currentUserId: currentUserId,
+                        onCancelRequest: (item) => _confirmCancel(context, item, selectedChild.fullName),
+                      ),
                     ),
                   ),
                 ),
@@ -199,9 +207,10 @@ class _LeaveRequestList extends StatelessWidget {
 
     final hasUnknownCancel = state.cancelFailure?.isUnknownWriteOutcome ?? false;
 
+    final gutter = AppSpacing.screenGutter(MediaQuery.sizeOf(context).width);
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
-      padding: AppSpacing.page,
+      padding: EdgeInsets.fromLTRB(gutter, AppSpacing.md, gutter, AppSpacing.lg),
       children: [
         if (hasUnknownCancel) ...[
           AppUnknownWriteState(

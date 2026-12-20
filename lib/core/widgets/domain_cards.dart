@@ -149,11 +149,13 @@ class NotificationTile extends StatelessWidget {
                 ),
                 const SizedBox(height: AppSpacing.xxs),
                 AppReadableText(message, style: theme.textTheme.bodySmall, preferSingleLine: false),
-                const SizedBox(height: AppSpacing.xxs),
-                Text(
-                  Formatters.dateTime(time),
-                  style: theme.textTheme.labelSmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-                ),
+                if (time != null) ...[
+                  const SizedBox(height: AppSpacing.xxs),
+                  Text(
+                    Formatters.dateTime(time),
+                    style: theme.textTheme.labelSmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                  ),
+                ],
               ],
             ),
           ),

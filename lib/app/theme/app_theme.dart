@@ -59,7 +59,7 @@ abstract final class AppTheme {
         margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
           borderRadius: AppRadius.card,
-          side: BorderSide(color: tactile.outlineSubtle, width: duoBorderWidth),
+          side: BorderSide(color: tactile.outlineSubtle, width: 1.2),
         ),
       ),
       inputDecorationTheme: InputDecorationTheme(
@@ -225,15 +225,12 @@ abstract final class AppTheme {
     );
   }
 
-  static ColorScheme _lightScheme(RoleTheme role) {
-    final isTeacher = role == RoleTheme.teacher;
-    final primaryContainer = isTeacher ? AppPalette.actionContainer : AppPalette.brandContainer;
-    final onPrimaryContainer = isTeacher ? AppPalette.onActionContainer : AppPalette.onBrandContainer;
+  static ColorScheme _lightScheme(RoleTheme _) {
     return ColorScheme.light(
       primary: AppPalette.brandGreen,
       onPrimary: AppPalette.onBrand,
-      primaryContainer: primaryContainer,
-      onPrimaryContainer: onPrimaryContainer,
+      primaryContainer: AppPalette.brandContainer,
+      onPrimaryContainer: AppPalette.onBrandContainer,
       secondary: AppPalette.actionStrong,
       onSecondary: AppPalette.onActionStrong,
       secondaryContainer: AppPalette.actionContainer,
@@ -262,15 +259,12 @@ abstract final class AppTheme {
     );
   }
 
-  static ColorScheme _darkScheme(RoleTheme role) {
-    final isTeacher = role == RoleTheme.teacher;
-    final primaryContainer = isTeacher ? AppPalette.darkActionContainer : AppPalette.darkBrandContainer;
-    final onPrimaryContainer = isTeacher ? AppPalette.darkOnActionContainer : AppPalette.darkOnBrandContainer;
+  static ColorScheme _darkScheme(RoleTheme _) {
     return ColorScheme.dark(
       primary: AppPalette.darkBrandGreen,
       onPrimary: AppPalette.darkOnBrand,
-      primaryContainer: primaryContainer,
-      onPrimaryContainer: onPrimaryContainer,
+      primaryContainer: AppPalette.darkBrandContainer,
+      onPrimaryContainer: AppPalette.darkOnBrandContainer,
       secondary: AppPalette.darkActionStrong,
       onSecondary: AppPalette.darkOnActionStrong,
       secondaryContainer: AppPalette.darkActionContainer,

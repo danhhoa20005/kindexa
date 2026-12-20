@@ -13,6 +13,7 @@ import '../../../../core/session/tenant_modules.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_dialogs.dart';
+import '../../../../core/widgets/app_responsive_frame.dart';
 import '../../../../core/widgets/app_states.dart';
 import '../../../../core/widgets/async_content.dart';
 import '../../../students/domain/entities/student.dart';
@@ -87,25 +88,32 @@ class StudentDetailView extends StatelessWidget {
                 );
                 await awaitBlocIdle(bloc, (s) => s.status.isBusy);
               },
-              builder: (context) => _DetailBody(state: state),
+              builder: (context) => AppResponsiveFrame(child: _DetailBody(state: state)),
             ),
             bottomNavigationBar: state.detail == null || !canChat
                 ? null
                 : SafeArea(
-                    child: Padding(
-                      padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.xs, AppSpacing.md, AppSpacing.xs),
-                      child: AppButton(
-                        label: l10n.classroomsMessageParent,
-                        icon: Icons.chat_bubble_outline_rounded,
-                        onPressed: () {
-                          final summary = state.detail!.summary;
-                          final id = Uri.encodeComponent(summary.id);
-                          final name = summary.fullName.trim();
-                          final target = name.isEmpty
-                              ? '${ClassroomsPaths.teacherContacts}?studentId=$id'
-                              : '${ClassroomsPaths.teacherContacts}?studentId=$id&studentName=${Uri.encodeComponent(name)}&q=${Uri.encodeComponent(name)}';
-                          context.push(target);
-                        },
+                    child: AppResponsiveFrame(
+                      child: Padding(
+                        padding: EdgeInsets.fromLTRB(
+                          AppSpacing.screenGutter(MediaQuery.sizeOf(context).width),
+                          AppSpacing.xs,
+                          AppSpacing.screenGutter(MediaQuery.sizeOf(context).width),
+                          AppSpacing.xs,
+                        ),
+                        child: AppButton(
+                          label: l10n.classroomsMessageParent,
+                          icon: Icons.chat_bubble_outline_rounded,
+                          onPressed: () {
+                            final summary = state.detail!.summary;
+                            final id = Uri.encodeComponent(summary.id);
+                            final name = summary.fullName.trim();
+                            final target = name.isEmpty
+                                ? '${ClassroomsPaths.teacherContacts}?studentId=$id'
+                                : '${ClassroomsPaths.teacherContacts}?studentId=$id&studentName=${Uri.encodeComponent(name)}&q=${Uri.encodeComponent(name)}';
+                            context.push(target);
+                          },
+                        ),
                       ),
                     ),
                   ),
@@ -183,9 +191,10 @@ class _DetailBody extends StatelessWidget {
       if (detail.summary.studentCode.isNotEmpty) detail.summary.studentCode,
     ];
 
+    final gutter = AppSpacing.screenGutter(MediaQuery.sizeOf(context).width);
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
-      padding: AppSpacing.page,
+      padding: EdgeInsets.fromLTRB(gutter, AppSpacing.md, gutter, AppSpacing.lg),
       children: [
         if (hasUnknownMutation) ...[
           AppUnknownWriteState(

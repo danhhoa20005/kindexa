@@ -1,6 +1,6 @@
 # KINDEXA MOBILE — BÁO CÁO CƠ SỞ KÍCH THƯỚC GÓI CÀI ĐẶT & HIỆU NĂNG VẬN HÀNH (`OPS-09`, `OPS-10`)
 
-- **Phiên bản đối chiếu:** `0.3.3+11` (Toolchain: Flutter `3.47.9`, Dart `3.13.7`, AGP `9.0.1`, Gradle `9.1.0` SHA-256 `b84e04fa...`, NDK `28.2.13676358`, Xcode `26.6` / iOS SDK `26.5`, `IPHONEOS_DEPLOYMENT_TARGET=15.0`)
+- **Phiên bản đối chiếu:** `0.3.4+12` (Toolchain: Flutter `3.47.9`, Dart `3.13.7`, AGP `9.0.1`, Gradle `9.1.0` SHA-256 `b84e04fa...`, NDK `28.2.13676358`, Xcode `26.6` / iOS SDK `26.5`, `IPHONEOS_DEPLOYMENT_TARGET=15.0`)
 - **Liên kết kế thừa:** Mở rộng [08_PERFORMANCE_REPORT.md](../release_readiness/08_PERFORMANCE_REPORT.md) mà không trộn số liệu Debug với Release và không dùng kết quả VM/Simulator để tuyên bố đạt benchmark thiết bị vật lý.
 
 ---

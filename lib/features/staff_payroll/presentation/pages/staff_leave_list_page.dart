@@ -10,6 +10,7 @@ import '../../../../core/formatting/formatters.dart';
 import '../../../../core/localization/l10n.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/async_content.dart';
+import '../../../../core/widgets/hn_management_layout.dart';
 import '../../../../core/widgets/status_presentation.dart';
 import '../../../auth/domain/entities/auth_entities.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
@@ -104,16 +105,19 @@ class _StaffLeaveListBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final locale = Localizations.localeOf(context).languageCode;
-    return ListView.separated(
-      physics: const AlwaysScrollableScrollPhysics(),
-      padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.xs, AppSpacing.md, 88),
-      itemCount: requests.length + (lastUpdated != null ? 1 : 0),
-      separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.sm),
-      itemBuilder: (context, index) {
-        if (lastUpdated != null && index == 0) return LastUpdatedLabel(time: lastUpdated);
-        final item = requests[lastUpdated != null ? index - 1 : index];
-        return _LeaveCard(request: item, locale: locale);
-      },
+    final gutter = AppSpacing.screenGutter(MediaQuery.sizeOf(context).width);
+    return AppResponsiveFrame(
+      child: ListView.separated(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: EdgeInsets.fromLTRB(gutter, AppSpacing.xs, gutter, 88),
+        itemCount: requests.length + (lastUpdated != null ? 1 : 0),
+        separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.sm),
+        itemBuilder: (context, index) {
+          if (lastUpdated != null && index == 0) return LastUpdatedLabel(time: lastUpdated);
+          final item = requests[lastUpdated != null ? index - 1 : index];
+          return _LeaveCard(request: item, locale: locale);
+        },
+      ),
     );
   }
 }

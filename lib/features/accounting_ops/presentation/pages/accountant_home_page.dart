@@ -67,6 +67,7 @@ class AccountantHomeView extends StatelessWidget {
                   tooltip: l10n.acctBoardTasksTitle,
                   onTap: () => context.push(StaffTasksPaths.forRole(UserRole.accountant)),
                 ),
+              const HnRoleAccountButton(role: UserRole.accountant),
             ],
           ),
           Expanded(

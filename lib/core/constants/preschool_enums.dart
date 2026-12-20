@@ -175,6 +175,26 @@ abstract final class PreschoolEnums {
       raw == PureL10n.pEnumOther('vi') ? PureL10n.pEnumOther(locale) : raw;
 
   static String pickerRelationLabel(String raw, [String? locale]) {
+    final trimmed = raw.trim();
+    if (trimmed.isEmpty) return '';
+    final canonicalVi = switch (trimmed.toLowerCase()) {
+      'father' => PureL10n.pEnumPickerFather('vi'),
+      'mother' => PureL10n.pEnumPickerMother('vi'),
+      'paternal_grandfather' => PureL10n.pEnumPickerPaternalGrandfather('vi'),
+      'paternal_grandmother' => PureL10n.pEnumPickerPaternalGrandmother('vi'),
+      'maternal_grandfather' => PureL10n.pEnumPickerMaternalGrandfather('vi'),
+      'maternal_grandmother' => PureL10n.pEnumPickerMaternalGrandmother('vi'),
+      'grandparent' => PureL10n.pEnumFamilyGrandparent('vi'),
+      'grandfather' => PureL10n.pEnumPickerGrandfather('vi'),
+      'grandmother' => PureL10n.pEnumPickerGrandmother('vi'),
+      'sibling' || 'brother' || 'sister' => PureL10n.pEnumPickerSibling('vi'),
+      'aunt_uncle' || 'aunt' || 'uncle' => PureL10n.pEnumPickerAuntUncle('vi'),
+      'guardian' => PureL10n.pEnumPickerGuardian('vi'),
+      'relative' => PureL10n.pEnumPickerRelative('vi'),
+      'parent' => PureL10n.pEnumPickerParent('vi'),
+      'other' => PureL10n.pEnumOther('vi'),
+      _ => trimmed,
+    };
     final map = <String, String>{
       PureL10n.pEnumPickerFather('vi'): PureL10n.pEnumPickerFather(locale),
       PureL10n.pEnumPickerMother('vi'): PureL10n.pEnumPickerMother(locale),
@@ -182,6 +202,7 @@ abstract final class PreschoolEnums {
       PureL10n.pEnumPickerPaternalGrandmother('vi'): PureL10n.pEnumPickerPaternalGrandmother(locale),
       PureL10n.pEnumPickerMaternalGrandfather('vi'): PureL10n.pEnumPickerMaternalGrandfather(locale),
       PureL10n.pEnumPickerMaternalGrandmother('vi'): PureL10n.pEnumPickerMaternalGrandmother(locale),
+      PureL10n.pEnumFamilyGrandparent('vi'): PureL10n.pEnumFamilyGrandparent(locale),
       PureL10n.pEnumPickerGrandfather('vi'): PureL10n.pEnumPickerGrandfather(locale),
       PureL10n.pEnumPickerGrandmother('vi'): PureL10n.pEnumPickerGrandmother(locale),
       PureL10n.pEnumPickerSibling('vi'): PureL10n.pEnumPickerSibling(locale),
@@ -191,7 +212,7 @@ abstract final class PreschoolEnums {
       PureL10n.pEnumPickerParent('vi'): PureL10n.pEnumPickerParent(locale),
       PureL10n.pEnumOther('vi'): PureL10n.pEnumOther(locale),
     };
-    return map[raw] ?? raw;
+    return map[canonicalVi] ?? trimmed;
   }
 
   static String vehicleTypeLabel(String raw, [String? locale]) {

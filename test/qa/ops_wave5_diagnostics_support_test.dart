@@ -49,7 +49,7 @@ void main() {
       final report = summary.formatReport();
 
       expect(summary.routePattern, '/parent/tuition/:id/student/:id');
-      expect(report, contains('version: 0.3.3+11'));
+      expect(report, contains('version: 0.3.4+12'));
       expect(report, contains('category: server_unavailable'));
       expect(report, contains('code: INVOICE_SYNC_ERR'));
       expect(report, contains('route: /parent/tuition/:id/student/:id'));

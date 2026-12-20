@@ -40,6 +40,7 @@ class MainActivity : FlutterActivity() {
   private val notificationsChannelName = "vn.kindexa.app/system_notifications"
   private val appInstallerChannelName = "vn.kindexa.app/app_installer"
   private val externalLinksChannelName = "vn.kindexa.app/external_links"
+  private val homeWidgetsChannelName = "vn.kindexa.app/home_widgets"
 
   private var notificationsChannel: MethodChannel? = null
   private var appInstallerChannel: MethodChannel? = null
@@ -69,6 +70,7 @@ class MainActivity : FlutterActivity() {
     private const val PREFS_NAME = "hn_system_notifications"
     private const val KEY_REQUESTED_ONCE = "requested_post_notifications"
     private const val EXTRA_ROUTE = "extra_hn_notification_route"
+    internal const val EXTRA_ROUTE_KEY = EXTRA_ROUTE
     private const val CHANNEL_CHAT = "hn_chat_v1"
     private const val CHANNEL_SCHOOL = "hn_general_v1"
     private const val LEGACY_CHANNEL_CHAT = "hn_chat_messages"
@@ -213,6 +215,28 @@ class MainActivity : FlutterActivity() {
           }
         } else {
           result.notImplemented()
+        }
+      }
+
+    MethodChannel(flutterEngine.dartExecutor.binaryMessenger, homeWidgetsChannelName)
+      .setMethodCallHandler { call, result ->
+        when (call.method) {
+          "updateHomeWidgets" -> {
+            KindexaHomeWidgetStore.saveFromCall(applicationContext, call)
+            result.success(null)
+          }
+          "clearHomeWidgets" -> {
+            KindexaHomeWidgetStore.clear(applicationContext)
+            result.success(null)
+          }
+          "isPinWidgetSupported" -> {
+            result.success(KindexaHomeWidgetStore.isPinSupported(applicationContext))
+          }
+          "requestPinWidget" -> {
+            val kind = (call.argument<String>("kind") ?: "today").trim()
+            result.success(KindexaHomeWidgetStore.requestPin(applicationContext, kind))
+          }
+          else -> result.notImplemented()
         }
       }
 

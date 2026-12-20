@@ -12,6 +12,7 @@ import '../../../../core/localization/l10n.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_dialogs.dart';
+import '../../../../core/widgets/app_responsive_frame.dart';
 import '../../../../core/widgets/app_skeleton.dart';
 import '../../../students/domain/entities/student.dart';
 import '../../../students/presentation/bloc/child_selector_bloc.dart';
@@ -60,11 +61,13 @@ class _ProfileRequestFormViewState extends State<ProfileRequestFormView> {
   String _gender = '';
   String _bloodType = '';
   String _ethnicity = '';
+  String _pendingAllergySeverity = 'moderate';
   List<StudentAllergyItem> _allergyItems = const [];
   List<EditablePickerInput> _pickers = const [];
   String? _prefilledStudentId;
   bool _dirty = false;
   bool _isHydrating = false;
+  bool _isPreviewOpen = false;
 
   List<TextEditingController> get _controllers => [
     _fullName,
@@ -127,6 +130,7 @@ class _ProfileRequestFormViewState extends State<ProfileRequestFormView> {
         _gender = '';
         _bloodType = '';
         _ethnicity = '';
+        _pendingAllergySeverity = 'moderate';
         _allergyItems = const [];
         _pickers = const [];
         _dirty = false;
@@ -136,6 +140,7 @@ class _ProfileRequestFormViewState extends State<ProfileRequestFormView> {
       _gender = '';
       _bloodType = '';
       _ethnicity = '';
+      _pendingAllergySeverity = 'moderate';
       _allergyItems = const [];
       _pickers = const [];
       _dirty = false;
@@ -174,6 +179,7 @@ class _ProfileRequestFormViewState extends State<ProfileRequestFormView> {
         _gender = nextGender;
         _bloodType = nextBlood;
         _ethnicity = nextEthnicity;
+        _pendingAllergySeverity = 'moderate';
         _allergyItems = nextAllergies;
         _pickers = nextPickers;
         _dirty = false;
@@ -183,6 +189,7 @@ class _ProfileRequestFormViewState extends State<ProfileRequestFormView> {
       _gender = nextGender;
       _bloodType = nextBlood;
       _ethnicity = nextEthnicity;
+      _pendingAllergySeverity = 'moderate';
       _allergyItems = nextAllergies;
       _pickers = nextPickers;
       _dirty = false;
@@ -200,6 +207,7 @@ class _ProfileRequestFormViewState extends State<ProfileRequestFormView> {
     healthInsuranceCode: _healthInsurance.text,
     bloodType: _bloodType,
     allergiesRaw: _allergies.text,
+    pendingAllergySeverity: _pendingAllergySeverity,
     allergyItems: _allergyItems,
     diseaseNote: _disease.text,
     emergencyName: _emergencyName.text,
@@ -258,6 +266,8 @@ class _ProfileRequestFormViewState extends State<ProfileRequestFormView> {
   }
 
   Future<void> _handlePreviewAndSubmit(String studentId) async {
+    if (_isPreviewOpen) return;
+    FocusScope.of(context).unfocus();
     final l10n = context.l10n;
     final formBloc = context.read<ProfileRequestFormBloc>();
     final formState = formBloc.state;
@@ -295,11 +305,19 @@ class _ProfileRequestFormViewState extends State<ProfileRequestFormView> {
     }
 
     final locale = Localizations.localeOf(context).languageCode;
-    final confirmed = await showLucianBottomSheet<bool>(
-      context,
-      builder: (sheetCtx) => _ProfileRequestPreviewSheet(changes: changes, baseline: baseline, locale: locale),
-    );
+    _isPreviewOpen = true;
+    final bool? confirmed;
+    try {
+      confirmed = await showLucianBottomSheet<bool>(
+        context,
+        builder: (sheetCtx) => _ProfileRequestPreviewSheet(changes: changes, baseline: baseline, locale: locale),
+      );
+    } finally {
+      _isPreviewOpen = false;
+    }
     if (confirmed != true || !mounted) return;
+    final activeId = context.read<ChildSelectorBloc>().state.selectedId;
+    if (activeId != null && activeId != studentId) return;
     formBloc.add(ProfileRequestFormSubmitted(studentId: studentId, input: input));
   }
 
@@ -353,61 +371,74 @@ class _ProfileRequestFormViewState extends State<ProfileRequestFormView> {
                   onChanged: (child) => _resetForChild(child.id),
                   builder: (context, child) => BlocBuilder<ProfileRequestFormBloc, ProfileRequestFormState>(
                     builder: (context, state) {
+                      final gutter = AppSpacing.screenGutter(MediaQuery.sizeOf(context).width);
                       if (state.prefillStatus == LoadStatus.loading && state.baseline == null) {
-                        return const Padding(padding: AppSpacing.page, child: AppSkeleton());
+                        return AppResponsiveFrame.form(
+                          child: Padding(
+                            padding: EdgeInsets.fromLTRB(gutter, AppSpacing.md, gutter, AppSpacing.lg),
+                            child: const AppSkeleton(),
+                          ),
+                        );
                       }
                       final hasUnknownWrite = state.hasUnknownWrite;
-                      return ProfileRequestFormFields(
-                        studentId: child.id,
-                        focusPickers: widget.focusPickers,
-                        prefillStatus: state.prefillStatus,
-                        baseline: state.baseline,
-                        busy: state.submitStatus == SubmitStatus.submitting,
-                        hasUnknownWrite: hasUnknownWrite,
-                        onReconcileUnknownWrite: () => context.read<ProfileRequestFormBloc>().add(
-                          ProfileRequestFormReconcileRequested(child.id, input: _buildFormInput()),
+                      return AppResponsiveFrame.form(
+                        child: ProfileRequestFormFields(
+                          studentId: child.id,
+                          focusPickers: widget.focusPickers,
+                          prefillStatus: state.prefillStatus,
+                          baseline: state.baseline,
+                          busy: state.submitStatus == SubmitStatus.submitting,
+                          hasUnknownWrite: hasUnknownWrite,
+                          onReconcileUnknownWrite: () => context.read<ProfileRequestFormBloc>().add(
+                            ProfileRequestFormReconcileRequested(child.id, input: _buildFormInput()),
+                          ),
+                          fullNameController: _fullName,
+                          birthDateIso: _birthDateIso,
+                          gender: _gender,
+                          addressController: _address,
+                          nationalityController: _nationality,
+                          ethnicity: _ethnicity,
+                          birthPlaceController: _birthPlace,
+                          healthInsuranceController: _healthInsurance,
+                          allergiesController: _allergies,
+                          diseaseController: _disease,
+                          emergencyNameController: _emergencyName,
+                          emergencyPhoneController: _emergencyPhone,
+                          emergencyRelationController: _emergencyRelation,
+                          bloodType: _bloodType,
+                          allergyItems: _allergyItems,
+                          pickers: _pickers,
+                          pendingAllergySeverity: _pendingAllergySeverity,
+                          onPendingAllergySeverityChanged: (sev) => setState(() {
+                            _pendingAllergySeverity = sev;
+                            _syncDirty();
+                          }),
+                          onBirthDateChanged: (v) => setState(() {
+                            _birthDateIso = v;
+                            _syncDirty();
+                          }),
+                          onGenderChanged: (v) => setState(() {
+                            _gender = v;
+                            _syncDirty();
+                          }),
+                          onEthnicityChanged: (v) => setState(() {
+                            _ethnicity = v;
+                            _syncDirty();
+                          }),
+                          onBloodTypeChanged: (v) => setState(() {
+                            _bloodType = v;
+                            _syncDirty();
+                          }),
+                          onAllergiesChanged: (updated) => setState(() {
+                            _allergyItems = updated;
+                            _syncDirty();
+                          }),
+                          onPickersChanged: (updated) => setState(() {
+                            _pickers = updated;
+                            _syncDirty();
+                          }),
+                          onSubmit: () => _handlePreviewAndSubmit(child.id),
                         ),
-                        fullNameController: _fullName,
-                        birthDateIso: _birthDateIso,
-                        gender: _gender,
-                        addressController: _address,
-                        nationalityController: _nationality,
-                        ethnicity: _ethnicity,
-                        birthPlaceController: _birthPlace,
-                        healthInsuranceController: _healthInsurance,
-                        allergiesController: _allergies,
-                        diseaseController: _disease,
-                        emergencyNameController: _emergencyName,
-                        emergencyPhoneController: _emergencyPhone,
-                        emergencyRelationController: _emergencyRelation,
-                        bloodType: _bloodType,
-                        allergyItems: _allergyItems,
-                        pickers: _pickers,
-                        onBirthDateChanged: (v) => setState(() {
-                          _birthDateIso = v;
-                          _syncDirty();
-                        }),
-                        onGenderChanged: (v) => setState(() {
-                          _gender = v;
-                          _syncDirty();
-                        }),
-                        onEthnicityChanged: (v) => setState(() {
-                          _ethnicity = v;
-                          _syncDirty();
-                        }),
-                        onBloodTypeChanged: (v) => setState(() {
-                          _bloodType = v;
-                          _syncDirty();
-                        }),
-                        onAllergiesChanged: (updated) => setState(() {
-                          _allergyItems = updated;
-                          _syncDirty();
-                        }),
-                        onPickersChanged: (updated) => setState(() {
-                          _pickers = updated;
-                          _syncDirty();
-                        }),
-                        onSubmit: () => _handlePreviewAndSubmit(child.id),
                       );
                     },
                   ),

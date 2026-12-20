@@ -241,78 +241,92 @@ class _HandoverVerificationSheetState extends State<HandoverVerificationSheet> {
                             HandoverPickerPhotoCard(photoUrl: _activePhotoUrl),
                             const SizedBox(height: AppSpacing.xs),
                           ],
-                          Material(
-                            color: _identityVerified
-                                ? semantic.successContainer.withValues(alpha: 0.55)
-                                : scheme.surface,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: AppRadius.input,
-                              side: BorderSide(
-                                color: _identityVerified ? semantic.success : scheme.outlineVariant,
-                                width: _identityVerified ? 2 : 1.5,
-                              ),
-                            ),
-                            clipBehavior: Clip.antiAlias,
-                            child: CheckboxListTile(
-                              dense: true,
-                              contentPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs, vertical: 2),
-                              controlAffinity: ListTileControlAffinity.leading,
-                              value: _identityVerified,
-                              onChanged: (v) => setState(() => _identityVerified = v ?? false),
-                              title: Text(
-                                l10n.pickupsVerifyIdentityLabel,
-                                style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800),
-                              ),
+                          ListTileTheme(
+                            data: const ListTileThemeData(horizontalTitleGap: AppSpacing.xxs, minLeadingWidth: 20),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                Material(
+                                  color: _identityVerified
+                                      ? semantic.successContainer.withValues(alpha: 0.55)
+                                      : scheme.surface,
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: AppRadius.input,
+                                    side: BorderSide(
+                                      color: _identityVerified ? semantic.success : scheme.outlineVariant,
+                                      width: _identityVerified ? 2 : 1.5,
+                                    ),
+                                  ),
+                                  clipBehavior: Clip.antiAlias,
+                                  child: CheckboxListTile(
+                                    dense: true,
+                                    contentPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.xxs, vertical: 2),
+                                    controlAffinity: ListTileControlAffinity.leading,
+                                    value: _identityVerified,
+                                    onChanged: (v) => setState(() => _identityVerified = v ?? false),
+                                    title: Text(
+                                      l10n.pickupsVerifyIdentityLabel,
+                                      style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w800),
+                                    ),
+                                  ),
+                                ),
+                                if (_activeHasPhoto) ...[
+                                  const SizedBox(height: AppSpacing.xxs + 2),
+                                  Material(
+                                    color: _photoCompared
+                                        ? semantic.successContainer.withValues(alpha: 0.55)
+                                        : scheme.surface,
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: AppRadius.input,
+                                      side: BorderSide(
+                                        color: _photoCompared ? semantic.success : scheme.outlineVariant,
+                                        width: _photoCompared ? 2 : 1.2,
+                                      ),
+                                    ),
+                                    clipBehavior: Clip.antiAlias,
+                                    child: CheckboxListTile(
+                                      dense: true,
+                                      contentPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.xxs),
+                                      controlAffinity: ListTileControlAffinity.leading,
+                                      value: _photoCompared,
+                                      onChanged: (v) => setState(() => _photoCompared = v ?? false),
+                                      title: Text(
+                                        l10n.pickupsPhotoComparedLabel,
+                                        style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                                if (_vehicleRequired) ...[
+                                  const SizedBox(height: AppSpacing.xxs + 2),
+                                  Material(
+                                    color: _vehicleCompared
+                                        ? semantic.successContainer.withValues(alpha: 0.55)
+                                        : scheme.surface,
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: AppRadius.input,
+                                      side: BorderSide(
+                                        color: _vehicleCompared ? semantic.success : scheme.outlineVariant,
+                                        width: _vehicleCompared ? 2 : 1.2,
+                                      ),
+                                    ),
+                                    clipBehavior: Clip.antiAlias,
+                                    child: CheckboxListTile(
+                                      dense: true,
+                                      contentPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.xxs),
+                                      controlAffinity: ListTileControlAffinity.leading,
+                                      value: _vehicleCompared,
+                                      onChanged: (v) => setState(() => _vehicleCompared = v ?? false),
+                                      title: Text(
+                                        l10n.pickupsVehicleComparedLabel,
+                                        style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ],
                             ),
                           ),
-                          if (_activeHasPhoto) ...[
-                            const SizedBox(height: AppSpacing.xxs + 2),
-                            Material(
-                              color: _photoCompared
-                                  ? semantic.successContainer.withValues(alpha: 0.55)
-                                  : scheme.surface,
-                              shape: RoundedRectangleBorder(
-                                borderRadius: AppRadius.input,
-                                side: BorderSide(
-                                  color: _photoCompared ? semantic.success : scheme.outlineVariant,
-                                  width: _photoCompared ? 2 : 1.2,
-                                ),
-                              ),
-                              clipBehavior: Clip.antiAlias,
-                              child: CheckboxListTile(
-                                dense: true,
-                                contentPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
-                                controlAffinity: ListTileControlAffinity.leading,
-                                value: _photoCompared,
-                                onChanged: (v) => setState(() => _photoCompared = v ?? false),
-                                title: Text(l10n.pickupsPhotoComparedLabel, style: theme.textTheme.bodyMedium),
-                              ),
-                            ),
-                          ],
-                          if (_vehicleRequired) ...[
-                            const SizedBox(height: AppSpacing.xxs + 2),
-                            Material(
-                              color: _vehicleCompared
-                                  ? semantic.successContainer.withValues(alpha: 0.55)
-                                  : scheme.surface,
-                              shape: RoundedRectangleBorder(
-                                borderRadius: AppRadius.input,
-                                side: BorderSide(
-                                  color: _vehicleCompared ? semantic.success : scheme.outlineVariant,
-                                  width: _vehicleCompared ? 2 : 1.2,
-                                ),
-                              ),
-                              clipBehavior: Clip.antiAlias,
-                              child: CheckboxListTile(
-                                dense: true,
-                                contentPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
-                                controlAffinity: ListTileControlAffinity.leading,
-                                value: _vehicleCompared,
-                                onChanged: (v) => setState(() => _vehicleCompared = v ?? false),
-                                title: Text(l10n.pickupsVehicleComparedLabel, style: theme.textTheme.bodyMedium),
-                              ),
-                            ),
-                          ],
                           if ((widget.item.hasActiveSchedule && widget.item.pickerOptions.isNotEmpty) ||
                               (!widget.item.hasActiveSchedule && widget.item.pickerOptions.length > 2)) ...[
                             const SizedBox(height: AppSpacing.sm),
@@ -354,6 +368,7 @@ class _HandoverVerificationSheetState extends State<HandoverVerificationSheet> {
                         label: l10n.commonNote,
                         controller: _noteController,
                         maxLines: 1,
+                        counterOnFocus: true,
                         maxLength: kPickupNoteMaxLength,
                         onChanged: (v) {
                           final over = v.trim().length > kPickupNoteMaxLength;
@@ -365,16 +380,24 @@ class _HandoverVerificationSheetState extends State<HandoverVerificationSheet> {
                       const SizedBox(height: AppSpacing.xxs),
                     ],
                     Wrap(
-                      spacing: AppSpacing.xs,
+                      spacing: AppSpacing.xxs,
                       runSpacing: AppSpacing.xxs,
                       children: [
                         if (!_showNoteField && _noteController.text.isEmpty)
                           TextButton.icon(
+                            style: TextButton.styleFrom(
+                              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
+                              minimumSize: const Size(AppSizes.minTouch, AppSizes.minTouch),
+                            ),
                             onPressed: () => setState(() => _showNoteField = true),
                             icon: const Icon(Icons.edit_note_rounded, size: 18),
                             label: Text(l10n.commonNote),
                           ),
                         TextButton.icon(
+                          style: TextButton.styleFrom(
+                            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
+                            minimumSize: const Size(AppSizes.minTouch, AppSizes.minTouch),
+                          ),
                           onPressed: _handleVerifyOtp,
                           icon: const Icon(Icons.pin_outlined, size: 18),
                           label: Text(l10n.rdPickupVerifyOtpBtn),

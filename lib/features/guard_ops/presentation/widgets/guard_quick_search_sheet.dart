@@ -11,6 +11,7 @@ import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_dialogs.dart';
 import '../../../../core/widgets/app_inputs.dart';
+import '../../../../core/widgets/app_skeleton.dart';
 import '../../../../core/widgets/app_states.dart';
 import '../../../../core/widgets/app_status_chip.dart';
 import '../../domain/entities/guard_gate_entities.dart';
@@ -106,9 +107,11 @@ class _GuardQuickSearchBodyState extends State<_GuardQuickSearchBody> {
               child: BlocBuilder<GuardQuickSearchBloc, GuardQuickSearchState>(
                 builder: (context, state) {
                   if (state.status == LoadStatus.loading) {
-                    return const Padding(
-                      padding: EdgeInsets.symmetric(vertical: AppSpacing.xl),
-                      child: Center(child: CircularProgressIndicator()),
+                    return const SingleChildScrollView(
+                      child: Padding(
+                        padding: EdgeInsets.symmetric(vertical: AppSpacing.xs),
+                        child: AppSkeleton(itemCount: 3),
+                      ),
                     );
                   }
                   if (state.status == LoadStatus.failure && state.failure != null) {

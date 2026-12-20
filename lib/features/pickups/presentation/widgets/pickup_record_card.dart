@@ -16,28 +16,7 @@ import '../../../../l10n/gen/pure_l10n.dart';
 import '../../domain/entities/pickup_entities.dart';
 
 /// Chuẩn hóa mã quan hệ người đón (`'father'`, `'mother'`, ...) sang nhãn bản địa hóa qua [PreschoolEnums.pickerRelationLabel].
-String formatPickerRelationLabel(String raw, [String? locale]) {
-  final trimmed = raw.trim();
-  if (trimmed.isEmpty) return '';
-  final canonicalVi = switch (trimmed.toLowerCase()) {
-    'father' => PureL10n.pEnumPickerFather('vi'),
-    'mother' => PureL10n.pEnumPickerMother('vi'),
-    'paternal_grandfather' => PureL10n.pEnumPickerPaternalGrandfather('vi'),
-    'paternal_grandmother' => PureL10n.pEnumPickerPaternalGrandmother('vi'),
-    'maternal_grandfather' => PureL10n.pEnumPickerMaternalGrandfather('vi'),
-    'maternal_grandmother' => PureL10n.pEnumPickerMaternalGrandmother('vi'),
-    'grandfather' || 'grandparent' => PureL10n.pEnumPickerGrandfather('vi'),
-    'grandmother' => PureL10n.pEnumPickerGrandmother('vi'),
-    'sibling' || 'brother' || 'sister' => PureL10n.pEnumPickerSibling('vi'),
-    'aunt_uncle' || 'aunt' || 'uncle' => PureL10n.pEnumPickerAuntUncle('vi'),
-    'guardian' => PureL10n.pEnumPickerGuardian('vi'),
-    'relative' => PureL10n.pEnumPickerRelative('vi'),
-    'parent' => PureL10n.pEnumPickerParent('vi'),
-    'other' => PureL10n.pEnumOther('vi'),
-    _ => trimmed,
-  };
-  return PreschoolEnums.pickerRelationLabel(canonicalVi, locale);
-}
+const formatPickerRelationLabel = PreschoolEnums.pickerRelationLabel;
 
 /// Chuẩn hóa mã phương tiện đón trả sang nhãn bản địa hóa qua [PreschoolEnums.vehicleTypeLabel].
 String formatPickerVehicleLabel(String raw, [String? locale]) {
@@ -99,10 +78,7 @@ class PickupRecordCard extends StatelessWidget {
     final theme = Theme.of(context);
     final date = SchoolTime.parseDateKey(record.pickupDate);
     final status = StatusPresentation.request(context, record.status);
-    final relationLabel = PreschoolEnums.pickerRelationLabel(
-      formatPickerRelationLabel(record.picker.relationship, 'vi'),
-      locale,
-    );
+    final relationLabel = formatPickerRelationLabel(record.picker.relationship, locale);
     final pickerTitle = [
       if (record.picker.fullName.isNotEmpty) record.picker.fullName,
       if (relationLabel.isNotEmpty) '($relationLabel)',

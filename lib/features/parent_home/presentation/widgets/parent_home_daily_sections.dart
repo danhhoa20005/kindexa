@@ -46,8 +46,10 @@ class HomeSectionCard<T> extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final resolvedTone = tone ?? context.activityColors.care;
-    final muted = theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant);
+    final scheme = theme.colorScheme;
+    final podBg = tone?.container ?? scheme.primaryContainer;
+    final podFg = tone?.foreground ?? scheme.onPrimaryContainer;
+    final muted = theme.textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant);
 
     final Widget content = switch (section.status) {
       LoadStatus.initial || LoadStatus.loading => const KeyedSubtree(
@@ -80,9 +82,10 @@ class HomeSectionCard<T> extends StatelessWidget {
           Row(
             children: [
               if (imageAsset != null)
-                HnIconPod.fromTone(
+                HnIconPod(
                   asset: imageAsset!,
-                  tone: resolvedTone,
+                  tintContainer: podBg,
+                  tintForeground: podFg,
                   size: 38,
                   iconSize: 23,
                   borderRadius: 12,
@@ -94,8 +97,8 @@ class HomeSectionCard<T> extends StatelessWidget {
                   width: 38,
                   height: 38,
                   alignment: Alignment.center,
-                  decoration: BoxDecoration(color: resolvedTone.container, borderRadius: BorderRadius.circular(12)),
-                  child: Icon(icon, size: 19, color: resolvedTone.foreground),
+                  decoration: BoxDecoration(color: podBg, borderRadius: BorderRadius.circular(12)),
+                  child: Icon(icon, size: 19, color: podFg),
                 ),
               const SizedBox(width: AppSpacing.sm),
               Expanded(
@@ -136,7 +139,6 @@ class MenuHomeSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final act = context.activityColors;
     final data = section.data;
     if (section.status.hasContent && data != null && data.hasDishes) {
       return Column(
@@ -169,8 +171,8 @@ class MenuHomeSection extends StatelessWidget {
                   subtitle: data.breakfast,
                   imageAsset: HoaNangKitAssets.stickerSun,
                   icon: Icons.wb_sunny_outlined,
-                  tintContainer: act.meal.container,
-                  tintForeground: act.meal.foreground,
+                  tintContainer: Theme.of(context).colorScheme.primaryContainer,
+                  tintForeground: Theme.of(context).colorScheme.onPrimaryContainer,
                   onTap: onTap,
                 ),
               if (data.lunch.isNotEmpty)
@@ -179,12 +181,12 @@ class MenuHomeSection extends StatelessWidget {
                   subtitle: data.lunch,
                   imageAsset: HoaNangKitAssets.moduleMeal,
                   icon: Icons.restaurant_rounded,
-                  tintContainer: act.care.container,
-                  tintForeground: act.care.foreground,
+                  tintContainer: Theme.of(context).colorScheme.primaryContainer,
+                  tintForeground: Theme.of(context).colorScheme.onPrimaryContainer,
                   trailing: data.totalCalories > 0
                       ? AppStatusChip(
                           label: l10n.parentHomeMenuCalories(data.totalCalories),
-                          tone: StatusTone.info,
+                          tone: StatusTone.primary,
                           dense: true,
                         )
                       : null,
@@ -196,8 +198,8 @@ class MenuHomeSection extends StatelessWidget {
                   subtitle: data.afternoonSnack,
                   imageAsset: HoaNangKitAssets.stickerStar,
                   icon: Icons.bakery_dining_outlined,
-                  tintContainer: act.learning.container,
-                  tintForeground: act.learning.foreground,
+                  tintContainer: Theme.of(context).colorScheme.primaryContainer,
+                  tintForeground: Theme.of(context).colorScheme.onPrimaryContainer,
                   onTap: onTap,
                 ),
             ],
@@ -213,7 +215,6 @@ class MenuHomeSection extends StatelessWidget {
       title: l10n.parentHomeMenuTitle,
       icon: Icons.restaurant_rounded,
       imageAsset: HoaNangKitAssets.moduleMeal,
-      tone: act.meal,
       section: section,
       emptyText: emptyLabel,
       onTap: onTap,

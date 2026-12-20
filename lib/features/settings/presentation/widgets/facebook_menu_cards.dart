@@ -10,17 +10,14 @@ import '../../../../core/widgets/hn_icon_pod.dart';
 import '../../../../core/widgets/hn_quick_tile_grid.dart';
 import 'facebook_menu_catalog.dart';
 
-/// Dùng một cặp màu nền và chữ cho từng nhóm để icon và nhãn luôn đủ tương phản.
+/// Đồng nhất màu biểu tượng trên màn hình Menu theo tông Kindexa xanh dịu (chỉ giữ sắc đỏ cho thao tác cảnh báo/đăng xuất).
 ActivityTone _shortcutTone(BuildContext context, Color accent) {
-  final tones = context.activityColors;
-  return switch (accent) {
-    AppPalette.orange => tones.meal,
-    AppPalette.purple => tones.sleep,
-    AppPalette.beeDepth => tones.attendance,
-    AppPalette.macawBlue || AppPalette.actionStrong => tones.learning,
-    AppPalette.cardinalRed => tones.emotion,
-    _ => tones.care,
-  };
+  if (accent == AppPalette.cardinalRed) {
+    final sem = context.semantic;
+    return ActivityTone(container: sem.dangerContainer, foreground: sem.danger);
+  }
+  final scheme = Theme.of(context).colorScheme;
+  return ActivityTone(container: scheme.primaryContainer, foreground: scheme.onPrimaryContainer);
 }
 
 /// Tiêu đề nhóm công việc trên màn hình Menu: huy hiệu icon 2D theo mảng nghiệp vụ + tên nhóm + số lượng mục.
@@ -88,10 +85,16 @@ class FacebookWorkSectionHeader extends StatelessWidget {
             ExcludeSemantics(
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs, vertical: 2),
-                decoration: BoxDecoration(color: tone.container, borderRadius: BorderRadius.circular(AppRadius.pill)),
+                decoration: BoxDecoration(
+                  color: theme.colorScheme.surfaceContainerHighest,
+                  borderRadius: BorderRadius.circular(AppRadius.pill),
+                ),
                 child: Text(
                   '$count',
-                  style: theme.textTheme.labelSmall?.copyWith(fontWeight: FontWeight.w700, color: tone.foreground),
+                  style: theme.textTheme.labelSmall?.copyWith(
+                    fontWeight: FontWeight.w700,
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
                 ),
               ),
             ),
@@ -175,8 +178,7 @@ class FacebookMoreButton extends StatelessWidget {
       decoration: BoxDecoration(
         color: scheme.surface,
         borderRadius: AppRadius.buttonRadius,
-        border: Border.all(color: tactile.outlineSubtle, width: AppSizes.borderWidth),
-        boxShadow: [BoxShadow(color: tactile.secondaryDepth, offset: const Offset(0, 3))],
+        border: Border.all(color: tactile.outlineSubtle, width: 1.2),
       ),
       child: Material(
         color: Colors.transparent,

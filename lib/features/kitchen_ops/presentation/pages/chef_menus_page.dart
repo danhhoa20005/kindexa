@@ -77,23 +77,25 @@ class _ChefMenusViewState extends State<ChefMenusView> {
         body: Column(
           children: [
             HnManagementTopBar(title: l10n.kitchMenusDishesTitle, showBrandLogo: false),
-            Padding(
-              padding: EdgeInsets.fromLTRB(gutter, AppSpacing.xs, gutter, AppSpacing.xs),
-              child: HnSegmentedTabs<_MenusSegment>(
-                selected: _segment,
-                onChanged: (next) => setState(() => _segment = next),
-                options: [
-                  HnSegmentOption(
-                    value: _MenusSegment.weeklyMenus,
-                    label: l10n.kitchTabWeeklyMenus,
-                    icon: Icons.calendar_view_week_rounded,
-                  ),
-                  HnSegmentOption(
-                    value: _MenusSegment.dishes,
-                    label: l10n.kitchTabDishesCatalog,
-                    icon: Icons.restaurant_menu_rounded,
-                  ),
-                ],
+            AppResponsiveFrame(
+              child: Padding(
+                padding: EdgeInsets.fromLTRB(gutter, AppSpacing.xs, gutter, AppSpacing.xs),
+                child: HnSegmentedTabs<_MenusSegment>(
+                  selected: _segment,
+                  onChanged: (next) => setState(() => _segment = next),
+                  options: [
+                    HnSegmentOption(
+                      value: _MenusSegment.weeklyMenus,
+                      label: l10n.kitchTabWeeklyMenus,
+                      icon: Icons.calendar_view_week_rounded,
+                    ),
+                    HnSegmentOption(
+                      value: _MenusSegment.dishes,
+                      label: l10n.kitchTabDishesCatalog,
+                      icon: Icons.restaurant_menu_rounded,
+                    ),
+                  ],
+                ),
               ),
             ),
             Expanded(
@@ -108,9 +110,14 @@ class _ChefMenusViewState extends State<ChefMenusView> {
                     final bloc = context.read<ChefMenusBloc>()..add(const ChefMenusRefreshed());
                     await awaitBlocIdle(bloc, (s) => s.status.isBusy);
                   },
-                  builder: (_) => _segment == _MenusSegment.weeklyMenus
-                      ? ChefWeeklyMenusTab(state: state, isKitchenHelper: widget.isKitchenHelper)
-                      : ChefDishesTab(state: state, isKitchenHelper: widget.isKitchenHelper),
+                  builder: (_) => AppResponsiveFrame(
+                    child: LucianSectionSwitcher(
+                      sectionKey: ValueKey<_MenusSegment>(_segment),
+                      child: _segment == _MenusSegment.weeklyMenus
+                          ? ChefWeeklyMenusTab(state: state, isKitchenHelper: widget.isKitchenHelper)
+                          : ChefDishesTab(state: state, isKitchenHelper: widget.isKitchenHelper),
+                    ),
+                  ),
                 ),
               ),
             ),

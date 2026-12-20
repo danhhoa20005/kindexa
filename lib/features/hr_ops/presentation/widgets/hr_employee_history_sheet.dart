@@ -8,6 +8,7 @@ import '../../../../core/localization/l10n.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_dialogs.dart';
+import '../../../../core/widgets/app_skeleton.dart';
 import '../../../../core/widgets/app_states.dart';
 import '../../../../core/widgets/app_status_chip.dart';
 import '../../domain/entities/hr_directory_entities.dart';
@@ -54,8 +55,8 @@ class _HrEmployeeHistorySheet extends StatelessWidget {
             builder: (context, state) {
               if (state.historyStatus == LoadStatus.loading) {
                 return const Padding(
-                  padding: EdgeInsets.symmetric(vertical: AppSpacing.lg),
-                  child: Center(child: CircularProgressIndicator()),
+                  padding: EdgeInsets.symmetric(vertical: AppSpacing.sm),
+                  child: AppSkeleton(itemCount: 2, showAvatar: false),
                 );
               }
               if (state.historyStatus == LoadStatus.failure) {

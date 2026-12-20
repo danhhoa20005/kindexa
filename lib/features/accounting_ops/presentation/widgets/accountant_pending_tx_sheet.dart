@@ -13,6 +13,7 @@ import '../../../../core/utils/privacy_mask.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_dialogs.dart';
 import '../../../../core/widgets/app_readable_text.dart';
+import '../../../../core/widgets/app_skeleton.dart';
 import '../../../../core/widgets/app_states.dart';
 import '../../../../core/widgets/app_status_chip.dart';
 import '../../domain/entities/accounting_detail_entities.dart';
@@ -146,8 +147,8 @@ class _PendingTransactionsBodyState extends State<_PendingTransactionsBody> {
                 const SizedBox(height: AppSpacing.sm),
                 if (state.status == LoadStatus.loading || state.status == LoadStatus.initial)
                   const Padding(
-                    padding: EdgeInsets.all(AppSpacing.lg),
-                    child: Center(child: CircularProgressIndicator()),
+                    padding: EdgeInsets.symmetric(vertical: AppSpacing.sm),
+                    child: AppSkeleton(itemCount: 3, showAvatar: false),
                   )
                 else if (state.status == LoadStatus.failure && state.failure != null)
                   AppErrorState(

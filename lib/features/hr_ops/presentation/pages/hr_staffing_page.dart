@@ -131,11 +131,14 @@ class _StaffingBody extends StatelessWidget {
                 ),
               ],
               const SizedBox(height: AppSpacing.md),
-              switch (state.segment) {
-                HrStaffingSegment.classrooms => HrClassroomStaffingTab(state: state),
-                HrStaffingSegment.shifts => HrShiftsReplacementsTab(state: state),
-                HrStaffingSegment.transfers => HrStudentTransferTab(state: state),
-              },
+              LucianSectionSwitcher(
+                sectionKey: ValueKey<HrStaffingSegment>(state.segment),
+                child: switch (state.segment) {
+                  HrStaffingSegment.classrooms => HrClassroomStaffingTab(state: state),
+                  HrStaffingSegment.shifts => HrShiftsReplacementsTab(state: state),
+                  HrStaffingSegment.transfers => HrStudentTransferTab(state: state),
+                },
+              ),
             ],
           ),
         ),

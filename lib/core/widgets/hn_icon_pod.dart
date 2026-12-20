@@ -17,7 +17,7 @@ class HnIconPod extends StatelessWidget {
     this.size = 48,
     this.iconSize = 31,
     this.borderRadius = 15,
-    this.elevated = true,
+    this.elevated = false,
     this.fallbackIcon,
   });
 
@@ -29,7 +29,7 @@ class HnIconPod extends StatelessWidget {
     double size = 48,
     double iconSize = 31,
     double borderRadius = 15,
-    bool elevated = true,
+    bool elevated = false,
     IconData? fallbackIcon,
   }) {
     return HnIconPod(

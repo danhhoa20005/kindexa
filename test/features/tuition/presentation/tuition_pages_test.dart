@@ -126,7 +126,7 @@ void main() {
     await tester.pumpWidget(_wrap(const TuitionListPage(), childBloc: childBloc));
     await tester.pumpAndSettle();
 
-    expect(find.text('Tổng số tiền còn phải đóng'), findsOneWidget);
+    expect(find.text('Còn phải đóng'), findsOneWidget);
     final listScrollable = find.descendant(of: find.byType(ListView), matching: find.byType(Scrollable)).first;
     await tester.scrollUntilVisible(find.text('Kỳ 11-2026'), 180, scrollable: listScrollable);
     expect(find.text('Kỳ 11-2026'), findsOneWidget);

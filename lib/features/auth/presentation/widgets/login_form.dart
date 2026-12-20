@@ -229,13 +229,17 @@ class _LoginFormState extends State<LoginForm> {
                         )
                       : const SizedBox(width: double.infinity),
                 ),
-                const SizedBox(height: AppSpacing.lg),
+                const SizedBox(height: AppSpacing.md),
                 AppButton(label: l10n.authSubmit, onPressed: _submit, loading: submitting),
                 for (final err in fieldErrors) _ErrorBanner(message: err),
                 if (state.loginFailure != null) _ErrorBanner(message: _loginError(l10n, state.loginFailure!)),
-                const SizedBox(height: AppSpacing.xxs + 2),
+                const SizedBox(height: AppSpacing.xxs),
                 Center(
                   child: TextButton(
+                    style: TextButton.styleFrom(
+                      minimumSize: const Size(AppSizes.minTouch, AppSizes.minTouch),
+                      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+                    ),
                     onPressed: () => _showForgotPassword(context, l10n),
                     child: Text(l10n.authForgotPassword),
                   ),

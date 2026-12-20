@@ -330,7 +330,10 @@ class _TeacherPickupOtpSheetState extends State<TeacherPickupOtpSheet> {
                         ),
                       ),
                       TextButton(
-                        style: TextButton.styleFrom(minimumSize: const Size(AppSizes.minTouch, AppSizes.minTouch)),
+                        style: TextButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
+                          minimumSize: const Size(AppSizes.minTouch, AppSizes.minTouch),
+                        ),
                         onPressed: locked
                             ? null
                             : () => context.read<TeacherPickupOtpBloc>().add(const TeacherPickupOtpStudentCleared()),
@@ -340,18 +343,28 @@ class _TeacherPickupOtpSheetState extends State<TeacherPickupOtpSheet> {
                   ),
           ),
           const SizedBox(height: AppSpacing.sm),
-          AppTextField(label: l10n.pickupsOtpPickerName, controller: _fullName, enabled: !locked),
+          AppTextField(
+            label: l10n.pickupsOtpPickerName,
+            controller: _fullName,
+            maxLength: 120,
+            counterOnFocus: true,
+            textCapitalization: TextCapitalization.words,
+            enabled: !locked,
+          ),
           const SizedBox(height: AppSpacing.xs),
           AppTextField(
             label: l10n.pickupsOtpPickerPhone,
             controller: _phone,
             keyboardType: TextInputType.phone,
+            maxLength: 20,
+            counterOnFocus: true,
             enabled: !locked,
           ),
           const SizedBox(height: AppSpacing.xs),
           if (stackHeader) ...[
             DropdownButtonFormField<String>(
               isExpanded: true,
+              itemHeight: null,
               initialValue: _relationship,
               decoration: InputDecoration(labelText: l10n.pickupsOtpRelationship),
               items: [
@@ -367,12 +380,23 @@ class _TeacherPickupOtpSheetState extends State<TeacherPickupOtpSheet> {
               label: l10n.pickupsOtpIdLast4,
               controller: _idLast4,
               keyboardType: TextInputType.number,
+              counterOnFocus: true,
               maxLength: 4,
               enabled: !locked,
+              onChanged: (value) {
+                final digits = value.replaceAll(RegExp(r'\D'), '');
+                if (digits != value) {
+                  _idLast4.value = TextEditingValue(
+                    text: digits,
+                    selection: TextSelection.collapsed(offset: digits.length),
+                  );
+                }
+              },
             ),
             const SizedBox(height: AppSpacing.xs),
             DropdownButtonFormField<String>(
               isExpanded: true,
+              itemHeight: null,
               initialValue: _vehicleType,
               decoration: InputDecoration(labelText: l10n.profileReqPickerVehicleType),
               items: [
@@ -386,6 +410,8 @@ class _TeacherPickupOtpSheetState extends State<TeacherPickupOtpSheet> {
               label: l10n.profileReqPickerVehiclePlate,
               controller: _vehiclePlate,
               textCapitalization: TextCapitalization.characters,
+              maxLength: 20,
+              counterOnFocus: true,
               enabled: !locked,
             ),
           ] else ...[
@@ -396,6 +422,7 @@ class _TeacherPickupOtpSheetState extends State<TeacherPickupOtpSheet> {
                   flex: 6,
                   child: DropdownButtonFormField<String>(
                     isExpanded: true,
+                    itemHeight: null,
                     initialValue: _relationship,
                     decoration: InputDecoration(labelText: l10n.pickupsOtpRelationship),
                     items: [
@@ -414,8 +441,18 @@ class _TeacherPickupOtpSheetState extends State<TeacherPickupOtpSheet> {
                     label: l10n.pickupsOtpIdLast4,
                     controller: _idLast4,
                     keyboardType: TextInputType.number,
+                    counterOnFocus: true,
                     maxLength: 4,
                     enabled: !locked,
+                    onChanged: (value) {
+                      final digits = value.replaceAll(RegExp(r'\D'), '');
+                      if (digits != value) {
+                        _idLast4.value = TextEditingValue(
+                          text: digits,
+                          selection: TextSelection.collapsed(offset: digits.length),
+                        );
+                      }
+                    },
                   ),
                 ),
               ],
@@ -428,6 +465,7 @@ class _TeacherPickupOtpSheetState extends State<TeacherPickupOtpSheet> {
                   flex: 5,
                   child: DropdownButtonFormField<String>(
                     isExpanded: true,
+                    itemHeight: null,
                     initialValue: _vehicleType,
                     decoration: InputDecoration(labelText: l10n.profileReqPickerVehicleType),
                     items: [
@@ -446,6 +484,8 @@ class _TeacherPickupOtpSheetState extends State<TeacherPickupOtpSheet> {
                     label: l10n.profileReqPickerVehiclePlate,
                     controller: _vehiclePlate,
                     textCapitalization: TextCapitalization.characters,
+                    maxLength: 20,
+                    counterOnFocus: true,
                     enabled: !locked,
                   ),
                 ),

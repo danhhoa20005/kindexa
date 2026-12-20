@@ -19,6 +19,8 @@ class AllergiesEditorSection extends StatefulWidget {
     required this.enabled,
     required this.onChanged,
     this.baselineItems = const [],
+    this.pendingSeverity = 'moderate',
+    this.onPendingSeverityChanged,
   });
 
   final List<StudentAllergyItem> items;
@@ -26,13 +28,24 @@ class AllergiesEditorSection extends StatefulWidget {
   final bool enabled;
   final ValueChanged<List<StudentAllergyItem>> onChanged;
   final List<StudentAllergyItem> baselineItems;
+  final String pendingSeverity;
+  final ValueChanged<String>? onPendingSeverityChanged;
 
   @override
   State<AllergiesEditorSection> createState() => _AllergiesEditorSectionState();
 }
 
 class _AllergiesEditorSectionState extends State<AllergiesEditorSection> {
-  String _newSeverity = 'moderate';
+  late String _newSeverity = normalizeAllergySeverity(widget.pendingSeverity);
+
+  @override
+  void didUpdateWidget(covariant AllergiesEditorSection oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final incoming = normalizeAllergySeverity(widget.pendingSeverity);
+    if (oldWidget.pendingSeverity != widget.pendingSeverity && incoming != _newSeverity) {
+      _newSeverity = incoming;
+    }
+  }
 
   void _addPending() {
     final raw = widget.pendingController.text.trim();
@@ -134,7 +147,10 @@ class _AllergiesEditorSectionState extends State<AllergiesEditorSection> {
         _SeverityChips(
           selected: _newSeverity,
           enabled: widget.enabled,
-          onSelected: (severity) => setState(() => _newSeverity = severity),
+          onSelected: (severity) {
+            setState(() => _newSeverity = severity);
+            widget.onPendingSeverityChanged?.call(severity);
+          },
         ),
       ],
     );

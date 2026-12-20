@@ -113,14 +113,14 @@ void main() {
     await tester.pumpWidget(_app(BlocProvider<MyTimekeepingBloc>.value(value: bloc, child: const TimekeepingView())));
     await tester.pumpAndSettle();
 
-    expect(find.text('Chấm công của tôi'), findsOneWidget);
+    expect(find.text('Chấm công'), findsOneWidget);
     expect(find.textContaining('Ca sáng'), findsOneWidget);
     expect(find.text('Gửi điều chỉnh công'), findsOneWidget);
 
     // Chạm dòng ngày công → mở bottom sheet Chi tiết ngày công + cảnh báo thiếu giờ ra + nút Giải trình.
     await tester.tap(find.textContaining('Ca sáng'));
     await tester.pumpAndSettle();
-    expect(find.textContaining('Chi tiết ngày công —'), findsOneWidget);
+    expect(find.textContaining('Ngày công '), findsOneWidget);
     expect(find.text('Phát hiện thiếu giờ vào/ra hoặc sai lệch công — có thể gửi giải trình bù công.'), findsOneWidget);
     expect(find.text('Giải trình / Bù công ngày này'), findsOneWidget);
   });
@@ -215,8 +215,8 @@ void main() {
     expect(find.text('Lịch dạy chính'), findsOneWidget);
     expect(find.text('Lịch dạy thay'), findsOneWidget);
     final listScrollable = find.descendant(of: find.byType(ListView), matching: find.byType(Scrollable)).first;
-    await tester.scrollUntilVisible(find.text('Thông báo nội bộ nhà trường'), 200, scrollable: listScrollable);
-    expect(find.text('Thông báo nội bộ nhà trường'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('Tin nội bộ'), 200, scrollable: listScrollable);
+    expect(find.text('Tin nội bộ'), findsOneWidget);
     expect(find.text('Thông báo họp chuyên môn'), findsOneWidget);
 
     // Chạm vào lớp để mở sheet Chi tiết ca làm & phân công.
@@ -225,7 +225,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Lớp Mầm 1'));
     await tester.pumpAndSettle();
-    expect(find.text('Chi tiết ca làm & phân công'), findsOneWidget);
+    expect(find.text('Chi tiết ca làm'), findsOneWidget);
   });
 
   testWidgets('TimesheetsView hiển thị nút xác nhận và phản hồi cho bảng công pending', (tester) async {
@@ -242,7 +242,7 @@ void main() {
 
     expect(find.text('Kỳ công 10/2026'), findsOneWidget);
     expect(find.text('Xác nhận đúng'), findsOneWidget);
-    expect(find.text('Phản hồi sai lệch'), findsOneWidget);
+    expect(find.text('Báo sai lệch'), findsOneWidget);
   });
 
   testWidgets('InternalNoticesView hiển thị thông báo nội bộ và badge khẩn', (tester) async {

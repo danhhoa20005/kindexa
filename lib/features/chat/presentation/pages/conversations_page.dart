@@ -14,6 +14,7 @@ import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_dialogs.dart';
 import '../../../../core/widgets/app_inputs.dart';
+import '../../../../core/widgets/app_responsive_frame.dart';
 import '../../../../core/widgets/app_states.dart';
 import '../../../../core/widgets/app_status_chip.dart';
 import '../../../../core/widgets/async_content.dart';
@@ -26,24 +27,42 @@ import '../bloc/conversations_bloc.dart';
 import '../widgets/chat_safety_dialog.dart';
 import '../widgets/conversation_tile.dart';
 
-List<String> _readParentChildrenNames(BuildContext context, List<String> fromConversations) {
+typedef _ParentChildFilterOption = ({String filterKey, String label});
+
+List<_ParentChildFilterOption> _readParentChildOptions(BuildContext context, List<String> fromConversations) {
   try {
-    final childState = context.select<ChildSelectorBloc, (LoadStatus, List<String>)>(
+    final childState = context.select<ChildSelectorBloc, (LoadStatus, List<({String id, String name, String cls})>)>(
       (b) => (
         b.state.status,
-        b.state.children.map((c) => c.fullName.trim()).where((n) => n.isNotEmpty).toList(growable: false),
+        b.state.children
+            .map((c) => (id: c.id.trim(), name: c.fullName.trim(), cls: c.className.trim()))
+            .where((c) => c.name.isNotEmpty)
+            .toList(growable: false),
       ),
     );
     if (childState.$1 == LoadStatus.success || childState.$1 == LoadStatus.empty) {
-      final authorized = childState.$2.toSet().toList()..sort();
-      return authorized;
+      final nameCounts = <String, int>{};
+      for (final c in childState.$2) {
+        nameCounts[c.name] = (nameCounts[c.name] ?? 0) + 1;
+      }
+      final seenKeys = <String>{};
+      final options = <_ParentChildFilterOption>[];
+      for (final c in childState.$2) {
+        final duplicateName = (nameCounts[c.name] ?? 0) > 1;
+        final filterKey = (duplicateName && c.id.isNotEmpty) ? c.id : c.name;
+        if (!seenKeys.add(filterKey)) continue;
+        final label = (duplicateName && c.cls.isNotEmpty) ? '${c.name} (${c.cls})' : c.name;
+        options.add((filterKey: filterKey, label: label));
+      }
+      options.sort((a, b) => a.label.compareTo(b.label));
+      return options;
     }
-    final combined = <String>{...fromConversations, ...childState.$2}.toList()..sort();
-    return combined;
+    final combined = <String>{...fromConversations, ...childState.$2.map((c) => c.name)}.toList()..sort();
+    return [for (final name in combined) (filterKey: name, label: name)];
   } on ProviderNotFoundException {
     // Cho phép chạy độc lập trong widget test không bọc ChildSelectorBloc.
     final fallback = fromConversations.toSet().toList()..sort();
-    return fallback;
+    return [for (final name in fallback) (filterKey: name, label: name)];
   }
 }
 
@@ -241,9 +260,9 @@ class _ConversationsViewState extends State<ConversationsView> {
           child: BlocBuilder<ConversationsBloc, ConversationsState>(
             builder: (context, state) {
               final bloc = context.read<ConversationsBloc>();
-              final childNames = role == UserRole.parent
-                  ? _readParentChildrenNames(context, state.availableStudentNames)
-                  : const <String>[];
+              final childOptions = role == UserRole.parent
+                  ? _readParentChildOptions(context, state.availableStudentNames)
+                  : const <_ParentChildFilterOption>[];
               final teacherClasses = role == UserRole.teacher ? state.availableClasses : const <String>[];
               final unreadConvCount = state.unreadConversationsCount;
 
@@ -256,103 +275,113 @@ class _ConversationsViewState extends State<ConversationsView> {
                   state.classFilter != null ||
                   state.query.trim().isNotEmpty;
 
+              final gutter = AppSpacing.screenGutter(MediaQuery.sizeOf(context).width);
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const PushPermissionBanner(),
-                  if (_showSearch || state.query.trim().isNotEmpty)
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.xs, AppSpacing.md, AppSpacing.xs),
+                  const AppResponsiveFrame(child: PushPermissionBanner()),
+                  AppResponsiveFrame(
+                    child: AppExpandableBar(
+                      expanded: _showSearch || state.query.trim().isNotEmpty,
+                      padding: EdgeInsets.fromLTRB(gutter, AppSpacing.xs, gutter, AppSpacing.xs),
                       child: AppSearchBar(
                         controller: _searchController,
+                        autofocus: _showSearch,
                         hint: l10n.chatSearchHint,
                         onChanged: (q) => bloc.add(ConversationsSearchChanged(q)),
                       ),
                     ),
+                  ),
                   if (showFilterStrip)
-                    SingleChildScrollView(
-                      scrollDirection: Axis.horizontal,
-                      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.xxs),
-                      child: Row(
-                        children: [
-                          AppFilterChip(
-                            label: l10n.rdChatFilterInbox,
-                            selected: !state.showArchived && !state.unreadOnly,
-                            onSelected: (_) {
-                              if (state.showArchived) {
-                                bloc.add(const ConversationsArchiveFilterChanged(false));
-                              } else if (state.unreadOnly) {
-                                bloc.add(const ConversationsUnreadOnlyChanged(false));
-                              }
-                            },
-                          ),
-                          if (!state.showArchived && (unreadConvCount > 0 || state.unreadOnly)) ...[
+                    AppResponsiveFrame(
+                      child: SingleChildScrollView(
+                        scrollDirection: Axis.horizontal,
+                        padding: EdgeInsets.symmetric(horizontal: gutter, vertical: AppSpacing.xxs),
+                        child: Row(
+                          children: [
+                            AppFilterChip(
+                              label: l10n.rdChatFilterInbox,
+                              selected: !state.showArchived && !state.unreadOnly,
+                              onSelected: (_) {
+                                if (state.showArchived) {
+                                  bloc.add(const ConversationsArchiveFilterChanged(false));
+                                } else if (state.unreadOnly) {
+                                  bloc.add(const ConversationsUnreadOnlyChanged(false));
+                                }
+                              },
+                            ),
+                            if (!state.showArchived && (unreadConvCount > 0 || state.unreadOnly)) ...[
+                              const SizedBox(width: AppSpacing.xs),
+                              AppFilterChip(
+                                label: l10n.chatFilterUnread(unreadConvCount),
+                                selected: state.unreadOnly,
+                                onSelected: (_) => bloc.add(ConversationsUnreadOnlyChanged(!state.unreadOnly)),
+                              ),
+                            ],
                             const SizedBox(width: AppSpacing.xs),
                             AppFilterChip(
-                              label: l10n.chatFilterUnread(unreadConvCount),
-                              selected: state.unreadOnly,
-                              onSelected: (_) => bloc.add(ConversationsUnreadOnlyChanged(!state.unreadOnly)),
+                              label: l10n.rdChatFilterArchived,
+                              selected: state.showArchived,
+                              onSelected: (_) => bloc.add(const ConversationsArchiveFilterChanged(true)),
                             ),
                           ],
-                          const SizedBox(width: AppSpacing.xs),
-                          AppFilterChip(
-                            label: l10n.rdChatFilterArchived,
-                            selected: state.showArchived,
-                            onSelected: (_) => bloc.add(const ConversationsArchiveFilterChanged(true)),
-                          ),
-                        ],
+                        ),
                       ),
                     ),
-                  if (role == UserRole.parent && childNames.length > 1)
-                    SingleChildScrollView(
-                      scrollDirection: Axis.horizontal,
-                      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.xxs),
-                      child: Row(
-                        children: [
-                          Padding(
-                            padding: const EdgeInsets.only(right: AppSpacing.xs),
-                            child: AppFilterChip(
-                              label: l10n.rdChatFilterAllChildren,
-                              selected: state.studentFilter == null,
-                              onSelected: (_) => bloc.add(const ConversationsStudentFilterChanged(null)),
-                            ),
-                          ),
-                          for (final childName in childNames)
+                  if (role == UserRole.parent && childOptions.length > 1)
+                    AppResponsiveFrame(
+                      child: SingleChildScrollView(
+                        scrollDirection: Axis.horizontal,
+                        padding: EdgeInsets.symmetric(horizontal: gutter, vertical: AppSpacing.xxs),
+                        child: Row(
+                          children: [
                             Padding(
                               padding: const EdgeInsets.only(right: AppSpacing.xs),
                               child: AppFilterChip(
-                                label: childName,
-                                selected: state.studentFilter == childName,
-                                onSelected: (_) => bloc.add(ConversationsStudentFilterChanged(childName)),
+                                label: l10n.rdChatFilterAllChildren,
+                                selected: state.studentFilter == null,
+                                onSelected: (_) => bloc.add(const ConversationsStudentFilterChanged(null)),
                               ),
                             ),
-                        ],
+                            for (final opt in childOptions)
+                              Padding(
+                                padding: const EdgeInsets.only(right: AppSpacing.xs),
+                                child: AppFilterChip(
+                                  label: opt.label,
+                                  selected: state.studentFilter == opt.filterKey,
+                                  onSelected: (_) => bloc.add(ConversationsStudentFilterChanged(opt.filterKey)),
+                                ),
+                              ),
+                          ],
+                        ),
                       ),
                     ),
                   if (role == UserRole.teacher && teacherClasses.isNotEmpty)
-                    SingleChildScrollView(
-                      scrollDirection: Axis.horizontal,
-                      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.xxs),
-                      child: Row(
-                        children: [
-                          Padding(
-                            padding: const EdgeInsets.only(right: AppSpacing.xs),
-                            child: AppFilterChip(
-                              label: l10n.rdChatFilterAllClasses,
-                              selected: state.classFilter == null,
-                              onSelected: (_) => bloc.add(const ConversationsClassFilterChanged(null)),
-                            ),
-                          ),
-                          for (final cls in teacherClasses)
+                    AppResponsiveFrame(
+                      child: SingleChildScrollView(
+                        scrollDirection: Axis.horizontal,
+                        padding: EdgeInsets.symmetric(horizontal: gutter, vertical: AppSpacing.xxs),
+                        child: Row(
+                          children: [
                             Padding(
                               padding: const EdgeInsets.only(right: AppSpacing.xs),
                               child: AppFilterChip(
-                                label: cls,
-                                selected: state.classFilter == cls,
-                                onSelected: (_) => bloc.add(ConversationsClassFilterChanged(cls)),
+                                label: l10n.rdChatFilterAllClasses,
+                                selected: state.classFilter == null,
+                                onSelected: (_) => bloc.add(const ConversationsClassFilterChanged(null)),
                               ),
                             ),
-                        ],
+                            for (final cls in teacherClasses)
+                              Padding(
+                                padding: const EdgeInsets.only(right: AppSpacing.xs),
+                                child: AppFilterChip(
+                                  label: cls,
+                                  selected: state.classFilter == cls,
+                                  onSelected: (_) => bloc.add(ConversationsClassFilterChanged(cls)),
+                                ),
+                              ),
+                          ],
+                        ),
                       ),
                     ),
                   Expanded(
@@ -365,22 +394,24 @@ class _ConversationsViewState extends State<ConversationsView> {
                       emptyIllustrationAsset: state.showArchived ? null : AppAssets.illustrationEmptyChat,
                       onRetry: () => bloc.add(const ConversationsRefreshed()),
                       onRefresh: () => _refresh(context),
-                      builder: (_) => _ConversationList(
-                        state: state,
-                        role: role,
-                        onOpenThread: (id) => _openRoute(context, ChatPaths.threadFor(role, id)),
-                        onOpenContacts: () => _openRoute(context, ChatPaths.contactsFor(role)),
-                        onArchive: (id) => _confirmArchive(context, id),
-                        onUnarchive: (id) => _unarchive(context, id),
-                        onOpenSafety: () => showChatSafetyDialog(context),
-                        onLoadMore: () => bloc.add(const ConversationsMoreRequested()),
-                        onClearFilters: () {
-                          _searchController.clear();
-                          if (state.query.isNotEmpty) bloc.add(const ConversationsSearchChanged(''));
-                          if (state.unreadOnly) bloc.add(const ConversationsUnreadOnlyChanged(false));
-                          if (state.studentFilter != null) bloc.add(const ConversationsStudentFilterChanged(null));
-                          if (state.classFilter != null) bloc.add(const ConversationsClassFilterChanged(null));
-                        },
+                      builder: (_) => AppResponsiveFrame(
+                        child: _ConversationList(
+                          state: state,
+                          role: role,
+                          onOpenThread: (id) => _openRoute(context, ChatPaths.threadFor(role, id)),
+                          onOpenContacts: () => _openRoute(context, ChatPaths.contactsFor(role)),
+                          onArchive: (id) => _confirmArchive(context, id),
+                          onUnarchive: (id) => _unarchive(context, id),
+                          onOpenSafety: () => showChatSafetyDialog(context),
+                          onLoadMore: () => bloc.add(const ConversationsMoreRequested()),
+                          onClearFilters: () {
+                            _searchController.clear();
+                            if (state.query.isNotEmpty) bloc.add(const ConversationsSearchChanged(''));
+                            if (state.unreadOnly) bloc.add(const ConversationsUnreadOnlyChanged(false));
+                            if (state.studentFilter != null) bloc.add(const ConversationsStudentFilterChanged(null));
+                            if (state.classFilter != null) bloc.add(const ConversationsClassFilterChanged(null));
+                          },
+                        ),
                       ),
                     ),
                   ),
@@ -460,10 +491,11 @@ class _ConversationList extends StatelessWidget {
     final visible = state.visible;
     final hasFilter =
         state.query.trim().isNotEmpty || state.unreadOnly || state.studentFilter != null || state.classFilter != null;
+    final gutter = AppSpacing.screenGutter(MediaQuery.sizeOf(context).width);
     if (visible.isEmpty) {
       return ListView(
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: AppSpacing.page,
+        padding: EdgeInsets.fromLTRB(gutter, AppSpacing.md, gutter, AppSpacing.lg),
         children: [
           AppEmptyState(
             title: hasFilter
@@ -521,7 +553,7 @@ class _ConversationList extends StatelessWidget {
       child: ListView.separated(
         key: PageStorageKey<String>('conversations-list-${state.showArchived ? 'archived' : 'inbox'}'),
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.xs, AppSpacing.md, 88),
+        padding: EdgeInsets.fromLTRB(gutter, AppSpacing.xs, gutter, 88),
         itemCount: entries.length + 1 + (state.loadingMore ? 1 : 0),
         separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.xs),
         itemBuilder: (context, index) {
@@ -533,10 +565,7 @@ class _ConversationList extends StatelessWidget {
           }
           final itemIndex = index - 1;
           if (itemIndex >= entries.length) {
-            return const Padding(
-              padding: EdgeInsets.symmetric(vertical: AppSpacing.md),
-              child: Center(child: CircularProgressIndicator()),
-            );
+            return const AppLoadMoreFooter();
           }
           final entry = entries[itemIndex];
           return switch (entry) {

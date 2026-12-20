@@ -1512,8 +1512,8 @@
   "announcementsNewAction": "Gửi thông báo",
   "announcementsEmptyTitle": "Chưa có thông báo lớp",
   "announcementsEmptyMessage": "Thông báo mới của lớp sẽ hiện ở đây.",
-  "announcementsTargetClass": "Lớp nhận thông báo",
-  "announcementsTitleLabel": "Tiêu đề thông báo",
+  "announcementsTargetClass": "Lớp nhận tin",
+  "announcementsTitleLabel": "Tiêu đề",
   "announcementsTitleError": "Tiêu đề cần 1–160 ký tự.",
   "announcementsContentLabel": "Nội dung",
   "announcementsContentError": "Nội dung cần 1–2.000 ký tự.",
@@ -1527,7 +1527,7 @@
       }
     }
   },
-  "announcementsCreatedSuccess": "Đã gửi thông báo tới phụ huynh lớp.",
+  "announcementsCreatedSuccess": "Đã gửi tới phụ huynh lớp.",
   "announcementsByAuthor": "{author} · {time}",
   "@announcementsByAuthor": {
     "placeholders": {
@@ -1724,10 +1724,10 @@
   "attendanceChildIdentityTitle": "Nhận diện học sinh",
   "attendanceNoFacePhoto": "Chưa cập nhật ảnh khuôn mặt",
   "chatNewMessage": "Tin nhắn mới",
-  "chatSearchHint": "Tìm theo tên người nhận, bé hoặc lớp",
+  "chatSearchHint": "Tìm người, bé hoặc lớp",
   "chatEmptyTitle": "Chưa có cuộc trò chuyện",
   "chatEmptyMessage": "Bắt đầu trao đổi trực tiếp với giáo viên hoặc phụ huynh.",
-  "chatSearchEmptyTitle": "Không tìm thấy cuộc trò chuyện phù hợp",
+  "chatSearchEmptyTitle": "Không tìm thấy trò chuyện",
   "chatNoMessagesPreview": "Chưa có tin nhắn",
   "chatUnreadSemantic": "{count} tin nhắn chưa đọc",
   "@chatUnreadSemantic": {
@@ -1738,10 +1738,10 @@
     }
   },
   "chatContactsTitle": "Tin nhắn mới",
-  "chatContactsSearchHint": "Tìm theo tên, tên bé hoặc lớp",
-  "chatContactsEmptyTitle": "Chưa có liên hệ khả dụng",
+  "chatContactsSearchHint": "Tìm người, bé hoặc lớp",
+  "chatContactsEmptyTitle": "Chưa có liên hệ",
   "chatContactsEmptyMessage": "Danh bạ chỉ hiển thị giáo viên chủ nhiệm hoặc phụ huynh đang liên kết với học sinh.",
-  "chatThreadEmptyTitle": "Chưa có tin nhắn nào",
+  "chatThreadEmptyTitle": "Chưa có tin nhắn",
   "chatThreadEmptyMessage": "Hãy gửi tin nhắn đầu tiên để bắt đầu trao đổi.",
   "chatLoadOlder": "Tải tin nhắn cũ hơn",
   "chatInputHint": "Tin nhắn",
@@ -1777,7 +1777,7 @@
   "chatArchiveConfirmMessage": "Cuộc trò chuyện sẽ được ẩn khỏi danh sách tin nhắn chính. Tin nhắn mới sau này vẫn có thể hiển thị lại theo quy định của nhà trường.",
   "chatArchivedSuccess": "Đã lưu trữ cuộc trò chuyện.",
   "chatSafetyAction": "Hướng dẫn an toàn & phản ánh vi phạm",
-  "chatSafetyTitle": "An toàn trao đổi trong nhà trường",
+  "chatSafetyTitle": "An toàn khi nhắn tin",
   "chatSafetyBody": "Hệ thống tin nhắn Kindexa chỉ cho phép trao đổi giữa phụ huynh đã xác minh và giáo viên chủ nhiệm của bé.\n\n• Để ẩn cuộc trò chuyện khỏi hộp thư chính, chọn \"Lưu trữ cuộc trò chuyện\".\n• Nếu gặp nội dung không phù hợp hoặc cần hỗ trợ khẩn, vui lòng chụp màn hình và phản ánh trực tiếp tới Văn phòng nhà trường hoặc Ban Giám hiệu để được xử lý chính thức.",
   "rdChatFilterInbox": "Hộp thư",
   "rdChatFilterArchived": "Đã lưu trữ",
@@ -1785,7 +1785,7 @@
   "rdChatUnarchivedNotice": "Đã khôi phục hội thoại về hộp thư.",
   "rdChatFilterAllChildren": "Tất cả các bé",
   "rdChatFilterAllClasses": "Tất cả các lớp",
-  "rdChatEmptyArchivedTitle": "Chưa có hội thoại lưu trữ",
+  "rdChatEmptyArchivedTitle": "Chưa có tin lưu trữ",
   "chatFilterUnread": "Chưa đọc ({count})",
   "@chatFilterUnread": {
     "placeholders": {
@@ -1850,13 +1850,13 @@
   "chatSafetyCopyReportTemplate": "Sao chép mẫu báo cáo (đã che PII)",
   "chatSafetyReportTemplateCopied": "Đã sao chép mẫu báo cáo an toàn (không chứa dữ liệu cá nhân).",
   "chatSafetyOpenSupportLink": "Mở kênh hỗ trợ nhà trường",
-  "chatReportReasonLabel": "Lý do báo cáo tới Ban Giám hiệu",
+  "chatReportReasonLabel": "Lý do báo cáo",
   "chatReportReasonInappropriate": "Nội dung chưa phù hợp môi trường sư phạm",
   "chatReportReasonHarassment": "Quấy rối hoặc ngôn từ thiếu tôn trọng",
   "chatReportReasonSpam": "Tin nhắn rác / lặp lại bất thường",
   "chatReportReasonChildSafety": "Lo ngại liên quan an toàn trẻ em",
   "chatReportReasonPrivacy": "Chia sẻ thông tin cá nhân không phù hợp",
-  "chatReportSubmitBtn": "Gửi báo cáo chính thức tới Ban Giám hiệu",
+  "chatReportSubmitBtn": "Gửi Ban Giám hiệu",
   "chatReportSubmittedToast": "Đã gửi báo cáo tin nhắn tới Ban Giám hiệu nhà trường.",
   "chatBlockUserBtn": "Chặn tin nhắn 1:1 với người này",
   "chatUnblockUserBtn": "Bỏ chặn tin nhắn 1:1",
@@ -1895,15 +1895,15 @@
   "classroomsBloodType": "Nhóm máu",
   "classroomsAddress": "Địa chỉ",
   "classroomsEmergencyContact": "Liên hệ khẩn cấp",
-  "classroomsAuthorizedPickersTitle": "Người được phép đón trẻ",
+  "classroomsAuthorizedPickersTitle": "Người được phép đón",
   "classroomsNoPickers": "Chưa có người được ủy quyền đón trẻ.",
   "classroomsGrowthTitle": "Tăng trưởng gần đây",
   "classroomsNoGrowth": "Chưa có bản ghi tăng trưởng.",
   "classroomsVaccinationsTitle": "Lịch sử tiêm chủng",
   "classroomsNoVaccinations": "Chưa có thông tin tiêm chủng.",
-  "classroomsAttendance30dTitle": "Điểm danh 30 ngày gần nhất",
+  "classroomsAttendance30dTitle": "Điểm danh 30 ngày",
   "classroomsNoAttendance30d": "Chưa có điểm danh trong 30 ngày qua.",
-  "classroomsMessageParent": "Nhắn tin phụ huynh",
+  "classroomsMessageParent": "Nhắn phụ huynh",
   "classroomsHeadcount": "Sĩ số",
   "classroomsNotRecordedShort": "Chưa ĐD",
   "classroomsAttendanceLoadFailedTitle": "Chưa tải được điểm danh hôm nay",
@@ -1924,15 +1924,15 @@
   "rdClsAddStudentBtn": "Thêm học sinh",
   "rdClsEditStudentBtn": "Cập nhật hồ sơ",
   "rdClsStudentFormAddTitle": "Thêm học sinh vào lớp",
-  "rdClsStudentFormEditTitle": "Cập nhật thông tin học sinh",
-  "rdClsStudentFormPreviewTitle": "Xem trước thông tin học sinh",
+  "rdClsStudentFormEditTitle": "Sửa hồ sơ học sinh",
+  "rdClsStudentFormPreviewTitle": "Xem lại hồ sơ",
   "rdClsStudentFormSaved": "Đã lưu thông tin học sinh thành công.",
   "rdClsParentContactsSection": "Phụ huynh liên hệ",
   "rdClsParentPrimaryBadge": "Liên hệ chính",
   "rdClsHealthInsuranceLabel": "Mã BHYT",
   "rdClsBloodTypeLabel": "Nhóm máu",
   "rdClsGrowthAddBtn": "Ghi cân đo",
-  "rdClsGrowthSheetTitle": "Ghi nhận cân nặng & chiều cao",
+  "rdClsGrowthSheetTitle": "Ghi cân đo",
   "rdClsGrowthMonthLabel": "Tháng đo (YYYY-MM)",
   "rdClsGrowthWeightLabel": "Cân nặng (kg, 1–120)",
   "rdClsGrowthHeightLabel": "Chiều cao (cm, 30–200)",
@@ -1952,7 +1952,7 @@
     }
   },
   "rdClsVaxAddBtn": "Thêm mũi tiêm",
-  "rdClsVaxSheetTitle": "Ghi nhận mũi tiêm chủng",
+  "rdClsVaxSheetTitle": "Ghi mũi tiêm",
   "rdClsVaxNameLabel": "Tên vắc-xin",
   "rdClsVaxDoseLabel": "Mũi số (1–20)",
   "rdClsVaxDateLabel": "Ngày tiêm",
@@ -2075,7 +2075,7 @@
   "errorStorage": "Không thể truy cập bộ nhớ bảo mật trên thiết bị. Vui lòng thử lại hoặc đăng nhập lại.",
   "errorUnknown": "Đã xảy ra lỗi không xác định.",
   "authLoginTitle": "Đăng nhập",
-  "authLoginSubtitle": "Cổng thông tin dành cho Phụ huynh, Giáo viên và Nhân sự nhà trường",
+  "authLoginSubtitle": "Phụ huynh & Nhân sự nhà trường",
   "authUsername": "Tên đăng nhập",
   "authPassword": "Mật khẩu",
   "authSchoolCode": "Mã trường",
@@ -2086,7 +2086,7 @@
   "authSubmit": "Đăng nhập",
   "authForgotPassword": "Quên mật khẩu?",
   "authForgotPasswordMessage": "Vui lòng liên hệ văn phòng nhà trường để được cấp lại mật khẩu. Ứng dụng không hỗ trợ tự đặt lại mật khẩu.",
-  "authNoRegistration": "Tài khoản do nhà trường cấp. Ứng dụng không hỗ trợ tự đăng ký.",
+  "authNoRegistration": "Tài khoản trường cấp · không hỗ trợ tự đăng ký",
   "authInvalidCredentials": "Tên đăng nhập hoặc mật khẩu không đúng.",
   "authAccountLocked": "Tài khoản đã bị khóa. Vui lòng liên hệ nhà trường.",
   "authTenantSuspended": "Trường đang tạm ngưng sử dụng hệ thống. Vui lòng liên hệ nhà trường.",
@@ -2499,10 +2499,19 @@
   },
   "rdCareHistoryEmptyForDate": "Chưa có báo cáo chăm sóc nào được lưu cho ngày đã chọn.",
   "rdCareHistoryAllDatesBtn": "Xem tất cả ngày",
+  "dailyCareActivitiesHint": "Hoạt động học, vui chơi và tâm trạng chung của lớp...",
+  "dailyCareMealsHint": "Tình hình ăn uống, khẩu phần và món các con thích...",
+  "dailyCareSleepHint": "Khung giờ ngủ trưa và chất lượng giấc ngủ của lớp...",
+  "dailyCareHealthHint": "Sức khỏe, vệ sinh và sinh hoạt chung trong ngày...",
+  "dailyCareSearchStudentHint": "Tìm tên hoặc mã học sinh...",
+  "dailyCareNoMatchingStudent": "Không tìm thấy học sinh phù hợp.",
+  "dailyCareSleepQuickRangesLabel": "Chọn nhanh khung giờ ngủ trưa",
+  "dailyCareFooterEmptyHint": "Nhập ít nhất 1 mục nhận xét chung hoặc 1 lưu ý riêng để gửi sổ",
+  "dailyCareRecordedBadge": "Đã ghi",
   "feedbackTitle": "Góp ý nhà trường",
   "feedbackNewTitle": "Gửi góp ý",
   "feedbackNewAction": "Gửi góp ý mới",
-  "feedbackEmptyTitle": "Chưa có góp ý nào",
+  "feedbackEmptyTitle": "Chưa có góp ý",
   "feedbackEmptyMessage": "Chỉ ban quản lý nhà trường nhận được góp ý.",
   "feedbackCategory": "Nhóm góp ý",
   "feedbackCategoryGeneral": "Chung",
@@ -2524,7 +2533,7 @@
   },
   "feedbackSubmit": "Gửi góp ý",
   "feedbackSubmitted": "Đã gửi góp ý tới nhà trường.",
-  "feedbackSchoolResponse": "Phản hồi từ nhà trường",
+  "feedbackSchoolResponse": "Nhà trường phản hồi",
   "feedbackResponder": "{name} · {time}",
   "@feedbackResponder": {
     "placeholders": {
@@ -2549,7 +2558,7 @@
   "feedbackHeroEyebrow": "Kết nối nhà trường",
   "feedbackHeroTitle": "Góp ý & phản hồi",
   "feedbackHeroSubtitle": "Trao đổi riêng với Ban quản lý",
-  "feedbackPrivacyAlertTitle": "Bảo mật & cam kết phản hồi",
+  "feedbackPrivacyAlertTitle": "Bảo mật góp ý",
   "feedbackPrivacyAlertMessage": "Ban giám hiệu nhận góp ý riêng và phản hồi trong 24 giờ làm việc.",
   "feedbackStatTotal": "Tổng góp ý",
   "feedbackStatResponded": "Đã phản hồi",
@@ -3591,7 +3600,7 @@
     }
   },
   "healthTitle": "Sức khỏe của bé",
-  "healthProfileTitle": "Hồ sơ học sinh",
+  "healthProfileTitle": "Hồ sơ bé",
   "healthHeightLabel": "Chiều cao",
   "healthWeightLabel": "Cân nặng",
   "healthCmValue": "{value} cm",
@@ -3641,7 +3650,7 @@
   "healthEmergencyName": "Người liên hệ",
   "healthEmergencyPhone": "Số điện thoại",
   "healthEmergencyEmpty": "Chưa cập nhật liên hệ khẩn cấp.",
-  "healthRequestUpdateButton": "Gửi yêu cầu cập nhật hồ sơ",
+  "healthRequestUpdateButton": "Đề nghị sửa hồ sơ",
   "healthProfileRequestUpdateButton": "Yêu cầu cập nhật hồ sơ",
   "healthInfoSection": "Thông tin cơ bản",
   "healthStudentCode": "Mã học sinh",
@@ -3706,7 +3715,7 @@
     }
   },
   "healthGrowthSequenceAxisNote": "Thiếu ngày đo nên biểu đồ xếp theo thứ tự lần đo.",
-  "healthGrowthDataTableHeader": "Bảng số liệu các lần đo",
+  "healthGrowthDataTableHeader": "Các lần đo",
   "hrOpsPrevMonth": "Tháng trước",
   "hrOpsNextMonth": "Tháng sau",
   "hrOpsNotifications": "Thông báo",
@@ -7136,8 +7145,8 @@
   "notificationsFilterUnread": "Chưa đọc",
   "notificationsMarkAllRead": "Đọc tất cả",
   "notificationsAllMarkedRead": "Đã đánh dấu tất cả là đã đọc.",
-  "notificationsEmptyTitle": "Chưa có thông báo nào",
-  "notificationsEmptyUnreadTitle": "Không có thông báo chưa đọc",
+  "notificationsEmptyTitle": "Chưa có thông báo",
+  "notificationsEmptyUnreadTitle": "Đã đọc hết thông báo",
   "notificationsEmptyMessage": "Thông báo của trường và lớp sẽ hiện ở đây.",
   "notificationsDetailTitle": "Chi tiết thông báo",
   "pushBannerTitle": "Bật thông báo đẩy ngoài màn hình",
@@ -7197,7 +7206,7 @@
   "nutritionDietAllergyAdjusted": "Điều chỉnh dị ứng",
   "nutritionDietMedical": "Chế độ y tế",
   "nutritionDietCustom": "Tùy chỉnh",
-  "nutritionDietaryAlertsTitle": "Cảnh báo dị ứng của lớp",
+  "nutritionDietaryAlertsTitle": "Dị ứng",
   "nutritionDietaryAlertsCount": "{count} trẻ cần lưu ý",
   "@nutritionDietaryAlertsCount": {
     "placeholders": {
@@ -7207,7 +7216,7 @@
     }
   },
   "nutritionDietaryAlertsNone": "Chưa ghi nhận dị ứng hoặc chế độ ăn y tế.",
-  "nutritionBlockedAllergens": "Dị nguyên cần tránh",
+  "nutritionBlockedAllergens": "Cần tránh",
   "nutritionMedicalReviewBadge": "Cần lưu ý y tế",
   "nutritionSeverityMild": "Nhẹ",
   "nutritionSeverityModerate": "Trung bình",
@@ -7216,7 +7225,7 @@
   "nutritionStatusDraft": "Bản nháp",
   "nutritionStatusPendingApproval": "Chờ duyệt",
   "nutritionStatusArchived": "Đã lưu trữ",
-  "nutritionServingTitle": "Nhận suất ăn của lớp",
+  "nutritionServingTitle": "Suất ăn lớp",
   "nutritionServingPlanned": "Dự kiến: {count} suất",
   "@nutritionServingPlanned": {
     "placeholders": {
@@ -7251,8 +7260,8 @@
   },
   "nutritionServingWaitingKitchen": "Bếp chưa giao suất ăn cho lớp hôm nay.",
   "nutritionServingReadyConfirm": "Bếp đã giao, chờ giáo viên xác nhận.",
-  "nutritionServingConfirmedBadge": "Đã xác nhận nhận suất",
-  "nutritionServingConfirmAction": "Xác nhận nhận suất",
+  "nutritionServingConfirmedBadge": "Đã nhận suất",
+  "nutritionServingConfirmAction": "Xác nhận đã nhận",
   "nutritionServingCountLabel": "Số suất thực nhận",
   "nutritionServingCountInvalid": "Nhập số nguyên từ 0 đến {max} suất bếp đã giao",
   "@nutritionServingCountInvalid": {
@@ -7262,9 +7271,9 @@
       }
     }
   },
-  "nutritionServingNoteLabel": "Ghi chú (bắt buộc nếu lệch số suất)",
+  "nutritionServingNoteLabel": "Bắt buộc ghi chú nếu lệch suất",
   "nutritionServingNoteRequired": "Nêu lý do nếu số suất nhận khác số bếp giao.",
-  "nutritionServingConfirmSuccess": "Đã xác nhận nhận suất ăn cho lớp.",
+  "nutritionServingConfirmSuccess": "Đã xác nhận số suất ăn.",
   "nutritionServingTodayOnly": "Chỉ xác nhận nhận suất cho ngày hôm nay.",
   "nutritionAlertsRefreshErrorTitle": "Không cập nhật được cảnh báo dị ứng",
   "nutritionAlertsRefreshErrorMessage": "{reason}. Dữ liệu cũ. Tải lại trước khi chia suất.",
@@ -7310,7 +7319,7 @@
       }
     }
   },
-  "rdNutrPlannedServings": "Suất dự kiến theo sĩ số: {count}",
+  "rdNutrPlannedServings": "Theo sĩ số: {count} suất",
   "@rdNutrPlannedServings": {
     "placeholders": {
       "count": {
@@ -7327,7 +7336,7 @@
     }
   },
   "rdNutrServingStatusNone": "Bếp chưa cập nhật số suất giao cho ngày này.",
-  "rdNutrReceiptPreviewTitle": "Xem lại xác nhận nhận suất ăn",
+  "rdNutrReceiptPreviewTitle": "Kiểm tra số suất nhận",
   "rdNutrReceiptPreviewBody": "Lớp: {className}\nNgày: {dateLabel}\nSuất bếp giao: {delivered}\nSuất lớp xác nhận nhận: {received}",
   "@rdNutrReceiptPreviewBody": {
     "placeholders": {
@@ -7469,13 +7478,13 @@
   "rdParentQuickMessages": "Tin nhắn",
   "personalProfileTitle": "Hồ sơ cá nhân",
   "personalProfileEditAction": "Chỉnh sửa hồ sơ",
-  "personalProfileEditTitle": "Cập nhật hồ sơ cá nhân",
+  "personalProfileEditTitle": "Sửa hồ sơ cá nhân",
   "personalProfileSaveSuccess": "Đã lưu cập nhật hồ sơ cá nhân.",
   "personalProfileSectionBasic": "Thông tin cá nhân",
   "personalProfileSectionFamily": "Gia đình & liên hệ khẩn cấp",
   "personalProfileSectionWork": "Công tác & hợp đồng",
   "personalProfileSectionLegal": "Giấy tờ pháp lý & bảo hiểm",
-  "personalProfileSectionBank": "Tài khoản ngân hàng & lương",
+  "personalProfileSectionBank": "Ngân hàng và lương",
   "personalProfileSectionClasses": "Lớp phụ trách",
   "personalProfileSectionChildren": "Con đang theo học",
   "personalProfileFullName": "Họ và tên",
@@ -7484,7 +7493,7 @@
   "personalProfileGenderFemale": "Nữ",
   "personalProfileGenderOther": "Khác",
   "personalProfileBirthDate": "Ngày sinh",
-  "personalProfileAddress": "Địa chỉ hiện tại",
+  "personalProfileAddress": "Địa chỉ",
   "personalProfileHometown": "Quê quán",
   "personalProfileEthnicity": "Dân tộc",
   "personalProfileIdCard": "Số CCCD / CMND",
@@ -7506,7 +7515,7 @@
   "personalProfileDepartment": "Phòng ban / Tổ",
   "personalProfileCampus": "Cơ sở",
   "personalProfileContract": "Hợp đồng",
-  "personalProfileQualification": "Trình độ chuyên môn",
+  "personalProfileQualification": "Chuyên môn",
   "personalProfileBankName": "Ngân hàng",
   "personalProfileBankAccount": "Số tài khoản",
   "personalProfileBankHolder": "Chủ tài khoản",
@@ -7584,7 +7593,7 @@
   },
   "pickupsHandoverAction": "Bàn giao",
   "pickupsHandoverSheetTitle": "Xác nhận bàn giao trẻ",
-  "pickupsScheduledOptionLabel": "Lịch phụ huynh đã đăng ký",
+  "pickupsScheduledOptionLabel": "Người đón theo lịch hẹn",
   "pickupsOtherPickersLabel": "Người đón trong hồ sơ bé",
   "pickupsNoPickerOptions": "Hồ sơ bé chưa có thông tin người đón.",
   "pickupsVerifyIdentityLabel": "Đã đối chiếu danh tính người đón",
@@ -7602,7 +7611,7 @@
   "pickupsRequiredByProfile": "Bắt buộc theo hồ sơ người đón",
   "pickupsConfirmHandoverButton": "Xác nhận bàn giao",
   "pickupsHandoverSuccess": "Đã xác nhận bàn giao trẻ.",
-  "pickupsAbsentWarningBanner": "Bé được ghi nhận vắng. Kiểm tra kỹ trước khi bàn giao.",
+  "pickupsAbsentWarningBanner": "Bé đang vắng mặt — kiểm tra kỹ trước khi bàn giao.",
   "pickupsAbsentConfirmTitle": "Học sinh đang điểm danh vắng",
   "pickupsAbsentConfirmMessage": "{name} đang được điểm danh vắng mặt hôm nay. Bạn có chắc chắn bé có đến lớp và muốn xác nhận bàn giao ngoại lệ không?",
   "@pickupsAbsentConfirmMessage": {
@@ -7630,17 +7639,17 @@
   "pickupsErrorIdentityRequired": "Vui lòng tích xác nhận đã đối chiếu danh tính người đón.",
   "pickupsErrorUndoReasonRequired": "Vui lòng nhập lý do hoàn tác bàn giao.",
   "pickupsPickerPhotoLabel": "Ảnh người đón đã đăng ký",
-  "pickupsPickerNoPhoto": "Chưa có ảnh. Hãy đối chiếu giấy tờ tùy thân.",
-  "pickupsPickerPhotoFailed": "Không tải được ảnh. Hãy đối chiếu giấy tờ tùy thân.",
+  "pickupsPickerNoPhoto": "Chưa có ảnh — đối chiếu CCCD/giấy tờ.",
+  "pickupsPickerPhotoFailed": "Lỗi tải ảnh — đối chiếu CCCD/giấy tờ.",
   "pickupsConflictReloaded": "Trạng thái đã đổi trên thiết bị khác. Đã tải lại danh sách.",
   "pickupsUpcomingSection": "Lịch đón sắp tới (hôm nay & ngày mai)",
   "pickupsOtpTitle": "Đón hộ qua mã OTP",
   "pickupsOtpSubtitle": "Gửi OTP 6 số cho phụ huynh để xác minh người đón ngoài danh sách.",
   "pickupsOtpPickerName": "Họ tên người đón hộ",
-  "pickupsOtpPickerPhone": "Số điện thoại người đón hộ",
-  "pickupsOtpRelationship": "Quan hệ với bé",
-  "pickupsOtpIdLast4": "4 số cuối CCCD (không bắt buộc)",
-  "pickupsOtpSendAction": "Gửi mã OTP tới phụ huynh",
+  "pickupsOtpPickerPhone": "SĐT người đón hộ",
+  "pickupsOtpRelationship": "Quan hệ",
+  "pickupsOtpIdLast4": "4 số cuối CCCD",
+  "pickupsOtpSendAction": "Gửi mã OTP cho phụ huynh",
   "pickupsOtpSentHint": "Đã gửi mã OTP tới phụ huynh (SĐT đuôi {last4}, hiệu lực tới {expiry}). Nhập 6 số phụ huynh cung cấp.",
   "@pickupsOtpSentHint": {
     "placeholders": {
@@ -7659,7 +7668,7 @@
   "pickupsOtpErrorPhone": "Số điện thoại người đón hộ chưa hợp lệ (8–20 ký tự).",
   "pickupsOtpErrorIdLast4": "4 số cuối CCCD phải gồm đúng 4 chữ số.",
   "pickupsOtpErrorCode": "Mã OTP phải gồm đúng 6 chữ số.",
-  "pickupsOtpChangeStudent": "Đổi học sinh",
+  "pickupsOtpChangeStudent": "Đổi bé",
   "pickupsOtpSearchEmpty": "Không tìm thấy học sinh phù hợp.",
   "pickupsOtpLoadMore": "Tải thêm học sinh",
   "pickupsOtpCountdown": "Còn hiệu lực: {remaining}",
@@ -7671,7 +7680,7 @@
     }
   },
   "pickupsOtpExpired": "OTP đã hết hạn. Hãy quay lại để gửi mã mới.",
-  "pickupsOtpHandoverSeparationNotice": "OTP chỉ tạo lịch đón hộ. Giáo viên vẫn cần xác nhận bàn giao trên danh sách lớp.",
+  "pickupsOtpHandoverSeparationNotice": "OTP chỉ tạo lịch đón hộ; cần xác nhận bàn giao tại lớp.",
   "pickupsOtpUnknownOutcome": "Chưa rõ kết quả OTP do lỗi kết nối. Hãy hỏi phụ huynh hoặc tải lại danh sách trước khi gửi lại.",
   "pickupsStatAtSchool": "Ở trường",
   "pickupsStatHandedOver": "Đã trả",
@@ -10148,13 +10157,13 @@
   },
   "prinNoAttendanceRateBars": "Các lớp trong kỳ chưa có tỷ lệ chuyên cần được ghi nhận. Xem chi tiết từng lớp bên dưới.",
   "profileReqTitle": "Yêu cầu cập nhật hồ sơ",
-  "profileReqCreateTitle": "Gửi yêu cầu cập nhật",
+  "profileReqCreateTitle": "Cập nhật hồ sơ",
   "profileReqNewButton": "Tạo yêu cầu",
-  "profileReqEmptyTitle": "Chưa có yêu cầu nào",
+  "profileReqEmptyTitle": "Chưa có yêu cầu",
   "profileReqEmptyMessage": "Gửi thay đổi hồ sơ để nhà trường xét duyệt.",
-  "profileReqChangesHeader": "Thông tin đề nghị thay đổi",
+  "profileReqChangesHeader": "Thay đổi đề xuất",
   "profileReqReviewNote": "Phản hồi nhà trường",
-  "profileReqPrefillWarning": "Không tải được hồ sơ hiện tại. Bạn vẫn có thể nhập thông tin cần cập nhật.",
+  "profileReqPrefillWarning": "Không tải được hồ sơ hiện tại. Bạn vẫn có thể nhập thay đổi.",
   "profileReqFormIntro": "Nhà trường chỉ nhận những mục bạn sửa.",
   "profileReqAddress": "Địa chỉ",
   "profileReqBloodType": "Nhóm máu",
@@ -10173,7 +10182,7 @@
   "profileReqPickerRelation": "Quan hệ với bé",
   "profileReqSubmit": "Gửi yêu cầu duyệt",
   "profileReqSubmitSuccess": "Đã gửi yêu cầu. Nhà trường duyệt trước khi áp dụng.",
-  "profileReqNoChangesError": "Bạn chưa thay đổi thông tin nào.",
+  "profileReqNoChangesError": "Chưa có thay đổi.",
   "profileReqInvalidPickerError": "Tối đa 10 người đón. Mỗi người cần họ tên hợp lệ.",
   "profileReqFieldFullName": "Họ và tên",
   "profileReqFieldBirthDate": "Ngày sinh",
@@ -10202,7 +10211,7 @@
     }
   },
   "rdProfReqCurrentEmpty": "Chưa cập nhật",
-  "rdProfReqPreviewTitle": "Xem lại thông tin đề nghị sửa",
+  "rdProfReqPreviewTitle": "Xem lại thay đổi",
   "rdProfReqPreviewSubtitle": "Kiểm tra các thay đổi trước khi gửi.",
   "rdProfReqConfirmSubmit": "Xác nhận gửi yêu cầu",
   "rdProfReqFieldFullName": "Họ và tên bé",
@@ -10312,8 +10321,8 @@
       }
     }
   },
-  "ptUpMenuParentGroupChild": "Thông tin của bé",
-  "ptUpMenuParentGroupDaily": "Sinh hoạt và học tập",
+  "ptUpMenuParentGroupChild": "Hồ sơ và sức khỏe",
+  "ptUpMenuParentGroupDaily": "Sinh hoạt lớp",
   "ptUpMenuParentGroupFinance": "Tài chính",
   "ptUpMenuParentGroupComms": "Trao đổi và hỗ trợ",
   "ptUpMenuParentGroupAccount": "Tài khoản",
@@ -10448,7 +10457,7 @@
     }
   },
   "ptUpMealDailyLoadFailed": "Chưa tải được số liệu suất ăn chi tiết của ngày này.",
-  "ptUpAnnouncementAudienceNote": "Đối tượng nhận: Phụ huynh lớp {className}",
+  "ptUpAnnouncementAudienceNote": "Phụ huynh · {className}",
   "@ptUpAnnouncementAudienceNote": {
     "placeholders": {
       "className": {
@@ -10500,7 +10509,7 @@
   "settingsHapticsSubtitle": "Rung nhẹ khi xác nhận thao tác",
   "settingsPrivacy": "Quyền riêng tư",
   "settingsSupport": "Hỗ trợ & liên hệ nhà trường",
-  "settingsSupportMessage": "Vui lòng liên hệ trực tiếp văn phòng hoặc ban quản lý nhà trường khi cần hỗ trợ tài khoản, hồ sơ học sinh hoặc học phí.",
+  "settingsSupportMessage": "Nhà trường là đơn vị trực tiếp cấp tài khoản, quản lý hồ sơ học sinh, bàn giao đón trả và hỗ trợ phụ huynh/nhân sự theo từng cơ sở. Vui lòng liên hệ văn phòng hoặc Ban Giám hiệu nhà trường, hoặc mở Trung tâm hỗ trợ để xem hướng dẫn chi tiết.",
   "settingsSupportSchool": "Đơn vị: {name} ({code})",
   "@settingsSupportSchool": {
     "placeholders": {
@@ -10520,17 +10529,17 @@
       }
     }
   },
-  "settingsPrivacyIntro": "Ứng dụng chỉ hiển thị dữ liệu thuộc phạm vi tài khoản và trường của bạn do hệ thống nhà trường quản lý.",
+  "settingsPrivacyIntro": "Chính sách quyền riêng tư và bảo vệ dữ liệu trẻ em dành cho người dùng trưởng thành (18+) sử dụng nền tảng quản lý mầm non Kindexa theo phân quyền của nhà trường.",
   "settingsPrivacyStorageTitle": "Dữ liệu lưu trên thiết bị",
-  "settingsPrivacyStorageBody": "Thiết bị chỉ lưu phiên đăng nhập trong kho bảo mật của hệ điều hành và các tùy chọn hiển thị (giao diện, cỡ chữ, ngôn ngữ, rung phản hồi).",
+  "settingsPrivacyStorageBody": "Thiết bị chỉ lưu mã phiên đăng nhập trong kho bảo mật phần cứng của hệ điều hành (Keychain / Encrypted Storage, không đồng bộ đám mây) và các tùy chọn giao diện không định danh cá nhân (ngôn ngữ, cỡ chữ, rung phản hồi).",
   "settingsPrivacyNoCacheTitle": "Dữ liệu nhạy cảm không lưu xuống đĩa",
-  "settingsPrivacyNoCacheBody": "Hồ sơ học sinh, thông tin sức khỏe, tin nhắn trao đổi và dữ liệu học phí không được lưu trữ lâu dài trên máy và sẽ được xóa khỏi bộ nhớ khi bạn đăng xuất.",
+  "settingsPrivacyNoCacheBody": "Hồ sơ học sinh, thông tin sức khỏe, dị ứng, danh sách đón trả, tin nhắn trao đổi, bảng lương và dữ liệu học phí chỉ xử lý trong bộ nhớ tạm khi mở ứng dụng, được che trên màn hình đa nhiệm và xóa sạch ngay khi đăng xuất.",
   "settingsPrivacyAccessTitle": "Kiểm soát quyền truy cập",
-  "settingsPrivacyAccessBody": "Mọi yêu cầu dữ liệu đều được máy chủ nhà trường xác thực theo vai trò và phạm vi học sinh/lớp được phân công. Ứng dụng không thu thập dữ liệu quảng cáo và không thực hiện thanh toán trực tuyến.",
+  "settingsPrivacyAccessBody": "Mọi truy vấn đều truyền qua kết nối mã hóa HTTPS/TLS và được máy chủ nhà trường kiểm chứng theo cơ sở (tenant), vai trò và đúng phạm vi học sinh/lớp được phân công. Ứng dụng không chứa quảng cáo, không theo dõi liên ứng dụng và không bán dữ liệu cá nhân.",
   "settingsPrivacyContactTitle": "Yêu cầu chỉnh sửa hoặc hỗ trợ",
-  "settingsPrivacyContactBody": "Khi cần cập nhật quyền truy cập, cấp lại mật khẩu hoặc xóa tài khoản, vui lòng liên hệ trực tiếp văn phòng nhà trường.",
+  "settingsPrivacyContactBody": "Phụ huynh có thể gửi đề nghị đính chính hồ sơ của bé ngay trong mục Yêu cầu cập nhật hồ sơ. Khi cần cấp lại mật khẩu, thu hồi phiên từ xa, tạm khóa hoặc yêu cầu xóa tài khoản, vui lòng liên hệ trực tiếp văn phòng nhà trường hoặc qua liên kết chính thức bên dưới.",
   "settingsPrivacyDeletionTitle": "Quyền dữ liệu & xóa tài khoản",
-  "settingsPrivacyDeletionBody": "Tài khoản người lớn (phụ huynh, giáo viên, nhân sự) do nhà trường cấp: (1) Tạm khóa tài khoản đình chỉ ngay quyền đăng nhập trên mọi thiết bị nhưng giữ nguyên dữ liệu; (2) Yêu cầu xóa tài khoản sẽ xóa thông tin tài khoản cá nhân theo quy trình xác minh của nhà trường. Hồ sơ học sinh, điểm danh và sức khỏe của trẻ được nhà trường lưu giữ theo thời hạn pháp luật giáo dục quy định và không tự động bị xóa khi khóa hoặc xóa tài khoản phụ huynh.",
+  "settingsPrivacyDeletionBody": "Tài khoản người lớn (phụ huynh, giáo viên, nhân sự) hoàn toàn do nhà trường cấp (không có tự đăng ký công khai): (1) Tạm khóa tài khoản đình chỉ ngay quyền đăng nhập trên mọi thiết bị nhưng giữ nguyên dữ liệu để mở lại khi cần; (2) Yêu cầu xóa tài khoản sẽ xóa thông tin tài khoản đăng nhập cá nhân sau bước xác minh danh tính của nhà trường. Hồ sơ học sinh, điểm danh và sức khỏe của trẻ cùng chứng từ kế toán được nhà trường lưu giữ theo nghĩa vụ pháp luật giáo dục và không tự động bị xóa khi khóa hoặc xóa tài khoản phụ huynh.",
   "settingsOfficialLinksTitle": "Liên kết chính thức của nhà trường",
   "settingsOfficialLinksNotConfigured": "Các trang thông tin trực tuyến (Chính sách quyền riêng tư, Điều khoản, Hỗ trợ, Yêu cầu xóa tài khoản) hiện chưa được cấu hình. Vui lòng liên hệ văn phòng nhà trường khi cần văn bản đầy đủ.",
   "settingsLinkPrivacyPolicy": "Chính sách quyền riêng tư (Web)",
@@ -10538,15 +10547,15 @@
   "settingsLinkSupport": "Trung tâm hỗ trợ (Web)",
   "settingsLinkAccountDeletion": "Yêu cầu xóa tài khoản (Web)",
   "settingsTerms": "Điều khoản sử dụng",
-  "settingsTermsIntro": "Quy định sử dụng cổng thông tin Kindexa dành cho phụ huynh và nhân sự nhà trường.",
-  "settingsTermsAccountsTitle": "Tài khoản do nhà trường cấp",
-  "settingsTermsAccountsBody": "Mỗi tài khoản gắn với một vai trò và phạm vi học sinh/lớp cụ thể do nhà trường phân công. Vui lòng giữ bí mật mật khẩu và không chia sẻ tài khoản cho người khác.",
-  "settingsTermsMessagingTitle": "Chuẩn mực trao đổi nội bộ",
-  "settingsTermsMessagingBody": "Tính năng nhắn tin chỉ kết nối phụ huynh đã xác minh và giáo viên chủ nhiệm liên quan đến học sinh. Hãy trao đổi lịch sự, tôn trọng; khi phát hiện nội dung không phù hợp, bạn có thể lưu trữ cuộc trò chuyện và phản ánh trực tiếp với Ban Giám hiệu hoặc văn phòng nhà trường.",
+  "settingsTermsIntro": "Điều khoản sử dụng, quy tắc an toàn trẻ em và miễn trừ y tế áp dụng cho phụ huynh/người giám hộ hợp pháp và nhân sự nhà trường trên nền tảng Kindexa.",
+  "settingsTermsAccountsTitle": "Tài khoản do nhà trường cấp (Đối tượng 18+)",
+  "settingsTermsAccountsBody": "Ứng dụng chỉ dành cho người trưởng thành (phụ huynh/người giám hộ hợp pháp và cán bộ, giáo viên, nhân viên được nhà trường cấp tài khoản); trẻ em không trực tiếp đăng nhập sử dụng. Người dùng có trách nhiệm bảo mật mật khẩu, không chia sẻ tài khoản và thông báo ngay cho nhà trường khi mất thiết bị.",
+  "settingsTermsMessagingTitle": "Chuẩn mực trao đổi nội bộ & kiểm duyệt nội dung",
+  "settingsTermsMessagingBody": "Tính năng nhắn tin và góp ý chỉ kết nối phụ huynh đã xác minh với giáo viên chủ nhiệm hoặc Ban Giám hiệu liên quan đến học sinh. Nghiêm cấm nội dung quấy rối, đe dọa, sai sự thật hoặc xâm phạm quyền riêng tư trẻ em; người dùng có thể lưu trữ hội thoại và báo cáo vi phạm trực tiếp cho Ban Giám hiệu để kiểm duyệt, khóa quyền nhắn tin hoặc thu hồi tài khoản vi phạm.",
   "settingsTermsHealthDisclaimerTitle": "Miễn trừ y tế đối với hồ sơ sức khỏe",
-  "settingsTermsHealthDisclaimerBody": "Thông tin sức khỏe, dị ứng, cân đo và sổ chăm sóc hằng ngày chỉ phục vụ theo dõi sinh hoạt tại trường, KHÔNG phải chẩn đoán hay tư vấn y khoa. Khi trẻ có dấu hiệu bất thường về sức khỏe, vui lòng tham vấn bác sĩ hoặc cơ sở y tế có chuyên môn.",
+  "settingsTermsHealthDisclaimerBody": "Thông tin sức khỏe, dị ứng, thực đơn dinh dưỡng, cân đo và sổ chăm sóc hằng ngày chỉ phục vụ theo dõi sinh hoạt bán trú tại trường, KHÔNG phải thiết bị y tế, chẩn đoán hay tư vấn y khoa. Khi trẻ có dấu hiệu bất thường hoặc tình huống cấp cứu, vui lòng liên hệ ngay bác sĩ hoặc cơ sở y tế có chuyên môn.",
   "settingsTermsSupportTitle": "Hỗ trợ & liên hệ",
-  "settingsTermsSupportBody": "Mọi yêu cầu hỗ trợ kỹ thuật, điều chỉnh hồ sơ, khiếu nại nội dung hoặc yêu cầu quyền dữ liệu được tiếp nhận trực tiếp tại văn phòng nhà trường.",
+  "settingsTermsSupportBody": "Mọi yêu cầu hỗ trợ kỹ thuật, đính chính hồ sơ, phản ánh nội dung vi phạm hoặc thực hiện quyền chủ thể dữ liệu được tiếp nhận trực tiếp tại văn phòng nhà trường và Trung tâm hỗ trợ Kindexa.",
   "settingsMenuYourShortcuts": "Lối tắt của bạn",
   "settingsMenuAllShortcuts": "Tất cả lối tắt",
   "settingsMenuSearchResults": "Kết quả tìm kiếm ({count})",
@@ -10635,7 +10644,7 @@
   "menuShortcutPrincipalTasks": "Nhiệm vụ Ban Giám hiệu",
   "menuShortcutClassAttendance": "Điểm danh lớp",
   "menuShortcutStudentPickups": "Đón trả trẻ",
-  "menuShortcutClassMenuAllergies": "Thực đơn & Dị ứng lớp",
+  "menuShortcutClassMenuAllergies": "Thực đơn và dị ứng",
   "menuShortcutStudentLeaves": "Đơn xin nghỉ học sinh",
   "brandKitTitle": "Bộ nhận diện Kindexa",
   "brandKitTabLogo": "Logo",
@@ -10750,9 +10759,9 @@
   "brandKitTagNurturing": "Nuôi dưỡng",
   "brandKitTagSafety": "An toàn",
   "brandKitTagPlayful": "Vui nhộn",
-  "rdMenuTeacherGroupClass": "Công việc lớp học",
+  "rdMenuTeacherGroupClass": "Lớp học",
   "rdMenuTeacherGroupCare": "Chăm sóc & bữa ăn",
-  "rdMenuTeacherGroupPersonal": "Công việc & hồ sơ cá nhân",
+  "rdMenuTeacherGroupPersonal": "Công việc và hồ sơ",
   "rdMenuShortcutCareHistory": "Lịch sử chăm sóc",
   "rdMenuShortcutCareHistorySub": "Xem lại sổ lớp theo ngày",
   "settingsCheckForUpdates": "Kiểm tra cập nhật",
@@ -10862,7 +10871,104 @@
   "settingsPrivacyLockOutcomeBody": "Đình chỉ ngay lập tức phiên đăng nhập hiện tại trên mọi thiết bị (khi mất máy hoặc tạm ngừng công tác/theo học), có thể khôi phục khi văn phòng nhà trường xác minh.",
   "settingsPrivacyEraseOutcomeTitle": "2. Xóa tài khoản cá nhân & lưu giữ hồ sơ học vụ",
   "settingsPrivacyEraseOutcomeBody": "Xóa thông tin tài khoản người dùng sau khi đối chiếu danh tính. Các hồ sơ bắt buộc theo quy định giáo dục và kế toán (học bạ, điểm danh, bàn giao trẻ, chứng từ học phí) được lưu trữ theo thời hạn luật định của nhà trường.",
-  "payrollTitle": "Phiếu lương của tôi",
+  "settingsPrivacySummaryBadge": "Không quảng cáo · Không theo dõi liên ứng dụng · Tuân thủ bảo vệ dữ liệu trẻ em",
+  "settingsPrivacyCategoriesTitle": "Danh mục dữ liệu xử lý & mục đích",
+  "settingsPrivacyCategoriesBody": "Nhà trường là Bên kiểm soát dữ liệu học vụ; ứng dụng chỉ truyền và hiển thị dữ liệu phục vụ vận hành trường học (App Functionality): (1) Tài khoản & liên hệ người lớn do trường cấp; (2) Hồ sơ học sinh, điểm danh, đơn nghỉ & người đón ủy quyền/OTP; (3) Sổ chăm sóc, dinh dưỡng, cân đo & cảnh báo dị ứng; (4) Tin nhắn nội bộ & góp ý; (5) Tra cứu học phí và hồ sơ công/lương nhân sự (che mặc định số nhạy cảm); (6) Mã cài đặt thông báo đẩy (FID) chỉ khi bạn bật quyền thông báo.",
+  "settingsPrivacyChildrenTitle": "Bảo vệ dữ liệu trẻ em & giới hạn độ tuổi (18+)",
+  "settingsPrivacyChildrenBody": "Kindexa dành riêng cho cha mẹ/người giám hộ hợp pháp và nhân sự trưởng thành (18+); trẻ em không tự tạo tài khoản hay trực tiếp sử dụng. Dữ liệu của trẻ không bao giờ dùng cho tiếp thị, phân tích hành vi bên thứ ba hoặc huấn luyện AI ngoài phạm vi trường. Ứng dụng không thu thập sinh trắc học từ điện thoại cá nhân (phân hệ chấm công chỉ đối chiếu mã máy chấm công tại cổng trường).",
+  "settingsPrivacyPermissionsTitle": "Quyền truy cập thiết bị tối thiểu",
+  "settingsPrivacyPermissionsBody": "Ứng dụng chỉ sử dụng kết nối mạng mã hóa HTTPS, quyền thông báo hệ thống tùy chọn (bạn có thể tắt bất kỳ lúc nào trong Cài đặt thiết bị) và rung phản hồi xúc giác. Ứng dụng không yêu cầu quyền truy cập danh bạ, vị trí nền, micro, tin nhắn SMS hay bộ nhớ tệp rộng.",
+  "settingsTermsPickupSafetyTitle": "An toàn bàn giao trẻ & xác thực người đón",
+  "settingsTermsPickupSafetyBody": "Phụ huynh chịu trách nhiệm bảo mật mã OTP đón trẻ và cập nhật chính xác thông tin người đón được ủy quyền. Để bảo đảm an toàn tuyệt đối cho trẻ mầm non, giáo viên và bảo vệ có quyền kiểm tra giấy tờ tùy thân thực tế và từ chối bàn giao nếu thông tin người đón chưa được xác minh hợp lệ.",
+  "settingsTermsTuitionTitle": "Học phí & dịch vụ giáo dục trực tiếp tại trường",
+  "settingsTermsTuitionBody": "Ứng dụng được cung cấp miễn phí, không bán gói thuê bao hay nội dung kỹ thuật số trong ứng dụng (không In-App Purchase). Thông tin học phí và biên thu hiển thị cho phụ huynh chỉ ở chế độ tra cứu đối với dịch vụ nuôi dạy trực tiếp tại nhà trường.",
+  "settingsTermsLiabilityTitle": "Quyền sở hữu trí tuệ & trách nhiệm dữ liệu",
+  "settingsTermsLiabilityBody": "Phần mềm, giao diện và bộ nhận diện Kindexa thuộc quyền sở hữu hợp pháp của đơn vị phát triển. Nội dung học vụ, thông báo, thực đơn và chứng từ hiển thị trong từng cơ sở do nhà trường đó quản trị và chịu trách nhiệm về tính chính xác theo quy định pháp luật hiện hành.",
+  "settingsSupportPageTitle": "Trung tâm hỗ trợ",
+  "settingsSupportIntro": "Hướng dẫn hỗ trợ tài khoản, an toàn đón trả trẻ, phản ánh nội dung và thực hiện quyền dữ liệu cá nhân trên Kindexa.",
+  "settingsSupportPublicSchoolNotice": "Mỗi trường mầm non quản lý độc lập danh sách phụ huynh, học sinh và nhân sự của cơ sở mình. Sau khi đăng nhập, ứng dụng sẽ hiển thị đúng tên và mã cơ sở đang phụ trách tài khoản của bạn.",
+  "settingsSupportAccountTitle": "Tài khoản, mật khẩu & thu hồi thiết bị",
+  "settingsSupportAccountBody": "Tài khoản được văn phòng nhà trường cấp theo vai trò. Bạn có thể tự đổi mật khẩu hoặc chọn \"Đăng xuất khỏi tất cả thiết bị\" trong mục Tài khoản & bảo mật khi đổi hoặc mất điện thoại; nếu quên mật khẩu hoặc cần mở khóa, vui lòng liên hệ quản trị nhà trường.",
+  "settingsSupportSafetyPickupTitle": "Hồ sơ bé, dị ứng & bàn giao đón trả",
+  "settingsSupportSafetyPickupBody": "Khi cần điều chỉnh thông tin sức khỏe, dị ứng thực phẩm hoặc danh sách người đón hộ, phụ huynh gửi đề nghị trong ứng dụng hoặc báo trực tiếp giáo viên chủ nhiệm và văn phòng trường để xác minh trước giờ ăn hoặc giờ tan học.",
+  "settingsSupportUgcTitle": "Phản ánh tin nhắn & an toàn cộng đồng",
+  "settingsSupportUgcBody": "Nếu phát hiện tin nhắn hoặc nội dung trao đổi không phù hợp, bạn có thể lưu trữ cuộc trò chuyện trong ứng dụng và thông báo ngay cho Ban Giám hiệu nhà trường để kiểm duyệt, khóa quyền nhắn tin vi phạm mà không làm gián đoạn thông báo khẩn cấp.",
+  "settingsSupportDataRightsTitle": "Quyền dữ liệu, xóa tài khoản & chẩn đoán kỹ thuật",
+  "settingsSupportDataRightsBody": "Bạn có quyền tra cứu, đề nghị đính chính, tạm khóa khẩn cấp hoặc gửi yêu cầu xóa tài khoản cá nhân theo quy định bảo vệ dữ liệu cá nhân. Khi gặp sự cố kết nối, bạn có thể mở \"Chẩn đoán kỹ thuật\" trong Menu để lấy mã lỗi ẩn danh (không chứa dữ liệu trẻ) gửi bộ phận kỹ thuật.",
+  "settingsOpenSupportCenter": "Mở Trung tâm hỗ trợ",
+  "settingsLegalCrossLinksTitle": "Tài liệu pháp lý & hỗ trợ liên quan",
+  "settingsHomeWidgetsTitle": "Tiện ích màn hình chính",
+  "settingsHomeWidgetsSubtitle": "Xem nhanh điểm danh, lịch đón & sĩ số ngoài màn hình",
+  "settingsHomeWidgetsSheetIntro": "Tiện ích tự động đổi nội dung theo tài khoản Phụ huynh hoặc Giáo viên đang đăng nhập, ẩn mã OTP/y tế nhạy cảm và tự xóa sạch khi đăng xuất.",
+  "settingsHomeWidgetTodayTitle": "Thẻ Hôm nay (4×2)",
+  "settingsHomeWidgetTodayDesc": "Hiện trạng thái điểm danh, lịch đón hoặc sĩ số lớp kèm 2 nút mở nhanh.",
+  "settingsHomeWidgetCompactTitle": "Ô Gọn nhẹ (2×2)",
+  "settingsHomeWidgetCompactDesc": "Ô vuông nhỏ hiển thị nhanh trạng thái của bé hoặc sĩ số lớp hiện tại.",
+  "settingsHomeWidgetPinBtn": "Ghim ra màn hình",
+  "settingsHomeWidgetPinSent": "Đã gửi yêu cầu ghim tiện ích ra màn hình chính.",
+  "settingsHomeWidgetManualGuide": "Mẹo: Bạn cũng có thể nhấn giữ khoảng trống ngoài màn hình chính điện thoại -> chọn Tiện ích (Widgets) -> tìm Kindexa để thêm.",
+  "homeWidgetCareLine": "Ăn/Ngủ: {summary}",
+  "@homeWidgetCareLine": {
+    "placeholders": {
+      "summary": {
+        "type": "String"
+      }
+    }
+  },
+  "homeWidgetCarePending": "Sổ chăm sóc: Chưa có cập nhật hôm nay",
+  "homeWidgetPickupPending": "Lịch đón: Chưa đăng ký hôm nay",
+  "homeWidgetTeacherPresentMetric": "{present}/{total} có mặt",
+  "@homeWidgetTeacherPresentMetric": {
+    "placeholders": {
+      "present": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "homeWidgetTeacherPickupLine": "Chờ đón: {waiting} · Đã về: {departed} · Vắng: {absent}",
+  "@homeWidgetTeacherPickupLine": {
+    "placeholders": {
+      "waiting": {
+        "type": "int"
+      },
+      "departed": {
+        "type": "int"
+      },
+      "absent": {
+        "type": "int"
+      }
+    }
+  },
+  "homeWidgetTeacherUnmarkedLine": "Còn {count} bé chưa điểm danh",
+  "@homeWidgetTeacherUnmarkedLine": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeWidgetTeacherCareSent": "Sổ chăm sóc lớp: Đã gửi hôm nay",
+  "homeWidgetTeacherCarePending": "Sổ chăm sóc lớp: Chưa gửi",
+  "homeWidgetStaffReadyLine": "Chạm để mở bàn làm việc {role}",
+  "@homeWidgetStaffReadyLine": {
+    "placeholders": {
+      "role": {
+        "type": "String"
+      }
+    }
+  },
+  "homeWidgetUpdatedShort": "Cập nhật {time}",
+  "@homeWidgetUpdatedShort": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "payrollTitle": "Phiếu lương",
   "payrollPeriodLabel": "Tháng {month}/{year}",
   "@payrollPeriodLabel": {
     "placeholders": {
@@ -10912,7 +11018,7 @@
   "payrollStatusReviewed": "Đã đối soát",
   "payrollStatusDraft": "Bản nháp",
   "payrollPrivacyNote": "Thông tin lương chỉ hiển thị trong phiên và không lưu vào thiết bị.",
-  "staffLeaveTitle": "Đơn nghỉ phép của tôi",
+  "staffLeaveTitle": "Đơn nghỉ phép",
   "staffLeaveCreateTitle": "Tạo đơn nghỉ phép",
   "staffLeaveNewButton": "Xin nghỉ phép",
   "staffLeaveEmptyTitle": "Chưa có đơn nghỉ phép",
@@ -10939,10 +11045,10 @@
   "staffLeaveDateOrderError": "Ngày kết thúc phải lớn hơn hoặc bằng ngày bắt đầu.",
   "staffLeaveNoEmployeeError": "Chưa tìm thấy hồ sơ. Thử lại hoặc liên hệ nhân sự.",
   "staffLeaveSubmit": "Gửi đơn nghỉ phép",
-  "staffLeaveSubmitSuccess": "Đã gửi đơn xin nghỉ phép chờ phê duyệt.",
+  "staffLeaveSubmitSuccess": "Đã gửi đơn, chờ duyệt.",
   "staffLeaveRejectionReason": "Lý do từ chối",
   "staffLeaveApprovedBy": "Người duyệt",
-  "staffLeaveReviewTitle": "Kiểm tra đơn xin nghỉ phép",
+  "staffLeaveReviewTitle": "Kiểm tra đơn nghỉ phép",
   "staffLeaveReviewSubtitle": "Kiểm tra loại nghỉ, thời gian và lý do.",
   "staffLeaveReviewPeriod": "Thời gian nghỉ",
   "staffLeaveReviewTotalDays": "Tổng số ngày",
@@ -10955,7 +11061,7 @@
     }
   },
   "staffTasksCompleteDialogTitle": "Báo cáo hoàn tất nhiệm vụ",
-  "staffTasksCompleteResultLabel": "Ghi chú kết quả (không bắt buộc)",
+  "staffTasksCompleteResultLabel": "Kết quả (tùy chọn)",
   "staffTasksCompleteConfirmAction": "Xác nhận hoàn tất",
   "staffTasksReviewDialogTitle": "Yêu cầu bộ phận xem lại",
   "staffTasksReviewNoteLabel": "Ý kiến chỉ đạo",
@@ -10996,7 +11102,7 @@
     }
   },
   "staffTasksFilterAllStatuses": "Mọi trạng thái",
-  "staffTasksFilterEmptyTitle": "Không có nhiệm vụ phù hợp bộ lọc",
+  "staffTasksFilterEmptyTitle": "Không có việc phù hợp",
   "staffTasksFilterEmptyMessage": "Thử chọn mốc thời gian khác hoặc xóa bộ lọc để xem toàn bộ nhiệm vụ.",
   "staffTasksDetailListHeader": "Chi tiết công việc ({count})",
   "@staffTasksDetailListHeader": {
@@ -11028,7 +11134,7 @@
   "staffTasksStatPending": "Chờ xử lý",
   "staffTasksStatActive": "Đang làm",
   "staffTasksStatCompleted": "Hoàn thành",
-  "staffTasksProgressTitle": "Tiến độ hoàn thành công việc",
+  "staffTasksProgressTitle": "Tiến độ công việc",
   "staffTasksProgressSummary": "{done}/{total} xong",
   "@staffTasksProgressSummary": {
     "placeholders": {
@@ -11042,8 +11148,8 @@
   },
   "staffTasksMeterReview": "Xem lại",
   "staffTasksMeterPending": "Chờ nhận",
-  "staffTasksChecklistTitle": "Danh sách đầu việc ưu tiên",
-  "staffTasksChecklistDetailSubtitle": "Chạm vào đầu việc bất kỳ để xem chi tiết, lịch sử xử lý và cập nhật tiến độ",
+  "staffTasksChecklistTitle": "Việc ưu tiên",
+  "staffTasksChecklistDetailSubtitle": "Trạng thái từng việc",
   "staffTasksChecklistExecutiveSubtitle": "Theo dõi trạng thái hoàn tất của các bộ phận",
   "staffTasksChecklistStaffSubtitle": "Mở công việc để nhận hoặc báo hoàn tất.",
   "staffTasksChecklistAllDone": "Tất cả đầu việc trong danh sách đã hoàn thành",
@@ -11111,7 +11217,7 @@
   "rdTaskPriorityHigh": "Ưu tiên cao",
   "rdTaskPriorityUrgent": "Khẩn cấp",
   "rdTaskOpenInternalNotices": "Thông báo nội bộ",
-  "timekeepingTitle": "Chấm công của tôi",
+  "timekeepingTitle": "Chấm công",
   "timekeepingRecordsTab": "Lịch sử công",
   "timekeepingCorrectionsTab": "Điều chỉnh",
   "timekeepingEmptyRecords": "Chưa có dữ liệu chấm công gần đây.",
@@ -11212,7 +11318,7 @@
   "timekeepingTimesheetDisputed": "Có phản hồi",
   "timekeepingTimesheetConfirmed": "Đã xác nhận",
   "timekeepingTimesheetConfirmAction": "Xác nhận đúng",
-  "timekeepingTimesheetDisputeAction": "Phản hồi sai lệch",
+  "timekeepingTimesheetDisputeAction": "Báo sai lệch",
   "timekeepingTimesheetConfirmTitle": "Xác nhận bảng công?",
   "timekeepingTimesheetConfirmMessage": "Bạn xác nhận số ngày công kỳ {period} là chính xác?",
   "@timekeepingTimesheetConfirmMessage": {
@@ -11223,7 +11329,7 @@
     }
   },
   "timekeepingTimesheetDisputeTitle": "Phản hồi bảng công",
-  "timekeepingTimesheetDisputeLabel": "Nội dung cần HR kiểm tra",
+  "timekeepingTimesheetDisputeLabel": "Nội dung cần kiểm tra",
   "timekeepingTimesheetDisputeConfirmTitle": "Gửi phản hồi tới HR?",
   "timekeepingTimesheetDisputeConfirmMessage": "Bộ phận nhân sự sẽ rà soát bảng công kỳ {period} theo phản hồi của bạn.",
   "@timekeepingTimesheetDisputeConfirmMessage": {
@@ -11267,7 +11373,7 @@
   "timekeepingSourceManual": "Thủ công",
   "timekeepingSourceCorrection": "Điều chỉnh",
   "timekeepingSourceMerged": "Tổng hợp",
-  "rdTkDayDetailTitle": "Chi tiết ngày công — {dateLabel}",
+  "rdTkDayDetailTitle": "Ngày công {dateLabel}",
   "@rdTkDayDetailTitle": {
     "placeholders": {
       "dateLabel": {
@@ -11301,8 +11407,8 @@
   "rdTkScheduleWeekNext": "Tuần sau",
   "rdTkScheduleMainBadge": "Lịch dạy chính",
   "rdTkScheduleSubBadge": "Lịch dạy thay",
-  "rdTkScheduleShiftDetailTitle": "Chi tiết ca làm & phân công",
-  "rdTkScheduleSchoolNotices": "Thông báo nội bộ nhà trường",
+  "rdTkScheduleShiftDetailTitle": "Chi tiết ca làm",
+  "rdTkScheduleSchoolNotices": "Tin nội bộ",
   "studentsSwitchChild": "Chọn bé",
   "studentsNoChildren": "Tài khoản chưa liên kết học sinh. Liên hệ nhà trường.",
   "studentsLoadChildrenError": "Không tải được danh sách con",
@@ -11500,8 +11606,8 @@
   "teacherHomeOperationalOpenAction": "Mở xử lý",
   "tuitionTitle": "Học phí",
   "tuitionDetailTitle": "Chi tiết hóa đơn",
-  "tuitionSummaryDueLabel": "Tổng số tiền còn phải đóng",
-  "tuitionSummaryAllPaid": "Đã hoàn tất các khoản học phí",
+  "tuitionSummaryDueLabel": "Còn phải đóng",
+  "tuitionSummaryAllPaid": "Đã đóng đủ",
   "tuitionSummaryUnpaidCount": "{count} hóa đơn chưa đóng đủ",
   "@tuitionSummaryUnpaidCount": {
     "placeholders": {
@@ -11533,7 +11639,7 @@
   "tuitionExtraFee": "Phụ thu",
   "tuitionDiscount": "Giảm trừ",
   "tuitionPaymentsTitle": "Lịch sử thanh toán",
-  "tuitionPaymentsEmpty": "Chưa có giao dịch thanh toán nào.",
+  "tuitionPaymentsEmpty": "Chưa có thanh toán",
   "tuitionTapToViewReceipt": "Chạm để xem biên lai",
   "tuitionAdjustmentsTitle": "Điều chỉnh học phí",
   "tuitionAdjustmentsEmpty": "Không có điều chỉnh nào cho hóa đơn này.",
@@ -11608,7 +11714,7 @@
   "tuitionPaymentGuideTitle": "Hướng dẫn thanh toán & biên lai",
   "tuitionPaymentGuideSubtitle": "Đối soát trực tiếp với kế toán",
   "tuitionDueDateNoteTitle": "Lưu ý hạn đóng & biên lai điện tử",
-  "tuitionDueDateNoteSubtitle": "Tự cập nhật sau khi nhà trường xác nhận thu",
+  "tuitionDueDateNoteSubtitle": "Cập nhật khi trường xác nhận thu",
   "tuitionDueDateNoteBody": "Mở hóa đơn để xem giao dịch, điều chỉnh và biên lai.",
   "tuitionCopyReceiptNumber": "Sao chép số biên lai",
   "tuitionCopyTxnRef": "Sao chép mã giao dịch",

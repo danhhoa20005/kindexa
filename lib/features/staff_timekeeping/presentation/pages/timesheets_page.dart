@@ -12,6 +12,7 @@ import '../../../../core/widgets/app_dialogs.dart';
 import '../../../../core/widgets/app_states.dart';
 import '../../../../core/widgets/app_status_chip.dart';
 import '../../../../core/widgets/async_content.dart';
+import '../../../../core/widgets/hn_management_layout.dart';
 import '../../../../core/widgets/status_presentation.dart';
 import '../../domain/entities/staff_timekeeping_entities.dart';
 import '../bloc/my_timesheets_bloc.dart';
@@ -64,6 +65,7 @@ class TimesheetsView extends StatelessWidget {
             builder: (context, state) {
               final isUnknownWrite = state.hasUnknownWrite;
               final writeLocked = state.respondStatus == SubmitStatus.submitting || isUnknownWrite;
+              final gutter = AppSpacing.screenGutter(MediaQuery.sizeOf(context).width);
               final content = AsyncContent(
                 status: state.status,
                 failure: state.failure,
@@ -75,29 +77,31 @@ class TimesheetsView extends StatelessWidget {
                   final bloc = context.read<MyTimesheetsBloc>()..add(const MyTimesheetsRefreshed());
                   await awaitBlocIdle(bloc, (s) => s.status.isBusy);
                 },
-                builder: (context) => ListView.separated(
-                  physics: const AlwaysScrollableScrollPhysics(),
-                  padding: AppSpacing.page,
-                  itemCount: state.items.length + (state.lastUpdated != null ? 1 : 0) + (state.hasMore ? 1 : 0),
-                  separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.sm),
-                  itemBuilder: (context, index) {
-                    var cursor = index;
-                    if (state.lastUpdated != null) {
-                      if (cursor == 0) return LastUpdatedLabel(time: state.lastUpdated);
-                      cursor -= 1;
-                    }
-                    if (cursor >= state.items.length) {
-                      return AppButton(
-                        label: l10n.timekeepingLoadMore,
-                        variant: AppButtonVariant.outlined,
-                        loading: state.loadingMore,
-                        onPressed: () => context.read<MyTimesheetsBloc>().add(const MyTimesheetsLoadMore()),
-                      );
-                    }
-                    final sheet = state.items[cursor];
-                    final busy = state.respondStatus == SubmitStatus.submitting && state.respondingId == sheet.id;
-                    return _TimesheetCard(sheet: sheet, busy: busy, locked: writeLocked);
-                  },
+                builder: (context) => AppResponsiveFrame(
+                  child: ListView.separated(
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    padding: EdgeInsets.fromLTRB(gutter, AppSpacing.md, gutter, AppSpacing.md),
+                    itemCount: state.items.length + (state.lastUpdated != null ? 1 : 0) + (state.hasMore ? 1 : 0),
+                    separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.sm),
+                    itemBuilder: (context, index) {
+                      var cursor = index;
+                      if (state.lastUpdated != null) {
+                        if (cursor == 0) return LastUpdatedLabel(time: state.lastUpdated);
+                        cursor -= 1;
+                      }
+                      if (cursor >= state.items.length) {
+                        return AppButton(
+                          label: l10n.timekeepingLoadMore,
+                          variant: AppButtonVariant.outlined,
+                          loading: state.loadingMore,
+                          onPressed: () => context.read<MyTimesheetsBloc>().add(const MyTimesheetsLoadMore()),
+                        );
+                      }
+                      final sheet = state.items[cursor];
+                      final busy = state.respondStatus == SubmitStatus.submitting && state.respondingId == sheet.id;
+                      return _TimesheetCard(sheet: sheet, busy: busy, locked: writeLocked);
+                    },
+                  ),
                 ),
               );
               if (!isUnknownWrite) return content;
@@ -105,11 +109,13 @@ class TimesheetsView extends StatelessWidget {
                 children: [
                   Flexible(
                     child: SingleChildScrollView(
-                      child: AppUnknownWriteState(
-                        title: l10n.acctUnknownWriteTitle,
-                        message: l10n.acctUnknownWriteFallback,
-                        reconcileLabel: l10n.attendanceReloadStatus,
-                        onReconcile: () => context.read<MyTimesheetsBloc>().add(const MyTimesheetsRefreshed()),
+                      child: AppResponsiveFrame(
+                        child: AppUnknownWriteState(
+                          title: l10n.acctUnknownWriteTitle,
+                          message: l10n.acctUnknownWriteFallback,
+                          reconcileLabel: l10n.attendanceReloadStatus,
+                          onReconcile: () => context.read<MyTimesheetsBloc>().add(const MyTimesheetsRefreshed()),
+                        ),
                       ),
                     ),
                   ),

@@ -53,10 +53,6 @@ class _AccountProfileCardState extends State<AccountProfileCard> {
     };
     final schoolValue = tenant.code.isNotEmpty ? '${tenant.name} (${tenant.code})' : tenant.name;
     final hasSensitive = user.phone.isNotEmpty || user.email.isNotEmpty;
-    final campusBg = sem.successContainer;
-    final campusBorder = isDark
-        ? AppPalette.featherGreen.withValues(alpha: 0.45)
-        : AppPalette.featherGreen.withValues(alpha: 0.50);
 
     // Dành trọn chiều ngang cho họ tên khi hàng trên có cả nút riêng tư và điều hướng.
     final stackIdentity =
@@ -65,7 +61,10 @@ class _AccountProfileCardState extends State<AccountProfileCard> {
     final identity = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        AppReadableText(user.displayName, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
+        AppReadableText(
+          user.displayName,
+          style: theme.textTheme.titleMedium?.copyWith(fontSize: 16, fontWeight: FontWeight.w800),
+        ),
         const SizedBox(height: 3),
         LayoutBuilder(
           builder: (context, chipBounds) => Wrap(
@@ -100,14 +99,15 @@ class _AccountProfileCardState extends State<AccountProfileCard> {
     );
     return AppCard(
       onTap: widget.onTap,
+      elevated3d: true,
       padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.sm + 2, AppSpacing.sm + 2, AppSpacing.sm + 2),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              AppAvatar(name: user.displayName, size: 46),
-              const SizedBox(width: AppSpacing.sm + 2),
+              AppAvatar(name: user.displayName, size: 42),
+              const SizedBox(width: AppSpacing.sm),
               if (stackIdentity) const Spacer() else Expanded(child: identity),
               if (hasSensitive)
                 PrivacyRevealButton(
@@ -130,65 +130,67 @@ class _AccountProfileCardState extends State<AccountProfileCard> {
           const SizedBox(height: AppSpacing.sm),
           Container(
             width: double.infinity,
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: 7),
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.xs),
             decoration: BoxDecoration(
-              color: campusBg,
-              borderRadius: BorderRadius.circular(11),
-              border: Border.all(color: campusBorder, width: 1.2),
+              color: isDark ? scheme.surfaceContainerHigh : scheme.surfaceContainer,
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: tactile.outlineSubtle),
             ),
-            child: Row(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Container(
-                  width: 8,
-                  height: 8,
-                  decoration: const BoxDecoration(color: AppPalette.featherGreen, shape: BoxShape.circle),
+                Row(
+                  children: [
+                    Container(
+                      width: 8,
+                      height: 8,
+                      decoration: BoxDecoration(color: sem.success, shape: BoxShape.circle),
+                    ),
+                    const SizedBox(width: AppSpacing.xs + 2),
+                    Expanded(
+                      child: AppReadableText(
+                        schoolValue,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          fontWeight: FontWeight.w700,
+                          color: scheme.onSurface,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
-                const SizedBox(width: AppSpacing.xs + 2),
-                Expanded(
-                  child: AppReadableText(
-                    schoolValue,
-                    style: theme.textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w800, color: sem.success),
+                if (hasSensitive) ...[
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 6),
+                    child: Divider(height: 1, thickness: 1, color: tactile.outlineSubtle),
                   ),
-                ),
+                  LayoutBuilder(
+                    builder: (context, contactBounds) => Wrap(
+                      spacing: AppSpacing.md,
+                      runSpacing: AppSpacing.xxs,
+                      children: [
+                        if (user.phone.isNotEmpty)
+                          ConstrainedBox(
+                            constraints: BoxConstraints(maxWidth: contactBounds.maxWidth),
+                            child: _CompactContactChip(
+                              icon: Icons.phone_outlined,
+                              value: PrivacyMask.phone(user.phone, revealed: _revealed),
+                            ),
+                          ),
+                        if (user.email.isNotEmpty)
+                          ConstrainedBox(
+                            constraints: BoxConstraints(maxWidth: contactBounds.maxWidth),
+                            child: _CompactContactChip(
+                              icon: Icons.mail_outline_rounded,
+                              value: PrivacyMask.email(user.email, revealed: _revealed),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                ],
               ],
             ),
           ),
-          if (hasSensitive) ...[
-            const SizedBox(height: AppSpacing.xs + 2),
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: 6),
-              decoration: BoxDecoration(
-                color: scheme.surfaceContainerLowest,
-                borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: tactile.outlineSubtle),
-              ),
-              child: LayoutBuilder(
-                builder: (context, contactBounds) => Wrap(
-                  spacing: AppSpacing.md,
-                  runSpacing: AppSpacing.xxs,
-                  children: [
-                    if (user.phone.isNotEmpty)
-                      ConstrainedBox(
-                        constraints: BoxConstraints(maxWidth: contactBounds.maxWidth),
-                        child: _CompactContactChip(
-                          icon: Icons.phone_outlined,
-                          value: PrivacyMask.phone(user.phone, revealed: _revealed),
-                        ),
-                      ),
-                    if (user.email.isNotEmpty)
-                      ConstrainedBox(
-                        constraints: BoxConstraints(maxWidth: contactBounds.maxWidth),
-                        child: _CompactContactChip(
-                          icon: Icons.mail_outline_rounded,
-                          value: PrivacyMask.email(user.email, revealed: _revealed),
-                        ),
-                      ),
-                  ],
-                ),
-              ),
-            ),
-          ],
         ],
       ),
     );

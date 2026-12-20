@@ -27,6 +27,7 @@ class AppTextField extends StatefulWidget {
     this.minLines,
     this.maxLines = 1,
     this.maxLength,
+    this.counterOnFocus = false,
     this.enabled = true,
     this.prefixIcon,
     this.textCapitalization = TextCapitalization.none,
@@ -50,6 +51,7 @@ class AppTextField extends StatefulWidget {
   final int? minLines;
   final int maxLines;
   final int? maxLength;
+  final bool counterOnFocus;
   final bool enabled;
   final IconData? prefixIcon;
   final TextCapitalization textCapitalization;
@@ -146,6 +148,16 @@ class _AppTextFieldState extends State<AppTextField> {
           minLines: widget.obscure ? null : widget.minLines,
           maxLines: widget.obscure ? 1 : widget.maxLines,
           maxLength: widget.maxLength,
+          buildCounter: widget.counterOnFocus
+              ? (context, {required currentLength, required isFocused, required maxLength}) {
+                  if (maxLength == null || (!isFocused && currentLength * 10 < maxLength * 9)) return null;
+                  return Text(
+                    '$currentLength/$maxLength',
+                    semanticsLabel: MaterialLocalizations.of(context)
+                        .remainingTextFieldCharacterCount(maxLength - currentLength),
+                  );
+                }
+              : null,
           enabled: widget.enabled,
           textCapitalization: widget.textCapitalization,
           textAlignVertical: (widget.obscure || widget.maxLines == 1 || widget.minLines == 1)

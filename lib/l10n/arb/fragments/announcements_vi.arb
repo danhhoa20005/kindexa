@@ -4,8 +4,8 @@
   "announcementsNewAction": "Gửi thông báo",
   "announcementsEmptyTitle": "Chưa có thông báo lớp",
   "announcementsEmptyMessage": "Thông báo mới của lớp sẽ hiện ở đây.",
-  "announcementsTargetClass": "Lớp nhận thông báo",
-  "announcementsTitleLabel": "Tiêu đề thông báo",
+  "announcementsTargetClass": "Lớp nhận tin",
+  "announcementsTitleLabel": "Tiêu đề",
   "announcementsTitleError": "Tiêu đề cần 1–160 ký tự.",
   "announcementsContentLabel": "Nội dung",
   "announcementsContentError": "Nội dung cần 1–2.000 ký tự.",
@@ -19,7 +19,7 @@
       }
     }
   },
-  "announcementsCreatedSuccess": "Đã gửi thông báo tới phụ huynh lớp.",
+  "announcementsCreatedSuccess": "Đã gửi tới phụ huynh lớp.",
   "announcementsByAuthor": "{author} · {time}",
   "@announcementsByAuthor": {
     "placeholders": {

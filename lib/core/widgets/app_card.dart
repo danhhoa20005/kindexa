@@ -10,9 +10,11 @@ import '../formatting/formatters.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_tokens.dart';
 
-/// Thẻ nổi đáy cứng chuẩn **Duolingo × Kindexa v7.0**:
-/// bề mặt sạch bo góc `16dp`, viền dày `2dp` kết hợp đáy cứng `0-blur`
-/// (`3dp` cho thẻ bấm được, `2dp` cho thẻ nhóm) thay thế hoàn toàn bóng mờ đục và nhún mượt khi chạm.
+/// Hệ thẻ hai tầng **Kindexa Harmonious UI**:
+/// - Mặc định (`elevated3d: false`): thẻ phẳng tinh gọn bo góc `16dp`, viền mảnh `1.2dp` (`2dp` khi có
+///   `borderColor` ngữ nghĩa như đỏ/xanh điểm danh), không đổ bóng đáy cứng để giảm nặng nề thị giác.
+/// - Điểm nhấn (`elevated3d: true` hoặc `gradient != null`): thẻ nổi đáy cứng `3D` (`0-blur`, `2.5–3dp`)
+///   chỉ dùng có chọn lọc cho thẻ Hero tiêu điểm hoặc ô thao tác chính để xen kẽ hài hòa bố cục.
 class AppCard extends StatelessWidget {
   const AppCard({
     super.key,
@@ -23,6 +25,7 @@ class AppCard extends StatelessWidget {
     this.borderColor,
     this.gradient,
     this.semanticLabel,
+    this.elevated3d = false,
   });
 
   final Widget child;
@@ -32,17 +35,20 @@ class AppCard extends StatelessWidget {
   final Color? borderColor;
   final Gradient? gradient;
   final String? semanticLabel;
+  final bool elevated3d;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
     final tactile = context.tactile;
+    final use3d = elevated3d || gradient != null;
     final resolvedBorder = borderColor ?? tactile.outlineSubtle;
+    final borderWidth = (use3d || borderColor != null) ? AppSizes.borderWidth : 1.2;
     final lipColor = gradient != null
         ? tactile.brandDepth
         : (borderColor ?? (isDark ? tactile.outlineSubtle : tactile.secondaryDepth));
-    final lipDepth = onTap != null ? 3.0 : 2.0;
+    final lipDepth = onTap != null ? 2.5 : 2.0;
     final content = Padding(padding: padding, child: child);
 
     final surfaceCard = Container(
@@ -52,8 +58,8 @@ class AppCard extends StatelessWidget {
         borderRadius: AppRadius.card,
         border: gradient != null && borderColor == null
             ? Border.all(color: tactile.brandDepth, width: AppSizes.borderWidth)
-            : Border.all(color: resolvedBorder, width: AppSizes.borderWidth),
-        boxShadow: [BoxShadow(color: lipColor, offset: Offset(0, lipDepth))],
+            : Border.all(color: resolvedBorder, width: borderWidth),
+        boxShadow: use3d ? [BoxShadow(color: lipColor, offset: Offset(0, lipDepth))] : null,
       ),
       child: Material(
         color: Colors.transparent,
@@ -67,7 +73,7 @@ class AppCard extends StatelessWidget {
       label: semanticLabel,
       button: onTap != null,
       container: true,
-      child: onTap == null ? surfaceCard : AppPressScale(onTap: onTap, pressedScale: 0.975, child: surfaceCard),
+      child: onTap == null ? surfaceCard : AppPressScale(onTap: onTap, pressedScale: 0.98, child: surfaceCard),
     );
   }
 }

@@ -411,7 +411,7 @@ void main() {
       expect(find.text('Sổ chăm sóc riêng của bé'), findsOneWidget);
       expect(find.text('Xem lịch điểm danh theo tháng'), findsOneWidget);
       expect(find.text('Cập nhật hồ sơ'), findsOneWidget);
-      expect(find.text('Nhắn tin phụ huynh'), findsOneWidget);
+      expect(find.text('Nhắn phụ huynh'), findsOneWidget);
 
       // (2) Cảnh báo dị ứng & bệnh nền trên đầu, trước (3) Liên hệ khẩn cấp & người đón.
       expect(find.text('Cảnh báo dị ứng & bệnh nền'), findsOneWidget);
@@ -424,7 +424,7 @@ void main() {
 
       // (3) Liên hệ khẩn cấp (kèm mối quan hệ) + Phụ huynh + Người đón.
       final detailScrollable = find.descendant(of: find.byType(ListView), matching: find.byType(Scrollable)).first;
-      expect(find.textContaining('Bà Ngoại Thu'), findsOneWidget);
+      expect(find.text('Bà Ngoại Thu (Bà)'), findsOneWidget);
       expect(find.text('0988777666'), findsOneWidget);
       await tester.scrollUntilVisible(find.text('Chị Nguyễn Lan'), 150, scrollable: detailScrollable);
       expect(find.text('Liên hệ chính'), findsOneWidget);
@@ -433,10 +433,10 @@ void main() {
       expect(find.text('0901234567'), findsOneWidget);
 
       // (4) Điểm danh 30 ngày gần nhất nằm trên (5) Thông tin cơ bản.
-      await tester.scrollUntilVisible(find.text('Điểm danh 30 ngày gần nhất'), 150, scrollable: detailScrollable);
+      await tester.scrollUntilVisible(find.text('Điểm danh 30 ngày'), 150, scrollable: detailScrollable);
       await tester.scrollUntilVisible(find.text('Thông tin cơ bản'), 150, scrollable: detailScrollable);
       expect(
-        tester.getTopLeft(find.text('Điểm danh 30 ngày gần nhất')).dy,
+        tester.getTopLeft(find.text('Điểm danh 30 ngày')).dy,
         lessThan(tester.getTopLeft(find.text('Thông tin cơ bản')).dy),
       );
 
@@ -501,7 +501,7 @@ void main() {
     );
 
     expect(find.text('Ngoài lớp phụ trách'), findsOneWidget);
-    expect(find.text('Nhắn tin phụ huynh'), findsNothing);
+    expect(find.text('Nhắn phụ huynh'), findsNothing);
   });
 
   testWidgets('Các bottom sheet Cân đo, Tiêm chủng, Sửa HS và Lịch điểm danh tháng kiểm tra hợp lệ và bước Xem trước', (
@@ -622,9 +622,9 @@ void main() {
 
     await tester.tap(find.text('Mở sửa HS'));
     await tester.pumpAndSettle();
-    expect(find.text('Xem trước thông tin học sinh'), findsOneWidget);
+    expect(find.text('Xem lại hồ sơ'), findsOneWidget);
     expect(find.text('Mã BHYT không hợp lệ'), findsOneWidget);
-    Navigator.of(tester.element(find.text('Xem trước thông tin học sinh'))).pop();
+    Navigator.of(tester.element(find.text('Xem lại hồ sơ'))).pop();
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('Mở lịch tháng'));

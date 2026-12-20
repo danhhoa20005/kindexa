@@ -262,6 +262,8 @@ void main() {
     await tester.tap(find.text('Menu').last);
     await tester.pumpAndSettle();
     if (find.text('Học phí').evaluate().isNotEmpty) {
+      await tester.ensureVisible(find.text('Học phí').first);
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Học phí').first);
       await tester.pumpAndSettle();
       final backBtn = find.byType(BackButton);

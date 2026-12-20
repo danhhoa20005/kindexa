@@ -129,13 +129,16 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.textContaining('Cô Lan'), findsOneWidget);
+      expect(find.textContaining('Chào buổi'), findsNothing);
       expect(find.text('Mầm 1'), findsOneWidget);
       expect(find.textContaining('Sĩ số: 20'), findsOneWidget);
       // Mầm non tối giản: bỏ hộp dị ứng trên Trang chủ GV (chuyển về Nhà bếp) và bỏ chip Đi muộn / Đơn xin nghỉ.
       expect(find.byType(DietaryAlertsSection), findsNothing);
       expect(find.text('Trong đó 2 bé đi muộn'), findsNothing);
       expect(find.text('Vắng: 2'), findsOneWidget);
+      expect(find.byKey(const ValueKey('teacher_dietary_notice')), findsOneWidget);
+      expect(find.textContaining('1 học sinh cần lưu ý'), findsOneWidget);
+      expect(find.textContaining('Đậu phộng'), findsNothing);
 
       // T-03: Quick actions tinh gọn 5 nghiệp vụ lớp, không có Đơn xin nghỉ / Danh sách bé / Lịch làm việc.
       final grid = tester.widget<HnQuickTileGrid>(find.byType(HnQuickTileGrid));
@@ -285,6 +288,8 @@ void main() {
       );
       await tester.pumpAndSettle();
 
+      expect(find.textContaining('Không tải được cảnh báo dị ứng'), findsOneWidget);
+      expect(find.textContaining('0 học sinh cần lưu ý'), findsNothing);
       expect(find.byType(DietaryAlertsSection), findsNothing);
       expect(find.byType(TeacherTodayBentoGrid), findsOneWidget);
 

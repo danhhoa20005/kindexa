@@ -154,7 +154,10 @@ class _PrincipalOperationsViewState extends State<PrincipalOperationsView> {
                             ),
                           ],
                           const SizedBox(height: AppSpacing.sm),
-                          _buildSegment(context, state: state, bloc: bloc, busy: busy),
+                          LucianSectionSwitcher(
+                            sectionKey: ValueKey<PrincipalOpsSegment>(state.segment),
+                            child: _buildSegment(context, state: state, bloc: bloc, busy: busy),
+                          ),
                         ],
                       ),
                     ),

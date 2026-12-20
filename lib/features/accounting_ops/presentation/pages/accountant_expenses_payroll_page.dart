@@ -165,11 +165,10 @@ class AccountantExpensesPayrollView extends StatelessWidget {
             title: l10n.acctExpensesPayrollPageTitle,
             showBrandLogo: false,
             actions: [
-              IconButton(
+              HnTopBarIconButton(
+                icon: Icons.pending_actions_rounded,
                 tooltip: l10n.acctPendingTxTitle,
-                constraints: const BoxConstraints(minWidth: AppSizes.minTouch, minHeight: AppSizes.minTouch),
-                icon: const Icon(Icons.pending_actions_rounded),
-                onPressed: () => showAccountantPendingTransactionsSheet(context, month: bloc.state.month),
+                onTap: () => showAccountantPendingTransactionsSheet(context, month: bloc.state.month),
               ),
             ],
           ),
@@ -270,82 +269,85 @@ class AccountantExpensesPayrollView extends StatelessWidget {
                             ],
                           ),
                           const SizedBox(height: AppSpacing.md),
-                          switch (state.segment) {
-                            ExpensesSegment.payroll => PayrollTab(
-                              state: state,
-                              onToggleReveal: () => bloc.add(const AccountantSalaryRevealToggled()),
-                              onAutoHide: () => bloc.add(const AccountantSalaryHidden()),
-                              onAdjustPayroll: (record) => _openAdjustPayroll(context, record),
-                              onMarkReviewed: (record) => _confirmMarkReviewed(context, record),
-                              onMarkPaid: (record) => _openPayPayroll(context, record),
-                              onTapPayroll: (record) => showAccountantPayrollDetailSheet(
-                                context,
-                                record: record,
-                                salaryRevealed: state.salaryRevealed,
-                                isPeriodClosed: state.isPeriodClosed,
-                                onAdjust: () => _openAdjustPayroll(context, record),
-                                onMarkReviewed: () => _confirmMarkReviewed(context, record),
-                                onMarkPaid: () => _openPayPayroll(context, record),
-                              ),
-                            ),
-                            ExpensesSegment.purchase => PurchaseExpensesTab(
-                              state: state,
-                              onRecordPurchaseExpense: (order) =>
-                                  showRecordPurchaseExpenseSheet(context, order: order, bloc: bloc),
-                              onTapPurchaseExpense: (record) =>
-                                  showAccountantPurchaseExpenseDetailSheet(context, record: record),
-                              onTapOrder: (order) => showAccountantTransactionDetailSheet(
-                                context,
-                                item: AccountantTransactionItem(
-                                  id: 'po:${order.id}',
-                                  kind: AccountantTxKind.purchaseOrder,
-                                  title: l10n.acctPoDeliveredWaitingTitle,
-                                  counterparty: order.supplierName,
-                                  amount: order.remainingAmount,
-                                  statusCode: order.status,
-                                  code: order.orderCode,
-                                  date: order.orderDate,
-                                  purchaseOrder: order,
+                          LucianSectionSwitcher(
+                            sectionKey: ValueKey<ExpensesSegment>(state.segment),
+                            child: switch (state.segment) {
+                              ExpensesSegment.payroll => PayrollTab(
+                                state: state,
+                                onToggleReveal: () => bloc.add(const AccountantSalaryRevealToggled()),
+                                onAutoHide: () => bloc.add(const AccountantSalaryHidden()),
+                                onAdjustPayroll: (record) => _openAdjustPayroll(context, record),
+                                onMarkReviewed: (record) => _confirmMarkReviewed(context, record),
+                                onMarkPaid: (record) => _openPayPayroll(context, record),
+                                onTapPayroll: (record) => showAccountantPayrollDetailSheet(
+                                  context,
+                                  record: record,
+                                  salaryRevealed: state.salaryRevealed,
+                                  isPeriodClosed: state.isPeriodClosed,
+                                  onAdjust: () => _openAdjustPayroll(context, record),
+                                  onMarkReviewed: () => _confirmMarkReviewed(context, record),
+                                  onMarkPaid: () => _openPayPayroll(context, record),
                                 ),
-                                isPeriodClosed: state.isPeriodClosed,
-                                primaryActionLabel: l10n.acctRecordPurchaseExpense,
-                                onPrimaryAction: () =>
+                              ),
+                              ExpensesSegment.purchase => PurchaseExpensesTab(
+                                state: state,
+                                onRecordPurchaseExpense: (order) =>
                                     showRecordPurchaseExpenseSheet(context, order: order, bloc: bloc),
-                              ),
-                            ),
-                            ExpensesSegment.operating => OperatingExpensesTab(
-                              state: state,
-                              onCreateRequest: () async {
-                                final input = await showCreateOperatingRequestSheet(context, bloc: bloc);
-                                if (input != null && context.mounted) {
-                                  bloc.add(AccountantOperatingRequestCreated(input));
-                                }
-                              },
-                              onDisburseRequest: (req) =>
-                                  showRecordOperatingExpenseSheet(context, request: req, bloc: bloc),
-                              onTapOperatingExpense: (record) =>
-                                  showAccountantOperatingExpenseDetailSheet(context, record: record),
-                              onTapOperatingRequest: (req) => showAccountantTransactionDetailSheet(
-                                context,
-                                item: AccountantTransactionItem(
-                                  id: 'op:${req.id}',
-                                  kind: AccountantTxKind.operatingRequest,
-                                  title: l10n.acctOperatingRequestTitle,
-                                  counterparty: req.payee,
-                                  amount: req.amount,
-                                  statusCode: req.status,
-                                  note: req.description,
-                                  date: req.paidAt ?? req.reviewedAt ?? req.createdAt,
-                                  operatingRequest: req,
+                                onTapPurchaseExpense: (record) =>
+                                    showAccountantPurchaseExpenseDetailSheet(context, record: record),
+                                onTapOrder: (order) => showAccountantTransactionDetailSheet(
+                                  context,
+                                  item: AccountantTransactionItem(
+                                    id: 'po:${order.id}',
+                                    kind: AccountantTxKind.purchaseOrder,
+                                    title: l10n.acctPoDeliveredWaitingTitle,
+                                    counterparty: order.supplierName,
+                                    amount: order.remainingAmount,
+                                    statusCode: order.status,
+                                    code: order.orderCode,
+                                    date: order.orderDate,
+                                    purchaseOrder: order,
+                                  ),
+                                  isPeriodClosed: state.isPeriodClosed,
+                                  primaryActionLabel: l10n.acctRecordPurchaseExpense,
+                                  onPrimaryAction: () =>
+                                      showRecordPurchaseExpenseSheet(context, order: order, bloc: bloc),
                                 ),
-                                isPeriodClosed: state.isPeriodClosed,
-                                primaryActionLabel: req.canDisburse ? l10n.acctDisburseApprovedAction : null,
-                                onPrimaryAction: req.canDisburse
-                                    ? () => showRecordOperatingExpenseSheet(context, request: req, bloc: bloc)
-                                    : null,
                               ),
-                            ),
-                          },
+                              ExpensesSegment.operating => OperatingExpensesTab(
+                                state: state,
+                                onCreateRequest: () async {
+                                  final input = await showCreateOperatingRequestSheet(context, bloc: bloc);
+                                  if (input != null && context.mounted) {
+                                    bloc.add(AccountantOperatingRequestCreated(input));
+                                  }
+                                },
+                                onDisburseRequest: (req) =>
+                                    showRecordOperatingExpenseSheet(context, request: req, bloc: bloc),
+                                onTapOperatingExpense: (record) =>
+                                    showAccountantOperatingExpenseDetailSheet(context, record: record),
+                                onTapOperatingRequest: (req) => showAccountantTransactionDetailSheet(
+                                  context,
+                                  item: AccountantTransactionItem(
+                                    id: 'op:${req.id}',
+                                    kind: AccountantTxKind.operatingRequest,
+                                    title: l10n.acctOperatingRequestTitle,
+                                    counterparty: req.payee,
+                                    amount: req.amount,
+                                    statusCode: req.status,
+                                    note: req.description,
+                                    date: req.paidAt ?? req.reviewedAt ?? req.createdAt,
+                                    operatingRequest: req,
+                                  ),
+                                  isPeriodClosed: state.isPeriodClosed,
+                                  primaryActionLabel: req.canDisburse ? l10n.acctDisburseApprovedAction : null,
+                                  onPrimaryAction: req.canDisburse
+                                      ? () => showRecordOperatingExpenseSheet(context, request: req, bloc: bloc)
+                                      : null,
+                                ),
+                              ),
+                            },
+                          ),
                         ],
                       ),
                     ),

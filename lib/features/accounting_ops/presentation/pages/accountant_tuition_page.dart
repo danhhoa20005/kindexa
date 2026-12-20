@@ -249,53 +249,56 @@ class _AccountantTuitionViewState extends State<AccountantTuitionView> {
                             ],
                           ),
                           const SizedBox(height: AppSpacing.md),
-                          switch (state.segment) {
-                            TuitionSegment.invoices => TuitionInvoicesTab(
-                              state: state,
-                              searchController: _searchCtrl,
-                              onClassroomChanged: (id) => bloc.add(AccountantTuitionClassroomChanged(id)),
-                              onStatusChanged: (st) => bloc.add(AccountantTuitionStatusFilterChanged(st)),
-                              onSearchChanged: (q) => bloc.add(AccountantTuitionSearchChanged(q)),
-                              onClearFilters: () {
-                                _searchCtrl.clear();
-                                bloc.add(const AccountantTuitionRefreshed(clearFilters: true));
-                              },
-                              onOpenBulkCreate: () => showBulkTuitionSheet(
-                                context,
-                                bloc: bloc,
-                                month: state.month,
-                                classrooms: state.classrooms,
-                              ),
-                              onOpenInvoiceActions: (inv) => _openInvoiceDetail(context, state, inv),
-                              onLoadMoreInvoices: () =>
-                                  bloc.add(const AccountantTuitionRefreshed(loadMoreInvoices: true)),
-                            ),
-                            TuitionSegment.debtsSchedules => TuitionDebtsSchedulesTab(
-                              state: state,
-                              onRemindDebts: (overdueOnly) => _handleRemindDebts(context, state, overdueOnly),
-                              onAddOrEditSchedule: (sched) => _handleSaveSchedule(context, state, sched),
-                              onDeleteSchedule: (sched) => _handleDeleteSchedule(context, sched),
-                              onCollectDebt: (inv) => _openInvoiceDetail(context, state, inv),
-                            ),
-                            TuitionSegment.refunds => TuitionRefundsTab(
-                              state: state,
-                              onCreateRefund: () async {
-                                final input = await showCreateRefundSheet(
+                          LucianSectionSwitcher(
+                            sectionKey: ValueKey<TuitionSegment>(state.segment),
+                            child: switch (state.segment) {
+                              TuitionSegment.invoices => TuitionInvoicesTab(
+                                state: state,
+                                searchController: _searchCtrl,
+                                onClassroomChanged: (id) => bloc.add(AccountantTuitionClassroomChanged(id)),
+                                onStatusChanged: (st) => bloc.add(AccountantTuitionStatusFilterChanged(st)),
+                                onSearchChanged: (q) => bloc.add(AccountantTuitionSearchChanged(q)),
+                                onClearFilters: () {
+                                  _searchCtrl.clear();
+                                  bloc.add(const AccountantTuitionRefreshed(clearFilters: true));
+                                },
+                                onOpenBulkCreate: () => showBulkTuitionSheet(
                                   context,
-                                  refundableInvoices: state.refundableInvoices,
-                                );
-                                if (input != null && context.mounted) bloc.add(AccountantTuitionRefundCreated(input));
-                              },
-                              onPayRefund: (refund) => _handlePayRefund(context, refund),
-                              onTapRefund: (refund) => showAccountantTransactionDetailSheet(
-                                context,
-                                item: transactionItemFromRefund(refund),
-                                isPeriodClosed: state.isPeriodClosed,
-                                primaryActionLabel: refund.canPay ? l10n.acctPayRefundAction : null,
-                                onPrimaryAction: refund.canPay ? () => _handlePayRefund(context, refund) : null,
+                                  bloc: bloc,
+                                  month: state.month,
+                                  classrooms: state.classrooms,
+                                ),
+                                onOpenInvoiceActions: (inv) => _openInvoiceDetail(context, state, inv),
+                                onLoadMoreInvoices: () =>
+                                    bloc.add(const AccountantTuitionRefreshed(loadMoreInvoices: true)),
                               ),
-                            ),
-                          },
+                              TuitionSegment.debtsSchedules => TuitionDebtsSchedulesTab(
+                                state: state,
+                                onRemindDebts: (overdueOnly) => _handleRemindDebts(context, state, overdueOnly),
+                                onAddOrEditSchedule: (sched) => _handleSaveSchedule(context, state, sched),
+                                onDeleteSchedule: (sched) => _handleDeleteSchedule(context, sched),
+                                onCollectDebt: (inv) => _openInvoiceDetail(context, state, inv),
+                              ),
+                              TuitionSegment.refunds => TuitionRefundsTab(
+                                state: state,
+                                onCreateRefund: () async {
+                                  final input = await showCreateRefundSheet(
+                                    context,
+                                    refundableInvoices: state.refundableInvoices,
+                                  );
+                                  if (input != null && context.mounted) bloc.add(AccountantTuitionRefundCreated(input));
+                                },
+                                onPayRefund: (refund) => _handlePayRefund(context, refund),
+                                onTapRefund: (refund) => showAccountantTransactionDetailSheet(
+                                  context,
+                                  item: transactionItemFromRefund(refund),
+                                  isPeriodClosed: state.isPeriodClosed,
+                                  primaryActionLabel: refund.canPay ? l10n.acctPayRefundAction : null,
+                                  onPrimaryAction: refund.canPay ? () => _handlePayRefund(context, refund) : null,
+                                ),
+                              ),
+                            },
+                          ),
                         ],
                       ),
                     ),

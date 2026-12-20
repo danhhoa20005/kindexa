@@ -136,9 +136,9 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Nhận suất ăn của lớp'), findsOneWidget);
-    expect(find.text('Suất dự kiến theo sĩ số: 22'), findsOneWidget);
-    expect(find.text('Đã xác nhận nhận suất'), findsOneWidget);
+    expect(find.text('Suất ăn lớp'), findsOneWidget);
+    expect(find.text('Theo sĩ số: 22 suất'), findsOneWidget);
+    expect(find.text('Đã nhận suất'), findsOneWidget);
     expect(find.text('Lớp đã nhận: 20 suất'), findsOneWidget);
     expect(find.text('Bé Mẫu'), findsOneWidget);
     final menuListScrollable = find.descendant(of: find.byType(ListView), matching: find.byType(Scrollable)).first;
@@ -193,8 +193,8 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Nhận suất ăn của lớp'), findsNothing);
-    expect(find.text('Xác nhận nhận suất'), findsNothing);
+    expect(find.text('Suất ăn lớp'), findsNothing);
+    expect(find.text('Xác nhận đã nhận'), findsNothing);
   });
 
   testWidgets(
@@ -346,7 +346,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Bếp chưa giao suất ăn cho lớp hôm nay.'), findsOneWidget);
-    expect(find.text('Xác nhận nhận suất'), findsNothing);
+    expect(find.text('Xác nhận đã nhận'), findsNothing);
   });
 
   testWidgets('MealServingCard không cho xác nhận khi bản ghi không phải ngày hôm nay', (tester) async {
@@ -369,7 +369,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Chỉ xác nhận nhận suất cho ngày hôm nay.'), findsOneWidget);
-    expect(find.text('Xác nhận nhận suất'), findsNothing);
+    expect(find.text('Xác nhận đã nhận'), findsNothing);
   });
 
   testWidgets('MealServingCard sheet qua bước Xem lại, hiện AppUnknownWriteState khi timeout và tự đóng khi xong', (
@@ -407,7 +407,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Bếp đã giao: 20 suất'), findsOneWidget);
-    await tester.tap(find.text('Xác nhận nhận suất'));
+    await tester.tap(find.text('Xác nhận đã nhận'));
     await tester.pumpAndSettle();
 
     // Đổi số suất sang 18 nhưng để trống ghi chú → báo lỗi cục bộ, không sang bước Xem lại.
@@ -421,7 +421,7 @@ void main() {
     await tester.enterText(find.byType(TextField).last, 'Thiếu 2 suất');
     await tester.tap(find.text('Xác nhận'));
     await tester.pumpAndSettle();
-    expect(find.text('Xem lại xác nhận nhận suất ăn'), findsOneWidget);
+    expect(find.text('Kiểm tra số suất nhận'), findsOneWidget);
     expect(find.textContaining('Lớp: Lớp Mầm 1'), findsOneWidget);
     verifyNever(() => nutritionBloc.add(any(that: isA<NutritionMealReceiptSubmitted>())));
 
@@ -451,12 +451,12 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text('Ngày bếp đã chốt'), findsOneWidget);
-    expect(find.text('Xem lại xác nhận nhận suất ăn'), findsOneWidget);
+    expect(find.text('Kiểm tra số suất nhận'), findsOneWidget);
 
     // Server trả thành công → sheet TỰ ĐÓNG.
     stateController.add(baseState.copyWith(submitStatus: SubmitStatus.success, mealServing: _confirmedRecord));
     await tester.pumpAndSettle();
-    expect(find.text('Xem lại xác nhận nhận suất ăn'), findsNothing);
+    expect(find.text('Kiểm tra số suất nhận'), findsNothing);
   });
 
   testWidgets(
@@ -628,9 +628,9 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Suất dự kiến theo sĩ số: —'), findsOneWidget);
+    expect(find.text('Theo sĩ số: — suất'), findsOneWidget);
     expect(find.text('Bếp đã nấu: — suất'), findsOneWidget);
-    expect(find.text('Suất dự kiến theo sĩ số: 0'), findsNothing);
+    expect(find.text('Theo sĩ số: 0 suất'), findsNothing);
     expect(find.text('Bếp đã nấu: 0 suất'), findsNothing);
 
     await tester.tap(find.text('Chi tiết bữa ăn & suất lớp'));
@@ -638,7 +638,7 @@ void main() {
 
     expect(find.text('Không cập nhật được cảnh báo dị ứng'), findsOneWidget);
     expect(find.text('Chưa tải được số liệu suất ăn chi tiết của ngày này.'), findsOneWidget);
-    expect(find.text('Suất dự kiến theo sĩ số: —'), findsNWidgets(2));
+    expect(find.text('Theo sĩ số: — suất'), findsNWidgets(2));
     expect(find.text('Bếp đã nấu: — suất'), findsNWidgets(2));
   });
 }

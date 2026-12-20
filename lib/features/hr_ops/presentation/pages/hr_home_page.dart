@@ -83,6 +83,7 @@ class HrHomeView extends StatelessWidget {
                   tooltip: l10n.hrOpsBoardTasks,
                   onTap: () => context.push(StaffTasksPaths.forRole(UserRole.hr)),
                 ),
+              const HnRoleAccountButton(role: UserRole.hr),
             ],
           ),
           Expanded(
@@ -236,11 +237,14 @@ class _HrDirectoryBody extends StatelessWidget {
                 ),
                 const SizedBox(height: AppSpacing.sm),
               ],
-              if (state.segment == HrDirectorySegment.employees ||
-                  !isTenantModuleEnabled(context, TenantModules.accounts))
-                HrEmployeesTab(state: state, currentUserId: currentUserId)
-              else
-                HrAccountsTab(state: state, currentUserId: currentUserId),
+              LucianSectionSwitcher(
+                sectionKey: ValueKey<HrDirectorySegment>(state.segment),
+                child:
+                    (state.segment == HrDirectorySegment.employees ||
+                        !isTenantModuleEnabled(context, TenantModules.accounts))
+                    ? HrEmployeesTab(state: state, currentUserId: currentUserId)
+                    : HrAccountsTab(state: state, currentUserId: currentUserId),
+              ),
               const SizedBox(height: AppSpacing.sm),
               HnCollapsibleSection(
                 key: const ValueKey('hr_analytics_collapsible'),

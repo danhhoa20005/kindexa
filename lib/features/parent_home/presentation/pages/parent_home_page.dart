@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../app/di/injector.dart';
 import '../../../../app/router/app_paths.dart';
+import '../../../../app/shell/home_widget_sync.dart';
 import '../../../../app/shell/selection_scope.dart';
 import '../../../../app/shell/session_scope.dart';
 import '../../../../app/shell/tenant_module_gate.dart';
@@ -41,7 +42,7 @@ class ParentHomePage extends StatelessWidget {
         }
         return bloc;
       },
-      child: _ParentHomeView(clock: clock),
+      child: ParentHomeWidgetSyncListener(child: _ParentHomeView(clock: clock)),
     );
   }
 }
@@ -174,7 +175,7 @@ class _DashboardBody extends StatelessWidget {
                     onSwitchTab: (path) => context.go(path),
                     clock: clock,
                   ),
-                  if (hasTuitionDue) padded(buildTuition(), top: AppSpacing.sm),
+                  if (hasTuitionDue) padded(HnStaggerReveal(index: 0, child: buildTuition()), top: AppSpacing.sm),
                   padded(
                     HnStaggerReveal(
                       index: 1,
@@ -200,20 +201,24 @@ class _DashboardBody extends StatelessWidget {
                         onRetryCare: () => bloc.add(const ParentHomeSectionRetried(ParentHomeSection.care)),
                       ),
                     ),
+                    top: hasTuitionDue ? AppSpacing.sm : 0,
                   ),
                   if (isTenantModuleEnabled(context, TenantModules.nutrition))
                     padded(
-                      MenuHomeSection(
-                        section: state.menu,
-                        onTap: () => context.push('/parent/menu'),
-                        onRetry: () => bloc.add(const ParentHomeSectionRetried(ParentHomeSection.menu)),
+                      HnStaggerReveal(
+                        index: 2,
+                        child: MenuHomeSection(
+                          section: state.menu,
+                          onTap: () => context.push('/parent/menu'),
+                          onRetry: () => bloc.add(const ParentHomeSectionRetried(ParentHomeSection.menu)),
+                        ),
                       ),
                       top: AppSpacing.sm,
                     ),
                   if (isAnyTenantModuleEnabled(context, TenantModules.announcementsAnyOf))
                     padded(
                       HnStaggerReveal(
-                        index: 2,
+                        index: 3,
                         child: AnnouncementsHomeSection(
                           section: state.announcements,
                           onTap: () => context.push('/parent/announcements'),
@@ -221,7 +226,8 @@ class _DashboardBody extends StatelessWidget {
                         ),
                       ),
                     ),
-                  if (showFinance && !hasTuitionDue) padded(buildTuition(), top: AppSpacing.sm),
+                  if (showFinance && !hasTuitionDue)
+                    padded(HnStaggerReveal(index: 4, child: buildTuition()), top: AppSpacing.sm),
                 ],
               ),
             ),

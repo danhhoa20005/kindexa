@@ -371,6 +371,33 @@ void main() {
     }
   });
 
+  testWidgets('FR-012: trạng thái Có mặt không có checkInTime không bao giờ hiện câu mâu thuẫn chưa điểm danh', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.build(RoleTheme.parent, Brightness.light),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        locale: const Locale('vi'),
+        home: Scaffold(
+          body: ParentTodayStatusHero(
+            attendance: const HomeSectionState(
+              status: LoadStatus.success,
+              data: TodayAttendance(status: 'present'),
+            ),
+            todayPickup: const HomeSectionState(status: LoadStatus.empty),
+            showPickup: true,
+            onTap: () {},
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Có mặt'), findsOneWidget);
+    expect(find.text('Hôm nay chưa có điểm danh.'), findsNothing);
+  });
+
   testWidgets('P-02: chỉ hiện Đã đón về khi server xác nhận bàn giao và cảnh báo khi nguồn pickup lỗi', (tester) async {
     when(() => childBloc.state)
         .thenReturn(const ChildSelectorState(status: LoadStatus.success, children: [_child], selectedId: 'stu-1'));

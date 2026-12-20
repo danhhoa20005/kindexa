@@ -4,4 +4,14 @@
     <string name="hn_channel_general_desc">Thông báo vận hành lớp học, đón trả trẻ và thông tin từ nhà trường</string>
     <string name="hn_channel_chat_name">Tin nhắn Phụ huynh &amp; Giáo viên</string>
     <string name="hn_channel_chat_desc">Thông báo tin nhắn trao đổi trực tiếp giữa phụ huynh và giáo viên chủ nhiệm</string>
+    <string name="kw_brand_name">Kindexa</string>
+    <string name="kw_today_label">Kindexa · Hôm nay</string>
+    <string name="kw_today_desc">Xem nhanh điểm danh, lịch đón trẻ hoặc sĩ số lớp kèm nút mở nhanh</string>
+    <string name="kw_compact_label">Kindexa · Gọn nhẹ</string>
+    <string name="kw_compact_desc">Ô vuông gọn hiển thị trạng thái của bé hoặc sĩ số lớp hiện tại</string>
+    <string name="kw_unauthed_subtitle">Mầm non · Phụ huynh &amp; Giáo viên</string>
+    <string name="kw_unauthed_badge">Chưa đăng nhập</string>
+    <string name="kw_unauthed_primary">Chạm để mở Kindexa và đăng nhập</string>
+    <string name="kw_unauthed_secondary">Tự cập nhật điểm danh, lịch đón &amp; sĩ số lớp</string>
+    <string name="kw_open_app_action">Mở Kindexa</string>
 </resources>

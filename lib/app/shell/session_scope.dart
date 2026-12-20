@@ -17,6 +17,8 @@ import '../config/app_config.dart';
 import '../di/injector.dart';
 import 'unread_badges_bloc.dart';
 
+export 'role_account_button.dart';
+
 /// Nhận biết thay đổi quyền con trong cùng phiên, không coi khác thứ tự ID là đổi quyền.
 bool didParentChildAuthorizationChange(AuthSession? previous, AuthSession? current) {
   if (previous?.user.role != UserRole.parent || current?.user.role != UserRole.parent) return false;

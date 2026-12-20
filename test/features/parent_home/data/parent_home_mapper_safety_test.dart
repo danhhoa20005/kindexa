@@ -54,6 +54,16 @@ void main() {
         isNull,
       );
     });
+
+    test('FR-012: hỗ trợ checkInTime định dạng giờ ngắn HH:mm theo ngày trường UTC+7', () {
+      final parsed = ParentHomeMapper.todayAttendance([
+        {'_id': 'att-hhmm', 'attendanceDateKey': '2026-12-04', 'status': 'present', 'checkInTime': '07:35'},
+      ], '2026-12-04');
+
+      expect(parsed, isNotNull);
+      expect(parsed!.checkInTime, isNotNull);
+      expect(parsed.checkInTime!.toUtc(), DateTime.utc(2026, 12, 4, 0, 35));
+    });
   });
 
   group('DATA-02: ParentHomeMapper.tuitionDue', () {

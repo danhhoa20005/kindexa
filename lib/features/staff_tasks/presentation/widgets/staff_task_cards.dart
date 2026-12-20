@@ -14,7 +14,8 @@ import '../../domain/entities/principal_task.dart';
 
 /// Khối chỉ số 3 cột (`HnStatStrip` · **Lucian #098**) và thanh phân bổ tiến độ (**Lucian #472**) cho nhiệm vụ nội bộ.
 class StaffTasksSummarySection extends StatelessWidget {
-  const StaffTasksSummarySection({super.key, required this.tasks});
+  const StaffTasksSummarySection({super.key, required this.tasks, this.showTotals = true});
+  final bool showTotals;
 
   final List<PrincipalTask> tasks;
 
@@ -34,17 +35,18 @@ class StaffTasksSummarySection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        HnStatStrip(
-          items: [
-            HnStatItem(
-              label: l10n.staffTasksStatPending,
-              value: '$pendingCount',
-              accentColor: pendingCount > 0 ? sem.warning : scheme.onSurface,
-            ),
-            HnStatItem(label: l10n.staffTasksStatActive, value: '$activeCount', accentColor: sem.info),
-            HnStatItem(label: l10n.staffTasksStatCompleted, value: '$completedCount', accentColor: sem.success),
-          ],
-        ),
+        if (showTotals)
+          HnStatStrip(
+            items: [
+              HnStatItem(
+                label: l10n.staffTasksStatPending,
+                value: '$pendingCount',
+                accentColor: pendingCount > 0 ? sem.warning : scheme.onSurface,
+              ),
+              HnStatItem(label: l10n.staffTasksStatActive, value: '$activeCount', accentColor: sem.info),
+              HnStatItem(label: l10n.staffTasksStatCompleted, value: '$completedCount', accentColor: sem.success),
+            ],
+          ),
         if (tasks.isNotEmpty) ...[
           const SizedBox(height: AppSpacing.sm),
           LucianSegmentedMeter(
@@ -122,7 +124,8 @@ class StaffTasksChecklistCard extends StatelessWidget {
             id: task.id,
             title: task.title,
             subtitle: [
-              PrincipalTask.departmentLabel(task.department),
+              if (PrincipalTask.departmentLabel(task.department).trim().isNotEmpty)
+                PrincipalTask.departmentLabel(task.department).trim(),
               if (task.assignedToName.isNotEmpty) task.assignedToName,
               if (task.dueDate != null) l10n.staffTasksDueShort(Formatters.date(task.dueDate)),
             ].join(' · '),
@@ -191,6 +194,13 @@ class StaffTaskDetailCard extends StatelessWidget {
       PrincipalTaskPriority.normal => StatusTone.neutral,
     };
 
+    final deptLabel = PrincipalTask.departmentLabel(task.department).trim();
+    final metaParts = <String>[
+      if (deptLabel.isNotEmpty) l10n.staffTasksDepartmentMeta(deptLabel),
+      if (task.assignedToName.isNotEmpty) task.assignedToName,
+      if (task.assignedByName.isNotEmpty) l10n.staffTasksAssignedByMeta(task.assignedByName),
+    ];
+
     return AppCard(
       onTap: onTap,
       child: Column(
@@ -198,14 +208,12 @@ class StaffTaskDetailCard extends StatelessWidget {
         children: [
           AppCardHeader(
             title: Text(task.title, style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800)),
-            subtitle: Text(
-              [
-                l10n.staffTasksDepartmentMeta(PrincipalTask.departmentLabel(task.department)),
-                if (task.assignedToName.isNotEmpty) task.assignedToName,
-                if (task.assignedByName.isNotEmpty) l10n.staffTasksAssignedByMeta(task.assignedByName),
-              ].join(' · '),
-              style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-            ),
+            subtitle: metaParts.isEmpty
+                ? null
+                : Text(
+                    metaParts.join(' · '),
+                    style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                  ),
             trailing: AppStatusChip(label: task.status.label, tone: statusTone, dense: true),
           ),
           const SizedBox(height: AppSpacing.xs),

@@ -8,6 +8,7 @@ import '../../../../core/localization/l10n.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_readable_text.dart';
 import '../../../../core/widgets/hn_segmented_tabs.dart';
+import '../../../../core/widgets/lucian_section_switcher.dart';
 import '../../../../l10n/gen/app_localizations.dart';
 import '../../../auth/presentation/widgets/brand_mark.dart';
 import '../widgets/brand_kit_sections.dart';
@@ -195,27 +196,40 @@ class _BrandKitPageState extends State<BrandKitPage> {
                 onChanged: (index) => setState(() => _tab = index),
               ),
               const SizedBox(height: AppSpacing.sm),
-              if (_tab == 0) ...[
-                AppSectionHeader(title: l10n.brandKitSectionGlass, topPadding: AppSpacing.xs),
-                BrandKitAssetGrid(entries: _standaloneEntries(l10n), columns: 2, imageHeight: 84, aspectRatio: 1.02),
-                AppSectionHeader(title: l10n.brandKitSectionLogoCore, topPadding: AppSpacing.md),
-                BrandKitAssetGrid(entries: _logoCoreEntries(l10n), columns: 3, imageHeight: 56, aspectRatio: 0.9),
-              ] else if (_tab == 1) ...[
-                AppSectionHeader(title: l10n.brandKitSectionMascotPose, topPadding: AppSpacing.xs),
-                BrandKitAssetGrid(entries: _mascotPoseEntries(l10n), columns: 3),
-                AppSectionHeader(title: l10n.brandKitSectionMascotExpression, topPadding: AppSpacing.md),
-                BrandKitAssetGrid(entries: _mascotExpressionEntries(l10n), columns: 3),
-                AppSectionHeader(title: l10n.brandKitSectionMascotState, topPadding: AppSpacing.md),
-                BrandKitAssetGrid(entries: _mascotStateEntries(l10n), columns: 3),
-              ] else if (_tab == 2) ...[
-                AppSectionHeader(title: l10n.brandKitSectionModules, topPadding: AppSpacing.xs),
-                BrandKitAssetGrid(entries: _moduleEntries(l10n), columns: 3, imageHeight: 52),
-                AppSectionHeader(title: l10n.brandKitSectionStickers, topPadding: AppSpacing.md),
-                BrandKitAssetGrid(entries: _stickerEntries(l10n), columns: 4, imageHeight: 46, aspectRatio: 0.86),
-              ] else ...[
-                const BrandKitPatternsAndBackgrounds(),
-                const BrandKitColorAndShapes(),
-              ],
+              LucianSectionSwitcher(
+                child: Column(
+                  key: ValueKey<int>(_tab),
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (_tab == 0) ...[
+                      AppSectionHeader(title: l10n.brandKitSectionGlass, topPadding: AppSpacing.xs),
+                      BrandKitAssetGrid(
+                        entries: _standaloneEntries(l10n),
+                        columns: 2,
+                        imageHeight: 84,
+                        aspectRatio: 1.02,
+                      ),
+                      AppSectionHeader(title: l10n.brandKitSectionLogoCore, topPadding: AppSpacing.md),
+                      BrandKitAssetGrid(entries: _logoCoreEntries(l10n), columns: 3, imageHeight: 56, aspectRatio: 0.9),
+                    ] else if (_tab == 1) ...[
+                      AppSectionHeader(title: l10n.brandKitSectionMascotPose, topPadding: AppSpacing.xs),
+                      BrandKitAssetGrid(entries: _mascotPoseEntries(l10n), columns: 3),
+                      AppSectionHeader(title: l10n.brandKitSectionMascotExpression, topPadding: AppSpacing.md),
+                      BrandKitAssetGrid(entries: _mascotExpressionEntries(l10n), columns: 3),
+                      AppSectionHeader(title: l10n.brandKitSectionMascotState, topPadding: AppSpacing.md),
+                      BrandKitAssetGrid(entries: _mascotStateEntries(l10n), columns: 3),
+                    ] else if (_tab == 2) ...[
+                      AppSectionHeader(title: l10n.brandKitSectionModules, topPadding: AppSpacing.xs),
+                      BrandKitAssetGrid(entries: _moduleEntries(l10n), columns: 3, imageHeight: 52),
+                      AppSectionHeader(title: l10n.brandKitSectionStickers, topPadding: AppSpacing.md),
+                      BrandKitAssetGrid(entries: _stickerEntries(l10n), columns: 4, imageHeight: 46, aspectRatio: 0.86),
+                    ] else ...[
+                      const BrandKitPatternsAndBackgrounds(),
+                      const BrandKitColorAndShapes(),
+                    ],
+                  ],
+                ),
+              ),
             ],
           ),
         ),

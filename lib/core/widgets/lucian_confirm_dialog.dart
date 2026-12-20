@@ -7,6 +7,7 @@ import '../theme/app_colors.dart';
 import '../theme/app_tokens.dart';
 import '../utils/app_haptics.dart';
 import 'app_readable_text.dart';
+import 'app_text_field.dart';
 import 'lucian_trash_painter.dart';
 
 /// Đường cong lò xo vào/ra chuẩn Lucian #436 (`cubic-bezier(.3, 1.45, .5, 1)` & `cubic-bezier(.5, 0, .75, 0)`).
@@ -300,13 +301,13 @@ class _LucianReasonDialogState extends State<LucianReasonDialog> {
             Text(widget.message!, style: theme.textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant)),
             const SizedBox(height: AppSpacing.sm),
           ],
-          TextField(
+          AppTextField(
+            label: widget.label,
             controller: _controller,
             autofocus: true,
             maxLength: widget.maxLength,
             maxLines: 3,
             minLines: 1,
-            decoration: InputDecoration(labelText: widget.label),
             onChanged: (_) => setState(() {}),
           ),
         ],

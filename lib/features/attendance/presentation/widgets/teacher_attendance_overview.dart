@@ -5,6 +5,7 @@ import '../../../../core/localization/l10n.dart';
 import '../../../../core/utils/app_haptics.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_inputs.dart';
+import '../../../../core/widgets/app_responsive_frame.dart';
 import '../../../../core/widgets/hn_card_grid.dart';
 import '../../domain/entities/attendance_entities.dart';
 import '../bloc/teacher_attendance_bloc.dart';
@@ -100,10 +101,11 @@ class TeacherAttendanceOverview extends StatelessWidget {
               ),
           ],
         ),
-        if (showSearch) ...[
-          const SizedBox(height: AppSpacing.xxs),
-          AppSearchBar(controller: searchController, hint: l10n.ptUpAttSearchHint, onChanged: onSearchChanged),
-        ],
+        AppExpandableBar(
+          expanded: showSearch,
+          padding: const EdgeInsets.only(top: AppSpacing.xxs),
+          child: AppSearchBar(controller: searchController, hint: l10n.ptUpAttSearchHint, onChanged: onSearchChanged),
+        ),
         if (state.unmarkedCount > 0 || hasUndo) ...[
           const SizedBox(height: AppSpacing.xxs),
           Wrap(

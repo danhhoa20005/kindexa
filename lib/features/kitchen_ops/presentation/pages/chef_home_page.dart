@@ -115,6 +115,7 @@ class ChefHomeView extends StatelessWidget {
                           if (context.mounted) refreshUnreadBadges(context);
                         },
                       ),
+                    const HnRoleAccountButton(role: UserRole.chef),
                   ],
                 ),
                 Expanded(

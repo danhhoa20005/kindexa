@@ -7,6 +7,7 @@ import '../../../../core/bloc/load_status.dart';
 import '../../../../core/formatting/formatters.dart';
 import '../../../../core/localization/l10n.dart';
 import '../../../../core/widgets/async_content.dart';
+import '../../../../core/widgets/hn_management_layout.dart';
 import '../../../../core/widgets/privacy_mask_widgets.dart';
 import '../bloc/my_payroll_bloc.dart';
 import '../widgets/payroll_detail_sections.dart';
@@ -66,11 +67,13 @@ class _PayrollViewState extends State<PayrollView> {
             builder: (context, state) {
               return Column(
                 children: [
-                  _MonthYearSelector(
-                    month: state.month,
-                    year: state.year,
-                    onChanged: (month, year) =>
-                        context.read<MyPayrollBloc>().add(MyPayrollRequested(month: month, year: year)),
+                  AppResponsiveFrame(
+                    child: _MonthYearSelector(
+                      month: state.month,
+                      year: state.year,
+                      onChanged: (month, year) =>
+                          context.read<MyPayrollBloc>().add(MyPayrollRequested(month: month, year: year)),
+                    ),
                   ),
                   Expanded(
                     child: AsyncContent(
@@ -86,11 +89,13 @@ class _PayrollViewState extends State<PayrollView> {
                         final bloc = context.read<MyPayrollBloc>()..add(const MyPayrollRefreshed());
                         await awaitBlocIdle(bloc, (s) => s.status.isBusy);
                       },
-                      builder: (context) => PayrollDetailSections(
-                        slip: state.payroll!,
-                        employee: state.employee,
-                        lastUpdated: state.lastUpdated,
-                        revealed: _revealed,
+                      builder: (context) => AppResponsiveFrame(
+                        child: PayrollDetailSections(
+                          slip: state.payroll!,
+                          employee: state.employee,
+                          lastUpdated: state.lastUpdated,
+                          revealed: _revealed,
+                        ),
                       ),
                     ),
                   ),

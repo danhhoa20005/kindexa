@@ -38,10 +38,10 @@ class ChangePasswordUseCase {
   static const maxLength = 72;
 
   Future<Result<void>> call({required String currentPassword, required String newPassword}) {
-    if (currentPassword.isEmpty) {
+    if (currentPassword.trim().isEmpty) {
       return Future.value(const Result.failure(ValidationFailure(code: 'CURRENT_REQUIRED')));
     }
-    if (newPassword.length < minLength || newPassword.length > maxLength) {
+    if (newPassword.trim().isEmpty || newPassword.length < minLength || newPassword.length > maxLength) {
       return Future.value(const Result.failure(ValidationFailure(code: 'PASSWORD_LENGTH')));
     }
     if (newPassword == currentPassword) {

@@ -11,6 +11,8 @@ import '../../domain/entities/profile_change_request.dart';
 class PickersEditorSection extends StatelessWidget {
   const PickersEditorSection({super.key, required this.pickers, required this.enabled, required this.onChanged});
 
+  static int _draftSeq = 0;
+
   final List<EditablePickerInput> pickers;
   final bool enabled;
   final ValueChanged<List<EditablePickerInput>> onChanged;
@@ -28,13 +30,23 @@ class PickersEditorSection extends StatelessWidget {
             child: _PickerEditorCard(
               key: pickers[i].id.isNotEmpty
                   ? ValueKey('picker-id-${pickers[i].id}')
-                  : ValueKey('picker-$i-${pickers.length}'),
+                  : ValueKey('picker-local-${pickers[i].localKey.isEmpty ? i : pickers[i].localKey}'),
               index: i,
               picker: pickers[i],
               enabled: enabled,
               onUpdated: (updated) {
                 final copy = List<EditablePickerInput>.from(pickers);
-                copy[i] = updated;
+                copy[i] = EditablePickerInput(
+                  id: updated.id,
+                  localKey: pickers[i].localKey,
+                  fullName: updated.fullName,
+                  phone: updated.phone,
+                  relationship: updated.relationship,
+                  photoUrl: updated.photoUrl,
+                  vehicleType: updated.vehicleType,
+                  vehiclePlate: updated.vehiclePlate,
+                  isActive: updated.isActive,
+                );
                 onChanged(copy);
               },
               onRemove: () {
@@ -56,7 +68,9 @@ class PickersEditorSection extends StatelessWidget {
             label: l10n.profileReqAddPicker,
             icon: Icons.person_add_alt_1_outlined,
             variant: AppButtonVariant.outlined,
-            onPressed: enabled ? () => onChanged([...pickers, const EditablePickerInput(fullName: '')]) : null,
+            onPressed: enabled
+                ? () => onChanged([...pickers, EditablePickerInput(localKey: 'draft-${++_draftSeq}', fullName: '')])
+                : null,
           ),
       ],
     );
@@ -181,6 +195,7 @@ class _PickerEditorCardState extends State<_PickerEditorCard> {
             label: l10n.profileReqPickerVehicleType,
             controller: _vehicleType,
             enabled: widget.enabled,
+            counterOnFocus: true,
             maxLength: ProfileChangeWhitelist.maxVehicleTypeLength,
             onChanged: (_) => _emit(),
           ),
@@ -189,6 +204,7 @@ class _PickerEditorCardState extends State<_PickerEditorCard> {
             label: l10n.profileReqPickerVehiclePlate,
             controller: _vehiclePlate,
             enabled: widget.enabled,
+            counterOnFocus: true,
             maxLength: ProfileChangeWhitelist.maxVehiclePlateLength,
             textCapitalization: TextCapitalization.characters,
             onChanged: (_) => _emit(),

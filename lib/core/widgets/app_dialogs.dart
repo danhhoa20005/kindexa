@@ -128,6 +128,7 @@ class FormGuardScope extends StatelessWidget {
 
     if (!showUnsavedBar) return guarded;
     final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
+    if (bottomInset > 0) return guarded;
     final safeBottom = MediaQuery.paddingOf(context).bottom;
     return Stack(
       children: [

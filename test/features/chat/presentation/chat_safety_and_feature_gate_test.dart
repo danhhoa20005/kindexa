@@ -213,7 +213,7 @@ void main() {
         await tester.pumpAndSettle();
 
         // Safety dialog opened:
-        expect(find.text('An toàn trao đổi trong nhà trường'), findsOneWidget);
+        expect(find.text('An toàn khi nhắn tin'), findsOneWidget);
 
         // Copy redacted template (must contain zero PII / zero message body / zero raw 24-hex IDs):
         final copyTemplateBtn = find.byKey(const ValueKey<String>('chat.safety.copyTemplate'));

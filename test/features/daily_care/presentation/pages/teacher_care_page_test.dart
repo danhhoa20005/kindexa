@@ -14,7 +14,9 @@ import 'package:school_mobile/features/daily_care/presentation/bloc/student_dail
 import 'package:school_mobile/features/daily_care/presentation/bloc/teacher_care_bloc.dart';
 import 'package:school_mobile/features/daily_care/presentation/pages/teacher_care_history_page.dart';
 import 'package:school_mobile/features/daily_care/presentation/pages/teacher_care_page.dart';
+import 'package:school_mobile/features/daily_care/presentation/widgets/sleep_time_helper.dart';
 import 'package:school_mobile/features/daily_care/presentation/widgets/student_daily_report_sheet.dart';
+import 'package:school_mobile/features/nutrition/domain/entities/nutrition_entities.dart';
 import 'package:school_mobile/features/students/domain/entities/student.dart';
 import 'package:school_mobile/l10n/gen/app_localizations.dart';
 
@@ -341,4 +343,169 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Tập thể dục buổi sáng'), findsOneWidget);
   });
+
+  testWidgets('UI/A11y: TeacherCareView không tràn ở màn 320dp @ 200% chữ (Dark mode) và hỗ trợ tìm bé không dấu', (
+    tester,
+  ) async {
+    final roster = [
+      const StudentSummary(id: 's1', fullName: 'Bé Gia Hân', studentCode: 'HS01', classroomId: 'c1'),
+      for (var i = 2; i <= 8; i++)
+        StudentSummary(id: 's$i', fullName: 'Bé Mầm Non $i', studentCode: 'HS0$i', classroomId: 'c1'),
+    ];
+    when(() => careBloc.state).thenReturn(
+      TeacherCareState(
+        classroomId: 'c1',
+        dateKey: '2026-11-30',
+        status: LoadStatus.success,
+        students: roster,
+        dietaryAlerts: const ClassroomDietaryAlerts(
+          classroomName: 'Lớp Mầm 1',
+          count: 1,
+          blockedAllergens: ['Tôm'],
+          alerts: [
+            StudentDietaryAlert(
+              studentId: 's1',
+              studentName: 'Bé Gia Hân',
+              allergies: [StudentAllergyItem(allergen: 'Tôm', severity: 'severe')],
+            ),
+          ],
+        ),
+        draft: const CareReportDraft(
+          classroomId: 'c1',
+          dateKey: '2026-11-30',
+          content: CareContent(activities: 'Xếp hình gỗ', meals: 'Ăn hết suất'),
+          notes: {'s1': 'Bé ăn súp gà thay cháo tôm'},
+        ),
+        baseline: const CareReportDraft(classroomId: 'c1', dateKey: '2026-11-30'),
+      ),
+    );
+
+    tester.view.physicalSize = const Size(320, 568);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(() {
+      tester.view.resetPhysicalSize();
+      tester.view.resetDevicePixelRatio();
+    });
+
+    await tester.pumpWidget(
+      MediaQuery(
+        data: const MediaQueryData(size: Size(320, 568), textScaler: TextScaler.linear(2.0)),
+        child: MaterialApp(
+          theme: AppTheme.build(RoleTheme.teacher, Brightness.dark),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          locale: const Locale('vi'),
+          home: MultiBlocProvider(
+            providers: [
+              BlocProvider<ClassSelectorBloc>.value(value: classBloc),
+              BlocProvider<TeacherCareBloc>.value(value: careBloc),
+            ],
+            child: const TeacherCareView(),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+
+    final scroll = find.descendant(of: find.byType(CustomScrollView), matching: find.byType(Scrollable)).first;
+    await tester.scrollUntilVisible(
+      find.byKey(const ValueKey('teacher_care_toggle_students')),
+      220,
+      scrollable: scroll,
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('teacher_care_toggle_students')));
+    await tester.pumpAndSettle();
+
+    // Tìm nhanh không dấu sau khi mở rộng danh sách lớp đông
+    final searchField = find.widgetWithText(TextField, 'Tìm tên hoặc mã học sinh...');
+    await tester.scrollUntilVisible(searchField, -180, scrollable: scroll);
+    await tester.enterText(searchField, 'gia han');
+    await tester.pumpAndSettle();
+    expect(find.text('Bé Gia Hân'), findsAtLeastNWidgets(1));
+    expect(find.text('Bé Mầm Non 8'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('SleepTimeRangeSheet hỗ trợ chọn nhanh khung giờ ngủ trưa phổ biến 1 chạm', (tester) async {
+    String? inserted;
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.build(RoleTheme.teacher, Brightness.light),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        locale: const Locale('vi'),
+        home: Builder(
+          builder: (ctx) => Scaffold(
+            body: TextButton(
+              onPressed: () async => inserted = await showSleepTimeRangeSheet(ctx),
+              child: const Text('Chọn giờ ngủ'),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('Chọn giờ ngủ'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('12:00 – 14:00'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Chèn giờ ngủ'));
+    await tester.pumpAndSettle();
+
+    expect(inserted, '12:00 – 14:00 (2 giờ 0 phút)');
+  });
+
+  testWidgets(
+    'FR-002: CareAllergyCallout và CarePreviewSheet tra tên học sinh từ danh sách lớp khi alert thiếu studentName',
+    (tester) async {
+      when(() => careBloc.state).thenReturn(
+        const TeacherCareState(
+          classroomId: 'c1',
+          dateKey: '2026-11-30',
+          status: LoadStatus.success,
+          students: [
+            StudentSummary(id: 's1', fullName: 'Nguyễn Ngọc Bảo Hân', studentCode: 'HS01', classroomId: 'c1'),
+            StudentSummary(id: 's2', fullName: 'Trần Minh Khôi', studentCode: 'HS02', classroomId: 'c1'),
+          ],
+          dietaryAlerts: ClassroomDietaryAlerts(
+            classroomName: 'Lớp Mầm 1',
+            count: 2,
+            alerts: [
+              StudentDietaryAlert(
+                studentId: 's1',
+                studentName: '',
+                allergies: [StudentAllergyItem(allergen: 'Tôm', severity: 'severe')],
+              ),
+              StudentDietaryAlert(
+                studentId: 's2',
+                studentName: 'Trần Minh Khôi',
+                allergies: [StudentAllergyItem(allergen: 'Sữa bò', severity: 'moderate')],
+              ),
+            ],
+          ),
+          draft: CareReportDraft(
+            classroomId: 'c1',
+            dateKey: '2026-11-30',
+            content: CareContent(meals: 'Bé ăn hết suất súp gà'),
+          ),
+          baseline: CareReportDraft(classroomId: 'c1', dateKey: '2026-11-30'),
+        ),
+      );
+
+      await tester.pumpWidget(buildApp(child: const TeacherCareView()));
+      await tester.pumpAndSettle();
+
+      // Trên màn chính Bữa ăn, bé thiếu studentName trong payload dị ứng vẫn hiện đầy đủ họ tên từ danh sách lớp.
+      expect(find.text('Nguyễn Ngọc Bảo Hân'), findsAtLeastNWidgets(1));
+
+      await tester.tap(find.text('Xem trước'));
+      await tester.pumpAndSettle();
+
+      // Trên sheet Xem trước, tóm tắt dị ứng ghép đủ hai tên không bị dấu phẩy treo đầu dòng.
+      expect(find.text('Nguyễn Ngọc Bảo Hân, Trần Minh Khôi'), findsOneWidget);
+      expect(find.text(', Trần Minh Khôi'), findsNothing);
+    },
+  );
 }

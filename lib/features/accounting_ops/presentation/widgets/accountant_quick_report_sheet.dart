@@ -9,6 +9,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_dialogs.dart';
+import '../../../../core/widgets/app_skeleton.dart';
 import '../../../../core/widgets/app_states.dart';
 import '../../../../core/widgets/app_status_chip.dart';
 import '../../../../core/widgets/async_content.dart';
@@ -80,8 +81,8 @@ class _QuickReportBody extends StatelessWidget {
                 const SizedBox(height: AppSpacing.sm),
                 if (state.status == LoadStatus.loading || state.status == LoadStatus.initial)
                   const Padding(
-                    padding: EdgeInsets.all(AppSpacing.lg),
-                    child: Center(child: CircularProgressIndicator()),
+                    padding: EdgeInsets.symmetric(vertical: AppSpacing.sm),
+                    child: AppSkeleton(itemCount: 3, showAvatar: false),
                   )
                 else if (state.status == LoadStatus.failure && state.failure != null)
                   AppErrorState(
@@ -123,8 +124,8 @@ class _QuickReportBody extends StatelessWidget {
                     ],
                   if (state.detailStatus == LoadStatus.loading)
                     const Padding(
-                      padding: EdgeInsets.all(AppSpacing.md),
-                      child: Center(child: CircularProgressIndicator()),
+                      padding: EdgeInsets.symmetric(vertical: AppSpacing.xs),
+                      child: AppSkeleton(itemCount: 1, showAvatar: false),
                     )
                   else if (state.detailStatus == LoadStatus.failure && state.detailFailure != null)
                     AppNoticeBanner(

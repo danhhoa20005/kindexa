@@ -9,6 +9,7 @@ import '../../../../core/localization/l10n.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_dialogs.dart';
 import '../../../../core/widgets/app_inputs.dart';
+import '../../../../core/widgets/app_skeleton.dart';
 import '../../../../core/widgets/app_states.dart';
 import '../../../../core/widgets/app_status_chip.dart';
 import '../../domain/entities/guard_gate_entities.dart';
@@ -130,9 +131,11 @@ class _GuardGateLogBody extends StatelessWidget {
   }) {
     final l10n = context.l10n;
     if (state.status == LoadStatus.loading) {
-      return const Padding(
-        padding: EdgeInsets.symmetric(vertical: AppSpacing.xl),
-        child: Center(child: CircularProgressIndicator()),
+      return const SingleChildScrollView(
+        child: Padding(
+          padding: EdgeInsets.symmetric(vertical: AppSpacing.sm),
+          child: AppSkeleton(itemCount: 3),
+        ),
       );
     }
     if (state.status == LoadStatus.failure && state.failure != null) {

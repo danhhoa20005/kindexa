@@ -64,8 +64,9 @@ class _QuickTileCard extends StatelessWidget {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final isDark = theme.brightness == Brightness.dark;
-    final bg = item.tintContainer ?? scheme.primaryContainer;
-    final fg = item.tintForeground ?? scheme.onPrimaryContainer;
+    // Đồng nhất bảng màu Kindexa: mặt thẻ trắng/tối sạch sẽ, chỉ điểm sắc dịu ở huy hiệu icon nhỏ.
+    final bg = scheme.primaryContainer;
+    final fg = scheme.onPrimaryContainer;
 
     final iconWidget = item.imageAsset != null
         ? HnIconPod(
@@ -79,18 +80,17 @@ class _QuickTileCard extends StatelessWidget {
             fallbackIcon: item.icon,
           )
         : Container(
-            width: 42,
-            height: 42,
+            width: 40,
+            height: 40,
             alignment: Alignment.center,
             decoration: BoxDecoration(
-              color: isDark ? Color.alphaBlend(fg.withValues(alpha: 0.22), scheme.surfaceContainerHigh) : bg,
+              color: isDark ? Color.alphaBlend(fg.withValues(alpha: 0.18), scheme.surfaceContainerHigh) : bg,
               borderRadius: BorderRadius.circular(13),
-              border: Border.all(color: fg.withValues(alpha: isDark ? 0.36 : 0.22), width: 1.5),
+              border: Border.all(color: fg.withValues(alpha: isDark ? 0.30 : 0.16)),
             ),
-            child: Icon(item.icon, size: 22, color: fg),
+            child: Icon(item.icon, size: 21, color: fg),
           );
 
-    final face = Color.lerp(scheme.surface, bg, isDark ? 0.38 : 0.20)!;
     final count = item.badge;
     final hasCount = count != null && count.isNotEmpty;
     final label = AppReadableText(
@@ -122,8 +122,7 @@ class _QuickTileCard extends StatelessWidget {
 
     return AppCard(
       onTap: item.onTap,
-      color: face,
-      borderColor: Color.lerp(scheme.outlineVariant, bg, 0.35),
+      elevated3d: true,
       semanticLabel: hasCount ? '${item.label}, $count' : item.label,
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs, vertical: AppSpacing.sm),
       child: ExcludeSemantics(

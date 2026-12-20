@@ -13,6 +13,7 @@ import '../../../../core/widgets/app_inputs.dart';
 import '../../../../core/widgets/app_states.dart';
 import '../../../../core/widgets/app_status_chip.dart';
 import '../../../../core/widgets/async_content.dart';
+import '../../../../core/widgets/hn_management_layout.dart';
 import '../../domain/entities/staff_timekeeping_entities.dart';
 import '../bloc/my_staffing_bloc.dart';
 import '../widgets/schedule_shift_detail_sheet.dart';
@@ -49,11 +50,14 @@ class ScheduleView extends StatelessWidget {
             builder: (context, state) {
               final showEmptyWithNotices =
                   state.status == LoadStatus.empty && (state.notices.isNotEmpty || state.noticesFailure != null);
+              final gutter = AppSpacing.screenGutter(MediaQuery.sizeOf(context).width);
               return Column(
                 children: [
-                  _ScheduleWeekHeader(
-                    selectedDate: state.selectedDate,
-                    onDateSelected: (d) => context.read<MyStaffingBloc>().add(MyStaffingLoaded(d)),
+                  AppResponsiveFrame(
+                    child: _ScheduleWeekHeader(
+                      selectedDate: state.selectedDate,
+                      onDateSelected: (d) => context.read<MyStaffingBloc>().add(MyStaffingLoaded(d)),
+                    ),
                   ),
                   Expanded(
                     child: showEmptyWithNotices
@@ -62,20 +66,22 @@ class ScheduleView extends StatelessWidget {
                               final bloc = context.read<MyStaffingBloc>()..add(const MyStaffingRefreshed());
                               await awaitBlocIdle(bloc, (s) => s.status.isBusy);
                             },
-                            child: ListView(
-                              physics: const AlwaysScrollableScrollPhysics(),
-                              padding: AppSpacing.page,
-                              children: [
-                                AppEmptyState(
-                                  title: l10n.timekeepingScheduleEmpty,
-                                  icon: Icons.calendar_month_outlined,
-                                ),
-                                _SchoolNoticesSection(
-                                  notices: state.notices,
-                                  failure: state.noticesFailure,
-                                  onRetry: () => context.read<MyStaffingBloc>().add(const MyStaffingRefreshed()),
-                                ),
-                              ],
+                            child: AppResponsiveFrame(
+                              child: ListView(
+                                physics: const AlwaysScrollableScrollPhysics(),
+                                padding: EdgeInsets.fromLTRB(gutter, AppSpacing.md, gutter, AppSpacing.md),
+                                children: [
+                                  AppEmptyState(
+                                    title: l10n.timekeepingScheduleEmpty,
+                                    icon: Icons.calendar_month_outlined,
+                                  ),
+                                  _SchoolNoticesSection(
+                                    notices: state.notices,
+                                    failure: state.noticesFailure,
+                                    onRetry: () => context.read<MyStaffingBloc>().add(const MyStaffingRefreshed()),
+                                  ),
+                                ],
+                              ),
                             ),
                           )
                         : AsyncContent(
@@ -89,13 +95,15 @@ class ScheduleView extends StatelessWidget {
                               final bloc = context.read<MyStaffingBloc>()..add(const MyStaffingRefreshed());
                               await awaitBlocIdle(bloc, (s) => s.status.isBusy);
                             },
-                            builder: (context) => _ScheduleBody(
-                              selectedDate: state.selectedDate,
-                              data: state.data!,
-                              notices: state.notices,
-                              noticesFailure: state.noticesFailure,
-                              onRetryNotices: () => context.read<MyStaffingBloc>().add(const MyStaffingRefreshed()),
-                              lastUpdated: state.lastUpdated,
+                            builder: (context) => AppResponsiveFrame(
+                              child: _ScheduleBody(
+                                selectedDate: state.selectedDate,
+                                data: state.data!,
+                                notices: state.notices,
+                                noticesFailure: state.noticesFailure,
+                                onRetryNotices: () => context.read<MyStaffingBloc>().add(const MyStaffingRefreshed()),
+                                lastUpdated: state.lastUpdated,
+                              ),
                             ),
                           ),
                   ),

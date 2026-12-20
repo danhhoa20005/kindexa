@@ -13,10 +13,13 @@ import '../bloc/class_selector_bloc.dart';
 
 /// Nút chọn lớp phẳng viền 2dp cho giáo viên phụ trách nhiều lớp. Dùng chung cho mọi màn giáo viên.
 class ClassSwitcher extends StatelessWidget {
-  const ClassSwitcher({super.key, this.maxWidth = 184});
+  const ClassSwitcher({super.key, this.maxWidth = 184, this.onBeforeSwitch});
 
   /// Giới hạn chiều rộng tối đa khi đặt trong `AppBar.actions` tránh tràn ở 320dp/200% font.
   final double? maxWidth;
+
+  /// Cổng xác nhận tùy chọn trước khi mở danh sách đổi lớp (ví dụ khi đang có nháp chưa lưu).
+  final Future<bool> Function(BuildContext context)? onBeforeSwitch;
 
   @override
   Widget build(BuildContext context) {
@@ -74,7 +77,18 @@ class ClassSwitcher extends StatelessWidget {
         return Semantics(
           button: true,
           label: context.l10n.classroomsSwitchClass,
-          child: InkWell(borderRadius: AppRadius.chip, onTap: () => showClassPicker(context), child: constrained),
+          child: InkWell(
+            borderRadius: AppRadius.chip,
+            onTap: () async {
+              final gate = onBeforeSwitch;
+              if (gate != null) {
+                final allowed = await gate(context);
+                if (!allowed || !context.mounted) return;
+              }
+              await showClassPicker(context);
+            },
+            child: constrained,
+          ),
         );
       },
     );

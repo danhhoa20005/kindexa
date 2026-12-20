@@ -106,7 +106,6 @@ class ParentCareTimeline extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final theme = Theme.of(context);
     final locale = Localizations.localeOf(context).languageCode;
     final days = state.visibleDays;
     final todayKey = SchoolTime.todayKey(clock?.call());
@@ -227,16 +226,7 @@ class ParentCareTimeline extends StatelessWidget {
               },
             ),
           ),
-        SliverPadding(
-          padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.xs, AppSpacing.md, AppSpacing.md),
-          sliver: SliverToBoxAdapter(
-            child: Text(
-              l10n.dailyCareMediaNotice,
-              style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-              textAlign: TextAlign.center,
-            ),
-          ),
-        ),
+        const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.md)),
       ],
     );
   }

@@ -1,5 +1,8 @@
+import 'dart:io';
+
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -54,6 +57,27 @@ void main() {
       child: const TeacherPickupView(),
     ),
   );
+
+  testWidgets('Đóng tìm kiếm và đổi ngày trên danh sách bàn giao', (tester) async {
+    when(() => pickupBloc.state).thenReturn(
+      TeacherPickupState(classroomId: 'c1', status: LoadStatus.success, selectedDate: SchoolTime.todayKey()),
+    );
+    await tester.pumpWidget(buildApp());
+    await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(Icons.search_rounded).first);
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).first, 'Hân');
+    await tester.pumpAndSettle();
+    verify(() => pickupBloc.add(const TeacherPickupSearchChanged('Hân'))).called(1);
+    await tester.tap(find.descendant(of: find.byType(AppBar), matching: find.byIcon(Icons.close_rounded)));
+    await tester.pumpAndSettle();
+    expect(find.byType(TextField), findsNothing);
+    await tester.tap(find.byIcon(Icons.calendar_month_outlined).first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.descendant(of: find.byType(DatePickerDialog), matching: find.byType(TextButton)).last);
+    await tester.pumpAndSettle();
+    verify(() => pickupBloc.add(TeacherPickupDateChanged(SchoolTime.todayKey()))).called(1);
+  });
 
   testWidgets('sheet bàn giao khóa nút Xác nhận cho tới khi tích Đã đối chiếu danh tính người đón', (tester) async {
     final today = SchoolTime.todayKey();
@@ -167,6 +191,9 @@ void main() {
     await tester.enterText(find.descendant(of: find.byType(AlertDialog), matching: find.byType(TextField)), 'Nhầm bé');
     await tester.pumpAndSettle();
     expect(tester.widget<FilledButton>(dialogButtons).onPressed, isNotNull);
+    await tester.tap(dialogButtons);
+    await tester.pumpAndSettle();
+    verify(() => pickupBloc.add(const TeacherPickupUndoRequested(pickupId: 'cp2', reason: 'Nhầm bé'))).called(1);
   });
 
   testWidgets('P1-02: HandoverVerificationSheet hiển thị khối ảnh khi có photoUrl và bắt buộc đối chiếu ảnh', (
@@ -206,7 +233,7 @@ void main() {
     expect(find.text('Ảnh người đón đã đăng ký'), findsOneWidget);
     expect(find.byType(Image), findsOneWidget);
     // Trong test binding không có HTTP thật, errorBuilder hiển thị hướng dẫn đối chiếu giấy tờ tùy thân.
-    expect(find.text('Không tải được ảnh. Hãy đối chiếu giấy tờ tùy thân.'), findsOneWidget);
+    expect(find.text('Lỗi tải ảnh — đối chiếu CCCD/giấy tờ.'), findsOneWidget);
 
     await tester.scrollUntilVisible(
       find.text('Đã đối chiếu ảnh người đón'),
@@ -262,7 +289,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Chưa có ảnh. Hãy đối chiếu giấy tờ tùy thân.'), findsNothing);
+    expect(find.text('Chưa có ảnh — đối chiếu CCCD/giấy tờ.'), findsNothing);
     expect(find.text('Đã đối chiếu ảnh người đón'), findsNothing);
 
     await tester.scrollUntilVisible(
@@ -675,4 +702,64 @@ void main() {
       ),
     ).called(1);
   });
+
+  testWidgets(
+    'FR-006: màn 360dp hiển thị tên học sinh 4 chữ trên đúng 1 dòng và nút Bàn giao nằm gọn hàng dưới bên phải',
+    (tester) async {
+      final loader = FontLoader('Nunito');
+      for (final weight in const ['Regular', 'Medium', 'SemiBold', 'Bold', 'ExtraBold']) {
+        final bytes = File('assets/fonts/Nunito-$weight.ttf').readAsBytesSync();
+        loader.addFont(Future.value(ByteData.view(bytes.buffer)));
+      }
+      await loader.load();
+
+      tester.view.physicalSize = const Size(360, 800);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(() {
+        tester.view.resetPhysicalSize();
+        tester.view.resetDevicePixelRatio();
+      });
+
+      final today = SchoolTime.todayKey();
+      when(() => pickupBloc.state).thenReturn(
+        TeacherPickupState(
+          classroomId: 'c1',
+          status: LoadStatus.success,
+          classRoster: PickupClassRoster(
+            classroomId: 'c1',
+            classroomName: 'Lớp Mầm 1',
+            pickupDate: today,
+            summary: const PickupRosterSummary(totalStudents: 1, presentCount: 1, departedCount: 0, waitingCount: 1),
+            roster: const [
+              PickupRosterItem(
+                studentId: 's1',
+                fullName: 'Nguyễn Ngọc Bảo Hân',
+                attendanceStatus: 'present',
+                isPresentToday: true,
+                pickerOptions: [
+                  PickupOption(
+                    key: 'pk-gma',
+                    pickerId: 'pk-gma',
+                    fullName: 'Bà Nguyễn Thị Mai',
+                    relationship: 'grandmother',
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      );
+
+      await tester.pumpWidget(buildApp());
+      await tester.pumpAndSettle();
+
+      final nameFinder = find.text('Nguyễn Ngọc Bảo Hân');
+      expect(nameFinder, findsOneWidget);
+      final nameRect = tester.getRect(nameFinder);
+      expect(nameRect.height, lessThan(28), reason: 'Tên học sinh 4 chữ ở 360dp phải nằm gọn trên 1 dòng');
+      final btnRect = tester.getRect(find.widgetWithText(HnTactileButton, 'Bàn giao'));
+      expect(btnRect.left, greaterThan(nameRect.left));
+      expect(find.textContaining('(Bà)'), findsOneWidget);
+    },
+  );
 }

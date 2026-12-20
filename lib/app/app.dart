@@ -10,6 +10,7 @@ import '../core/errors/failure.dart';
 import '../core/localization/app_locale.dart';
 import '../core/localization/l10n.dart';
 import '../core/network/network_info.dart';
+import '../core/platform/home_screen_widget_service.dart';
 import '../core/platform/native_privacy_shield.dart';
 import '../core/storage/preferences_storage.dart';
 import '../core/theme/app_text_scale.dart';
@@ -30,10 +31,13 @@ import '../features/pickups/presentation/widgets/teacher_pickup_otp_sheet.dart';
 import '../features/principal_ops/presentation/widgets/internal_directive_sheet.dart';
 import '../features/settings/presentation/bloc/settings_bloc.dart';
 import '../l10n/gen/app_localizations.dart';
+import '../l10n/gen/app_localizations_en.dart';
+import '../l10n/gen/app_localizations_vi.dart';
 import 'di/injector.dart';
 import 'navigation/role_nav_registry.dart';
 import 'router/app_router.dart';
 import 'router/route_guard.dart';
+import 'shell/home_widget_sync.dart';
 import 'shell/session_scope.dart';
 import 'shell/tenant_module_gate.dart';
 import 'theme/app_theme.dart';
@@ -100,6 +104,9 @@ class _SchoolAppState extends State<SchoolApp> {
   final AuthBloc _authBloc = sl<AuthBloc>();
   final AppUpdateBloc? _appUpdateBloc = sl.isRegistered<AppUpdateBloc>() ? sl<AppUpdateBloc>() : null;
   final PushNotificationBloc? _pushBloc = sl.isRegistered<PushNotificationBloc>() ? sl<PushNotificationBloc>() : null;
+  final HomeScreenWidgetService? _homeWidgets = sl.isRegistered<HomeScreenWidgetService>()
+      ? sl<HomeScreenWidgetService>()
+      : null;
   final NativePrivacyShield _privacyShield = NativePrivacyShield();
   _SessionIdentity? _activeSessionIdentity;
   int _sessionEpoch = 0;
@@ -220,9 +227,10 @@ class _SchoolAppState extends State<SchoolApp> {
             listenWhen: (a, b) =>
                 !didAuthSessionIdentityChange(a, b) && didParentChildAuthorizationChange(a.session, b.session),
             listener: (_, _) {
-              // Hủy điều hướng push đang chờ frame và cache ảnh của quyền con vừa thay đổi.
+              // Hủy điều hướng push đang chờ frame, tiện ích ngoài màn hình và cache ảnh của quyền con vừa thay đổi.
               _sessionEpoch++;
               purgeSessionImageCaches();
+              unawaited(_homeWidgets?.clear());
             },
           ),
           if (updateBloc != null)
@@ -256,6 +264,7 @@ class _SchoolAppState extends State<SchoolApp> {
     unawaited(_privacyShield.setProtected(authed));
     if (shouldPurgeCaches) {
       purgeSessionImageCaches();
+      unawaited(_homeWidgets?.clear());
       _scaffoldMessengerKey.currentState?.clearSnackBars();
       // SECURITY (NEW-003 / AUD-12): Hủy tải APK & xóa pendingInstallRequest ở tầng native ngay khi kết thúc phiên.
       updateBloc?.add(const AppUpdateInstallCancelled());
@@ -268,6 +277,15 @@ class _SchoolAppState extends State<SchoolApp> {
     if (!authed) return;
     final session = state.session;
     if (session != null) {
+      if (session.user.role != UserRole.parent &&
+          session.user.role != UserRole.teacher &&
+          session.user.role != UserRole.unsupported) {
+        final lang = sl.isRegistered<SettingsBloc>() ? sl<SettingsBloc>().state.locale.languageCode : 'vi';
+        final l10n = lang == 'en' ? AppLocalizationsEn() : AppLocalizationsVi();
+        unawaited(
+          _homeWidgets?.updateSnapshot(buildStaffHomeWidgetSnapshot(session: session, l10n: l10n, locale: lang)),
+        );
+      }
       pushBloc?.add(
         PushNotificationSessionUpdated(
           PushSessionContext(

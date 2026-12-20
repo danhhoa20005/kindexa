@@ -1,6 +1,6 @@
 {
   "healthTitle": "Child Health",
-  "healthProfileTitle": "Student Profile",
+  "healthProfileTitle": "Child profile",
   "healthHeightLabel": "Height",
   "healthWeightLabel": "Weight",
   "healthCmValue": "{value} cm",
@@ -50,7 +50,7 @@
   "healthEmergencyName": "Contact name",
   "healthEmergencyPhone": "Phone number",
   "healthEmergencyEmpty": "No emergency contact on file.",
-  "healthRequestUpdateButton": "Request profile update",
+  "healthRequestUpdateButton": "Request an update",
   "healthProfileRequestUpdateButton": "Request profile update",
   "healthInfoSection": "Basic information",
   "healthStudentCode": "Student code",
@@ -115,5 +115,5 @@
     }
   },
   "healthGrowthSequenceAxisNote": "Horizontal axis is ordered by measurement sequence because some records lack exact dates.",
-  "healthGrowthDataTableHeader": "Recorded measurements"
+  "healthGrowthDataTableHeader": "Measurements"
 }

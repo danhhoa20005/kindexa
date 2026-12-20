@@ -76,13 +76,14 @@ class _CarePreviewSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
+    final semantic = context.semantic;
     final date = SchoolTime.parseDateKey(draft.dateKey);
     final notes = draft.nonEmptyNotes;
     final alertByStudent = {for (final a in dietaryAlerts?.alerts ?? const <StudentDietaryAlert>[]) a.studentId: a};
 
     return DraggableScrollableSheet(
       expand: false,
-      initialChildSize: 0.78,
+      initialChildSize: 0.8,
       minChildSize: 0.5,
       maxChildSize: 0.94,
       builder: (context, controller) => SafeArea(
@@ -96,7 +97,10 @@ class _CarePreviewSheet extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(l10n.dailyCarePreviewTitle, style: theme.textTheme.titleMedium),
+                        Text(
+                          l10n.dailyCarePreviewTitle,
+                          style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
+                        ),
                         Text(
                           '$className · ${Formatters.date(date)}',
                           style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
@@ -131,23 +135,53 @@ class _CarePreviewSheet extends StatelessWidget {
                       tone: LucianAlertTone.warning,
                       icon: Icons.warning_amber_rounded,
                       title: l10n.dailyCarePreviewAllergyCountTitle(dietaryAlerts!.alerts.length),
-                      message: dietaryAlerts!.alerts.map((a) => a.studentName).join(', '),
+                      message: [
+                        for (final a in dietaryAlerts!.alerts)
+                          (a.studentName.trim().isNotEmpty ? a.studentName.trim() : _nameFor(a.studentId).trim()),
+                      ].where((name) => name.isNotEmpty).join(', '),
                     ),
                     const SizedBox(height: AppSpacing.sm),
                   ],
                   CareContentCard(
                     title: l10n.dailyCareClassReport,
-                    subtitle: className,
                     content: draft.content.trimmed,
                     tone: StatusTone.primary,
                     headerIcon: Icons.groups_outlined,
                   ),
                   const SizedBox(height: AppSpacing.md),
-                  Text('${l10n.dailyCareStudentNotesTitle} (${notes.length})', style: theme.textTheme.titleSmall),
+                  Wrap(
+                    alignment: WrapAlignment.spaceBetween,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    spacing: AppSpacing.xs,
+                    runSpacing: AppSpacing.xxs,
+                    children: [
+                      Text(
+                        l10n.dailyCareStudentNotesTitle,
+                        style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800),
+                      ),
+                      AppStatusChip(
+                        label: l10n.dailyCareNotesCount(notes.length),
+                        tone: notes.isNotEmpty ? StatusTone.warning : StatusTone.neutral,
+                        dense: true,
+                      ),
+                    ],
+                  ),
                   const SizedBox(height: AppSpacing.xxs),
-                  Text(
-                    l10n.dailyCareStudentNotesHelp,
-                    style: theme.textTheme.bodySmall?.copyWith(color: context.semantic.warning),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.only(top: 2),
+                        child: Icon(Icons.lock_outline_rounded, size: 14, color: theme.colorScheme.onSurfaceVariant),
+                      ),
+                      const SizedBox(width: 6),
+                      Expanded(
+                        child: Text(
+                          l10n.dailyCareStudentNotesHelp,
+                          style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                        ),
+                      ),
+                    ],
                   ),
                   const SizedBox(height: AppSpacing.sm),
                   if (notes.isEmpty)
@@ -161,8 +195,9 @@ class _CarePreviewSheet extends StatelessWidget {
                         margin: const EdgeInsets.only(bottom: AppSpacing.xs),
                         padding: const EdgeInsets.all(AppSpacing.sm),
                         decoration: BoxDecoration(
-                          color: context.semantic.warningContainer,
+                          color: semantic.warningContainer.withValues(alpha: 0.72),
                           borderRadius: AppRadius.input,
+                          border: Border(left: BorderSide(color: semantic.warning, width: 3)),
                         ),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -172,7 +207,10 @@ class _CarePreviewSheet extends StatelessWidget {
                               runSpacing: AppSpacing.xxs,
                               crossAxisAlignment: WrapCrossAlignment.center,
                               children: [
-                                Text(_nameFor(item.studentId), style: theme.textTheme.labelLarge),
+                                Text(
+                                  _nameFor(item.studentId),
+                                  style: theme.textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w800),
+                                ),
                                 if (alertByStudent[item.studentId] case final alert?) buildStudentAllergyBadge(alert),
                               ],
                             ),
@@ -184,12 +222,18 @@ class _CarePreviewSheet extends StatelessWidget {
                 ],
               ),
             ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.xs, AppSpacing.md, AppSpacing.md),
-              child: AppButton(
-                label: l10n.dailyCareSubmit,
-                icon: Icons.send_rounded,
-                onPressed: () => _confirmAndSend(context),
+            DecoratedBox(
+              decoration: BoxDecoration(
+                color: theme.colorScheme.surface,
+                border: Border(top: BorderSide(color: theme.colorScheme.outlineVariant)),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.sm, AppSpacing.md, AppSpacing.md),
+                child: AppButton(
+                  label: l10n.dailyCareSubmit,
+                  icon: Icons.send_rounded,
+                  onPressed: () => _confirmAndSend(context),
+                ),
               ),
             ),
           ],

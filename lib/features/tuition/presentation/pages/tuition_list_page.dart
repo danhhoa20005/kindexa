@@ -66,21 +66,23 @@ class _TuitionListView extends StatelessWidget {
         onChanged: (child) => context.read<TuitionListBloc>().add(TuitionListStarted(child.id)),
         builder: (context, _) => Column(
           children: [
-            Padding(
-              padding: EdgeInsets.fromLTRB(gutter, AppSpacing.xs, gutter, 0),
-              child: BlocBuilder<ChildSelectorBloc, ChildSelectorState>(
-                buildWhen: (a, b) => a.selectedId != b.selectedId || a.children != b.children,
-                builder: (ctx, childState) {
-                  final child = childState.selected;
-                  if (child == null) return const SizedBox.shrink();
-                  return HnContextSelectorCard(
-                    leading: AppAvatar(name: child.fullName, photoUrl: child.avatarUrl, size: 38),
-                    title: child.fullName,
-                    subtitle: child.className.isNotEmpty ? child.className : null,
-                    semanticLabel: childState.hasMultiple ? l10n.studentsSwitchChild : child.fullName,
-                    onTap: childState.hasMultiple ? () => showChildPicker(ctx) : null,
-                  );
-                },
+            AppResponsiveFrame(
+              child: Padding(
+                padding: EdgeInsets.fromLTRB(gutter, AppSpacing.xs, gutter, 0),
+                child: BlocBuilder<ChildSelectorBloc, ChildSelectorState>(
+                  buildWhen: (a, b) => a.selectedId != b.selectedId || a.children != b.children,
+                  builder: (ctx, childState) {
+                    final child = childState.selected;
+                    if (child == null) return const SizedBox.shrink();
+                    return HnContextSelectorCard(
+                      leading: AppAvatar(name: child.fullName, photoUrl: child.avatarUrl, size: 38),
+                      title: child.fullName,
+                      subtitle: child.className.isNotEmpty ? child.className : null,
+                      semanticLabel: childState.hasMultiple ? l10n.studentsSwitchChild : child.fullName,
+                      onTap: childState.hasMultiple ? () => showChildPicker(ctx) : null,
+                    );
+                  },
+                ),
               ),
             ),
             Expanded(
@@ -98,7 +100,7 @@ class _TuitionListView extends StatelessWidget {
                   emptyTitle: l10n.tuitionEmptyTitle,
                   emptyMessage: l10n.tuitionEmptyMessage,
                   emptyIcon: Icons.receipt_long_outlined,
-                  builder: (_) => _InvoiceList(state: state),
+                  builder: (_) => AppResponsiveFrame(child: _InvoiceList(state: state)),
                 ),
               ),
             ),
@@ -199,9 +201,10 @@ class _InvoiceListState extends State<_InvoiceList> {
     final mutedBody = Theme.of(context).textTheme.bodySmall
         ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant, height: 1.45);
 
+    final gutter = AppSpacing.screenGutter(MediaQuery.sizeOf(context).width);
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
-      padding: AppSpacing.page,
+      padding: EdgeInsets.fromLTRB(gutter, AppSpacing.md, gutter, AppSpacing.lg),
       children: [
         if (activeFiltered.isNotEmpty) ...[
           HnStatusHeroCard(
@@ -235,6 +238,7 @@ class _InvoiceListState extends State<_InvoiceList> {
           ),
           const SizedBox(height: AppSpacing.sm),
           HnStatStrip(
+            fitPair: true,
             items: [
               HnStatItem(label: l10n.tuitionTotalAmount, value: Formatters.money(summaryTotal, locale)),
               HnStatItem(

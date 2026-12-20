@@ -148,15 +148,16 @@ final class TeacherPickupState extends Equatable {
   }
 
   List<PickupRosterItem> get visibleRoster {
-    final q = searchQuery.trim().toLowerCase();
+    final q = searchQuery.trim();
     final indexed = <(int, PickupRosterItem)>[
       for (var i = 0; i < roster.length; i++)
         if (_matchesFilter(roster[i], filter) &&
             (q.isEmpty ||
-                roster[i].fullName.toLowerCase().contains(q) ||
-                roster[i].studentCode.toLowerCase().contains(q) ||
-                (roster[i].scheduledPickup?.picker.fullName.toLowerCase().contains(q) ?? false) ||
-                roster[i].pickerOptions.any((p) => p.fullName.toLowerCase().contains(q))))
+                VietnameseSearch.contains(roster[i].fullName, q) ||
+                VietnameseSearch.contains(roster[i].studentCode, q) ||
+                (roster[i].scheduledPickup != null &&
+                    VietnameseSearch.contains(roster[i].scheduledPickup!.picker.fullName, q)) ||
+                roster[i].pickerOptions.any((p) => VietnameseSearch.contains(p.fullName, q))))
           (i, roster[i]),
     ];
     indexed.sort((a, b) {

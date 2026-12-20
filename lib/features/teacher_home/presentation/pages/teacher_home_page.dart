@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/di/injector.dart';
+import '../../../../app/shell/home_widget_sync.dart';
 import '../../../../app/shell/selection_scope.dart';
 import '../../../../app/shell/session_scope.dart';
 import '../../../../app/shell/tenant_module_gate.dart';
@@ -65,7 +66,7 @@ class TeacherHomePage extends StatelessWidget {
           );
         },
         onCleared: (context) => context.read<TeacherHomeBloc>().add(const TeacherHomeCleared()),
-        child: const TeacherHomeView(),
+        child: const TeacherHomeWidgetSyncListener(child: TeacherHomeView()),
       ),
     );
   }
@@ -198,26 +199,40 @@ class _DashboardBody extends StatelessWidget {
                               bloc.add(const TeacherHomeSectionRetried(TeacherHomeSection.classOverview)),
                         ),
                       ),
-                      if (isTenantModuleEnabled(context, TenantModules.pickups)) ...[
-                        AppSectionHeader(
-                          title: l10n.teacherHomePickupTitle,
-                          actionLabel: l10n.commonSeeAll,
-                          onAction: () => pushFromTeacherHome(context, TeacherHomePaths.pickups),
+                      if (isTenantModuleEnabled(context, TenantModules.pickups))
+                        HnStaggerReveal(
+                          index: 2,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              AppSectionHeader(
+                                title: l10n.teacherHomePickupTitle,
+                                actionLabel: l10n.commonSeeAll,
+                                onAction: () => pushFromTeacherHome(context, TeacherHomePaths.pickups),
+                              ),
+                              PickupOverviewSection(
+                                slice: state.pickup,
+                                onRetry: () => bloc.add(const TeacherHomeSectionRetried(TeacherHomeSection.pickup)),
+                              ),
+                            ],
+                          ),
                         ),
-                        PickupOverviewSection(
-                          slice: state.pickup,
-                          onRetry: () => bloc.add(const TeacherHomeSectionRetried(TeacherHomeSection.pickup)),
+                      if (isTenantModuleEnabled(context, TenantModules.reports) && hasOpAlerts)
+                        HnStaggerReveal(
+                          index: 3,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              AppSectionHeader(title: l10n.teacherHomeTasksTitle),
+                              OperationalAlertsSection(
+                                slice: state.operationalAlerts,
+                                onRetry: () =>
+                                    bloc.add(const TeacherHomeSectionRetried(TeacherHomeSection.operationalAlerts)),
+                              ),
+                            ],
+                          ),
                         ),
-                      ],
-                      if (isTenantModuleEnabled(context, TenantModules.reports) && hasOpAlerts) ...[
-                        AppSectionHeader(title: l10n.teacherHomeTasksTitle),
-                        OperationalAlertsSection(
-                          slice: state.operationalAlerts,
-                          onRetry: () =>
-                              bloc.add(const TeacherHomeSectionRetried(TeacherHomeSection.operationalAlerts)),
-                        ),
-                      ],
-                      const HnStaggerReveal(index: 2, child: TeacherQuickActionsSection()),
+                      const HnStaggerReveal(index: 4, child: TeacherQuickActionsSection()),
                     ],
                   ),
                 ),

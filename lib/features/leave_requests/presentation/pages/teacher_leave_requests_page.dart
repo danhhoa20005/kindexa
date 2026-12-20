@@ -9,6 +9,7 @@ import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/bloc/load_status.dart';
 import '../../../../core/formatting/formatters.dart';
 import '../../../../core/localization/l10n.dart';
+import '../../../../core/widgets/app_responsive_frame.dart';
 import '../../../../core/widgets/app_states.dart';
 import '../../../../core/widgets/app_status_chip.dart';
 import '../../../../core/widgets/async_content.dart';
@@ -81,9 +82,21 @@ class _TeacherLeaveRequestsView extends StatelessWidget {
           builder: (context, state) => Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              if (separateClass) const ClassSwitcher(maxWidth: null),
-              _StatusFilterBar(state: state),
-              if (state.availableMonths.isNotEmpty) _MonthFilterBar(state: state),
+              if (separateClass)
+                AppResponsiveFrame(
+                  child: Padding(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: AppSpacing.screenGutter(MediaQuery.sizeOf(context).width),
+                      vertical: AppSpacing.xxs,
+                    ),
+                    child: const Align(
+                      alignment: Alignment.centerLeft,
+                      child: IntrinsicWidth(child: ClassSwitcher(maxWidth: null)),
+                    ),
+                  ),
+                ),
+              AppResponsiveFrame(child: _StatusFilterBar(state: state)),
+              if (state.availableMonths.isNotEmpty) AppResponsiveFrame(child: _MonthFilterBar(state: state)),
               Expanded(
                 child: AsyncContent(
                   status: (state.status == LoadStatus.empty && state.allItems.isNotEmpty)
@@ -96,7 +109,7 @@ class _TeacherLeaveRequestsView extends StatelessWidget {
                   emptyTitle: l10n.leaveRequestsEmptyTitle,
                   emptyMessage: l10n.leaveRequestsEmptyTeacherMessage,
                   emptyIcon: Icons.event_busy_outlined,
-                  builder: (_) => _TeacherLeaveList(state: state),
+                  builder: (_) => AppResponsiveFrame(child: _TeacherLeaveList(state: state)),
                 ),
               ),
             ],
@@ -210,14 +223,14 @@ class _TeacherLeaveList extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final items = state.visibleItems;
-    final theme = Theme.of(context);
     final todayKey = state.attendanceDateKey.isNotEmpty ? state.attendanceDateKey : SchoolTime.todayKey();
     final hasAttFailure = state.attendanceFailure != null;
 
+    final gutter = AppSpacing.screenGutter(MediaQuery.sizeOf(context).width);
     if (items.isEmpty) {
       return ListView(
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: AppSpacing.page,
+        padding: EdgeInsets.fromLTRB(gutter, AppSpacing.md, gutter, AppSpacing.lg),
         children: [
           if (hasAttFailure) ...[
             LucianInlineAlert(
@@ -245,7 +258,7 @@ class _TeacherLeaveList extends StatelessWidget {
 
     return ListView.separated(
       physics: const AlwaysScrollableScrollPhysics(),
-      padding: AppSpacing.page,
+      padding: EdgeInsets.fromLTRB(gutter, AppSpacing.md, gutter, AppSpacing.lg),
       itemCount: items.length + 1,
       separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.sm),
       itemBuilder: (context, index) {
@@ -254,11 +267,6 @@ class _TeacherLeaveList extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               LastUpdatedLabel(time: state.lastUpdated),
-              const SizedBox(height: AppSpacing.xxs),
-              Text(
-                l10n.leaveRequestsTeacherReadOnlyHint,
-                style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-              ),
               if (hasAttFailure) ...[
                 const SizedBox(height: AppSpacing.xs),
                 LucianInlineAlert(

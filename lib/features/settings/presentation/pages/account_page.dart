@@ -173,7 +173,7 @@ class _AccountPageState extends State<AccountPage> {
                             : _extraAccountSearchShortcuts(context, role, session),
                       ),
                       if (normalizedQuery.isEmpty) ...[
-                        SizedBox(height: role == UserRole.teacher ? 0 : AppSpacing.md),
+                        SizedBox(height: role == UserRole.teacher ? AppSpacing.xs : AppSpacing.md),
                         FacebookExpandableSection(
                           icon: Icons.tune_rounded,
                           imageAsset: _K.moduleSettings,
@@ -342,8 +342,8 @@ class _AccountPageState extends State<AccountPage> {
         icon: Icons.support_agent_outlined,
         imageAsset: _K.moduleSupport,
         accentColor: AppPalette.orange,
-        keywords: 'ho tro lien he nha truong support contact',
-        onTap: () => _showSupportDialog(c, session?.tenant),
+        keywords: 'ho tro lien he nha truong trung tam ho tro support contact',
+        onTap: () => _showSupportDialog(c, session?.tenant, role: role),
       ),
       if (!sl.isRegistered<AppConfig>() || sl<AppConfig>().enableGitHubSelfUpdate)
         FacebookMenuShortcut(
@@ -419,7 +419,7 @@ class _AccountPageState extends State<AccountPage> {
         icon: Icons.support_agent_outlined,
         imageAsset: _K.moduleSupport,
         title: l.settingsSupport,
-        onTap: () => _showSupportDialog(c, session?.tenant),
+        onTap: () => _showSupportDialog(c, session?.tenant, role: role),
       ),
       if (!sl.isRegistered<AppConfig>() || sl<AppConfig>().enableGitHubSelfUpdate)
         _act(
@@ -482,10 +482,48 @@ class _AccountPageState extends State<AccountPage> {
     );
   }
 
-  Future<void> _showSupportDialog(BuildContext context, Tenant? tenant) {
+  Future<void> _showSupportDialog(BuildContext context, Tenant? tenant, {UserRole? role}) {
     final l = context.l10n;
+    final router = GoRouter.maybeOf(context);
+    final supportPath = (role != null && role != UserRole.unsupported)
+        ? SettingsPaths.supportFor(role)
+        : AppPaths.support;
     final supportUrl = sl.isRegistered<AppConfig>() ? sl<AppConfig>().supportUrl?.trim() : null;
     if (supportUrl == null || supportUrl.isEmpty) {
+      if (router != null) {
+        return showDialog<void>(
+          context: context,
+          builder: (dialogCtx) => AlertDialog(
+            scrollable: true,
+            icon: Icon(Icons.support_agent_rounded, color: Theme.of(dialogCtx).colorScheme.primary),
+            title: Text(l.settingsSupport),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (tenant != null) ...[
+                  Text(
+                    l.settingsSupportSchool(tenant.name, tenant.code),
+                    style: Theme.of(dialogCtx).textTheme.labelMedium?.copyWith(fontWeight: FontWeight.w700),
+                  ),
+                  const SizedBox(height: AppSpacing.xs),
+                ],
+                Text(l.settingsSupportMessage, style: Theme.of(dialogCtx).textTheme.bodyMedium),
+              ],
+            ),
+            actions: [
+              TextButton(
+                onPressed: () {
+                  Navigator.of(dialogCtx).pop();
+                  router.push(supportPath);
+                },
+                child: Text(l.settingsOpenSupportCenter),
+              ),
+              TextButton(onPressed: () => Navigator.of(dialogCtx).pop(), child: Text(l.commonClose)),
+            ],
+          ),
+        );
+      }
       return showLucianDialog<void>(
         context: context,
         builder: (_) => LucianConfirmDialog(
@@ -563,7 +601,17 @@ class _AccountPageState extends State<AccountPage> {
                 ),
             ],
           ),
-          actions: [TextButton(onPressed: () => Navigator.of(dialogCtx).pop(), child: Text(l.commonClose))],
+          actions: [
+            if (router != null)
+              TextButton(
+                onPressed: () {
+                  Navigator.of(dialogCtx).pop();
+                  router.push(supportPath);
+                },
+                child: Text(l.settingsOpenSupportCenter),
+              ),
+            TextButton(onPressed: () => Navigator.of(dialogCtx).pop(), child: Text(l.commonClose)),
+          ],
         );
       },
     );

@@ -14,6 +14,7 @@ import '../../../../core/localization/l10n.dart';
 import '../../../../core/widgets/app_dialogs.dart';
 import '../../../../core/widgets/app_inputs.dart';
 import '../../../../core/widgets/app_readable_text.dart';
+import '../../../../core/widgets/app_responsive_frame.dart';
 import '../../../../core/widgets/app_states.dart';
 import '../../../../core/widgets/app_status_chip.dart';
 import '../../../../core/widgets/async_content.dart';
@@ -152,7 +153,7 @@ class _TeacherAttendanceViewState extends State<TeacherAttendanceView> with Widg
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final textSize = MediaQuery.textScalerOf(context).scale(18);
-    final separateClass = MediaQuery.sizeOf(context).width < 360 || textSize > 20;
+    final separateClass = MediaQuery.sizeOf(context).width < 430 || textSize > 20;
     return MultiBlocListener(
       listeners: [
         BlocListener<TeacherAttendanceBloc, TeacherAttendanceState>(
@@ -260,9 +261,19 @@ class _TeacherAttendanceViewState extends State<TeacherAttendanceView> with Widg
               body: separateClass && shell.hasClassroom
                   ? Column(
                       children: [
-                        const Padding(
-                          padding: EdgeInsets.symmetric(vertical: AppSpacing.xxs),
-                          child: ClassSwitcher(maxWidth: null),
+                        AppResponsiveFrame(
+                          child: Padding(
+                            padding: EdgeInsets.fromLTRB(
+                              AppSpacing.screenGutter(MediaQuery.sizeOf(context).width),
+                              AppSpacing.xxs,
+                              AppSpacing.screenGutter(MediaQuery.sizeOf(context).width),
+                              0,
+                            ),
+                            child: const Align(
+                              alignment: Alignment.centerLeft,
+                              child: IntrinsicWidth(child: ClassSwitcher(maxWidth: null)),
+                            ),
+                          ),
                         ),
                         Expanded(child: _buildBody(context, shell, showDateOnToday: hideAppBarCalendar)),
                       ],
@@ -310,125 +321,133 @@ class _TeacherAttendanceViewState extends State<TeacherAttendanceView> with Widg
     final gutter = AppSpacing.screenGutter(MediaQuery.sizeOf(context).width);
     return RefreshIndicator(
       onRefresh: () => _onRefresh(context),
-      child: CustomScrollView(
-        physics: const AlwaysScrollableScrollPhysics(),
-        slivers: [
-          SliverToBoxAdapter(
-            child: BlocBuilder<TeacherAttendanceBloc, TeacherAttendanceState>(
-              buildWhen: (a, b) =>
-                  a.classroomId != b.classroomId ||
-                  a.dateKey != b.dateKey ||
-                  a.status != b.status ||
-                  a.submitStatus != b.submitStatus ||
-                  a.filter != b.filter ||
-                  a.searchQuery != b.searchQuery ||
-                  a.rows.length != b.rows.length ||
-                  a.countForFilter(TeacherAttendanceFilter.present) !=
-                      b.countForFilter(TeacherAttendanceFilter.present) ||
-                  a.countForFilter(TeacherAttendanceFilter.absent) !=
-                      b.countForFilter(TeacherAttendanceFilter.absent) ||
-                  a.unmarkedCount != b.unmarkedCount ||
-                  a.dirtyCount != b.dirtyCount ||
-                  (a.bulkUndoSnapshot != null) != (b.bulkUndoSnapshot != null) ||
-                  a.lastOutcome != b.lastOutcome ||
-                  a.failure != b.failure ||
-                  a.lastUpdated != b.lastUpdated,
-              builder: (context, state) {
-                final l10n = context.l10n;
-                final bloc = context.read<TeacherAttendanceBloc>();
-                final showStaleMidnightNotice =
-                    _crossedMidnight && state.dateKey != null && state.dateKey != currentTodayKey;
-                return Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    _HeadingAndDateBar(state: state, today: todayDate, showOnToday: showDateOnToday),
-                    if (showStaleMidnightNotice)
-                      Padding(
-                        key: const ValueKey('teacher_att_midnight_notice'),
-                        padding: EdgeInsets.fromLTRB(gutter, AppSpacing.xs, gutter, 0),
-                        child: AppNoticeBanner(
-                          tone: StatusTone.warning,
-                          icon: Icons.history_rounded,
-                          title: l10n.attendanceReviewDate(Formatters.dateKeyDisplay(state.dateKey)),
-                          message: l10n.commonStaleData,
-                          actionLabel: l10n.commonToday,
-                          onAction: () => _onDateChanged(context, state, todayDate),
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: AppSizes.maxContentWidth),
+          child: CustomScrollView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            slivers: [
+              SliverToBoxAdapter(
+                child: BlocBuilder<TeacherAttendanceBloc, TeacherAttendanceState>(
+                  buildWhen: (a, b) =>
+                      a.classroomId != b.classroomId ||
+                      a.dateKey != b.dateKey ||
+                      a.status != b.status ||
+                      a.submitStatus != b.submitStatus ||
+                      a.filter != b.filter ||
+                      a.searchQuery != b.searchQuery ||
+                      a.rows.length != b.rows.length ||
+                      a.countForFilter(TeacherAttendanceFilter.present) !=
+                          b.countForFilter(TeacherAttendanceFilter.present) ||
+                      a.countForFilter(TeacherAttendanceFilter.absent) !=
+                          b.countForFilter(TeacherAttendanceFilter.absent) ||
+                      a.unmarkedCount != b.unmarkedCount ||
+                      a.dirtyCount != b.dirtyCount ||
+                      (a.bulkUndoSnapshot != null) != (b.bulkUndoSnapshot != null) ||
+                      a.lastOutcome != b.lastOutcome ||
+                      a.failure != b.failure ||
+                      a.lastUpdated != b.lastUpdated,
+                  builder: (context, state) {
+                    final l10n = context.l10n;
+                    final bloc = context.read<TeacherAttendanceBloc>();
+                    final showStaleMidnightNotice =
+                        _crossedMidnight && state.dateKey != null && state.dateKey != currentTodayKey;
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        _HeadingAndDateBar(state: state, today: todayDate, showOnToday: showDateOnToday),
+                        if (showStaleMidnightNotice)
+                          Padding(
+                            key: const ValueKey('teacher_att_midnight_notice'),
+                            padding: EdgeInsets.fromLTRB(gutter, AppSpacing.xs, gutter, 0),
+                            child: AppNoticeBanner(
+                              tone: StatusTone.warning,
+                              icon: Icons.history_rounded,
+                              title: l10n.attendanceReviewDate(Formatters.dateKeyDisplay(state.dateKey)),
+                              message: l10n.commonStaleData,
+                              actionLabel: l10n.commonToday,
+                              onAction: () => _onDateChanged(context, state, todayDate),
+                            ),
+                          ),
+                        if (state.lastOutcome?.hasUnknown ?? false)
+                          AppUnknownWriteState(
+                            title: l10n.attendanceUnknownSaveTitle,
+                            message: l10n.attendanceSaveUnknown,
+                            reconcileLabel: l10n.attendanceReloadStatus,
+                            onReconcile: () => bloc.add(const TeacherAttendanceRefreshed()),
+                          ),
+                        Padding(
+                          key: const ValueKey('teacher_att_overview'),
+                          padding: EdgeInsets.symmetric(horizontal: gutter),
+                          child: TeacherAttendanceOverview(
+                            state: state,
+                            showSearch: _showSearch || state.searchQuery.trim().isNotEmpty,
+                            searchController: _searchController,
+                            onMarkAllPresent: () => _onMarkAllPresent(context, bloc, state),
+                            onUndoBulkDraft: () {
+                              _dismissBulkUndoBanner();
+                              bloc.add(const TeacherAttendanceBulkMarkUndone());
+                            },
+                            onSearchChanged: (q) => bloc.add(TeacherAttendanceSearchChanged(q)),
+                            onFilterChanged: (f) => bloc.add(TeacherAttendanceFilterChanged(f)),
+                          ),
                         ),
-                      ),
-                    if (state.lastOutcome?.hasUnknown ?? false)
-                      AppUnknownWriteState(
-                        title: l10n.attendanceUnknownSaveTitle,
-                        message: l10n.attendanceSaveUnknown,
-                        reconcileLabel: l10n.attendanceReloadStatus,
-                        onReconcile: () => bloc.add(const TeacherAttendanceRefreshed()),
-                      ),
-                    Padding(
-                      key: const ValueKey('teacher_att_overview'),
-                      padding: EdgeInsets.symmetric(horizontal: gutter),
-                      child: TeacherAttendanceOverview(
-                        state: state,
-                        showSearch: _showSearch || state.searchQuery.trim().isNotEmpty,
-                        searchController: _searchController,
-                        onMarkAllPresent: () => _onMarkAllPresent(context, bloc, state),
-                        onUndoBulkDraft: () {
-                          _dismissBulkUndoBanner();
-                          bloc.add(const TeacherAttendanceBulkMarkUndone());
-                        },
-                        onSearchChanged: (q) => bloc.add(TeacherAttendanceSearchChanged(q)),
-                        onFilterChanged: (f) => bloc.add(TeacherAttendanceFilterChanged(f)),
-                      ),
-                    ),
-                    if (_activeBulkUndoSnapshot != null)
-                      Padding(
-                        padding: EdgeInsets.fromLTRB(gutter, AppSpacing.xs, gutter, 0),
-                        child: AppNoticeBanner(
-                          tone: StatusTone.info,
-                          icon: Icons.done_all_rounded,
-                          message: l10n.attendanceBulkMarkedPresent(_activeBulkUndoCount),
-                          actionLabel: l10n.commonUndo,
-                          onAction: () {
-                            final snapshot = _activeBulkUndoSnapshot;
-                            _dismissBulkUndoBanner();
-                            if (snapshot != null) {
-                              bloc.add(TeacherAttendanceBulkMarkUndone(snapshot));
-                            }
-                          },
-                        ),
-                      ),
-                  ],
-                );
-              },
-            ),
-          ),
-          BlocSelector<TeacherAttendanceBloc, TeacherAttendanceState, _VisibleStudentIds>(
-            selector: (s) =>
-                _VisibleStudentIds(ids: [for (final r in s.visibleRows) r.studentId], hasRows: s.rows.isNotEmpty),
-            builder: (context, visible) {
-              if (visible.ids.isEmpty && visible.hasRows) {
-                return SliverToBoxAdapter(
-                  child: Padding(
-                    padding: EdgeInsets.fromLTRB(gutter, AppSpacing.md, gutter, AppSpacing.lg),
-                    child: AppEmptyState(title: context.l10n.ptUpAttEmptyFilter, icon: Icons.filter_list_off_rounded),
-                  ),
-                );
-              }
-              return SliverPadding(
-                padding: EdgeInsets.fromLTRB(gutter, AppSpacing.xs, gutter, AppSpacing.lg),
-                sliver: SliverList.builder(
-                  itemCount: visible.ids.length,
-                  itemBuilder: (context, index) {
-                    final studentId = visible.ids[index];
-                    return Padding(
-                      key: ValueKey(studentId),
-                      padding: EdgeInsets.only(top: index > 0 ? AppSpacing.xs : 0),
-                      child: RepaintBoundary(child: _StudentAttendanceRowItem(studentId: studentId)),
+                        if (_activeBulkUndoSnapshot != null)
+                          Padding(
+                            padding: EdgeInsets.fromLTRB(gutter, AppSpacing.xs, gutter, 0),
+                            child: AppNoticeBanner(
+                              tone: StatusTone.info,
+                              icon: Icons.done_all_rounded,
+                              message: l10n.attendanceBulkMarkedPresent(_activeBulkUndoCount),
+                              actionLabel: l10n.commonUndo,
+                              onAction: () {
+                                final snapshot = _activeBulkUndoSnapshot;
+                                _dismissBulkUndoBanner();
+                                if (snapshot != null) {
+                                  bloc.add(TeacherAttendanceBulkMarkUndone(snapshot));
+                                }
+                              },
+                            ),
+                          ),
+                      ],
                     );
                   },
                 ),
-              );
-            },
+              ),
+              BlocSelector<TeacherAttendanceBloc, TeacherAttendanceState, _VisibleStudentIds>(
+                selector: (s) =>
+                    _VisibleStudentIds(ids: [for (final r in s.visibleRows) r.studentId], hasRows: s.rows.isNotEmpty),
+                builder: (context, visible) {
+                  if (visible.ids.isEmpty && visible.hasRows) {
+                    return SliverToBoxAdapter(
+                      child: Padding(
+                        padding: EdgeInsets.fromLTRB(gutter, AppSpacing.md, gutter, AppSpacing.lg),
+                        child: AppEmptyState(
+                          title: context.l10n.ptUpAttEmptyFilter,
+                          icon: Icons.filter_list_off_rounded,
+                        ),
+                      ),
+                    );
+                  }
+                  return SliverPadding(
+                    padding: EdgeInsets.fromLTRB(gutter, AppSpacing.xs, gutter, AppSpacing.lg),
+                    sliver: SliverList.builder(
+                      itemCount: visible.ids.length,
+                      itemBuilder: (context, index) {
+                        final studentId = visible.ids[index];
+                        return Padding(
+                          key: ValueKey(studentId),
+                          padding: EdgeInsets.only(top: index > 0 ? AppSpacing.xs : 0),
+                          child: RepaintBoundary(child: _StudentAttendanceRowItem(studentId: studentId)),
+                        );
+                      },
+                    ),
+                  );
+                },
+              ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }
@@ -463,9 +482,11 @@ class _HeadingAndDateBar extends StatelessWidget {
     if (!showOnToday && selectedKey == todayKey) return const SizedBox.shrink();
     final selectedDate = SchoolTime.parseDateKey(selectedKey) ?? today;
     final gutter = AppSpacing.screenGutter(MediaQuery.sizeOf(context).width);
-    return Padding(
-      padding: EdgeInsets.fromLTRB(gutter, AppSpacing.xs, gutter, 0),
-      child: AppDateSelector(date: selectedDate, last: today, onChanged: (d) => _onDateChanged(context, state, d)),
+    return AppResponsiveFrame(
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(gutter, AppSpacing.xs, gutter, 0),
+        child: AppDateSelector(date: selectedDate, last: today, onChanged: (d) => _onDateChanged(context, state, d)),
+      ),
     );
   }
 }
@@ -529,65 +550,68 @@ class _TeacherAttendanceSaveBar extends StatelessWidget {
         final label = state.isDirty ? l10n.attendanceSaveCount(state.dirtyCount) : l10n.attendanceNoChanges;
         final phase = _resolveSubmitPhase(state);
         final allSaved = !state.isDirty && state.rows.isNotEmpty && state.unmarkedCount == 0;
+        final gutter = AppSpacing.screenGutter(MediaQuery.sizeOf(context).width);
         return SafeArea(
           top: false,
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.xxs, AppSpacing.md, AppSpacing.xs),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                if (state.isDirty)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: AppSpacing.xxs),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Icon(Icons.edit_note_rounded, size: AppSizes.iconSm, color: sem.warning),
-                        const SizedBox(width: AppSpacing.xxs),
-                        Flexible(
-                          child: AppReadableText(
-                            l10n.ptFastAttUnsavedHint(state.dirtyCount),
-                            style: theme.textTheme.labelMedium?.copyWith(
-                              color: sem.warning,
-                              fontWeight: FontWeight.w800,
+          child: AppResponsiveFrame(
+            child: Padding(
+              padding: EdgeInsets.fromLTRB(gutter, AppSpacing.xxs, gutter, AppSpacing.xs),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (state.isDirty)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: AppSpacing.xxs),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(Icons.edit_note_rounded, size: AppSizes.iconSm, color: sem.warning),
+                          const SizedBox(width: AppSpacing.xxs),
+                          Flexible(
+                            child: AppReadableText(
+                              l10n.ptFastAttUnsavedHint(state.dirtyCount),
+                              style: theme.textTheme.labelMedium?.copyWith(
+                                color: sem.warning,
+                                fontWeight: FontWeight.w800,
+                              ),
+                              preferSingleLine: false,
                             ),
-                            preferSingleLine: false,
                           ),
-                        ),
-                      ],
-                    ),
-                  )
-                else if (allSaved)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: AppSpacing.xxs),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Icon(Icons.check_circle_rounded, size: AppSizes.iconSm, color: sem.success),
-                        const SizedBox(width: AppSpacing.xxs),
-                        Flexible(
-                          child: AppReadableText(
-                            l10n.ptFastAttAllSavedHint,
-                            style: theme.textTheme.labelMedium?.copyWith(
-                              color: sem.success,
-                              fontWeight: FontWeight.w800,
+                        ],
+                      ),
+                    )
+                  else if (allSaved)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: AppSpacing.xxs),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(Icons.check_circle_rounded, size: AppSizes.iconSm, color: sem.success),
+                          const SizedBox(width: AppSpacing.xxs),
+                          Flexible(
+                            child: AppReadableText(
+                              l10n.ptFastAttAllSavedHint,
+                              style: theme.textTheme.labelMedium?.copyWith(
+                                color: sem.success,
+                                fontWeight: FontWeight.w800,
+                              ),
+                              preferSingleLine: true,
                             ),
-                            preferSingleLine: true,
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
+                  LucianMorphActionButton(
+                    label: label,
+                    icon: Icons.save_outlined,
+                    phase: phase,
+                    onPressed: (state.isDirty && !(state.lastOutcome?.hasUnknown ?? false))
+                        ? () => _confirmAndSubmit(context)
+                        : null,
                   ),
-                LucianMorphActionButton(
-                  label: label,
-                  icon: Icons.save_outlined,
-                  phase: phase,
-                  onPressed: (state.isDirty && !(state.lastOutcome?.hasUnknown ?? false))
-                      ? () => _confirmAndSubmit(context)
-                      : null,
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         );

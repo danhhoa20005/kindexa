@@ -13,9 +13,10 @@ import 'pickup_record_card.dart';
 
 /// Một hàng học sinh trên danh sách bàn giao trả trẻ của giáo viên.
 ///
-/// SAFETY: khi bề rộng nhỏ (`< 360dp`) hoặc cỡ chữ phóng lớn (`>= 1.35x`), nút
-/// bàn giao/hoàn tác được tách xuống dòng riêng bên dưới để tên đầy đủ của bé
-/// không bao giờ bị ép hẹp gây nhầm học sinh.
+/// Bố cục 2 tầng tinh gọn trên điện thoại:
+/// - Tầng 1 dành trọn chiều ngang cho Avatar + Họ tên đầy đủ của bé (không bị ép rớt từng chữ xuống dòng) + nút Nhắn nhanh.
+/// - Tầng 2 hiển thị rõ người đón dự kiến / ủy quyền bên trái và nút `Bàn giao` ngang hàng bên phải.
+/// - Ở màn rất hẹp (`< 285dp`) hoặc chữ lớn (`>= 1.35x`), nút `Bàn giao` tự trải rộng toàn chiều ngang.
 class TeacherRosterTile extends StatelessWidget {
   const TeacherRosterTile({
     super.key,
@@ -112,10 +113,83 @@ class TeacherRosterTile extends StatelessWidget {
         : Color.lerp(scheme.surface, semantic.dangerContainer, isDark ? 0.32 : 0.46)!;
     final Color cardBorderColor = hasArrived ? semantic.success : semantic.danger;
 
+    Widget buildPickerAndStatusInfo() {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (subtitle != null)
+            Text(subtitle, style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+          if (scheduledBase != null)
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.only(top: 1),
+                  child: Icon(Icons.event_available_rounded, size: 15, color: theme.colorScheme.primary),
+                ),
+                const SizedBox(width: AppSpacing.xxs),
+                Expanded(
+                  child: Text(
+                    scheduledBase,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: theme.colorScheme.primary,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ),
+                if (scheduledTime.isNotEmpty) ...[
+                  const SizedBox(width: AppSpacing.xxs),
+                  Text(
+                    scheduledTime,
+                    style: theme.textTheme.labelSmall?.copyWith(
+                      color: theme.colorScheme.primary,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ],
+              ],
+            )
+          else if (defaultPickersLine != null)
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.only(top: 1),
+                  child: Icon(Icons.family_restroom_rounded, size: 14, color: theme.colorScheme.onSurfaceVariant),
+                ),
+                const SizedBox(width: AppSpacing.xxs),
+                Expanded(
+                  child: Text(
+                    defaultPickersLine,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ],
+            )
+          else if (badges.isEmpty && canHandoverStudent)
+            Text(
+              l10n.pickupsFilterWaiting,
+              style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+            ),
+          if (badges.isNotEmpty) ...[
+            if (subtitle != null || scheduledBase != null || defaultPickersLine != null)
+              const SizedBox(height: AppSpacing.xxs),
+            Wrap(spacing: AppSpacing.xxs, runSpacing: AppSpacing.xxs, children: badges),
+          ],
+        ],
+      );
+    }
+
+    final hasInfoDetails = subtitle != null || scheduledBase != null || defaultPickersLine != null || badges.isNotEmpty;
+
     return LayoutBuilder(
       builder: (context, constraints) {
         final textScale = MediaQuery.textScalerOf(context).scale(1);
-        final stacked = constraints.maxWidth < 305 || textScale >= 1.35;
+        final stacked = constraints.maxWidth < 285 || textScale >= 1.35;
         final primaryHandoverBtn = canHandoverStudent
             ? AppButton(
                 label: l10n.pickupsHandoverAction,
@@ -154,101 +228,45 @@ class TeacherRosterTile extends StatelessWidget {
               Row(
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
-                  AppAvatar(name: item.fullName, size: 40),
-                  const SizedBox(width: AppSpacing.xs + 2),
+                  AppAvatar(name: item.fullName, size: 36),
+                  const SizedBox(width: AppSpacing.xs),
                   Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(item.fullName, style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800)),
-                        if (subtitle != null)
-                          Text(
-                            subtitle,
-                            style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-                          ),
-                        if (scheduledBase != null) ...[
-                          const SizedBox(height: 2),
-                          Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Icon(Icons.event_available_rounded, size: 15, color: theme.colorScheme.primary),
-                              const SizedBox(width: AppSpacing.xxs),
-                              Expanded(
-                                child: Text(
-                                  scheduledBase,
-                                  style: theme.textTheme.bodySmall?.copyWith(
-                                    color: theme.colorScheme.primary,
-                                    fontWeight: FontWeight.w800,
-                                  ),
-                                ),
-                              ),
-                              if (scheduledTime.isNotEmpty) ...[
-                                const SizedBox(width: AppSpacing.xxs),
-                                Text(
-                                  scheduledTime,
-                                  style: theme.textTheme.labelSmall?.copyWith(
-                                    color: theme.colorScheme.primary,
-                                    fontWeight: FontWeight.w800,
-                                  ),
-                                ),
-                              ],
-                            ],
-                          ),
-                        ] else if (defaultPickersLine != null) ...[
-                          const SizedBox(height: 2),
-                          Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Padding(
-                                padding: const EdgeInsets.only(top: 1),
-                                child: Icon(
-                                  Icons.family_restroom_rounded,
-                                  size: 14,
-                                  color: theme.colorScheme.onSurfaceVariant,
-                                ),
-                              ),
-                              const SizedBox(width: AppSpacing.xxs),
-                              Expanded(
-                                child: Text(
-                                  defaultPickersLine,
-                                  style: theme.textTheme.bodySmall?.copyWith(
-                                    color: theme.colorScheme.onSurfaceVariant,
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ],
-                        if (badges.isNotEmpty) ...[
-                          const SizedBox(height: AppSpacing.xxs),
-                          Wrap(spacing: AppSpacing.xxs, runSpacing: AppSpacing.xxs, children: badges),
-                        ],
-                      ],
+                    child: Text(
+                      item.fullName,
+                      style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800),
                     ),
                   ),
-                  if (!stacked && primaryHandoverBtn != null) ...[
-                    const SizedBox(width: AppSpacing.xs),
+                  if (!stacked && (onMessageParent != null || canQuickOtp)) ...[
                     if (onMessageParent != null)
                       IconButton(
                         tooltip: l10n.classroomsMessageParent,
+                        padding: EdgeInsets.zero,
                         constraints: const BoxConstraints(minWidth: AppSizes.minTouch, minHeight: AppSizes.minTouch),
                         onPressed: disabled ? null : onMessageParent,
                         icon: const Icon(Icons.chat_bubble_outline_rounded, size: 20),
                       ),
-                    if (canQuickOtp) ...[
+                    if (canQuickOtp)
                       IconButton(
                         tooltip: l10n.rdPickupVerifyOtpBtn,
+                        padding: EdgeInsets.zero,
                         constraints: const BoxConstraints(minWidth: AppSizes.minTouch, minHeight: AppSizes.minTouch),
                         onPressed: disabled ? null : onVerifyOtp,
                         icon: const Icon(Icons.pin_outlined),
                       ),
-                      const SizedBox(width: AppSpacing.xxs),
-                    ],
-                    primaryHandoverBtn,
                   ],
                 ],
               ),
+              if (!stacked && (hasInfoDetails || primaryHandoverBtn != null)) ...[
+                const SizedBox(height: AppSpacing.xxs),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    Expanded(child: buildPickerAndStatusInfo()),
+                    if (primaryHandoverBtn != null) ...[const SizedBox(width: AppSpacing.xs), primaryHandoverBtn],
+                  ],
+                ),
+              ],
+              if (stacked && hasInfoDetails) ...[const SizedBox(height: AppSpacing.xxs), buildPickerAndStatusInfo()],
               if (stacked && primaryHandoverBtn != null) ...[const SizedBox(height: AppSpacing.xs), primaryHandoverBtn],
               if (stacked && (canQuickOtp || onMessageParent != null)) ...[
                 const SizedBox(height: AppSpacing.xxs),

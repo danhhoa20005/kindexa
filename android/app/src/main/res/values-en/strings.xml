@@ -4,4 +4,14 @@
     <string name="hn_channel_general_desc">Classroom updates, child pickup notices, and school announcements</string>
     <string name="hn_channel_chat_name">Parent &amp; Teacher Messages</string>
     <string name="hn_channel_chat_desc">Direct message notifications between parents and homeroom teachers</string>
+    <string name="kw_brand_name">Kindexa</string>
+    <string name="kw_today_label">Kindexa · Today</string>
+    <string name="kw_today_desc">Glance at attendance, pickup schedule or class headcount with quick actions</string>
+    <string name="kw_compact_label">Kindexa · Compact</string>
+    <string name="kw_compact_desc">Compact tile showing live student status or class headcount</string>
+    <string name="kw_unauthed_subtitle">Preschool · Parents &amp; Teachers</string>
+    <string name="kw_unauthed_badge">Signed out</string>
+    <string name="kw_unauthed_primary">Tap to open Kindexa and sign in</string>
+    <string name="kw_unauthed_secondary">Live attendance, pickup &amp; class roster updates</string>
+    <string name="kw_open_app_action">Open Kindexa</string>
 </resources>

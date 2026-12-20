@@ -12,6 +12,7 @@ import '../../core/network/auth_interceptor.dart';
 import '../../core/network/network_info.dart';
 import '../../core/network/redacted_log_interceptor.dart';
 import '../../core/network/retry_policy.dart';
+import '../../core/platform/home_screen_widget_service.dart';
 import '../../core/platform/system_notification_service.dart';
 import '../../core/session/session_events.dart';
 import '../../core/storage/pending_write_marker_storage.dart';
@@ -101,7 +102,8 @@ Future<void> _configureDependenciesInternal(
         ),
       )
       ..registerSingleton<SessionEvents>(SessionEvents(), dispose: (e) => e.dispose())
-      ..registerSingleton<NetworkInfo>(networkInfo ?? ConnectivityNetworkInfo());
+      ..registerSingleton<NetworkInfo>(networkInfo ?? ConnectivityNetworkInfo())
+      ..registerLazySingleton<HomeScreenWidgetService>(MethodChannelHomeScreenWidgetService.new);
 
     final dio = Dio(
       BaseOptions(

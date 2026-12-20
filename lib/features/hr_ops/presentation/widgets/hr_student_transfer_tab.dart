@@ -6,6 +6,7 @@ import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_dialogs.dart';
 import '../../../../core/widgets/app_inputs.dart';
+import '../../../../core/widgets/app_skeleton.dart';
 import '../../../../core/widgets/app_states.dart';
 import '../../../../core/widgets/app_status_chip.dart';
 import '../../domain/entities/hr_staffing_entities.dart';
@@ -65,8 +66,8 @@ class _HrStudentTransferTabState extends State<HrStudentTransferTab> {
         const SizedBox(height: AppSpacing.sm),
         if (state.studentsLoading)
           const Padding(
-            padding: EdgeInsets.symmetric(vertical: AppSpacing.lg),
-            child: Center(child: CircularProgressIndicator()),
+            padding: EdgeInsets.symmetric(vertical: AppSpacing.xs),
+            child: AppSkeleton(itemCount: 3),
           )
         else if (state.students.isEmpty)
           hasSearch

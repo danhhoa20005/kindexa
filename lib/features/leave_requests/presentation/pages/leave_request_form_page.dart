@@ -15,6 +15,7 @@ import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_dialogs.dart';
 import '../../../../core/widgets/app_inputs.dart';
 import '../../../../core/widgets/app_readable_text.dart';
+import '../../../../core/widgets/app_responsive_frame.dart';
 import '../../../../core/widgets/app_states.dart';
 import '../../../../core/widgets/app_status_chip.dart';
 import '../../../../core/widgets/app_text_field.dart';
@@ -22,6 +23,7 @@ import '../../../../core/widgets/lucian_inline_alert.dart';
 import '../../../../core/widgets/status_presentation.dart';
 import '../../../../l10n/gen/pure_l10n.dart';
 import '../../../students/domain/entities/student.dart';
+import '../../../students/presentation/bloc/child_selector_bloc.dart';
 import '../../domain/entities/leave_request.dart';
 import '../bloc/leave_request_form_bloc.dart';
 import '../bloc/leave_request_list_bloc.dart';
@@ -34,12 +36,13 @@ class LeaveRequestFormPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (_) => sl<LeaveRequestFormBloc>(),
-      child: Scaffold(
-        appBar: AppBar(title: Text(context.l10n.leaveRequestsNewTitle)),
-        body: ChildScope(
-          builder: (context, child) => _LeaveRequestForm(key: ValueKey(child.id), child: child, clock: clock),
+    return Scaffold(
+      appBar: AppBar(title: Text(context.l10n.leaveRequestsNewTitle)),
+      body: ChildScope(
+        builder: (context, child) => BlocProvider(
+          key: ValueKey('leave-bloc-${child.id}'),
+          create: (_) => sl<LeaveRequestFormBloc>(),
+          child: _LeaveRequestForm(key: ValueKey(child.id), child: child, clock: clock),
         ),
       ),
     );
@@ -58,12 +61,14 @@ class _LeaveRequestForm extends StatefulWidget {
 
 class _LeaveRequestFormState extends State<_LeaveRequestForm> {
   final _reason = TextEditingController();
-  late final DateTime _today = LeaveRequestDraft.dateOnly(SchoolTime.now(widget.clock?.call()));
-  late DateTime _startDate = LeaveRequestDraft.defaultSchoolDay(_today);
+  DateTime get _today => LeaveRequestDraft.dateOnly(SchoolTime.now(widget.clock?.call()));
+  late final DateTime _initialSchoolDay = LeaveRequestDraft.defaultSchoolDay(_today);
+  late DateTime _startDate = _initialSchoolDay;
   late DateTime _endDate = _startDate;
   bool _showErrors = false;
+  bool _isReviewOpen = false;
 
-  bool get _dirty => _reason.text.trim().isNotEmpty;
+  bool get _dirty => _reason.text.trim().isNotEmpty || _startDate != _initialSchoolDay || _endDate != _initialSchoolDay;
 
   @override
   void dispose() {
@@ -121,19 +126,29 @@ class _LeaveRequestFormState extends State<_LeaveRequestForm> {
   }
 
   Future<void> _submit() async {
+    if (_isReviewOpen) return;
     FocusScope.of(context).unfocus();
+    final today = _today;
     final draft = LeaveRequestDraft(
       studentId: widget.child.id,
       startDate: _startDate,
       endDate: _endDate,
       reason: _reason.text,
     );
-    if (!draft.isValidFor(_today)) {
+    if (!draft.isValidFor(today)) {
       setState(() => _showErrors = true);
       return;
     }
-    final confirmed = await _showReviewSheet(draft);
+    _isReviewOpen = true;
+    final bool? confirmed;
+    try {
+      confirmed = await _showReviewSheet(draft);
+    } finally {
+      _isReviewOpen = false;
+    }
     if (confirmed == true && mounted) {
+      final activeId = context.read<ChildSelectorBloc>().state.selectedId;
+      if (activeId != null && activeId != widget.child.id) return;
       context.read<LeaveRequestFormBloc>().add(LeaveRequestSubmitted(draft));
     }
   }
@@ -274,92 +289,109 @@ class _LeaveRequestFormState extends State<_LeaveRequestForm> {
             (l10n.ptFastLeavePresetTomorrow, calendarTomorrow, calendarTomorrow),
           (l10n.ptFastLeavePresetTwoDays, firstSchoolDay, secondSchoolDay),
         ];
+        final gutter = AppSpacing.screenGutter(MediaQuery.sizeOf(context).width);
         return PopScope(
-          canPop: !_dirty || state.status == SubmitStatus.success,
+          canPop: !locked && (!_dirty || state.status == SubmitStatus.success),
           onPopInvokedWithResult: (didPop, _) {
-            if (!didPop && !state.isSubmitting) _confirmDiscard();
+            if (!didPop && !locked) _confirmDiscard();
           },
-          child: ListView(
-            padding: AppSpacing.page,
-            children: [
-              if (hasUnknownWrite) ...[
-                AppUnknownWriteState(
-                  title: l10n.acctUnknownWriteTitle,
-                  message: l10n.acctUnknownWriteFallback,
-                  reconcileLabel: l10n.attendanceReloadStatus,
-                  onReconcile: () => _reconcileUnknownWrite(context),
-                ),
-                const SizedBox(height: AppSpacing.md),
-              ],
-              Text(l10n.leaveRequestsForChild(widget.child.fullName), style: theme.textTheme.titleMedium),
-              if (widget.child.className.isNotEmpty) ...[
-                const SizedBox(height: AppSpacing.xxs),
-                Text(
-                  widget.child.className,
-                  style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-                ),
-              ],
-              const SizedBox(height: AppSpacing.sm),
-              Wrap(
-                spacing: AppSpacing.xs,
-                runSpacing: AppSpacing.xxs,
-                children: [
-                  for (final (String label, DateTime s, DateTime e) in datePresets)
-                    AppFilterChip(
-                      label: label,
-                      selected: _startDate == s && _endDate == e,
-                      onSelected: locked ? null : (_) => _applyDateRange(s, e),
-                    ),
+          child: AppResponsiveFrame.form(
+            child: ListView(
+              padding: EdgeInsets.fromLTRB(gutter, AppSpacing.md, gutter, AppSpacing.lg),
+              children: [
+                if (hasUnknownWrite) ...[
+                  AppUnknownWriteState(
+                    title: l10n.acctUnknownWriteTitle,
+                    message: l10n.acctUnknownWriteFallback,
+                    reconcileLabel: l10n.attendanceReloadStatus,
+                    onReconcile: () => _reconcileUnknownWrite(context),
+                  ),
+                  const SizedBox(height: AppSpacing.md),
                 ],
-              ),
-              const SizedBox(height: AppSpacing.xs),
-              Row(
-                children: [
-                  Expanded(
-                    child: _DateFieldCard(
+                Text(l10n.leaveRequestsForChild(widget.child.fullName), style: theme.textTheme.titleMedium),
+                if (widget.child.className.isNotEmpty) ...[
+                  const SizedBox(height: AppSpacing.xxs),
+                  Text(
+                    widget.child.className,
+                    style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                  ),
+                ],
+                const SizedBox(height: AppSpacing.sm),
+                Wrap(
+                  spacing: AppSpacing.xs,
+                  runSpacing: AppSpacing.xxs,
+                  children: [
+                    for (final (String label, DateTime s, DateTime e) in datePresets)
+                      AppFilterChip(
+                        label: label,
+                        selected: _startDate == s && _endDate == e,
+                        onSelected: locked ? null : (_) => _applyDateRange(s, e),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: AppSpacing.xs),
+                LayoutBuilder(
+                  builder: (context, constraints) {
+                    final stackDates = constraints.maxWidth < 340 || MediaQuery.textScalerOf(context).scale(1) >= 1.4;
+                    final startCard = _DateFieldCard(
                       label: l10n.leaveRequestsStartDate,
                       value: Formatters.date(_startDate, locale),
                       enabled: !locked,
                       onTap: _pickStartDate,
-                    ),
-                  ),
-                  const SizedBox(width: AppSpacing.sm),
-                  Expanded(
-                    child: _DateFieldCard(
+                    );
+                    final endCard = _DateFieldCard(
                       label: l10n.leaveRequestsEndDate,
                       value: Formatters.date(_endDate, locale),
                       enabled: !locked,
                       onTap: _pickEndDate,
-                    ),
-                  ),
+                    );
+                    if (stackDates) {
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          startCard,
+                          const SizedBox(height: AppSpacing.xs),
+                          endCard,
+                        ],
+                      );
+                    }
+                    return Row(
+                      children: [
+                        Expanded(child: startCard),
+                        const SizedBox(width: AppSpacing.sm),
+                        Expanded(child: endCard),
+                      ],
+                    );
+                  },
+                ),
+                if (dateError != null) ...[
+                  const SizedBox(height: AppSpacing.xs),
+                  Text(dateError, style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.error)),
                 ],
-              ),
-              if (dateError != null) ...[
-                const SizedBox(height: AppSpacing.xs),
-                Text(dateError, style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.error)),
+                const SizedBox(height: AppSpacing.sm),
+                AppTextField(
+                  label: l10n.leaveRequestsReason,
+                  controller: _reason,
+                  minLines: 2,
+                  maxLines: 4,
+                  counterOnFocus: true,
+                  maxLength: LeaveRequestDraft.reasonMax,
+                  enabled: !locked,
+                  textCapitalization: TextCapitalization.sentences,
+                  onChanged: (_) => setState(() {}),
+                  errorText: _showErrors && !LeaveRequestDraft.isValidReason(_reason.text)
+                      ? l10n.leaveRequestsReasonError
+                      : null,
+                ),
+                const SizedBox(height: AppSpacing.lg),
+                AppButton(
+                  label: l10n.leaveRequestsSubmit,
+                  icon: Icons.send_rounded,
+                  loading: state.isSubmitting,
+                  onPressed: hasUnknownWrite ? null : _submit,
+                ),
               ],
-              const SizedBox(height: AppSpacing.sm),
-              AppTextField(
-                label: l10n.leaveRequestsReason,
-                controller: _reason,
-                minLines: 2,
-                maxLines: 4,
-                maxLength: LeaveRequestDraft.reasonMax,
-                enabled: !locked,
-                textCapitalization: TextCapitalization.sentences,
-                onChanged: (_) => setState(() {}),
-                errorText: _showErrors && !LeaveRequestDraft.isValidReason(_reason.text)
-                    ? l10n.leaveRequestsReasonError
-                    : null,
-              ),
-              const SizedBox(height: AppSpacing.lg),
-              AppButton(
-                label: l10n.leaveRequestsSubmit,
-                icon: Icons.send_rounded,
-                loading: state.isSubmitting,
-                onPressed: hasUnknownWrite ? null : _submit,
-              ),
-            ],
+            ),
           ),
         );
       },

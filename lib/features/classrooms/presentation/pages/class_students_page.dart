@@ -242,37 +242,43 @@ class _ClassStudentsViewState extends State<ClassStudentsView> {
         state.classroomId != null && !state.createForbidden && isTenantModuleEnabled(context, TenantModules.students);
     if (!canAttendance && !canPickups && !canAddStudent) return const SizedBox.shrink();
 
+    final actions = <Widget>[
+      if (canAttendance)
+        AppButton(
+          label: l10n.rdClsQuickAttendance,
+          variant: AppButtonVariant.primary,
+          onPressed: () => _openAttendance(context),
+        ),
+      if (canPickups)
+        AppButton(
+          label: l10n.pickupsTeacherTitle,
+          variant: AppButtonVariant.tonal,
+          onPressed: () => _openPickups(context),
+        ),
+      if (canAddStudent)
+        AppButton(
+          label: l10n.rdClsAddStudentBtn,
+          variant: AppButtonVariant.outlined,
+          onPressed: () => _openAddStudent(context, state),
+        ),
+    ];
     return Padding(
       padding: const EdgeInsets.only(top: AppSpacing.xs),
-      child: Wrap(
-        spacing: AppSpacing.xs,
-        runSpacing: AppSpacing.xs,
-        children: [
-          if (canAttendance)
-            AppButton(
-              label: l10n.rdClsQuickAttendance,
-              icon: Icons.fact_check_outlined,
-              variant: AppButtonVariant.primary,
-              expand: false,
-              onPressed: () => _openAttendance(context),
-            ),
-          if (canPickups)
-            AppButton(
-              label: l10n.pickupsTeacherTitle,
-              icon: Icons.directions_walk_rounded,
-              variant: AppButtonVariant.tonal,
-              expand: false,
-              onPressed: () => _openPickups(context),
-            ),
-          if (canAddStudent)
-            AppButton(
-              label: l10n.rdClsAddStudentBtn,
-              icon: Icons.person_add_alt_1_rounded,
-              variant: AppButtonVariant.outlined,
-              expand: false,
-              onPressed: () => _openAddStudent(context, state),
-            ),
-        ],
+      child: LayoutBuilder(
+        builder: (context, box) {
+          final minWidth = 172 * MediaQuery.textScalerOf(context).scale(16) / 16;
+          final columns = (box.maxWidth / minWidth).floor().clamp(1, actions.length);
+          return Column(
+            spacing: AppSpacing.xs,
+            children: [
+              for (var i = 0; i < actions.length; i += columns)
+                Row(
+                  spacing: AppSpacing.xs,
+                  children: [for (final action in actions.skip(i).take(columns)) Expanded(child: action)],
+                ),
+            ],
+          );
+        },
       ),
     );
   }
@@ -288,14 +294,15 @@ class _ClassStudentsViewState extends State<ClassStudentsView> {
         children: [
           _buildClassPicker(context),
           _buildQuickActions(context, state),
-          if (_showSearch || state.search.trim().isNotEmpty) ...[
-            const SizedBox(height: AppSpacing.xs),
-            AppSearchBar(
+          AppExpandableBar(
+            expanded: _showSearch || state.search.trim().isNotEmpty,
+            padding: const EdgeInsets.only(top: AppSpacing.xs),
+            child: AppSearchBar(
               controller: _searchController,
               hint: l10n.classroomsSearchHint,
               onChanged: (q) => bloc.add(ClassStudentsSearchChanged(q)),
             ),
-          ],
+          ),
         ],
       ),
     );
@@ -309,40 +316,45 @@ class _ClassStudentsViewState extends State<ClassStudentsView> {
     }
 
     if (!state.status.hasContent) {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          header,
-          if (attendanceEnabled) ClassStudentsFilterBar(state: state),
-          Expanded(
-            child: state.status == LoadStatus.empty && state.search.trim().isNotEmpty
-                ? RefreshIndicator(
-                    onRefresh: refresh,
-                    child: ListView(
-                      physics: const AlwaysScrollableScrollPhysics(),
-                      children: [
-                        AppFilterEmptyState(
-                          title: l10n.classroomsEmptySearch,
-                          clearLabel: l10n.classroomsClearFilter,
-                          onClearFilter: _closeSearch,
+      return AppResponsiveFrame(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            header,
+            if (attendanceEnabled) ClassStudentsFilterBar(state: state),
+            Expanded(
+              child: state.status == LoadStatus.empty && state.search.trim().isNotEmpty
+                  ? RefreshIndicator(
+                      onRefresh: refresh,
+                      child: ListView(
+                        physics: const AlwaysScrollableScrollPhysics(),
+                        children: [
+                          AppFilterEmptyState(
+                            title: l10n.classroomsEmptySearch,
+                            clearLabel: l10n.classroomsClearFilter,
+                            onClearFilter: _closeSearch,
+                          ),
+                        ],
+                      ),
+                    )
+                  : AsyncContent(
+                      status: state.status,
+                      failure: state.failure,
+                      lastUpdated: state.lastUpdated,
+                      emptyTitle: state.search.isEmpty ? l10n.classroomsEmptyStudents : l10n.classroomsEmptySearch,
+                      emptyIcon: Icons.person_search_outlined,
+                      onRetry: () => bloc.add(
+                        ClassStudentsRefreshed(
+                          attendanceEnabled: attendanceEnabled,
+                          nutritionEnabled: nutritionEnabled,
                         ),
-                      ],
+                      ),
+                      onRefresh: refresh,
+                      builder: (_) => const SizedBox.shrink(),
                     ),
-                  )
-                : AsyncContent(
-                    status: state.status,
-                    failure: state.failure,
-                    lastUpdated: state.lastUpdated,
-                    emptyTitle: state.search.isEmpty ? l10n.classroomsEmptyStudents : l10n.classroomsEmptySearch,
-                    emptyIcon: Icons.person_search_outlined,
-                    onRetry: () => bloc.add(
-                      ClassStudentsRefreshed(attendanceEnabled: attendanceEnabled, nutritionEnabled: nutritionEnabled),
-                    ),
-                    onRefresh: refresh,
-                    builder: (_) => const SizedBox.shrink(),
-                  ),
-          ),
-        ],
+            ),
+          ],
+        ),
       );
     }
 
@@ -350,27 +362,29 @@ class _ClassStudentsViewState extends State<ClassStudentsView> {
 
     return RefreshIndicator(
       onRefresh: refresh,
-      child: ListView(
-        controller: _scrollController,
-        physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.only(bottom: AppSpacing.xl),
-        children: [
-          header,
-          if (!attendanceEnabled) ...[
-            Padding(
-              padding: EdgeInsets.symmetric(horizontal: gutter),
-              child: HnStatStrip(
-                items: [HnStatItem(label: l10n.classroomsHeadcount, value: '$total')],
+      child: AppResponsiveFrame(
+        child: ListView(
+          controller: _scrollController,
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: const EdgeInsets.only(bottom: AppSpacing.xl),
+          children: [
+            header,
+            if (!attendanceEnabled) ...[
+              Padding(
+                padding: EdgeInsets.symmetric(horizontal: gutter),
+                child: HnStatStrip(
+                  items: [HnStatItem(label: l10n.classroomsHeadcount, value: '$total')],
+                ),
               ),
+              const SizedBox(height: AppSpacing.xs),
+            ],
+            if (attendanceEnabled) ClassStudentsFilterBar(state: state),
+            Padding(
+              padding: EdgeInsets.fromLTRB(gutter, AppSpacing.xs, gutter, 0),
+              child: _buildAlertsAndRoster(context, state),
             ),
-            const SizedBox(height: AppSpacing.xs),
           ],
-          if (attendanceEnabled) ClassStudentsFilterBar(state: state),
-          Padding(
-            padding: EdgeInsets.fromLTRB(gutter, AppSpacing.xs, gutter, 0),
-            child: _buildAlertsAndRoster(context, state),
-          ),
-        ],
+        ),
       ),
     );
   }
@@ -499,10 +513,7 @@ class _ClassStudentsViewState extends State<ClassStudentsView> {
         if (showFooter) ...[
           const SizedBox(height: AppSpacing.xs),
           if (state.isLoadingMore)
-            const Padding(
-              padding: EdgeInsets.symmetric(vertical: AppSpacing.md),
-              child: Center(child: CircularProgressIndicator()),
-            )
+            const AppLoadMoreFooter()
           else if (state.loadMoreFailure != null)
             AppErrorState(
               failure: state.loadMoreFailure!,

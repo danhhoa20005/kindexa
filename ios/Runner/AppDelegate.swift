@@ -1,6 +1,9 @@
 import Flutter
 import UIKit
 import UserNotifications
+#if canImport(WidgetKit)
+import WidgetKit
+#endif
 
 @main
 @objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate {
@@ -18,6 +21,119 @@ import UserNotifications
     NativePrivacyShieldManager.shared.register(messenger: messenger)
     NativeSystemNotificationManager.shared.register(messenger: messenger)
     NativeExternalLinkManager.shared.register(messenger: messenger)
+    NativeHomeWidgetManager.shared.register(messenger: messenger)
+  }
+}
+
+/// Quản lý đồng bộ dữ liệu đã làm sạch xuống tiện ích màn hình chính iOS (`WidgetKit`)
+/// và xóa sạch ngay lập tức khi người dùng đăng xuất hoặc đổi phiên.
+final class NativeHomeWidgetManager: NSObject {
+  static let shared = NativeHomeWidgetManager()
+  private static let appGroupId = "group.vn.kindexa.app"
+  private static let fileName = "kindexa_home_widget.json"
+  private static let defaultsKey = "kindexa_home_widget_payload"
+
+  func register(messenger: FlutterBinaryMessenger) {
+    let methodChannel = FlutterMethodChannel(
+      name: "vn.kindexa.app/home_widgets",
+      binaryMessenger: messenger
+    )
+    methodChannel.setMethodCallHandler { [weak self] call, result in
+      switch call.method {
+      case "updateHomeWidgets":
+        let args = call.arguments as? [String: Any] ?? [:]
+        self?.saveSnapshot(args: args)
+        result(nil)
+      case "clearHomeWidgets":
+        self?.clearSnapshot()
+        result(nil)
+      case "isPinWidgetSupported":
+        result(false)
+      case "requestPinWidget":
+        result(false)
+      default:
+        result(FlutterMethodNotImplemented)
+      }
+    }
+  }
+
+  private func sanitizeRoute(_ raw: String?, fallback: String = "/login") -> String {
+    let trimmed = (raw ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+    guard trimmed.hasPrefix("/"),
+          !trimmed.hasPrefix("//"),
+          !trimmed.contains("://"),
+          !trimmed.contains(".."),
+          !trimmed.lowercased().contains("%2e"),
+          !trimmed.lowercased().contains("%2f"),
+          !trimmed.lowercased().hasPrefix("/admin"),
+          !trimmed.lowercased().hasPrefix("/superadmin") else {
+      return fallback
+    }
+    return trimmed
+  }
+
+  private func saveSnapshot(args: [String: Any]) {
+    let roleKind = (args["roleKind"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+    guard !roleKind.isEmpty, roleKind != "unauthenticated" else {
+      clearSnapshot()
+      return
+    }
+    let a1Label = (args["action1Label"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines)
+    let a1RouteRaw = (args["action1Route"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines)
+    let a1Route = (a1Label?.isEmpty == false && a1RouteRaw?.isEmpty == false)
+      ? sanitizeRoute(a1RouteRaw, fallback: "")
+      : ""
+
+    let a2Label = (args["action2Label"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines)
+    let a2RouteRaw = (args["action2Route"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines)
+    let a2Route = (a2Label?.isEmpty == false && a2RouteRaw?.isEmpty == false)
+      ? sanitizeRoute(a2RouteRaw, fallback: "")
+      : ""
+
+    let payload: [String: Any?] = [
+      "hasSession": true,
+      "roleKind": roleKind,
+      "title": (args["title"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines) ?? "Kindexa",
+      "subtitle": (args["subtitle"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines) ?? "",
+      "badgeLabel": (args["badgeLabel"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines) ?? "",
+      "tone": (args["tone"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines) ?? "neutral",
+      "metricText": (args["metricText"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines) ?? "",
+      "primaryLine": (args["primaryLine"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines) ?? "",
+      "secondaryLine": (args["secondaryLine"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines) ?? "",
+      "updatedLabel": (args["updatedLabel"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines) ?? "",
+      "cardRoute": sanitizeRoute(args["cardRoute"] as? String),
+      "action1Label": a1Route.isEmpty ? nil : a1Label,
+      "action1Route": a1Route.isEmpty ? nil : a1Route,
+      "action2Label": a2Route.isEmpty ? nil : a2Label,
+      "action2Route": a2Route.isEmpty ? nil : a2Route,
+    ]
+    let compact = payload.compactMapValues { $0 }
+    guard let jsonData = try? JSONSerialization.data(withJSONObject: compact, options: []) else {
+      return
+    }
+    if let container = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: Self.appGroupId) {
+      let fileUrl = container.appendingPathComponent(Self.fileName)
+      try? jsonData.write(to: fileUrl, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
+    }
+    UserDefaults(suiteName: Self.appGroupId)?.set(jsonData, forKey: Self.defaultsKey)
+    reloadTimelines()
+  }
+
+  private func clearSnapshot() {
+    if let container = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: Self.appGroupId) {
+      let fileUrl = container.appendingPathComponent(Self.fileName)
+      try? FileManager.default.removeItem(at: fileUrl)
+    }
+    UserDefaults(suiteName: Self.appGroupId)?.removeObject(forKey: Self.defaultsKey)
+    reloadTimelines()
+  }
+
+  private func reloadTimelines() {
+    #if canImport(WidgetKit)
+    if #available(iOS 14.0, *) {
+      WidgetCenter.shared.reloadAllTimelines()
+    }
+    #endif
   }
 }
 
@@ -218,14 +334,30 @@ final class NativeSystemNotificationManager: NSObject, UNUserNotificationCenterD
     let userInfo = response.notification.request.content.userInfo
     if let route = (userInfo["route"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines),
        !route.isEmpty {
-      if let methodChannel = channel {
-        DispatchQueue.main.async {
-          methodChannel.invokeMethod("onNotificationTap", arguments: ["route": route])
-        }
-      } else {
-        pendingInitialRoute = route
-      }
+      dispatchValidatedRoute(route)
     }
     completionHandler()
+  }
+
+  /// Chuyển đường dẫn nội bộ từ WidgetKit (`kindexa://widget?route=...`) hoặc thông báo hệ thống lên Dart router.
+  func dispatchValidatedRoute(_ rawRoute: String) {
+    let trimmed = rawRoute.trimmingCharacters(in: .whitespacesAndNewlines)
+    guard trimmed.hasPrefix("/"),
+          !trimmed.hasPrefix("//"),
+          !trimmed.contains("://"),
+          !trimmed.contains(".."),
+          !trimmed.lowercased().contains("%2e"),
+          !trimmed.lowercased().contains("%2f"),
+          !trimmed.lowercased().hasPrefix("/admin"),
+          !trimmed.lowercased().hasPrefix("/superadmin") else {
+      return
+    }
+    if let methodChannel = channel {
+      DispatchQueue.main.async {
+        methodChannel.invokeMethod("onNotificationTap", arguments: ["route": trimmed])
+      }
+    } else {
+      pendingInitialRoute = trimmed
+    }
   }
 }

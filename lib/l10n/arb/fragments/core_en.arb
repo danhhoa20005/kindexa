@@ -78,7 +78,7 @@
   "errorUnknown": "An unknown error occurred.",
 
   "authLoginTitle": "Sign in",
-  "authLoginSubtitle": "Portal for Parents, Teachers, and School Staff",
+  "authLoginSubtitle": "For Parents & School Staff",
   "authUsername": "Username",
   "authPassword": "Password",
   "authSchoolCode": "School code",
@@ -89,7 +89,7 @@
   "authSubmit": "Sign in",
   "authForgotPassword": "Forgot password?",
   "authForgotPasswordMessage": "Please contact the school office to reset your password. Self-service reset is not supported.",
-  "authNoRegistration": "Accounts are issued by the school. Self-registration is not supported.",
+  "authNoRegistration": "School-issued account · no self-registration",
   "authInvalidCredentials": "Incorrect username or password.",
   "authAccountLocked": "This account is locked. Please contact the school.",
   "authTenantSuspended": "This school is suspended. Please contact the school.",

@@ -15,6 +15,7 @@ class ChangePasswordBloc extends Bloc<ChangePasswordEvent, ChangePasswordState> 
   ChangePasswordBloc(this._changePassword) : super(const ChangePasswordState()) {
     on<ChangePasswordSubmitted>(_onSubmitted, transformer: droppable());
     on<ChangePasswordUnknownCleared>(_onUnknownCleared);
+    on<ChangePasswordErrorCleared>(_onErrorCleared);
   }
 
   final ChangePasswordUseCase _changePassword;
@@ -25,6 +26,12 @@ class ChangePasswordBloc extends Bloc<ChangePasswordEvent, ChangePasswordState> 
 
   void _onUnknownCleared(ChangePasswordUnknownCleared event, Emitter<ChangePasswordState> emit) {
     if (_hasUnknownWrite) {
+      emit(const ChangePasswordState());
+    }
+  }
+
+  void _onErrorCleared(ChangePasswordErrorCleared event, Emitter<ChangePasswordState> emit) {
+    if (!_hasUnknownWrite && state.status == SubmitStatus.failure) {
       emit(const ChangePasswordState());
     }
   }

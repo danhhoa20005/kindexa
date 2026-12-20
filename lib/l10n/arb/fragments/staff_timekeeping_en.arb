@@ -1,5 +1,5 @@
 {
-  "timekeepingTitle": "My Timekeeping",
+  "timekeepingTitle": "Timekeeping",
   "timekeepingRecordsTab": "Attendance",
   "timekeepingCorrectionsTab": "Adjustments",
   "timekeepingEmptyRecords": "No recent timekeeping records.",
@@ -111,7 +111,7 @@
     }
   },
   "timekeepingTimesheetDisputeTitle": "Report timesheet issue",
-  "timekeepingTimesheetDisputeLabel": "Details for HR to review",
+  "timekeepingTimesheetDisputeLabel": "Details to review",
   "timekeepingTimesheetDisputeConfirmTitle": "Send feedback to HR?",
   "timekeepingTimesheetDisputeConfirmMessage": "Your feedback for period {period} will be sent to HR for review.",
   "@timekeepingTimesheetDisputeConfirmMessage": {
@@ -155,7 +155,7 @@
   "timekeepingSourceManual": "Manual",
   "timekeepingSourceCorrection": "Correction",
   "timekeepingSourceMerged": "Merged",
-  "rdTkDayDetailTitle": "Workday detail — {dateLabel}",
+  "rdTkDayDetailTitle": "Workday {dateLabel}",
   "@rdTkDayDetailTitle": {
     "placeholders": {
       "dateLabel": {
@@ -189,6 +189,6 @@
   "rdTkScheduleWeekNext": "Next week",
   "rdTkScheduleMainBadge": "Primary schedule",
   "rdTkScheduleSubBadge": "Substitute duty",
-  "rdTkScheduleShiftDetailTitle": "Shift & assignment detail",
-  "rdTkScheduleSchoolNotices": "School internal notices"
+  "rdTkScheduleShiftDetailTitle": "Shift details",
+  "rdTkScheduleSchoolNotices": "Staff notices"
 }

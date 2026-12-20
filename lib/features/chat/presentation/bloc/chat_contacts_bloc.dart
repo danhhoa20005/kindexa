@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/bloc/load_status.dart';
 import '../../../../core/errors/failure.dart';
 import '../../../../core/result/cancellation.dart';
+import '../../../../core/utils/vietnamese_search.dart';
 import '../../domain/entities/chat_entities.dart';
 import '../../domain/usecases/chat_usecases.dart';
 

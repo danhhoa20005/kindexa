@@ -48,7 +48,7 @@
   "nutritionDietAllergyAdjusted": "Điều chỉnh dị ứng",
   "nutritionDietMedical": "Chế độ y tế",
   "nutritionDietCustom": "Tùy chỉnh",
-  "nutritionDietaryAlertsTitle": "Cảnh báo dị ứng của lớp",
+  "nutritionDietaryAlertsTitle": "Dị ứng",
   "nutritionDietaryAlertsCount": "{count} trẻ cần lưu ý",
   "@nutritionDietaryAlertsCount": {
     "placeholders": {
@@ -58,7 +58,7 @@
     }
   },
   "nutritionDietaryAlertsNone": "Chưa ghi nhận dị ứng hoặc chế độ ăn y tế.",
-  "nutritionBlockedAllergens": "Dị nguyên cần tránh",
+  "nutritionBlockedAllergens": "Cần tránh",
   "nutritionMedicalReviewBadge": "Cần lưu ý y tế",
   "nutritionSeverityMild": "Nhẹ",
   "nutritionSeverityModerate": "Trung bình",
@@ -67,7 +67,7 @@
   "nutritionStatusDraft": "Bản nháp",
   "nutritionStatusPendingApproval": "Chờ duyệt",
   "nutritionStatusArchived": "Đã lưu trữ",
-  "nutritionServingTitle": "Nhận suất ăn của lớp",
+  "nutritionServingTitle": "Suất ăn lớp",
   "nutritionServingPlanned": "Dự kiến: {count} suất",
   "@nutritionServingPlanned": {
     "placeholders": {
@@ -102,8 +102,8 @@
   },
   "nutritionServingWaitingKitchen": "Bếp chưa giao suất ăn cho lớp hôm nay.",
   "nutritionServingReadyConfirm": "Bếp đã giao, chờ giáo viên xác nhận.",
-  "nutritionServingConfirmedBadge": "Đã xác nhận nhận suất",
-  "nutritionServingConfirmAction": "Xác nhận nhận suất",
+  "nutritionServingConfirmedBadge": "Đã nhận suất",
+  "nutritionServingConfirmAction": "Xác nhận đã nhận",
   "nutritionServingCountLabel": "Số suất thực nhận",
   "nutritionServingCountInvalid": "Nhập số nguyên từ 0 đến {max} suất bếp đã giao",
   "@nutritionServingCountInvalid": {
@@ -113,9 +113,9 @@
       }
     }
   },
-  "nutritionServingNoteLabel": "Ghi chú (bắt buộc nếu lệch số suất)",
+  "nutritionServingNoteLabel": "Bắt buộc ghi chú nếu lệch suất",
   "nutritionServingNoteRequired": "Nêu lý do nếu số suất nhận khác số bếp giao.",
-  "nutritionServingConfirmSuccess": "Đã xác nhận nhận suất ăn cho lớp.",
+  "nutritionServingConfirmSuccess": "Đã xác nhận số suất ăn.",
   "nutritionServingTodayOnly": "Chỉ xác nhận nhận suất cho ngày hôm nay.",
   "nutritionAlertsRefreshErrorTitle": "Không cập nhật được cảnh báo dị ứng",
   "nutritionAlertsRefreshErrorMessage": "{reason}. Dữ liệu cũ. Tải lại trước khi chia suất.",
@@ -161,7 +161,7 @@
       }
     }
   },
-  "rdNutrPlannedServings": "Suất dự kiến theo sĩ số: {count}",
+  "rdNutrPlannedServings": "Theo sĩ số: {count} suất",
   "@rdNutrPlannedServings": {
     "placeholders": {
       "count": {
@@ -178,7 +178,7 @@
     }
   },
   "rdNutrServingStatusNone": "Bếp chưa cập nhật số suất giao cho ngày này.",
-  "rdNutrReceiptPreviewTitle": "Xem lại xác nhận nhận suất ăn",
+  "rdNutrReceiptPreviewTitle": "Kiểm tra số suất nhận",
   "rdNutrReceiptPreviewBody": "Lớp: {className}\nNgày: {dateLabel}\nSuất bếp giao: {delivered}\nSuất lớp xác nhận nhận: {received}",
   "@rdNutrReceiptPreviewBody": {
     "placeholders": {

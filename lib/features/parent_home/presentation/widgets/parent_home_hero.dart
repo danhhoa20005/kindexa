@@ -23,14 +23,6 @@ import 'parent_home_status_hero.dart';
 
 export 'parent_home_quick_access.dart';
 
-/// Chọn lời chào theo giờ trường (UTC+7).
-String greetingForHour(BuildContext context, int hour) {
-  final l10n = context.l10n;
-  if (hour < 12) return l10n.greetingMorning;
-  if (hour < 18) return l10n.greetingAfternoon;
-  return l10n.greetingEvening;
-}
-
 /// Thanh đầu trang ghim cố định của Phụ huynh (`50dp` chuẩn Facebook × Duolingo):
 /// logo + tên trường Kindexa bên trái, chuông thông báo và menu tài khoản gọn bên phải.
 class ParentHomeTopBar extends StatelessWidget {
@@ -276,7 +268,7 @@ class _ChildContextCard extends StatelessWidget {
             child: ConstrainedBox(
               constraints: const BoxConstraints(minHeight: AppSizes.minTouch),
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs, vertical: 6),
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xxs, vertical: 6),
                 child: Row(
                   children: [
                     AppAvatar(name: child.fullName, photoUrl: child.avatarUrl, size: 38),
@@ -314,10 +306,7 @@ class _ChildContextCard extends StatelessWidget {
         );
 
         if (!state.hasMultiple) {
-          return AppCard(
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs + 2, vertical: AppSpacing.xxs),
-            child: profileButton,
-          );
+          return Material(color: Colors.transparent, child: profileButton);
         }
 
         final switchButton = Semantics(
@@ -358,8 +347,8 @@ class _ChildContextCard extends StatelessWidget {
           ),
         );
 
-        return AppCard(
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs + 2, vertical: AppSpacing.xxs),
+        return Material(
+          color: Colors.transparent,
           child: LayoutBuilder(
             builder: (context, constraints) {
               final stackButtons = constraints.maxWidth < 305 || textScale >= 1.55;

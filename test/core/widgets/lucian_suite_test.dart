@@ -287,6 +287,86 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets(
+    'Lucian #041: Hiệu ứng giọt nước (squash/stretch, giọt phụ & gợn sóng) mượt trên thanh 1 hàng Light/Dark',
+    (tester) async {
+      var index = 0;
+      var dark = false;
+      var itemCount = 5;
+      const allItems = [
+        LucianNotchedNavItem(label: 'Trang chủ', icon: Icons.home_outlined, selectedIcon: Icons.home_rounded),
+        LucianNotchedNavItem(label: 'Sổ bé', icon: Icons.menu_book_outlined, selectedIcon: Icons.menu_book),
+        LucianNotchedNavItem(
+          label: 'Đón trẻ',
+          icon: Icons.directions_walk_outlined,
+          selectedIcon: Icons.directions_walk,
+        ),
+        LucianNotchedNavItem(
+          label: 'Tin nhắn',
+          icon: Icons.chat_bubble_outline,
+          selectedIcon: Icons.chat_bubble,
+          badgeCount: 120,
+        ),
+        LucianNotchedNavItem(label: 'Menu', icon: Icons.menu_rounded, selectedIcon: Icons.menu_open_rounded),
+      ];
+
+      late StateSetter rebuildHost;
+      await tester.pumpWidget(
+        StatefulBuilder(
+          builder: (context, setState) {
+            rebuildHost = setState;
+            return MediaQuery(
+              data: const MediaQueryData(size: Size(390, 844)),
+              child: MaterialApp(
+                theme: AppTheme.build(RoleTheme.parent, dark ? Brightness.dark : Brightness.light),
+                localizationsDelegates: AppLocalizations.localizationsDelegates,
+                supportedLocales: AppLocalizations.supportedLocales,
+                locale: const Locale('vi'),
+                home: Scaffold(
+                  body: const SizedBox.expand(),
+                  bottomNavigationBar: LucianNotchedNavBar(
+                    items: allItems.sublist(0, itemCount),
+                    selectedIndex: index,
+                    onSelected: (i) => setState(() => index = i),
+                  ),
+                ),
+              ),
+            );
+          },
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('99+'), findsOneWidget);
+
+      // Chuyển nhanh từ tab 0 -> tab 4 để kiểm tra các khung hình giọt nước co giãn, giọt phụ & gợn sóng đáp.
+      await tester.tap(find.bySemanticsLabel('Menu'));
+      await tester.pump(const Duration(milliseconds: 60));
+      await tester.pump(const Duration(milliseconds: 160));
+      await tester.pump(const Duration(milliseconds: 140));
+      await tester.pumpAndSettle();
+      expect(index, 4);
+
+      // Chuyển ngược chiều từ phải sang trái trong chế độ Dark + đổi tab dở chừng (mid-flight retarget).
+      rebuildHost(() => dark = true);
+      await tester.pumpAndSettle();
+      await tester.tap(find.bySemanticsLabel('Sổ bé'));
+      await tester.pump(const Duration(milliseconds: 120));
+      await tester.tap(find.bySemanticsLabel('Đón trẻ'));
+      await tester.pump(const Duration(milliseconds: 180));
+      await tester.pump(const Duration(milliseconds: 180));
+      await tester.pumpAndSettle();
+      expect(index, 2);
+
+      // HN-019: Đổi động số lượng tab khi đang ở tab cuối vẫn an toàn không văng ngoại lệ.
+      rebuildHost(() {
+        index = 4;
+        itemCount = 3;
+      });
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+    },
+  );
+
   group('HN9-009 Screen-reader SemanticsAction.tap trên excludeSemantics widgets', () {
     testWidgets('LucianNotchedNavBar phát SemanticsAction.tap gọi đúng 1 lần và không gọi lặp khi nhấn cảm ứng', (
       tester,

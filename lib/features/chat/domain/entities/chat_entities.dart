@@ -1,5 +1,7 @@
 import 'package:equatable/equatable.dart';
 
+import '../../../../core/utils/vietnamese_search.dart';
+
 /// Một cuộc trò chuyện phụ huynh ↔ giáo viên gắn với một học sinh.
 class Conversation extends Equatable {
   const Conversation({
@@ -32,12 +34,12 @@ class Conversation extends Equatable {
 
   /// Tìm kiếm phía client theo tên người nhận, tên bé, lớp hoặc đoạn xem trước tin nhắn.
   bool matches(String query) {
-    final q = query.trim().toLowerCase();
+    final q = query.trim();
     if (q.isEmpty) return true;
-    return otherName.toLowerCase().contains(q) ||
-        studentName.toLowerCase().contains(q) ||
-        className.toLowerCase().contains(q) ||
-        lastMessageText.toLowerCase().contains(q);
+    return VietnameseSearch.contains(otherName, q) ||
+        VietnameseSearch.contains(studentName, q) ||
+        VietnameseSearch.contains(className, q) ||
+        VietnameseSearch.contains(lastMessageText, q);
   }
 
   @override

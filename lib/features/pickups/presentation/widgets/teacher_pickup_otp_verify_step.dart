@@ -8,6 +8,7 @@ import '../../../../core/formatting/formatters.dart';
 import '../../../../core/localization/l10n.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_card.dart';
+import '../../../../core/widgets/app_dialogs.dart';
 import '../../../../core/widgets/app_states.dart';
 import '../../../../core/widgets/app_status_chip.dart';
 import '../../../../core/widgets/lucian_otp_input.dart';
@@ -167,19 +168,36 @@ class _TeacherPickupOtpVerifyStepState extends State<TeacherPickupOtpVerifyStep>
         if (widget.unknownOutcome && widget.onReconcile != null)
           AppButton(label: l10n.attendanceReloadStatus, icon: Icons.refresh_rounded, onPressed: widget.onReconcile)
         else
-          AppButton(
-            label: l10n.pickupsOtpVerifyAction,
-            icon: Icons.verified_outlined,
-            loading: widget.verifying,
-            onPressed: (widget.verifying || expired || widget.unknownOutcome)
-                ? null
-                : () => context.read<TeacherPickupOtpBloc>().add(TeacherPickupOtpVerified(widget.otpController.text)),
+          ValueListenableBuilder<TextEditingValue>(
+            valueListenable: widget.otpController,
+            builder: (context, otpValue, _) {
+              final digitsOnly = otpValue.text.replaceAll(RegExp(r'\D'), '');
+              final canVerify = !widget.verifying && !expired && !widget.unknownOutcome && digitsOnly.length == 6;
+              return AppButton(
+                label: l10n.pickupsOtpVerifyAction,
+                icon: Icons.verified_outlined,
+                loading: widget.verifying,
+                onPressed: canVerify
+                    ? () => context.read<TeacherPickupOtpBloc>().add(TeacherPickupOtpVerified(digitsOnly))
+                    : null,
+              );
+            },
           ),
         const SizedBox(height: AppSpacing.xs),
         TextButton(
           onPressed: (widget.verifying || widget.unknownOutcome)
               ? null
-              : () {
+              : () async {
+                  if (!expired) {
+                    final discard = await showAppConfirmDialog(
+                      context,
+                      title: l10n.commonDiscardTitle,
+                      message: l10n.commonDiscardMessage,
+                      confirmLabel: l10n.commonDiscard,
+                      destructive: true,
+                    );
+                    if (!discard || !context.mounted) return;
+                  }
                   widget.otpController.clear();
                   context.read<TeacherPickupOtpBloc>().add(const TeacherPickupOtpReset());
                 },

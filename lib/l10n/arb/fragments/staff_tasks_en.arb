@@ -1,6 +1,6 @@
 {
   "staffTasksCompleteDialogTitle": "Report task completion",
-  "staffTasksCompleteResultLabel": "Completion note (optional)",
+  "staffTasksCompleteResultLabel": "Result (optional)",
   "staffTasksCompleteConfirmAction": "Confirm completion",
   "staffTasksReviewDialogTitle": "Request department revision",
   "staffTasksReviewNoteLabel": "Review instructions",
@@ -41,7 +41,7 @@
     }
   },
   "staffTasksFilterAllStatuses": "All statuses",
-  "staffTasksFilterEmptyTitle": "No tasks match the filter",
+  "staffTasksFilterEmptyTitle": "No matching tasks",
   "staffTasksFilterEmptyMessage": "Try another timeframe or clear the filter to view all tasks.",
   "staffTasksDetailListHeader": "Task details ({count})",
   "@staffTasksDetailListHeader": {
@@ -73,7 +73,7 @@
   "staffTasksStatPending": "Pending",
   "staffTasksStatActive": "In progress",
   "staffTasksStatCompleted": "Completed",
-  "staffTasksProgressTitle": "Task completion progress",
+  "staffTasksProgressTitle": "Task progress",
   "staffTasksProgressSummary": "{done}/{total} done",
   "@staffTasksProgressSummary": {
     "placeholders": {
@@ -87,8 +87,8 @@
   },
   "staffTasksMeterReview": "Review",
   "staffTasksMeterPending": "Pending",
-  "staffTasksChecklistTitle": "Priority task list",
-  "staffTasksChecklistDetailSubtitle": "Tap any task to view details, activity history, and update progress",
+  "staffTasksChecklistTitle": "Priority tasks",
+  "staffTasksChecklistDetailSubtitle": "Task status",
   "staffTasksChecklistExecutiveSubtitle": "Track completion status across departments",
   "staffTasksChecklistStaffSubtitle": "Tap an active task to accept or report completion",
   "staffTasksChecklistAllDone": "All tasks in this list are completed",

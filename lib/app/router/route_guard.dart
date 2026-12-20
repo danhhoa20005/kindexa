@@ -136,7 +136,7 @@ String? resolveRedirect(
   final atSplash = cleanPath == AppPaths.splash;
   final atLogin = cleanPath == AppPaths.login;
   final atOnboarding = cleanPath == AppPaths.onboarding;
-  final atPublicLegal = cleanPath == AppPaths.privacy || cleanPath == AppPaths.terms;
+  final atPublicLegal = cleanPath == AppPaths.privacy || cleanPath == AppPaths.terms || cleanPath == AppPaths.support;
   final atBrandKit = debugMode && cleanPath == AppPaths.brandKit;
 
   switch (auth.status) {

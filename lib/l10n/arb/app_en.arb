@@ -1512,8 +1512,8 @@
   "announcementsNewAction": "New announcement",
   "announcementsEmptyTitle": "No class announcements yet",
   "announcementsEmptyMessage": "Announcements from homeroom teachers will appear here.",
-  "announcementsTargetClass": "Target classroom",
-  "announcementsTitleLabel": "Announcement title",
+  "announcementsTargetClass": "Class",
+  "announcementsTitleLabel": "Title",
   "announcementsTitleError": "Title must be between 1 and 160 characters.",
   "announcementsContentLabel": "Content",
   "announcementsContentError": "Content must be between 1 and 2000 characters.",
@@ -1527,7 +1527,7 @@
       }
     }
   },
-  "announcementsCreatedSuccess": "Announcement sent to class parents.",
+  "announcementsCreatedSuccess": "Sent to class parents.",
   "announcementsByAuthor": "{author} · {time}",
   "@announcementsByAuthor": {
     "placeholders": {
@@ -1724,10 +1724,10 @@
   "attendanceChildIdentityTitle": "Student identification",
   "attendanceNoFacePhoto": "No face photo uploaded yet",
   "chatNewMessage": "New message",
-  "chatSearchHint": "Search by contact, child, or class",
+  "chatSearchHint": "Search people, children or classes",
   "chatEmptyTitle": "No conversations yet",
   "chatEmptyMessage": "Start a direct conversation with a teacher or parent.",
-  "chatSearchEmptyTitle": "No matching conversations",
+  "chatSearchEmptyTitle": "No matching chats",
   "chatNoMessagesPreview": "No messages yet",
   "chatUnreadSemantic": "{count} unread messages",
   "@chatUnreadSemantic": {
@@ -1738,8 +1738,8 @@
     }
   },
   "chatContactsTitle": "New message",
-  "chatContactsSearchHint": "Search by name, child, or class",
-  "chatContactsEmptyTitle": "No available contacts",
+  "chatContactsSearchHint": "Search people, children or classes",
+  "chatContactsEmptyTitle": "No contacts yet",
   "chatContactsEmptyMessage": "Contacts only include homeroom teachers and linked parents.",
   "chatThreadEmptyTitle": "No messages yet",
   "chatThreadEmptyMessage": "Send the first message to start the conversation.",
@@ -1777,7 +1777,7 @@
   "chatArchiveConfirmMessage": "This conversation will be hidden from your active inbox. New messages later may restore it according to school policy.",
   "chatArchivedSuccess": "Conversation archived.",
   "chatSafetyAction": "Safety & school escalation",
-  "chatSafetyTitle": "School messaging safety",
+  "chatSafetyTitle": "Messaging safety",
   "chatSafetyBody": "Kindexa messaging only connects verified parents with their child's homeroom teachers.\n\n• To hide a thread from your inbox, choose \"Archive conversation\".\n• For inappropriate content or urgent concerns, take a screenshot and escalate directly to the school office or Principal for official review.",
   "rdChatFilterInbox": "Inbox",
   "rdChatFilterArchived": "Archived",
@@ -1785,7 +1785,7 @@
   "rdChatUnarchivedNotice": "Conversation restored to inbox.",
   "rdChatFilterAllChildren": "All children",
   "rdChatFilterAllClasses": "All classes",
-  "rdChatEmptyArchivedTitle": "No archived conversations",
+  "rdChatEmptyArchivedTitle": "No archived chats",
   "chatFilterUnread": "Unread ({count})",
   "@chatFilterUnread": {
     "placeholders": {
@@ -1850,13 +1850,13 @@
   "chatSafetyCopyReportTemplate": "Copy redacted report template",
   "chatSafetyReportTemplateCopied": "Copied safety report template (no personal data included).",
   "chatSafetyOpenSupportLink": "Open school support center",
-  "chatReportReasonLabel": "Reason for Principal moderation report",
+  "chatReportReasonLabel": "Reason for report",
   "chatReportReasonInappropriate": "Inappropriate content for school communication",
   "chatReportReasonHarassment": "Harassment or disrespectful language",
   "chatReportReasonSpam": "Spam or abnormal repetitive messages",
   "chatReportReasonChildSafety": "Child safety concern",
   "chatReportReasonPrivacy": "Inappropriate sharing of personal data",
-  "chatReportSubmitBtn": "Submit official report to Principal",
+  "chatReportSubmitBtn": "Send to school leadership",
   "chatReportSubmittedToast": "Message report submitted to the school Principal.",
   "chatBlockUserBtn": "Block 1:1 messages with this user",
   "chatUnblockUserBtn": "Unblock 1:1 messages",
@@ -1895,15 +1895,15 @@
   "classroomsBloodType": "Blood type",
   "classroomsAddress": "Address",
   "classroomsEmergencyContact": "Emergency contact",
-  "classroomsAuthorizedPickersTitle": "Authorized pickers",
+  "classroomsAuthorizedPickersTitle": "Authorized pickups",
   "classroomsNoPickers": "No authorized pickers listed yet.",
   "classroomsGrowthTitle": "Recent growth",
   "classroomsNoGrowth": "No growth records yet.",
   "classroomsVaccinationsTitle": "Vaccinations",
   "classroomsNoVaccinations": "No vaccination records yet.",
-  "classroomsAttendance30dTitle": "Attendance (last 30 days)",
+  "classroomsAttendance30dTitle": "30-day attendance",
   "classroomsNoAttendance30d": "No attendance records in the last 30 days.",
-  "classroomsMessageParent": "Message parent",
+  "classroomsMessageParent": "Message parents",
   "classroomsHeadcount": "Enrolled",
   "classroomsNotRecordedShort": "Unmarked",
   "classroomsAttendanceLoadFailedTitle": "Could not load today's attendance",
@@ -1924,15 +1924,15 @@
   "rdClsAddStudentBtn": "Add student",
   "rdClsEditStudentBtn": "Edit student info",
   "rdClsStudentFormAddTitle": "Add student to class",
-  "rdClsStudentFormEditTitle": "Update student information",
-  "rdClsStudentFormPreviewTitle": "Preview student information",
+  "rdClsStudentFormEditTitle": "Edit student profile",
+  "rdClsStudentFormPreviewTitle": "Review profile",
   "rdClsStudentFormSaved": "Student information saved successfully.",
   "rdClsParentContactsSection": "Parent contacts",
   "rdClsParentPrimaryBadge": "Primary",
   "rdClsHealthInsuranceLabel": "Health insurance ID",
   "rdClsBloodTypeLabel": "Blood type",
   "rdClsGrowthAddBtn": "Record growth",
-  "rdClsGrowthSheetTitle": "Record weight & height",
+  "rdClsGrowthSheetTitle": "Record measurements",
   "rdClsGrowthMonthLabel": "Measurement month (YYYY-MM)",
   "rdClsGrowthWeightLabel": "Weight (kg, 1–120)",
   "rdClsGrowthHeightLabel": "Height (cm, 30–200)",
@@ -2075,7 +2075,7 @@
   "errorStorage": "Unable to access secure device storage. Please retry or sign in again.",
   "errorUnknown": "An unknown error occurred.",
   "authLoginTitle": "Sign in",
-  "authLoginSubtitle": "Portal for Parents, Teachers, and School Staff",
+  "authLoginSubtitle": "For Parents & School Staff",
   "authUsername": "Username",
   "authPassword": "Password",
   "authSchoolCode": "School code",
@@ -2086,7 +2086,7 @@
   "authSubmit": "Sign in",
   "authForgotPassword": "Forgot password?",
   "authForgotPasswordMessage": "Please contact the school office to reset your password. Self-service reset is not supported.",
-  "authNoRegistration": "Accounts are issued by the school. Self-registration is not supported.",
+  "authNoRegistration": "School-issued account · no self-registration",
   "authInvalidCredentials": "Incorrect username or password.",
   "authAccountLocked": "This account is locked. Please contact the school.",
   "authTenantSuspended": "This school is suspended. Please contact the school.",
@@ -2499,6 +2499,15 @@
   },
   "rdCareHistoryEmptyForDate": "No daily care report saved for the selected date.",
   "rdCareHistoryAllDatesBtn": "Show all dates",
+  "dailyCareActivitiesHint": "Class learning activities, play, and overall mood...",
+  "dailyCareMealsHint": "How the class ate, portions, and favorite dishes...",
+  "dailyCareSleepHint": "Nap schedule and how the children slept...",
+  "dailyCareHealthHint": "General health, hygiene, and daily well-being...",
+  "dailyCareSearchStudentHint": "Search student name or code...",
+  "dailyCareNoMatchingStudent": "No matching students found.",
+  "dailyCareSleepQuickRangesLabel": "Quick nap schedules",
+  "dailyCareFooterEmptyHint": "Enter at least 1 general section or 1 private note to send",
+  "dailyCareRecordedBadge": "Recorded",
   "feedbackTitle": "Feedback to school",
   "feedbackNewTitle": "Send feedback",
   "feedbackNewAction": "New feedback",
@@ -2524,7 +2533,7 @@
   },
   "feedbackSubmit": "Send feedback",
   "feedbackSubmitted": "Your feedback has been sent.",
-  "feedbackSchoolResponse": "School response",
+  "feedbackSchoolResponse": "School reply",
   "feedbackResponder": "{name} · {time}",
   "@feedbackResponder": {
     "placeholders": {
@@ -2549,7 +2558,7 @@
   "feedbackHeroEyebrow": "School connection",
   "feedbackHeroTitle": "Feedback & responses",
   "feedbackHeroSubtitle": "Communicate privately directly with school management",
-  "feedbackPrivacyAlertTitle": "Privacy & response commitment",
+  "feedbackPrivacyAlertTitle": "Feedback privacy",
   "feedbackPrivacyAlertMessage": "Parent feedback is sent privately to the principal's office and answered within 24 business hours.",
   "feedbackStatTotal": "Total",
   "feedbackStatResponded": "Responded",
@@ -3591,7 +3600,7 @@
     }
   },
   "healthTitle": "Child Health",
-  "healthProfileTitle": "Student Profile",
+  "healthProfileTitle": "Child profile",
   "healthHeightLabel": "Height",
   "healthWeightLabel": "Weight",
   "healthCmValue": "{value} cm",
@@ -3641,7 +3650,7 @@
   "healthEmergencyName": "Contact name",
   "healthEmergencyPhone": "Phone number",
   "healthEmergencyEmpty": "No emergency contact on file.",
-  "healthRequestUpdateButton": "Request profile update",
+  "healthRequestUpdateButton": "Request an update",
   "healthProfileRequestUpdateButton": "Request profile update",
   "healthInfoSection": "Basic information",
   "healthStudentCode": "Student code",
@@ -3706,7 +3715,7 @@
     }
   },
   "healthGrowthSequenceAxisNote": "Horizontal axis is ordered by measurement sequence because some records lack exact dates.",
-  "healthGrowthDataTableHeader": "Recorded measurements",
+  "healthGrowthDataTableHeader": "Measurements",
   "hrOpsPrevMonth": "Previous month",
   "hrOpsNextMonth": "Next month",
   "hrOpsNotifications": "Notifications",
@@ -7136,8 +7145,8 @@
   "notificationsFilterUnread": "Unread",
   "notificationsMarkAllRead": "Read all",
   "notificationsAllMarkedRead": "All notifications marked as read.",
-  "notificationsEmptyTitle": "No notifications yet",
-  "notificationsEmptyUnreadTitle": "No unread notifications",
+  "notificationsEmptyTitle": "No notifications",
+  "notificationsEmptyUnreadTitle": "All caught up",
   "notificationsEmptyMessage": "New updates from the school and classroom will appear here.",
   "notificationsDetailTitle": "Notification details",
   "pushBannerTitle": "Enable system notifications",
@@ -7197,7 +7206,7 @@
   "nutritionDietAllergyAdjusted": "Allergy adjusted",
   "nutritionDietMedical": "Medical diet",
   "nutritionDietCustom": "Custom",
-  "nutritionDietaryAlertsTitle": "Classroom dietary alerts",
+  "nutritionDietaryAlertsTitle": "Allergies",
   "nutritionDietaryAlertsCount": "{count} students flagged",
   "@nutritionDietaryAlertsCount": {
     "placeholders": {
@@ -7207,7 +7216,7 @@
     }
   },
   "nutritionDietaryAlertsNone": "No students with declared allergies or special medical diets.",
-  "nutritionBlockedAllergens": "Blocked allergens",
+  "nutritionBlockedAllergens": "Avoid",
   "nutritionMedicalReviewBadge": "Medical note",
   "nutritionSeverityMild": "Mild",
   "nutritionSeverityModerate": "Moderate",
@@ -7216,7 +7225,7 @@
   "nutritionStatusDraft": "Draft",
   "nutritionStatusPendingApproval": "Pending approval",
   "nutritionStatusArchived": "Archived",
-  "nutritionServingTitle": "Class meal delivery",
+  "nutritionServingTitle": "Class meals",
   "nutritionServingPlanned": "Planned: {count} servings",
   "@nutritionServingPlanned": {
     "placeholders": {
@@ -7251,8 +7260,8 @@
   },
   "nutritionServingWaitingKitchen": "Kitchen has not delivered meals to this class today.",
   "nutritionServingReadyConfirm": "Meals delivered — waiting for teacher confirmation.",
-  "nutritionServingConfirmedBadge": "Meals confirmed",
-  "nutritionServingConfirmAction": "Confirm meal receipt",
+  "nutritionServingConfirmedBadge": "Received",
+  "nutritionServingConfirmAction": "Confirm receipt",
   "nutritionServingCountLabel": "Actual servings received",
   "nutritionServingCountInvalid": "Enter an integer from 0 to {max} delivered servings",
   "@nutritionServingCountInvalid": {
@@ -7262,9 +7271,9 @@
       }
     }
   },
-  "nutritionServingNoteLabel": "Note (required if count differs)",
+  "nutritionServingNoteLabel": "Note required if counts differ",
   "nutritionServingNoteRequired": "Please enter a reason when received count differs from delivered count",
-  "nutritionServingConfirmSuccess": "Class meal receipt confirmed.",
+  "nutritionServingConfirmSuccess": "Meal count confirmed.",
   "nutritionServingTodayOnly": "Meal receipt confirmation is only available for today.",
   "nutritionAlertsRefreshErrorTitle": "Could not refresh allergy alerts",
   "nutritionAlertsRefreshErrorMessage": "{reason} — Showing outdated data. Please retry before portioning meals.",
@@ -7310,7 +7319,7 @@
       }
     }
   },
-  "rdNutrPlannedServings": "Planned servings: {count}",
+  "rdNutrPlannedServings": "Expected servings: {count}",
   "@rdNutrPlannedServings": {
     "placeholders": {
       "count": {
@@ -7327,7 +7336,7 @@
     }
   },
   "rdNutrServingStatusNone": "Kitchen has not recorded serving delivery for this date yet.",
-  "rdNutrReceiptPreviewTitle": "Review meal serving receipt",
+  "rdNutrReceiptPreviewTitle": "Review meal count",
   "rdNutrReceiptPreviewBody": "Class: {className}\nDate: {dateLabel}\nDelivered: {delivered}\nConfirmed received: {received}",
   "@rdNutrReceiptPreviewBody": {
     "placeholders": {
@@ -7469,13 +7478,13 @@
   "rdParentQuickMessages": "Messages",
   "personalProfileTitle": "Personal profile",
   "personalProfileEditAction": "Edit profile",
-  "personalProfileEditTitle": "Update personal profile",
+  "personalProfileEditTitle": "Edit profile",
   "personalProfileSaveSuccess": "Personal profile updated.",
   "personalProfileSectionBasic": "Personal information",
   "personalProfileSectionFamily": "Family & emergency contact",
   "personalProfileSectionWork": "Employment & contract",
   "personalProfileSectionLegal": "Legal ID & insurance",
-  "personalProfileSectionBank": "Bank account & salary",
+  "personalProfileSectionBank": "Banking and pay",
   "personalProfileSectionClasses": "Assigned classrooms",
   "personalProfileSectionChildren": "Linked children",
   "personalProfileFullName": "Full name",
@@ -7584,7 +7593,7 @@
   },
   "pickupsHandoverAction": "Handover",
   "pickupsHandoverSheetTitle": "Verify child handover",
-  "pickupsScheduledOptionLabel": "Parent-scheduled pickup",
+  "pickupsScheduledOptionLabel": "Scheduled picker",
   "pickupsOtherPickersLabel": "Pickers on student profile",
   "pickupsNoPickerOptions": "No picker options available on this student's profile.",
   "pickupsVerifyIdentityLabel": "I have verified the picker's identity",
@@ -7637,9 +7646,9 @@
   "pickupsOtpTitle": "Substitute pickup OTP",
   "pickupsOtpSubtitle": "Send a 6-digit OTP to parents to authorize a substitute picker.",
   "pickupsOtpPickerName": "Substitute picker name",
-  "pickupsOtpPickerPhone": "Substitute picker phone",
-  "pickupsOtpRelationship": "Relationship to child",
-  "pickupsOtpIdLast4": "Last 4 ID digits (optional)",
+  "pickupsOtpPickerPhone": "Picker phone",
+  "pickupsOtpRelationship": "Relation",
+  "pickupsOtpIdLast4": "Last 4 ID digits",
   "pickupsOtpSendAction": "Send OTP to parent",
   "pickupsOtpSentHint": "OTP sent to parent (phone ending {last4}, expires at {expiry}). Enter the 6-digit code.",
   "@pickupsOtpSentHint": {
@@ -7659,7 +7668,7 @@
   "pickupsOtpErrorPhone": "Substitute picker phone format is invalid (8–20 characters).",
   "pickupsOtpErrorIdLast4": "Last 4 ID digits must be exactly 4 digits.",
   "pickupsOtpErrorCode": "OTP code must be exactly 6 digits.",
-  "pickupsOtpChangeStudent": "Change student",
+  "pickupsOtpChangeStudent": "Change",
   "pickupsOtpSearchEmpty": "No matching students found.",
   "pickupsOtpLoadMore": "Load more students",
   "pickupsOtpCountdown": "Expires in: {remaining}",
@@ -7671,7 +7680,7 @@
     }
   },
   "pickupsOtpExpired": "OTP code has expired. Please go back and request a new code.",
-  "pickupsOtpHandoverSeparationNotice": "Note: Verifying OTP only creates a scheduled pickup. You must still confirm physical child handover on the class roster.",
+  "pickupsOtpHandoverSeparationNotice": "OTP only creates a scheduled pickup; confirm handover on the class roster.",
   "pickupsOtpUnknownOutcome": "OTP request or verification result is unknown due to a connection error. Confirm with the parent or reload the roster before retrying.",
   "pickupsStatAtSchool": "At school",
   "pickupsStatHandedOver": "Handed over",
@@ -10148,13 +10157,13 @@
   },
   "prinNoAttendanceRateBars": "No classes have recorded attendance rates for this period yet. Review per-class details below.",
   "profileReqTitle": "Profile Update Requests",
-  "profileReqCreateTitle": "New Update Request",
+  "profileReqCreateTitle": "Update profile",
   "profileReqNewButton": "New request",
-  "profileReqEmptyTitle": "No update requests yet",
+  "profileReqEmptyTitle": "No requests",
   "profileReqEmptyMessage": "Submit a request whenever you need to update address, allergies, emergency contact, or authorized pickers.",
-  "profileReqChangesHeader": "Requested changes",
+  "profileReqChangesHeader": "Proposed changes",
   "profileReqReviewNote": "School review note",
-  "profileReqPrefillWarning": "Could not load current profile. You can still enter the fields you want to update.",
+  "profileReqPrefillWarning": "Profile unavailable. You can still enter changes.",
   "profileReqFormIntro": "Only fields you modify will be submitted for school approval.",
   "profileReqAddress": "Address",
   "profileReqBloodType": "Blood type",
@@ -10173,7 +10182,7 @@
   "profileReqPickerRelation": "Relationship to child",
   "profileReqSubmit": "Submit for approval",
   "profileReqSubmitSuccess": "Profile update request submitted. The school will review before applying.",
-  "profileReqNoChangesError": "No changes detected compared to the current profile.",
+  "profileReqNoChangesError": "No changes yet.",
   "profileReqInvalidPickerError": "Each authorized picker requires a full name (maximum 10 pickers).",
   "profileReqFieldFullName": "Full name",
   "profileReqFieldBirthDate": "Date of birth",
@@ -10202,7 +10211,7 @@
     }
   },
   "rdProfReqCurrentEmpty": "Not set",
-  "rdProfReqPreviewTitle": "Review proposed profile changes",
+  "rdProfReqPreviewTitle": "Review changes",
   "rdProfReqPreviewSubtitle": "Review current vs proposed values before submitting for school approval.",
   "rdProfReqConfirmSubmit": "Confirm & submit request",
   "rdProfReqFieldFullName": "Child full name",
@@ -10312,8 +10321,8 @@
       }
     }
   },
-  "ptUpMenuParentGroupChild": "Child information",
-  "ptUpMenuParentGroupDaily": "Daily life & learning",
+  "ptUpMenuParentGroupChild": "Profile and health",
+  "ptUpMenuParentGroupDaily": "Class activities",
   "ptUpMenuParentGroupFinance": "Finance",
   "ptUpMenuParentGroupComms": "Communication & support",
   "ptUpMenuParentGroupAccount": "Account",
@@ -10448,7 +10457,7 @@
     }
   },
   "ptUpMealDailyLoadFailed": "Could not load detailed meal counts for this date.",
-  "ptUpAnnouncementAudienceNote": "Recipients: Parents of {className}",
+  "ptUpAnnouncementAudienceNote": "Parents in {className}",
   "@ptUpAnnouncementAudienceNote": {
     "placeholders": {
       "className": {
@@ -10500,7 +10509,7 @@
   "settingsHapticsSubtitle": "Subtle vibration on key actions",
   "settingsPrivacy": "Privacy",
   "settingsSupport": "Help & school contact",
-  "settingsSupportMessage": "Please contact the school office directly for help with your account, student records, or tuition inquiries.",
+  "settingsSupportMessage": "Your school directly provisions accounts, manages student and pickup records, and provides first-line support for parents and staff. Please contact your school office or leadership, or open the Support Center for detailed guidance.",
   "settingsSupportSchool": "School: {name} ({code})",
   "@settingsSupportSchool": {
     "placeholders": {
@@ -10520,17 +10529,17 @@
       }
     }
   },
-  "settingsPrivacyIntro": "This app only displays information within your assigned account and school scope managed by the school system.",
+  "settingsPrivacyIntro": "Privacy policy and child data protection disclosures for adult users (18+) accessing the Kindexa preschool platform within their school-assigned scope.",
   "settingsPrivacyStorageTitle": "What is stored on this device",
-  "settingsPrivacyStorageBody": "Only your sign-in token (in OS secure storage) and non-sensitive display settings (theme, text size, language, haptics) are saved locally.",
+  "settingsPrivacyStorageBody": "Only your active session token (stored in hardware-backed OS Keychain / Encrypted Storage, excluded from cloud backup) and non-identifying display preferences (language, text size, haptics) are saved on your device.",
   "settingsPrivacyNoCacheTitle": "Sensitive records are not cached to disk",
-  "settingsPrivacyNoCacheBody": "Student profiles, health records, messages, and tuition information are not stored persistently on your device and are cleared from memory when you sign out.",
+  "settingsPrivacyNoCacheBody": "Student profiles, health and allergy records, pickup rosters, messages, payroll, and tuition figures reside in volatile memory only while the app is open, are shielded in the OS app switcher, and are wiped immediately on sign-out.",
   "settingsPrivacyAccessTitle": "Server-enforced access control",
-  "settingsPrivacyAccessBody": "Every request is verified by the school server against your role and assigned students or classrooms. The app does not include ad tracking or online payment processing.",
+  "settingsPrivacyAccessBody": "All traffic is encrypted over HTTPS/TLS and authorized by the school server per tenant, role, and assigned students or classrooms. The app contains no third-party advertising, no cross-app tracking, and never sells personal data.",
   "settingsPrivacyContactTitle": "Account and data requests",
-  "settingsPrivacyContactBody": "To update access permissions, reset your password, or request account deletion, please contact the school office directly.",
+  "settingsPrivacyContactBody": "Parents can submit student record corrections via Profile Update Requests in the app. To update access permissions, revoke lost devices, reset your password, or request account deletion, please contact the school office directly or use the official links below.",
   "settingsPrivacyDeletionTitle": "Data rights & account deletion",
-  "settingsPrivacyDeletionBody": "Adult accounts (parents, teachers, staff) are provisioned by the school: (1) Account lock/deactivation immediately suspends sign-in access across all devices while preserving records for potential reactivation; (2) Account deletion permanently removes personal sign-in account data following school verification. Official student enrollment, attendance, pickup, and health records remain retained by the school under statutory educational retention rules and are not automatically erased when a parent account is locked or deleted.",
+  "settingsPrivacyDeletionBody": "Adult accounts (parents, teachers, staff) are provisioned exclusively by participating schools (no public self-registration): (1) Account lock/deactivation immediately suspends sign-in access across all devices while preserving records for reactivation; (2) Account deletion permanently removes personal sign-in account data following school verification. Official student enrollment, attendance, pickup, health, and accounting records remain retained by the school under statutory educational obligations and are not automatically erased when a parent account is locked or deleted.",
   "settingsOfficialLinksTitle": "Official school links",
   "settingsOfficialLinksNotConfigured": "Official online pages (Privacy Policy, Terms, Support, Account Deletion) are not yet configured. Please contact the school office for full documents.",
   "settingsLinkPrivacyPolicy": "Privacy Policy (Web)",
@@ -10538,15 +10547,15 @@
   "settingsLinkSupport": "Support Center (Web)",
   "settingsLinkAccountDeletion": "Account deletion request (Web)",
   "settingsTerms": "Terms of use",
-  "settingsTermsIntro": "Guidelines for using the Kindexa portal for parents and school staff.",
-  "settingsTermsAccountsTitle": "School-provisioned accounts",
-  "settingsTermsAccountsBody": "Each account is issued by the school with a specific role and assigned student or classroom scope. Keep your password confidential and do not share account access.",
-  "settingsTermsMessagingTitle": "Closed-ecosystem messaging conduct",
-  "settingsTermsMessagingBody": "Messaging connects verified parents and homeroom teachers for assigned students only. Keep conversations respectful; if inappropriate content occurs, you can archive the thread and escalate directly to the school office or Principal.",
+  "settingsTermsIntro": "Terms of use, child-safety rules, and non-medical disclaimers for adult parents/legal guardians and authorized school staff using Kindexa.",
+  "settingsTermsAccountsTitle": "School-provisioned accounts (Adults 18+)",
+  "settingsTermsAccountsBody": "This app is built exclusively for adults (parents/legal guardians and authorized preschool staff) using school-issued accounts; children do not sign in or use the app directly. Keep your credentials confidential, do not share accounts, and notify your school immediately if a device is lost.",
+  "settingsTermsMessagingTitle": "Closed-ecosystem messaging & UGC moderation",
+  "settingsTermsMessagingBody": "Messaging and feedback connect verified parents with assigned teachers or school leadership only. Harassment, threats, false statements, or unauthorized disclosure of child information are strictly prohibited; users can archive threads and report violations to school leadership for moderation, messaging suspension, or account revocation.",
   "settingsTermsHealthDisclaimerTitle": "Non-medical disclaimer for health records",
-  "settingsTermsHealthDisclaimerBody": "Health notes, allergy flags, growth logs, and daily care records are informational school records only and do NOT constitute medical diagnosis or clinical advice. Consult a qualified healthcare professional for medical decisions.",
+  "settingsTermsHealthDisclaimerBody": "Health notes, allergy flags, nutrition menus, growth logs, and daily care records are informational school records only and do NOT constitute a medical device, medical diagnosis, or clinical advice. Consult a qualified physician or emergency medical service for health concerns.",
   "settingsTermsSupportTitle": "Support & school contact",
-  "settingsTermsSupportBody": "All technical support, record corrections, content escalations, and data requests are handled directly by the school administration office.",
+  "settingsTermsSupportBody": "All technical support, record corrections, UGC content escalations, and personal data requests are handled through your school administration office and the Kindexa Support Center.",
   "settingsMenuYourShortcuts": "Your shortcuts",
   "settingsMenuAllShortcuts": "All shortcuts",
   "settingsMenuSearchResults": "Search results ({count})",
@@ -10635,7 +10644,7 @@
   "menuShortcutPrincipalTasks": "Principal tasks",
   "menuShortcutClassAttendance": "Class attendance",
   "menuShortcutStudentPickups": "Child pickups",
-  "menuShortcutClassMenuAllergies": "Class menu & allergies",
+  "menuShortcutClassMenuAllergies": "Menu and allergies",
   "menuShortcutStudentLeaves": "Student leave requests",
   "brandKitTitle": "Kindexa Brand Kit",
   "brandKitTabLogo": "Logo",
@@ -10750,9 +10759,9 @@
   "brandKitTagNurturing": "Nurturing",
   "brandKitTagSafety": "Safety",
   "brandKitTagPlayful": "Playful",
-  "rdMenuTeacherGroupClass": "Classroom operations",
+  "rdMenuTeacherGroupClass": "Class",
   "rdMenuTeacherGroupCare": "Care & nutrition",
-  "rdMenuTeacherGroupPersonal": "Personal work & profile",
+  "rdMenuTeacherGroupPersonal": "Work and profile",
   "rdMenuShortcutCareHistory": "Care report history",
   "rdMenuShortcutCareHistorySub": "Review past class reports",
   "settingsCheckForUpdates": "Check for updates",
@@ -10862,7 +10871,104 @@
   "settingsPrivacyLockOutcomeBody": "Immediately revokes active sessions across all devices (for lost devices or temporary leave) and can be restored after school office verification.",
   "settingsPrivacyEraseOutcomeTitle": "2. Personal account deletion & statutory retention",
   "settingsPrivacyEraseOutcomeBody": "Removes personal user-account data after identity verification. Mandatory educational and financial records (student roster, attendance, child handovers, tuition receipts) remain retained under statutory school obligations.",
-  "payrollTitle": "My Payslip",
+  "settingsPrivacySummaryBadge": "No Ads · No Cross-App Tracking · Child Data Protection Compliant",
+  "settingsPrivacyCategoriesTitle": "Data categories processed & purposes",
+  "settingsPrivacyCategoriesBody": "Your school acts as the educational Data Controller; the app transmits and displays data solely for school operations (App Functionality): (1) School-issued adult account & contact details; (2) Student profiles, attendance, leave notes & authorized pickup/OTP records; (3) Daily care logs, nutrition, growth metrics & allergy alerts; (4) In-app messages & school feedback; (5) Read-only tuition statements and staff timekeeping/payroll records (sensitive numbers masked by default); (6) Push installation identifier (FID) only when you opt in to notifications.",
+  "settingsPrivacyChildrenTitle": "Child data protection & adult audience (18+)",
+  "settingsPrivacyChildrenBody": "Kindexa is designed solely for adult parents/legal guardians and school staff (18+); children never create accounts or sign in directly. Child records are never used for advertising, third-party behavioral analytics, or external AI training. The app collects no biometric templates from personal phones (staff timekeeping screens only reference school-gate hardware device IDs).",
+  "settingsPrivacyPermissionsTitle": "Minimal device permissions",
+  "settingsPrivacyPermissionsBody": "The app uses only encrypted HTTPS network access, optional OS push notifications (which you can disable anytime in device Settings), and subtle haptic feedback. It never requests Contacts, background Location, Microphone, SMS, or broad file-storage permissions.",
+  "settingsTermsPickupSafetyTitle": "Child handover safety & guardian verification",
+  "settingsTermsPickupSafetyBody": "Parents/guardians must safeguard pickup OTP codes and maintain accurate authorized-picker details. To protect preschool children, teachers and gate security are authorized to inspect physical government IDs and decline handover whenever identity verification is incomplete.",
+  "settingsTermsTuitionTitle": "Tuition statements & in-person school services",
+  "settingsTermsTuitionBody": "The app is free to download and offers no paid digital subscriptions or in-app purchases. Tuition statements and receipts shown to parents are read-only references for real-world educational services delivered at the school.",
+  "settingsTermsLiabilityTitle": "Intellectual property & institutional data accuracy",
+  "settingsTermsLiabilityBody": "The Kindexa software, interface, and brand assets remain the intellectual property of the platform provider. Educational records, menus, announcements, and financial receipts within each tenant are managed and verified by the respective school under applicable law.",
+  "settingsSupportPageTitle": "Support Center",
+  "settingsSupportIntro": "Guidance on school-provisioned accounts, child handover safety, content reporting, and personal data rights on Kindexa.",
+  "settingsSupportPublicSchoolNotice": "Each participating preschool independently manages its own parent, student, and staff accounts. Once signed in, the app displays the exact campus name and school code managing your account.",
+  "settingsSupportAccountTitle": "Accounts, passwords & lost-device revocation",
+  "settingsSupportAccountBody": "Accounts are issued by your school office by role. You can change your password or use \"Log out of all devices\" under Account & Security if a phone is lost or replaced; for password resets or account unlocks, contact your school administrator.",
+  "settingsSupportSafetyPickupTitle": "Student records, allergies & pickup verification",
+  "settingsSupportSafetyPickupBody": "To update medical notes, food allergies, or authorized pickup delegates, submit a request in the app or notify your homeroom teacher and school office directly so changes are verified before mealtime or dismissal.",
+  "settingsSupportUgcTitle": "Reporting inappropriate messages & community safety",
+  "settingsSupportUgcBody": "If you encounter inappropriate messages or conduct, archive the conversation in the app and report it immediately to school leadership for moderation and messaging suspension without interrupting emergency safety alerts.",
+  "settingsSupportDataRightsTitle": "Data rights, account deletion & safe diagnostics",
+  "settingsSupportDataRightsBody": "You may request data access, corrections, emergency account lock, or personal account deletion under applicable data-protection law. For connectivity issues, open \"Technical Diagnostics\" in Menu to share a redacted, zero-PII fault code with support.",
+  "settingsOpenSupportCenter": "Open Support Center",
+  "settingsLegalCrossLinksTitle": "Related legal & support documents",
+  "settingsHomeWidgetsTitle": "Home screen widgets",
+  "settingsHomeWidgetsSubtitle": "Glance at attendance, pickup & class roster on your home screen",
+  "settingsHomeWidgetsSheetIntro": "Widgets adapt automatically to your signed-in Parent or Teacher account, hide sensitive OTP/medical notes, and wipe clean on sign-out.",
+  "settingsHomeWidgetTodayTitle": "Today Card (4×2)",
+  "settingsHomeWidgetTodayDesc": "Shows attendance, pickup schedule or class headcount with 2 quick-action buttons.",
+  "settingsHomeWidgetCompactTitle": "Compact Tile (2×2)",
+  "settingsHomeWidgetCompactDesc": "Compact square tile showing your child's live status or class headcount.",
+  "settingsHomeWidgetPinBtn": "Pin to home screen",
+  "settingsHomeWidgetPinSent": "Requested to pin the widget to your home screen.",
+  "settingsHomeWidgetManualGuide": "Tip: You can also press and hold an empty area on your phone's home screen -> tap Widgets (+) -> choose Kindexa.",
+  "homeWidgetCareLine": "Meals/Nap: {summary}",
+  "@homeWidgetCareLine": {
+    "placeholders": {
+      "summary": {
+        "type": "String"
+      }
+    }
+  },
+  "homeWidgetCarePending": "Care log: No updates posted yet today",
+  "homeWidgetPickupPending": "Pickup: Not scheduled for today",
+  "homeWidgetTeacherPresentMetric": "{present}/{total} present",
+  "@homeWidgetTeacherPresentMetric": {
+    "placeholders": {
+      "present": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "homeWidgetTeacherPickupLine": "Waiting: {waiting} · Picked up: {departed} · Absent: {absent}",
+  "@homeWidgetTeacherPickupLine": {
+    "placeholders": {
+      "waiting": {
+        "type": "int"
+      },
+      "departed": {
+        "type": "int"
+      },
+      "absent": {
+        "type": "int"
+      }
+    }
+  },
+  "homeWidgetTeacherUnmarkedLine": "{count} students not marked yet",
+  "@homeWidgetTeacherUnmarkedLine": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeWidgetTeacherCareSent": "Class care report: Sent today",
+  "homeWidgetTeacherCarePending": "Class care report: Not sent yet",
+  "homeWidgetStaffReadyLine": "Tap to open {role} workspace",
+  "@homeWidgetStaffReadyLine": {
+    "placeholders": {
+      "role": {
+        "type": "String"
+      }
+    }
+  },
+  "homeWidgetUpdatedShort": "Updated {time}",
+  "@homeWidgetUpdatedShort": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "payrollTitle": "Payslip",
   "payrollPeriodLabel": "{month}/{year}",
   "@payrollPeriodLabel": {
     "placeholders": {
@@ -10912,7 +11018,7 @@
   "payrollStatusReviewed": "Reviewed",
   "payrollStatusDraft": "Draft",
   "payrollPrivacyNote": "Payslip details stay in memory only and are never cached to disk.",
-  "staffLeaveTitle": "My Leave Requests",
+  "staffLeaveTitle": "Leave requests",
   "staffLeaveCreateTitle": "New Leave Request",
   "staffLeaveNewButton": "Request leave",
   "staffLeaveEmptyTitle": "No leave requests",
@@ -10939,7 +11045,7 @@
   "staffLeaveDateOrderError": "End date must be on or after start date.",
   "staffLeaveNoEmployeeError": "Linked employee record not found. Please retry or contact HR.",
   "staffLeaveSubmit": "Submit leave request",
-  "staffLeaveSubmitSuccess": "Leave request submitted for approval.",
+  "staffLeaveSubmitSuccess": "Sent for approval.",
   "staffLeaveRejectionReason": "Rejection reason",
   "staffLeaveApprovedBy": "Reviewed by",
   "staffLeaveReviewTitle": "Review leave request",
@@ -10955,7 +11061,7 @@
     }
   },
   "staffTasksCompleteDialogTitle": "Report task completion",
-  "staffTasksCompleteResultLabel": "Completion note (optional)",
+  "staffTasksCompleteResultLabel": "Result (optional)",
   "staffTasksCompleteConfirmAction": "Confirm completion",
   "staffTasksReviewDialogTitle": "Request department revision",
   "staffTasksReviewNoteLabel": "Review instructions",
@@ -10996,7 +11102,7 @@
     }
   },
   "staffTasksFilterAllStatuses": "All statuses",
-  "staffTasksFilterEmptyTitle": "No tasks match the filter",
+  "staffTasksFilterEmptyTitle": "No matching tasks",
   "staffTasksFilterEmptyMessage": "Try another timeframe or clear the filter to view all tasks.",
   "staffTasksDetailListHeader": "Task details ({count})",
   "@staffTasksDetailListHeader": {
@@ -11028,7 +11134,7 @@
   "staffTasksStatPending": "Pending",
   "staffTasksStatActive": "In progress",
   "staffTasksStatCompleted": "Completed",
-  "staffTasksProgressTitle": "Task completion progress",
+  "staffTasksProgressTitle": "Task progress",
   "staffTasksProgressSummary": "{done}/{total} done",
   "@staffTasksProgressSummary": {
     "placeholders": {
@@ -11042,8 +11148,8 @@
   },
   "staffTasksMeterReview": "Review",
   "staffTasksMeterPending": "Pending",
-  "staffTasksChecklistTitle": "Priority task list",
-  "staffTasksChecklistDetailSubtitle": "Tap any task to view details, activity history, and update progress",
+  "staffTasksChecklistTitle": "Priority tasks",
+  "staffTasksChecklistDetailSubtitle": "Task status",
   "staffTasksChecklistExecutiveSubtitle": "Track completion status across departments",
   "staffTasksChecklistStaffSubtitle": "Tap an active task to accept or report completion",
   "staffTasksChecklistAllDone": "All tasks in this list are completed",
@@ -11111,7 +11217,7 @@
   "rdTaskPriorityHigh": "High",
   "rdTaskPriorityUrgent": "Urgent",
   "rdTaskOpenInternalNotices": "Internal notices",
-  "timekeepingTitle": "My Timekeeping",
+  "timekeepingTitle": "Timekeeping",
   "timekeepingRecordsTab": "Attendance",
   "timekeepingCorrectionsTab": "Adjustments",
   "timekeepingEmptyRecords": "No recent timekeeping records.",
@@ -11223,7 +11329,7 @@
     }
   },
   "timekeepingTimesheetDisputeTitle": "Report timesheet issue",
-  "timekeepingTimesheetDisputeLabel": "Details for HR to review",
+  "timekeepingTimesheetDisputeLabel": "Details to review",
   "timekeepingTimesheetDisputeConfirmTitle": "Send feedback to HR?",
   "timekeepingTimesheetDisputeConfirmMessage": "Your feedback for period {period} will be sent to HR for review.",
   "@timekeepingTimesheetDisputeConfirmMessage": {
@@ -11267,7 +11373,7 @@
   "timekeepingSourceManual": "Manual",
   "timekeepingSourceCorrection": "Correction",
   "timekeepingSourceMerged": "Merged",
-  "rdTkDayDetailTitle": "Workday detail — {dateLabel}",
+  "rdTkDayDetailTitle": "Workday {dateLabel}",
   "@rdTkDayDetailTitle": {
     "placeholders": {
       "dateLabel": {
@@ -11301,8 +11407,8 @@
   "rdTkScheduleWeekNext": "Next week",
   "rdTkScheduleMainBadge": "Primary schedule",
   "rdTkScheduleSubBadge": "Substitute duty",
-  "rdTkScheduleShiftDetailTitle": "Shift & assignment detail",
-  "rdTkScheduleSchoolNotices": "School internal notices",
+  "rdTkScheduleShiftDetailTitle": "Shift details",
+  "rdTkScheduleSchoolNotices": "Staff notices",
   "studentsSwitchChild": "Choose child",
   "studentsNoChildren": "This account is not linked to any student. Please contact the school.",
   "studentsLoadChildrenError": "Could not load your children",
@@ -11500,8 +11606,8 @@
   "teacherHomeOperationalOpenAction": "Open",
   "tuitionTitle": "Tuition",
   "tuitionDetailTitle": "Invoice details",
-  "tuitionSummaryDueLabel": "Total remaining balance",
-  "tuitionSummaryAllPaid": "All tuition invoices are paid",
+  "tuitionSummaryDueLabel": "Balance due",
+  "tuitionSummaryAllPaid": "Paid in full",
   "tuitionSummaryUnpaidCount": "{count} unpaid invoices",
   "@tuitionSummaryUnpaidCount": {
     "placeholders": {
@@ -11533,7 +11639,7 @@
   "tuitionExtraFee": "Extra fee",
   "tuitionDiscount": "Discount",
   "tuitionPaymentsTitle": "Payment history",
-  "tuitionPaymentsEmpty": "No payments recorded yet.",
+  "tuitionPaymentsEmpty": "No payments yet",
   "tuitionTapToViewReceipt": "Tap to view receipt",
   "tuitionAdjustmentsTitle": "Invoice adjustments",
   "tuitionAdjustmentsEmpty": "No adjustments for this invoice.",
@@ -11608,7 +11714,7 @@
   "tuitionPaymentGuideTitle": "Payment & receipt guide",
   "tuitionPaymentGuideSubtitle": "Read-only lookup; reconcile directly with accounting",
   "tuitionDueDateNoteTitle": "Due dates & digital receipts",
-  "tuitionDueDateNoteSubtitle": "Updated automatically once the school confirms payment",
+  "tuitionDueDateNoteSubtitle": "Updates after the school confirms receipt",
   "tuitionDueDateNoteBody": "Tap any invoice in the list to view full payment history, adjustments, and official payment receipts.",
   "tuitionCopyReceiptNumber": "Copy receipt number",
   "tuitionCopyTxnRef": "Copy transaction reference",

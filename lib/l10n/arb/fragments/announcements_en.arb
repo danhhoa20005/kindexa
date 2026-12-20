@@ -4,8 +4,8 @@
   "announcementsNewAction": "New announcement",
   "announcementsEmptyTitle": "No class announcements yet",
   "announcementsEmptyMessage": "Announcements from homeroom teachers will appear here.",
-  "announcementsTargetClass": "Target classroom",
-  "announcementsTitleLabel": "Announcement title",
+  "announcementsTargetClass": "Class",
+  "announcementsTitleLabel": "Title",
   "announcementsTitleError": "Title must be between 1 and 160 characters.",
   "announcementsContentLabel": "Content",
   "announcementsContentError": "Content must be between 1 and 2000 characters.",
@@ -19,7 +19,7 @@
       }
     }
   },
-  "announcementsCreatedSuccess": "Announcement sent to class parents.",
+  "announcementsCreatedSuccess": "Sent to class parents.",
   "announcementsByAuthor": "{author} · {time}",
   "@announcementsByAuthor": {
     "placeholders": {

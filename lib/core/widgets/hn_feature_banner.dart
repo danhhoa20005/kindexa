@@ -37,18 +37,18 @@ class HnFeatureBanner extends StatelessWidget {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final isDark = theme.brightness == Brightness.dark;
-    final outline = Color.lerp(scheme.outlineVariant, accentColor, 0.24)!;
+    final outline = Color.lerp(scheme.outlineVariant, accentColor, 0.16)!;
     final showMascot =
         context.showMascots &&
         MediaQuery.sizeOf(context).width >= 340 &&
         MediaQuery.textScalerOf(context).scale(1) < 1.55;
 
     final startColor = isDark
-        ? Color.alphaBlend(accentColor.withValues(alpha: 0.18), scheme.surfaceContainerLow)
-        : Color.alphaBlend(accentColor.withValues(alpha: 0.14), scheme.surface);
+        ? Color.alphaBlend(accentColor.withValues(alpha: 0.12), scheme.surfaceContainerLow)
+        : Color.alphaBlend(accentColor.withValues(alpha: 0.08), scheme.surface);
     final endColor = isDark
-        ? Color.alphaBlend(accentColor.withValues(alpha: 0.08), scheme.surfaceContainer)
-        : Color.alphaBlend(accentColor.withValues(alpha: 0.05), scheme.surface);
+        ? Color.alphaBlend(accentColor.withValues(alpha: 0.05), scheme.surfaceContainer)
+        : Color.alphaBlend(accentColor.withValues(alpha: 0.03), scheme.surface);
     final podTint = scheme.surface;
 
     return Padding(
@@ -61,8 +61,7 @@ class HnFeatureBanner extends StatelessWidget {
             colors: [startColor, endColor],
           ),
           borderRadius: BorderRadius.circular(AppRadius.lg),
-          border: Border.all(color: outline, width: AppSizes.borderWidth),
-          boxShadow: [BoxShadow(color: outline, offset: const Offset(0, 3))],
+          border: Border.all(color: outline, width: 1.2),
         ),
         child: ClipRRect(
           borderRadius: BorderRadius.circular(AppRadius.lg - 1),

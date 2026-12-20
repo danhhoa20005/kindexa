@@ -162,6 +162,7 @@ class _GuardSupportHomeViewState extends State<GuardSupportHomeView> {
                     if (context.mounted) refreshUnreadBadges(context);
                   },
                 ),
+              const HnRoleAccountButton(role: UserRole.guard),
             ],
           ),
           Expanded(

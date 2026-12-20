@@ -91,27 +91,31 @@ class GuardIncidentsHandoverView extends StatelessWidget {
                     ),
                   ],
                 ),
-                Padding(
-                  padding: EdgeInsets.fromLTRB(gutter, AppSpacing.xs, gutter, AppSpacing.xs),
-                  child: HnSegmentedTabs<GuardSafetySegment>(
-                    selected: state.segment,
-                    onChanged: (seg) => context.read<GuardSafetyBloc>().add(GuardSafetySegmentChanged(seg)),
-                    options: [
-                      HnSegmentOption(value: GuardSafetySegment.incidents, label: l10n.guardSafetyIncidentsTab),
-                      HnSegmentOption(value: GuardSafetySegment.handovers, label: l10n.guardSafetyHandoversTab),
-                    ],
+                AppResponsiveFrame(
+                  child: Padding(
+                    padding: EdgeInsets.fromLTRB(gutter, AppSpacing.xs, gutter, AppSpacing.xs),
+                    child: HnSegmentedTabs<GuardSafetySegment>(
+                      selected: state.segment,
+                      onChanged: (seg) => context.read<GuardSafetyBloc>().add(GuardSafetySegmentChanged(seg)),
+                      options: [
+                        HnSegmentOption(value: GuardSafetySegment.incidents, label: l10n.guardSafetyIncidentsTab),
+                        HnSegmentOption(value: GuardSafetySegment.handovers, label: l10n.guardSafetyHandoversTab),
+                      ],
+                    ),
                   ),
                 ),
                 if (state.unknownOutcome)
-                  Padding(
-                    padding: EdgeInsets.fromLTRB(gutter, 0, gutter, AppSpacing.xs),
-                    child: AppNoticeBanner(
-                      tone: StatusTone.warning,
-                      icon: Icons.help_outline_rounded,
-                      title: l10n.guardUnknownOutcomeTitle,
-                      message: l10n.guardUnknownOutcomeFallback,
-                      actionLabel: l10n.guardReloadStatusBtn,
-                      onAction: () => context.read<GuardSafetyBloc>().add(const GuardSafetyRefreshed()),
+                  AppResponsiveFrame(
+                    child: Padding(
+                      padding: EdgeInsets.fromLTRB(gutter, 0, gutter, AppSpacing.xs),
+                      child: AppNoticeBanner(
+                        tone: StatusTone.warning,
+                        icon: Icons.help_outline_rounded,
+                        title: l10n.guardUnknownOutcomeTitle,
+                        message: l10n.guardUnknownOutcomeFallback,
+                        actionLabel: l10n.guardReloadStatusBtn,
+                        onAction: () => context.read<GuardSafetyBloc>().add(const GuardSafetyRefreshed()),
+                      ),
                     ),
                   ),
                 Expanded(
@@ -157,10 +161,12 @@ class GuardIncidentsHandoverView extends StatelessWidget {
                                 ),
                               ],
                               const SizedBox(height: AppSpacing.md),
-                              if (state.segment == GuardSafetySegment.incidents)
-                                GuardIncidentsTab(state: state)
-                              else
-                                GuardHandoversTab(state: state, currentUserId: currentUserId),
+                              LucianSectionSwitcher(
+                                sectionKey: ValueKey<GuardSafetySegment>(state.segment),
+                                child: state.segment == GuardSafetySegment.incidents
+                                    ? GuardIncidentsTab(state: state)
+                                    : GuardHandoversTab(state: state, currentUserId: currentUserId),
+                              ),
                             ],
                           ),
                         ),

@@ -15,6 +15,7 @@ import '../../features/auth/presentation/pages/splash_page.dart';
 import '../../features/auth/presentation/pages/unsupported_role_page.dart';
 import '../../features/settings/presentation/pages/brand_kit_page.dart';
 import '../../features/settings/presentation/pages/privacy_page.dart';
+import '../../features/settings/presentation/pages/support_page.dart';
 import '../../features/settings/presentation/pages/terms_page.dart';
 import '../navigation/role_nav_registry.dart';
 import '../shell/accountant_shell.dart';
@@ -91,6 +92,7 @@ GoRouter createRouter(
       GoRoute(path: AppPaths.login, builder: (_, _) => const LoginPage()),
       GoRoute(path: AppPaths.privacy, builder: (_, _) => const PrivacyPage()),
       GoRoute(path: AppPaths.terms, builder: (_, _) => const TermsPage()),
+      GoRoute(path: AppPaths.support, builder: (_, _) => const SupportPage()),
       GoRoute(path: AppPaths.unsupportedRole, builder: (_, _) => const UnsupportedRolePage()),
       GoRoute(
         path: AppPaths.moduleUnavailable,

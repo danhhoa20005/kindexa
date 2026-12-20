@@ -149,6 +149,7 @@ class ProfileChangeRequest extends Equatable {
 class EditablePickerInput extends Equatable {
   const EditablePickerInput({
     this.id = '',
+    this.localKey = '',
     required this.fullName,
     this.phone = '',
     this.relationship = '',
@@ -160,6 +161,7 @@ class EditablePickerInput extends Equatable {
 
   factory EditablePickerInput.fromEntity(AuthorizedPicker picker) => EditablePickerInput(
     id: picker.id.trim(),
+    localKey: picker.id.trim(),
     fullName: picker.fullName.trim(),
     phone: picker.phone.trim(),
     relationship: picker.relationship.trim(),
@@ -170,6 +172,9 @@ class EditablePickerInput extends Equatable {
   );
 
   final String id;
+
+  /// Khóa ổn định cục bộ cho người đón mới chưa có `_id` để giữ nguyên FocusNode/IME khi thêm/xóa thẻ.
+  final String localKey;
   final String fullName;
   final String phone;
   final String relationship;
@@ -180,6 +185,7 @@ class EditablePickerInput extends Equatable {
 
   EditablePickerInput normalized() => EditablePickerInput(
     id: id.trim(),
+    localKey: localKey,
     fullName: fullName.trim(),
     phone: phone.trim(),
     relationship: relationship.trim(),
@@ -222,6 +228,7 @@ class ProfileChangeFormInput extends Equatable {
     this.healthInsuranceCode = '',
     this.ethnicity = '',
     this.birthPlace = '',
+    this.pendingAllergySeverity = 'moderate',
     this.allergyItems,
     this.diseaseInfo,
   });
@@ -233,6 +240,7 @@ class ProfileChangeFormInput extends Equatable {
   final String nationality;
   final String bloodType;
   final String allergiesRaw;
+  final String pendingAllergySeverity;
   final String diseaseNote;
   final String emergencyName;
   final String emergencyPhone;
@@ -264,6 +272,7 @@ class ProfileChangeFormInput extends Equatable {
     healthInsuranceCode,
     ethnicity,
     birthPlace,
+    pendingAllergySeverity,
     authorizedPickers,
     allergyItems,
     diseaseInfo,

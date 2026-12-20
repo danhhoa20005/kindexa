@@ -14,6 +14,7 @@ import '../../../../core/localization/l10n.dart';
 import '../../../../core/session/tenant_modules.dart';
 import '../../../../core/widgets/app_dialogs.dart';
 import '../../../../core/widgets/app_inputs.dart';
+import '../../../../core/widgets/app_responsive_frame.dart';
 import '../../../../core/widgets/app_states.dart';
 import '../../../../core/widgets/app_status_chip.dart';
 import '../../../../core/widgets/async_content.dart';
@@ -343,45 +344,44 @@ class _TeacherPickupViewState extends State<TeacherPickupView> with WidgetsBindi
                       : state.actionStatus == SubmitStatus.success
                       ? LucianActionButtonPhase.done
                       : LucianActionButtonPhase.idle;
+                  final gutter = AppSpacing.screenGutter(MediaQuery.sizeOf(context).width);
                   return Column(
                     children: [
-                      if (busy) const LinearProgressIndicator(minHeight: 3),
                       if (separateClass)
-                        Padding(
-                          padding: EdgeInsets.fromLTRB(
-                            AppSpacing.screenGutter(MediaQuery.sizeOf(context).width),
-                            AppSpacing.xxs,
-                            AppSpacing.screenGutter(MediaQuery.sizeOf(context).width),
-                            0,
-                          ),
-                          child: const Align(
-                            alignment: Alignment.centerLeft,
-                            child: IntrinsicWidth(child: ClassSwitcher(maxWidth: null)),
+                        AppResponsiveFrame(
+                          child: Padding(
+                            padding: EdgeInsets.fromLTRB(gutter, AppSpacing.xxs, gutter, 0),
+                            child: const Align(
+                              alignment: Alignment.centerLeft,
+                              child: IntrinsicWidth(child: ClassSwitcher(maxWidth: null)),
+                            ),
                           ),
                         ),
                       if (!state.status.hasContent &&
                           (state.status == LoadStatus.empty || state.status == LoadStatus.failure))
-                        Padding(
-                          padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.xs, AppSpacing.md, 0),
-                          child: Column(
-                            children: [
-                              AppDateSelector(
-                                date: activeDate.isAfter(todayDate) ? todayDate : activeDate,
-                                first: DateTime(todayDate.year - 1),
-                                last: todayDate,
-                                onChanged: (picked) => context.read<TeacherPickupBloc>().add(
-                                  TeacherPickupDateChanged(SchoolTime.dateKey(picked)),
+                        AppResponsiveFrame(
+                          child: Padding(
+                            padding: EdgeInsets.fromLTRB(gutter, AppSpacing.xs, gutter, 0),
+                            child: Column(
+                              children: [
+                                AppDateSelector(
+                                  date: activeDate.isAfter(todayDate) ? todayDate : activeDate,
+                                  first: DateTime(todayDate.year - 1),
+                                  last: todayDate,
+                                  onChanged: (picked) => context.read<TeacherPickupBloc>().add(
+                                    TeacherPickupDateChanged(SchoolTime.dateKey(picked)),
+                                  ),
                                 ),
-                              ),
-                              if (!isToday) ...[
-                                const SizedBox(height: AppSpacing.xs),
-                                AppNoticeBanner(
-                                  message: l10n.rdPickupPastDateReadOnly,
-                                  tone: StatusTone.info,
-                                  icon: Icons.history_rounded,
-                                ),
+                                if (!isToday) ...[
+                                  const SizedBox(height: AppSpacing.xs),
+                                  AppNoticeBanner(
+                                    message: l10n.rdPickupPastDateReadOnly,
+                                    tone: StatusTone.info,
+                                    icon: Icons.history_rounded,
+                                  ),
+                                ],
                               ],
-                            ],
+                            ),
                           ),
                         ),
                       Expanded(
@@ -393,25 +393,29 @@ class _TeacherPickupViewState extends State<TeacherPickupView> with WidgetsBindi
                           emptyTitle: l10n.pickupsRosterEmpty,
                           emptyIcon: Icons.directions_walk_outlined,
                           lastUpdated: state.lastUpdated,
-                          builder: (rosterCtx) => _buildRosterBody(
-                            rosterCtx,
-                            room: room,
-                            state: state,
-                            busy: busy,
-                            chatModuleEnabled: chatModuleEnabled,
+                          builder: (rosterCtx) => AppResponsiveFrame(
+                            child: _buildRosterBody(
+                              rosterCtx,
+                              room: room,
+                              state: state,
+                              busy: busy,
+                              chatModuleEnabled: chatModuleEnabled,
+                            ),
                           ),
                         ),
                       ),
                       if (state.status.hasContent && isToday)
                         SafeArea(
                           top: false,
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.xs),
-                            child: LucianMorphActionButton(
-                              label: l10n.pickupsOtpTitle,
-                              icon: Icons.pin_outlined,
-                              phase: phase,
-                              onPressed: canMutate ? _openOtpVerification : null,
+                          child: AppResponsiveFrame(
+                            child: Padding(
+                              padding: EdgeInsets.symmetric(horizontal: gutter, vertical: AppSpacing.xs),
+                              child: LucianMorphActionButton(
+                                label: l10n.pickupsOtpTitle,
+                                icon: Icons.pin_outlined,
+                                phase: phase,
+                                onPressed: canMutate ? _openOtpVerification : null,
+                              ),
                             ),
                           ),
                         ),
@@ -470,26 +474,43 @@ class _TeacherPickupViewState extends State<TeacherPickupView> with WidgetsBindi
           const SizedBox(height: AppSpacing.xs),
         ],
         if (state.hasPendingWrite) ...[_buildSafetyAlert(ctx), const SizedBox(height: AppSpacing.xs)],
-        Wrap(
-          runSpacing: AppSpacing.xxs,
-          children: [
-            chip(PickupRosterFilter.all, l10n.classroomsFilterAll, state.totalCount),
-            chip(PickupRosterFilter.waiting, l10n.pickupsFilterWaiting, state.waitingCount),
-            chip(PickupRosterFilter.departed, l10n.pickupsFilterDeparted, state.departedCount),
-            if (state.unmarkedCount > 0 || state.filter == PickupRosterFilter.unmarked)
-              chip(PickupRosterFilter.unmarked, l10n.pickupsFilterUnmarked, state.unmarkedCount),
-            if (state.absentCount > 0 || state.filter == PickupRosterFilter.absent)
-              chip(PickupRosterFilter.absent, l10n.pickupsFilterAbsent, state.absentCount),
-          ],
-        ),
-        if (_showSearch || state.searchQuery.trim().isNotEmpty) ...[
-          const SizedBox(height: AppSpacing.xs),
-          AppSearchBar(
+        if (MediaQuery.textScalerOf(ctx).scale(1) < 1.35)
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: [
+                chip(PickupRosterFilter.all, l10n.classroomsFilterAll, state.totalCount),
+                chip(PickupRosterFilter.waiting, l10n.pickupsFilterWaiting, state.waitingCount),
+                chip(PickupRosterFilter.departed, l10n.pickupsFilterDeparted, state.departedCount),
+                if (state.unmarkedCount > 0 || state.filter == PickupRosterFilter.unmarked)
+                  chip(PickupRosterFilter.unmarked, l10n.pickupsFilterUnmarked, state.unmarkedCount),
+                if (state.absentCount > 0 || state.filter == PickupRosterFilter.absent)
+                  chip(PickupRosterFilter.absent, l10n.pickupsFilterAbsent, state.absentCount),
+              ],
+            ),
+          )
+        else
+          Wrap(
+            runSpacing: AppSpacing.xxs,
+            children: [
+              chip(PickupRosterFilter.all, l10n.classroomsFilterAll, state.totalCount),
+              chip(PickupRosterFilter.waiting, l10n.pickupsFilterWaiting, state.waitingCount),
+              chip(PickupRosterFilter.departed, l10n.pickupsFilterDeparted, state.departedCount),
+              if (state.unmarkedCount > 0 || state.filter == PickupRosterFilter.unmarked)
+                chip(PickupRosterFilter.unmarked, l10n.pickupsFilterUnmarked, state.unmarkedCount),
+              if (state.absentCount > 0 || state.filter == PickupRosterFilter.absent)
+                chip(PickupRosterFilter.absent, l10n.pickupsFilterAbsent, state.absentCount),
+            ],
+          ),
+        AppExpandableBar(
+          expanded: _showSearch || state.searchQuery.trim().isNotEmpty,
+          padding: const EdgeInsets.only(top: AppSpacing.xs),
+          child: AppSearchBar(
             controller: _searchController,
             hint: l10n.pickupsSearchHint,
             onChanged: (q) => ctx.read<TeacherPickupBloc>().add(TeacherPickupSearchChanged(q)),
           ),
-        ],
+        ),
         const SizedBox(height: AppSpacing.xs),
         if (items.isEmpty)
           AppEmptyState(title: l10n.pickupsRosterEmpty, icon: Icons.person_search_outlined)

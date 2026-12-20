@@ -8,6 +8,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_dialogs.dart';
+import '../../../../core/widgets/app_skeleton.dart';
 import '../../../../core/widgets/app_states.dart';
 import '../../../../core/widgets/status_presentation.dart';
 import '../../domain/entities/tuition_ops_entities.dart';
@@ -58,8 +59,8 @@ class _InvoiceReceiptSheetBody extends StatelessWidget {
                 const SizedBox(height: AppSpacing.md),
                 if (state.paymentsStatus == LoadStatus.loading)
                   const Padding(
-                    padding: EdgeInsets.all(AppSpacing.lg),
-                    child: Center(child: CircularProgressIndicator()),
+                    padding: EdgeInsets.symmetric(vertical: AppSpacing.sm),
+                    child: AppSkeleton(itemCount: 2, showAvatar: false),
                   )
                 else if (state.invoicePayments.isEmpty)
                   AppEmptyState(
@@ -106,8 +107,8 @@ class _InvoiceReceiptSheetBody extends StatelessWidget {
                 ],
                 if (state.receiptStatus == LoadStatus.loading)
                   const Padding(
-                    padding: EdgeInsets.all(AppSpacing.md),
-                    child: Center(child: CircularProgressIndicator()),
+                    padding: EdgeInsets.symmetric(vertical: AppSpacing.xs),
+                    child: AppSkeleton(itemCount: 1, showAvatar: false),
                   )
                 else if (state.selectedReceipt != null) ...[
                   const SizedBox(height: AppSpacing.sm),

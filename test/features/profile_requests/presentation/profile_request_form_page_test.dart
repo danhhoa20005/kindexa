@@ -159,7 +159,7 @@ void main() {
     await tester.pumpAndSettle();
 
     // STT 19.3: Mở bảng xem trước, chưa gọi API trước khi bấm xác nhận.
-    expect(find.text('Xem lại thông tin đề nghị sửa'), findsOneWidget);
+    expect(find.text('Xem lại thay đổi'), findsOneWidget);
     expect(submittedChanges, isNull);
 
     await tester.tap(find.text('Xác nhận gửi yêu cầu'));
@@ -217,7 +217,7 @@ void main() {
     await tester.tap(submitBtn);
     await tester.pumpAndSettle();
 
-    expect(find.text('Xem lại thông tin đề nghị sửa'), findsOneWidget);
+    expect(find.text('Xem lại thay đổi'), findsOneWidget);
     expect(find.text('Bé An → Bé Nguyễn An'), findsOneWidget);
     expect(find.text('Chưa cập nhật → Đà Nẵng'), findsOneWidget);
 

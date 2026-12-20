@@ -12,6 +12,7 @@ import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_dialogs.dart';
 import '../../../../core/widgets/app_inputs.dart';
+import '../../../../core/widgets/app_responsive_frame.dart';
 import '../../../../core/widgets/app_skeleton.dart';
 import '../../../../core/widgets/app_states.dart';
 import '../../../../core/widgets/app_text_field.dart';
@@ -188,7 +189,9 @@ class _StaffLeaveFormViewState extends State<StaffLeaveFormView> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final locale = Localizations.localeOf(context).languageCode;
-    final saving = context.select<StaffLeaveFormBloc, bool>((b) => b.state.submitStatus == SubmitStatus.submitting);
+    final saving = context.select<StaffLeaveFormBloc, bool>(
+      (b) => b.state.submitStatus == SubmitStatus.submitting || b.state.hasUnknownWrite,
+    );
 
     return BlocListener<StaffLeaveFormBloc, StaffLeaveFormState>(
       listenWhen: (a, b) => a.submitStatus != b.submitStatus,
@@ -210,13 +213,21 @@ class _StaffLeaveFormViewState extends State<StaffLeaveFormView> {
           body: SafeArea(
             child: BlocBuilder<StaffLeaveFormBloc, StaffLeaveFormState>(
               builder: (context, state) {
+                final gutter = AppSpacing.screenGutter(MediaQuery.sizeOf(context).width);
                 if (state.employeeStatus == LoadStatus.initial || state.employeeStatus == LoadStatus.loading) {
-                  return const SingleChildScrollView(padding: AppSpacing.page, child: AppSkeleton());
+                  return AppResponsiveFrame.form(
+                    child: SingleChildScrollView(
+                      padding: EdgeInsets.fromLTRB(gutter, AppSpacing.md, gutter, AppSpacing.lg),
+                      child: const AppSkeleton(),
+                    ),
+                  );
                 }
                 if (state.employeeStatus == LoadStatus.failure && state.employeeFailure != null) {
-                  return AppErrorState(
-                    failure: state.employeeFailure!,
-                    onRetry: () => context.read<StaffLeaveFormBloc>().add(const StaffLeaveFormStarted()),
+                  return AppResponsiveFrame.form(
+                    child: AppErrorState(
+                      failure: state.employeeFailure!,
+                      onRetry: () => context.read<StaffLeaveFormBloc>().add(const StaffLeaveFormStarted()),
+                    ),
                   );
                 }
                 final busy = state.submitStatus == SubmitStatus.submitting;
@@ -230,82 +241,86 @@ class _StaffLeaveFormViewState extends State<StaffLeaveFormView> {
                         ? l10n.staffLeaveReasonLengthError
                         : null);
 
-                return ListView(
-                  padding: AppSpacing.page,
-                  children: [
-                    if (isUnknownWrite) ...[
-                      AppUnknownWriteState(
-                        title: l10n.acctUnknownWriteTitle,
-                        message: l10n.acctUnknownWriteFallback,
-                        reconcileLabel: l10n.attendanceReloadStatus,
-                        onReconcile: () => context.read<StaffLeaveFormBloc>().add(const StaffLeaveFormUnknownCleared()),
+                return AppResponsiveFrame.form(
+                  child: ListView(
+                    padding: EdgeInsets.fromLTRB(gutter, AppSpacing.md, gutter, AppSpacing.lg),
+                    children: [
+                      if (isUnknownWrite) ...[
+                        AppUnknownWriteState(
+                          title: l10n.acctUnknownWriteTitle,
+                          message: l10n.acctUnknownWriteFallback,
+                          reconcileLabel: l10n.attendanceReloadStatus,
+                          onReconcile: () =>
+                              context.read<StaffLeaveFormBloc>().add(const StaffLeaveFormUnknownCleared()),
+                        ),
+                        const SizedBox(height: AppSpacing.md),
+                      ],
+                      DropdownButtonFormField<StaffLeaveType>(
+                        isExpanded: true,
+                        itemHeight: null,
+                        key: ValueKey(_leaveType),
+                        initialValue: _leaveType,
+                        decoration: InputDecoration(labelText: l10n.staffLeaveTypeLabel),
+                        items: [
+                          for (final type in StaffLeaveType.selectableValues)
+                            DropdownMenuItem(value: type, child: Text(staffLeaveTypeLabel(context, type))),
+                        ],
+                        onChanged: locked
+                            ? null
+                            : (v) {
+                                if (v != null) {
+                                  setState(() {
+                                    _leaveType = v;
+                                    _metaDirty = true;
+                                  });
+                                }
+                              },
                       ),
-                      const SizedBox(height: AppSpacing.md),
+                      const SizedBox(height: AppSpacing.sm),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: OutlinedButton.icon(
+                              style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(AppSizes.minTouch)),
+                              onPressed: locked ? null : _pickStart,
+                              icon: const Icon(Icons.calendar_today_outlined, size: AppSizes.iconSm),
+                              label: Text('${l10n.staffLeaveStartDate}: ${Formatters.date(_startDate, locale)}'),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: AppSpacing.xs),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: OutlinedButton.icon(
+                              style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(AppSizes.minTouch)),
+                              onPressed: locked ? null : _pickEnd,
+                              icon: const Icon(Icons.event_outlined, size: AppSizes.iconSm),
+                              label: Text('${l10n.staffLeaveEndDate}: ${Formatters.date(_endDate, locale)}'),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: AppSpacing.sm),
+                      AppTextField(
+                        label: l10n.staffLeaveReason,
+                        controller: _reason,
+                        enabled: !locked,
+                        maxLines: 4,
+                        counterOnFocus: true,
+                        maxLength: 500,
+                        errorText: reasonError,
+                      ),
+                      const SizedBox(height: AppSpacing.lg),
+                      AppButton(
+                        label: l10n.staffLeaveSubmit,
+                        icon: Icons.send_outlined,
+                        loading: busy,
+                        onPressed: isUnknownWrite ? null : () => _reviewAndSubmit(locale),
+                      ),
                     ],
-                    DropdownButtonFormField<StaffLeaveType>(
-                      isExpanded: true,
-                      itemHeight: null,
-                      key: ValueKey(_leaveType),
-                      initialValue: _leaveType,
-                      decoration: InputDecoration(labelText: l10n.staffLeaveTypeLabel),
-                      items: [
-                        for (final type in StaffLeaveType.selectableValues)
-                          DropdownMenuItem(value: type, child: Text(staffLeaveTypeLabel(context, type))),
-                      ],
-                      onChanged: locked
-                          ? null
-                          : (v) {
-                              if (v != null) {
-                                setState(() {
-                                  _leaveType = v;
-                                  _metaDirty = true;
-                                });
-                              }
-                            },
-                    ),
-                    const SizedBox(height: AppSpacing.sm),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: OutlinedButton.icon(
-                            style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(AppSizes.minTouch)),
-                            onPressed: locked ? null : _pickStart,
-                            icon: const Icon(Icons.calendar_today_outlined, size: AppSizes.iconSm),
-                            label: Text('${l10n.staffLeaveStartDate}: ${Formatters.date(_startDate, locale)}'),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: AppSpacing.xs),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: OutlinedButton.icon(
-                            style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(AppSizes.minTouch)),
-                            onPressed: locked ? null : _pickEnd,
-                            icon: const Icon(Icons.event_outlined, size: AppSizes.iconSm),
-                            label: Text('${l10n.staffLeaveEndDate}: ${Formatters.date(_endDate, locale)}'),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: AppSpacing.sm),
-                    AppTextField(
-                      label: l10n.staffLeaveReason,
-                      controller: _reason,
-                      enabled: !locked,
-                      maxLines: 4,
-                      maxLength: 500,
-                      errorText: reasonError,
-                    ),
-                    const SizedBox(height: AppSpacing.lg),
-                    AppButton(
-                      label: l10n.staffLeaveSubmit,
-                      icon: Icons.send_outlined,
-                      loading: busy,
-                      onPressed: isUnknownWrite ? null : () => _reviewAndSubmit(locale),
-                    ),
-                  ],
+                  ),
                 );
               },
             ),

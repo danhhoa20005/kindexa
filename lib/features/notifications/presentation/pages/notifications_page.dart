@@ -10,6 +10,7 @@ import '../../../../core/bloc/load_status.dart';
 import '../../../../core/formatting/formatters.dart';
 import '../../../../core/localization/l10n.dart';
 import '../../../../core/widgets/app_dialogs.dart';
+import '../../../../core/widgets/app_responsive_frame.dart';
 import '../../../../core/widgets/app_status_chip.dart';
 import '../../../../core/widgets/async_content.dart';
 import '../../../../core/widgets/domain_cards.dart';
@@ -267,6 +268,7 @@ class NotificationsView extends StatelessWidget {
           final isCompactBar =
               MediaQuery.sizeOf(context).width < AppBreakpoints.compactMax ||
               MediaQuery.textScalerOf(context).scale(1) >= 1.35;
+          final gutter = AppSpacing.screenGutter(MediaQuery.sizeOf(context).width);
           return Scaffold(
             appBar: AppBar(
               title: Text(l10n.notificationsTitle),
@@ -281,35 +283,39 @@ class NotificationsView extends StatelessWidget {
             ),
             body: Column(
               children: [
-                const PushPermissionBanner(),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.xs, AppSpacing.md, AppSpacing.xs),
-                  child: Align(
-                    alignment: AlignmentDirectional.centerStart,
-                    child: Wrap(
-                      spacing: AppSpacing.xs,
-                      runSpacing: AppSpacing.xs,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      children: [
-                        AppFilterChip(
-                          label: l10n.notificationsFilterAll,
-                          selected: !state.unreadOnly,
-                          onSelected: (_) => bloc.add(const NotificationsFilterChanged(unreadOnly: false)),
-                        ),
-                        AppFilterChip(
-                          label: l10n.notificationsFilterUnread,
-                          count: state.unreadCount,
-                          selected: state.unreadOnly,
-                          onSelected: (_) => bloc.add(const NotificationsFilterChanged(unreadOnly: true)),
-                        ),
-                        if (isCompactBar)
-                          TextButton.icon(
-                            style: TextButton.styleFrom(minimumSize: const Size(AppSizes.minTouch, AppSizes.minTouch)),
-                            onPressed: canMarkAll ? () => bloc.add(const NotificationsAllMarkedRead()) : null,
-                            icon: const Icon(Icons.done_all_rounded, size: AppSizes.iconSm),
-                            label: Text(l10n.notificationsMarkAllRead),
+                const AppResponsiveFrame(child: PushPermissionBanner()),
+                AppResponsiveFrame(
+                  child: Padding(
+                    padding: EdgeInsets.fromLTRB(gutter, AppSpacing.xs, gutter, AppSpacing.xs),
+                    child: Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: Wrap(
+                        spacing: AppSpacing.xs,
+                        runSpacing: AppSpacing.xs,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          AppFilterChip(
+                            label: l10n.notificationsFilterAll,
+                            selected: !state.unreadOnly,
+                            onSelected: (_) => bloc.add(const NotificationsFilterChanged(unreadOnly: false)),
                           ),
-                      ],
+                          AppFilterChip(
+                            label: l10n.notificationsFilterUnread,
+                            count: state.unreadCount,
+                            selected: state.unreadOnly,
+                            onSelected: (_) => bloc.add(const NotificationsFilterChanged(unreadOnly: true)),
+                          ),
+                          if (isCompactBar)
+                            TextButton.icon(
+                              style: TextButton.styleFrom(
+                                minimumSize: const Size(AppSizes.minTouch, AppSizes.minTouch),
+                              ),
+                              onPressed: canMarkAll ? () => bloc.add(const NotificationsAllMarkedRead()) : null,
+                              icon: const Icon(Icons.done_all_rounded, size: AppSizes.iconSm),
+                              label: Text(l10n.notificationsMarkAllRead),
+                            ),
+                        ],
+                      ),
                     ),
                   ),
                 ),
@@ -331,18 +337,20 @@ class NotificationsView extends StatelessWidget {
                       bloc.add(const NotificationsStarted());
                     },
                     onRefresh: () => _refresh(context),
-                    builder: (_) => _NotificationsList(
-                      state: state,
-                      items: visibleItems,
-                      onTapItem: (item) {
-                        if (!_isAllowedForParent(item, _readChildSelectorState(context), role)) return;
-                        if (item.isRead) {
-                          _handleOpen(context, item, role, user: user);
-                        } else {
-                          bloc.add(NotificationMarkedRead(item));
-                        }
-                      },
-                      onLoadMore: () => bloc.add(const NotificationsMoreRequested()),
+                    builder: (_) => AppResponsiveFrame(
+                      child: _NotificationsList(
+                        state: state,
+                        items: visibleItems,
+                        onTapItem: (item) {
+                          if (!_isAllowedForParent(item, _readChildSelectorState(context), role)) return;
+                          if (item.isRead) {
+                            _handleOpen(context, item, role, user: user);
+                          } else {
+                            bloc.add(NotificationMarkedRead(item));
+                          }
+                        },
+                        onLoadMore: () => bloc.add(const NotificationsMoreRequested()),
+                      ),
                     ),
                   ),
                 ),
@@ -397,6 +405,7 @@ class _NotificationsList extends StatelessWidget {
     final todayKey = SchoolTime.dateKey(now);
     final yesterdayKey = SchoolTime.dateKey(DateTime(now.year, now.month, now.day - 1));
 
+    final gutter = AppSpacing.screenGutter(MediaQuery.sizeOf(context).width);
     return NotificationListener<ScrollNotification>(
       onNotification: (n) {
         if (n.metrics.pixels >= n.metrics.maxScrollExtent - 200 &&
@@ -409,7 +418,7 @@ class _NotificationsList extends StatelessWidget {
       },
       child: ListView.separated(
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: AppSpacing.page,
+        padding: EdgeInsets.fromLTRB(gutter, AppSpacing.md, gutter, AppSpacing.lg),
         itemCount: items.length + 1 + (state.loadingMore ? 1 : 0),
         separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.xs),
         itemBuilder: (context, index) {
@@ -421,17 +430,14 @@ class _NotificationsList extends StatelessWidget {
           }
           final itemIndex = index - 1;
           if (itemIndex >= items.length) {
-            return const Padding(
-              padding: EdgeInsets.symmetric(vertical: AppSpacing.md),
-              child: Center(child: CircularProgressIndicator()),
-            );
+            return const AppLoadMoreFooter();
           }
           final item = items[itemIndex];
           final currKey = item.createdAt == null ? '' : SchoolTime.dateKey(item.createdAt!);
           final prevKey = itemIndex > 0 && items[itemIndex - 1].createdAt != null
               ? SchoolTime.dateKey(items[itemIndex - 1].createdAt!)
               : null;
-          final showDateHeader = itemIndex == 0 || currKey != prevKey;
+          final showDateHeader = item.createdAt != null && (itemIndex == 0 || currKey != prevKey);
           final marking = state.markingIds.contains(item.id);
           final tile = Opacity(
             opacity: marking ? 0.65 : 1,

@@ -268,9 +268,10 @@ class _TeacherStudentFormSheetState extends State<_TeacherStudentFormSheet> {
               minChildSize: 0.55,
               maxChildSize: 0.95,
               builder: (context, scrollController) => SafeArea(
-                child: Column(
-                  children: [
-                    Padding(
+                child: LayoutBuilder(
+                  builder: (context, constraints) {
+                    final compactHeight = constraints.maxHeight < 280;
+                    final header = Padding(
                       padding: const EdgeInsets.fromLTRB(AppSpacing.md, 0, AppSpacing.md, AppSpacing.xs),
                       child: Row(
                         children: [
@@ -296,52 +297,76 @@ class _TeacherStudentFormSheetState extends State<_TeacherStudentFormSheet> {
                           ),
                         ],
                       ),
-                    ),
-                    const Divider(height: 1),
-                    Expanded(
-                      child: ListView(
-                        controller: scrollController,
-                        padding: AppSpacing.page,
-                        children: [
-                          if (hasUnknownWrite) ...[
-                            AppUnknownWriteState(
-                              title: l10n.acctUnknownWriteTitle,
-                              message: l10n.acctUnknownWriteFallback,
-                              reconcileLabel: l10n.attendanceReloadStatus,
-                              onReconcile: state.isReconciling
-                                  ? () {}
-                                  : () => context.read<TeacherStudentFormBloc>().add(
-                                      const TeacherStudentFormReconcileRequested(),
-                                    ),
-                            ),
-                            if (state.isReconciling) ...[
-                              const SizedBox(height: AppSpacing.xs),
-                              const LinearProgressIndicator(minHeight: 3),
-                            ],
-                            if (state.reconcileCandidates.isNotEmpty) ...[
-                              const SizedBox(height: AppSpacing.sm),
-                              _buildReconcileCandidatesCard(context, state),
-                            ],
-                            const SizedBox(height: AppSpacing.sm),
-                          ],
-                          if (inlineError != null) ...[
-                            AppInlineErrorText(message: inlineError),
-                            const SizedBox(height: AppSpacing.sm),
-                          ],
-                          if (isPreview)
-                            _buildPreviewContent(context, state)
-                          else if (_isCreate)
-                            _buildCreateFields(context, state)
-                          else
-                            _buildEditFields(context, state),
+                    );
+                    final bodyChildren = <Widget>[
+                      if (hasUnknownWrite) ...[
+                        AppUnknownWriteState(
+                          title: l10n.acctUnknownWriteTitle,
+                          message: l10n.acctUnknownWriteFallback,
+                          reconcileLabel: l10n.attendanceReloadStatus,
+                          onReconcile: state.isReconciling
+                              ? () {}
+                              : () => context.read<TeacherStudentFormBloc>().add(
+                                  const TeacherStudentFormReconcileRequested(),
+                                ),
+                        ),
+                        if (state.isReconciling) ...[
+                          const SizedBox(height: AppSpacing.xs),
+                          const LinearProgressIndicator(minHeight: 3),
                         ],
-                      ),
-                    ),
-                    Padding(
+                        if (state.reconcileCandidates.isNotEmpty) ...[
+                          const SizedBox(height: AppSpacing.sm),
+                          _buildReconcileCandidatesCard(context, state),
+                        ],
+                        const SizedBox(height: AppSpacing.sm),
+                      ],
+                      if (inlineError != null) ...[
+                        AppInlineErrorText(message: inlineError),
+                        const SizedBox(height: AppSpacing.sm),
+                      ],
+                      if (isPreview)
+                        _buildPreviewContent(context, state)
+                      else if (_isCreate)
+                        _buildCreateFields(context, state)
+                      else
+                        _buildEditFields(context, state),
+                    ];
+                    final footer = Padding(
                       padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.xs, AppSpacing.md, AppSpacing.md),
                       child: isPreview ? _buildPreviewActions(context, state) : _buildEditAction(context, state),
-                    ),
-                  ],
+                    );
+                    if (compactHeight) {
+                      return SingleChildScrollView(
+                        controller: scrollController,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            header,
+                            const Divider(height: 1),
+                            Padding(
+                              padding: AppSpacing.page,
+                              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: bodyChildren),
+                            ),
+                            footer,
+                          ],
+                        ),
+                      );
+                    }
+                    return Column(
+                      children: [
+                        header,
+                        const Divider(height: 1),
+                        Expanded(
+                          child: ListView(
+                            controller: scrollController,
+                            padding: AppSpacing.page,
+                            children: bodyChildren,
+                          ),
+                        ),
+                        footer,
+                      ],
+                    );
+                  },
                 ),
               ),
             ),
@@ -476,8 +501,11 @@ class _TeacherStudentFormSheetState extends State<_TeacherStudentFormSheet> {
           label: l10n.rdProfReqFieldFullName,
           controller: _fullName,
           prefixIcon: Icons.person_outline_rounded,
+          counterOnFocus: true,
           maxLength: 120,
+          textCapitalization: TextCapitalization.words,
           enabled: enabled,
+          errorText: _attemptedPreview && _fullName.text.trim().isEmpty ? l10n.commonRequiredField : null,
         ),
         const SizedBox(height: AppSpacing.sm),
         Text(l10n.classroomsBirthDate, style: theme.textTheme.labelLarge),
@@ -512,6 +540,8 @@ class _TeacherStudentFormSheetState extends State<_TeacherStudentFormSheet> {
           label: '${l10n.classroomsStudentCode} (${l10n.commonOptional})',
           controller: _studentCode,
           prefixIcon: Icons.badge_outlined,
+          counterOnFocus: true,
+          maxLength: 40,
           enabled: enabled,
         ),
         const SizedBox(height: AppSpacing.sm),
@@ -519,6 +549,7 @@ class _TeacherStudentFormSheetState extends State<_TeacherStudentFormSheet> {
           label: '${l10n.rdClsHealthInsuranceLabel} (${l10n.commonOptional})',
           controller: _bhyt,
           prefixIcon: Icons.medical_information_outlined,
+          counterOnFocus: true,
           maxLength: 30,
           enabled: enabled,
         ),
@@ -530,6 +561,7 @@ class _TeacherStudentFormSheetState extends State<_TeacherStudentFormSheet> {
           controller: _address,
           prefixIcon: Icons.home_outlined,
           maxLines: 2,
+          counterOnFocus: true,
           maxLength: 500,
           enabled: enabled,
         ),
@@ -538,6 +570,7 @@ class _TeacherStudentFormSheetState extends State<_TeacherStudentFormSheet> {
           label: '${l10n.profileReqFieldNationality} (${l10n.commonOptional})',
           controller: _nationality,
           prefixIcon: Icons.public_outlined,
+          counterOnFocus: true,
           maxLength: 80,
           enabled: enabled,
         ),
@@ -562,6 +595,7 @@ class _TeacherStudentFormSheetState extends State<_TeacherStudentFormSheet> {
           label: '${l10n.profileReqFieldBirthPlace} (${l10n.commonOptional})',
           controller: _birthPlace,
           prefixIcon: Icons.location_on_outlined,
+          counterOnFocus: true,
           maxLength: 120,
           enabled: enabled,
         ),
@@ -571,6 +605,7 @@ class _TeacherStudentFormSheetState extends State<_TeacherStudentFormSheet> {
           controller: _notes,
           prefixIcon: Icons.sticky_note_2_outlined,
           maxLines: 3,
+          counterOnFocus: true,
           maxLength: 2000,
           enabled: enabled,
         ),
@@ -581,6 +616,9 @@ class _TeacherStudentFormSheetState extends State<_TeacherStudentFormSheet> {
           label: l10n.profileReqEmergencyName,
           controller: _parentName,
           prefixIcon: Icons.family_restroom_outlined,
+          counterOnFocus: true,
+          maxLength: 120,
+          textCapitalization: TextCapitalization.words,
           enabled: enabled,
           errorText:
               (_attemptedPreview || state.validationError == TeacherStudentValidationError.invalidParentContact) &&
@@ -595,6 +633,8 @@ class _TeacherStudentFormSheetState extends State<_TeacherStudentFormSheet> {
           controller: _parentPhone,
           keyboardType: TextInputType.phone,
           prefixIcon: Icons.phone_outlined,
+          counterOnFocus: true,
+          maxLength: 16,
           enabled: enabled,
           errorText:
               (_attemptedPreview || state.validationError == TeacherStudentValidationError.invalidParentContact) &&
@@ -632,6 +672,7 @@ class _TeacherStudentFormSheetState extends State<_TeacherStudentFormSheet> {
           label: l10n.rdClsHealthInsuranceLabel,
           controller: _bhyt,
           prefixIcon: Icons.medical_information_outlined,
+          counterOnFocus: true,
           maxLength: 30,
           enabled: enabled,
         ),
@@ -643,6 +684,7 @@ class _TeacherStudentFormSheetState extends State<_TeacherStudentFormSheet> {
           controller: _notes,
           prefixIcon: Icons.sticky_note_2_outlined,
           maxLines: 4,
+          counterOnFocus: true,
           maxLength: 2000,
           enabled: enabled,
         ),

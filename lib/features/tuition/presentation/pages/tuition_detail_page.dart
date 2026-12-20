@@ -7,6 +7,7 @@ import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/bloc/load_status.dart';
 import '../../../../core/localization/l10n.dart';
 import '../../../../core/widgets/app_card.dart';
+import '../../../../core/widgets/app_responsive_frame.dart';
 import '../../../../core/widgets/async_content.dart';
 import '../../../../core/widgets/hn_motion.dart';
 import '../../../students/presentation/bloc/child_selector_bloc.dart';
@@ -101,7 +102,7 @@ class _TuitionDetailView extends StatelessWidget {
         lastUpdated: state.lastUpdated,
         onRetry: () => context.read<TuitionDetailBloc>().add(const TuitionDetailRefreshed()),
         onRefresh: () => _refresh(context),
-        builder: (_) => _InvoiceDetailBody(state: state),
+        builder: (_) => AppResponsiveFrame(child: _InvoiceDetailBody(state: state)),
       ),
     );
     return Scaffold(
@@ -134,9 +135,10 @@ class _InvoiceDetailBody extends StatelessWidget {
   Widget build(BuildContext context) {
     final invoice = state.invoice!;
     final l10n = context.l10n;
+    final gutter = AppSpacing.screenGutter(MediaQuery.sizeOf(context).width);
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
-      padding: AppSpacing.page,
+      padding: EdgeInsets.fromLTRB(gutter, AppSpacing.md, gutter, AppSpacing.lg),
       children: [
         HnStaggerReveal(index: 0, child: TuitionBreakdownCard(invoice: invoice)),
         if (state.lastUpdated != null) ...[

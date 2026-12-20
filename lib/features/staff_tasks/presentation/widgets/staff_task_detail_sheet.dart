@@ -117,11 +117,12 @@ class _StaffTaskDetailSheet extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  InfoRow(
-                    icon: Icons.apartment_outlined,
-                    label: l10n.staffTasksFieldDepartment,
-                    value: PrincipalTask.departmentLabel(task.department),
-                  ),
+                  if (PrincipalTask.departmentLabel(task.department).trim().isNotEmpty)
+                    InfoRow(
+                      icon: Icons.apartment_outlined,
+                      label: l10n.staffTasksFieldDepartment,
+                      value: PrincipalTask.departmentLabel(task.department).trim(),
+                    ),
                   if (task.assignedByName.isNotEmpty)
                     InfoRow(
                       icon: Icons.person_outline_rounded,

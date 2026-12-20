@@ -7,6 +7,7 @@ import '../../../../core/formatting/formatters.dart';
 import '../../../../core/localization/l10n.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_inputs.dart';
+import '../../../../core/widgets/app_skeleton.dart';
 import '../../../../core/widgets/app_states.dart';
 import '../../../../core/widgets/app_status_chip.dart';
 import '../../../../core/widgets/lucian_inline_alert.dart';
@@ -30,8 +31,8 @@ class KitchenHistoryInspectionsView extends StatelessWidget {
     final theme = Theme.of(context);
     if (state.inspectionsStatus == LoadStatus.loading) {
       return const Padding(
-        padding: EdgeInsets.all(AppSpacing.lg),
-        child: Center(child: CircularProgressIndicator()),
+        padding: EdgeInsets.symmetric(vertical: AppSpacing.sm),
+        child: AppSkeleton(itemCount: 3, showAvatar: false),
       );
     }
     if (state.inspectionsStatus == LoadStatus.failure && state.inspectionsFailure != null) {
@@ -116,8 +117,8 @@ class KitchenHistorySamplesView extends StatelessWidget {
     final theme = Theme.of(context);
     if (state.samplesStatus == LoadStatus.loading) {
       return const Padding(
-        padding: EdgeInsets.all(AppSpacing.lg),
-        child: Center(child: CircularProgressIndicator()),
+        padding: EdgeInsets.symmetric(vertical: AppSpacing.sm),
+        child: AppSkeleton(itemCount: 3, showAvatar: false),
       );
     }
     if (state.samplesStatus == LoadStatus.failure && state.samplesFailure != null) {
@@ -203,8 +204,8 @@ class KitchenHistoryReconciliationView extends StatelessWidget {
         const SizedBox(height: AppSpacing.sm),
         if (state.reconciliationStatus == LoadStatus.loading)
           const Padding(
-            padding: EdgeInsets.all(AppSpacing.lg),
-            child: Center(child: CircularProgressIndicator()),
+            padding: EdgeInsets.symmetric(vertical: AppSpacing.sm),
+            child: AppSkeleton(itemCount: 3, showAvatar: false),
           )
         else if (state.reconciliationStatus == LoadStatus.failure && state.reconciliationFailure != null)
           AppErrorState(

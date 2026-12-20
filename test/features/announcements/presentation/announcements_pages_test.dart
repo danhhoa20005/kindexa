@@ -79,7 +79,7 @@ void main() {
     await tester.pumpWidget(wrap(const AnnouncementFormView()));
     await tester.pumpAndSettle();
 
-    expect(find.text('Đối tượng nhận: Phụ huynh lớp Lớp Mầm 1'), findsOneWidget);
+    expect(find.text('Phụ huynh · Lớp Mầm 1'), findsOneWidget);
 
     await tester.enterText(find.byType(TextField).at(0), 'Lịch ngoại khóa');
     await tester.enterText(find.byType(TextField).at(1), 'Mang theo mũ và bình nước');

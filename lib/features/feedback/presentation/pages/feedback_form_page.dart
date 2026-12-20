@@ -9,6 +9,7 @@ import '../../../../core/bloc/load_status.dart';
 import '../../../../core/localization/l10n.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_dialogs.dart';
+import '../../../../core/widgets/app_responsive_frame.dart';
 import '../../../../core/widgets/app_states.dart';
 import '../../../../core/widgets/app_text_field.dart';
 import '../../../students/domain/entities/student.dart';
@@ -22,12 +23,13 @@ class FeedbackFormPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (_) => sl<FeedbackFormBloc>(),
-      child: Scaffold(
-        appBar: AppBar(title: Text(context.l10n.feedbackNewTitle)),
-        body: ChildScope(
-          builder: (context, child) => _FeedbackForm(key: ValueKey(child.id), child: child),
+    return Scaffold(
+      appBar: AppBar(title: Text(context.l10n.feedbackNewTitle)),
+      body: ChildScope(
+        builder: (context, child) => BlocProvider(
+          key: ValueKey('feedback-form-bloc-${child.id}'),
+          create: (_) => sl<FeedbackFormBloc>(),
+          child: _FeedbackForm(key: ValueKey(child.id), child: child),
         ),
       ),
     );
@@ -100,85 +102,90 @@ class _FeedbackFormState extends State<_FeedbackForm> {
       builder: (context, state) {
         final isUnknownWrite = state.isUnknownWrite;
         final locked = state.isSubmitting || isUnknownWrite;
+        final gutter = AppSpacing.screenGutter(MediaQuery.sizeOf(context).width);
         return PopScope(
           canPop: (!_dirty && !locked) || state.status == SubmitStatus.success,
           onPopInvokedWithResult: (didPop, _) {
             if (!didPop && !locked) _confirmDiscard();
           },
-          child: ListView(
-            padding: AppSpacing.page,
-            children: [
-              if (isUnknownWrite) ...[
-                AppUnknownWriteState(
-                  title: l10n.acctUnknownWriteTitle,
-                  message: l10n.acctUnknownWriteFallback,
-                  reconcileLabel: l10n.attendanceReloadStatus,
-                  onReconcile: () {
-                    context.read<FeedbackFormBloc>().add(const FeedbackFormUnknownCleared());
-                    final router = GoRouter.maybeOf(context);
-                    if (router != null && router.canPop()) {
-                      router.pop(false);
-                    } else if (Navigator.of(context).canPop()) {
-                      Navigator.of(context).pop(false);
-                    }
-                  },
-                ),
-                const SizedBox(height: AppSpacing.md),
-              ],
-              Text(l10n.feedbackForChild(widget.child.fullName), style: Theme.of(context).textTheme.titleMedium),
-              const SizedBox(height: AppSpacing.md),
-              Text(l10n.feedbackCategory, style: Theme.of(context).textTheme.labelLarge),
-              const SizedBox(height: AppSpacing.xs),
-              Wrap(
-                spacing: AppSpacing.xs,
-                runSpacing: AppSpacing.xs,
-                children: [
-                  for (final category in FeedbackCategory.values)
-                    ChoiceChip(
-                      label: Text(feedbackCategoryLabel(context, category)),
-                      selected: _category == category,
-                      materialTapTargetSize: MaterialTapTargetSize.padded,
-                      onSelected: (state.isSubmitting || isUnknownWrite)
-                          ? null
-                          : (_) => setState(() => _category = category),
-                    ),
+          child: AppResponsiveFrame.form(
+            child: ListView(
+              padding: EdgeInsets.fromLTRB(gutter, AppSpacing.md, gutter, AppSpacing.lg),
+              children: [
+                if (isUnknownWrite) ...[
+                  AppUnknownWriteState(
+                    title: l10n.acctUnknownWriteTitle,
+                    message: l10n.acctUnknownWriteFallback,
+                    reconcileLabel: l10n.attendanceReloadStatus,
+                    onReconcile: () {
+                      context.read<FeedbackFormBloc>().add(const FeedbackFormUnknownCleared());
+                      final router = GoRouter.maybeOf(context);
+                      if (router != null && router.canPop()) {
+                        router.pop(false);
+                      } else if (Navigator.of(context).canPop()) {
+                        Navigator.of(context).pop(false);
+                      }
+                    },
+                  ),
+                  const SizedBox(height: AppSpacing.md),
                 ],
-              ),
-              const SizedBox(height: AppSpacing.sm),
-              AppTextField(
-                label: l10n.feedbackSubject,
-                controller: _subject,
-                maxLength: FeedbackDraft.subjectMax,
-                enabled: !locked,
-                textCapitalization: TextCapitalization.sentences,
-                textInputAction: TextInputAction.next,
-                onChanged: (_) => setState(() {}),
-                errorText: _showErrors && !FeedbackDraft.isValidSubject(_subject.text)
-                    ? l10n.feedbackSubjectError
-                    : null,
-              ),
-              const SizedBox(height: AppSpacing.sm),
-              AppTextField(
-                label: l10n.feedbackMessage,
-                controller: _message,
-                minLines: 2,
-                maxLines: 5,
-                maxLength: FeedbackDraft.messageMax,
-                enabled: !locked,
-                textCapitalization: TextCapitalization.sentences,
-                onChanged: (_) => setState(() {}),
-                errorText: _showErrors && !FeedbackDraft.isValidMessage(_message.text)
-                    ? l10n.feedbackMessageError
-                    : null,
-              ),
-              const SizedBox(height: AppSpacing.lg),
-              AppButton(
-                label: l10n.feedbackSubmit,
-                icon: Icons.send_rounded,
-                loading: state.isSubmitting,
-                onPressed: isUnknownWrite ? null : _submit,
-              ),
-            ],
+                Text(l10n.feedbackForChild(widget.child.fullName), style: Theme.of(context).textTheme.titleMedium),
+                const SizedBox(height: AppSpacing.md),
+                Text(l10n.feedbackCategory, style: Theme.of(context).textTheme.labelLarge),
+                const SizedBox(height: AppSpacing.xs),
+                Wrap(
+                  spacing: AppSpacing.xs,
+                  runSpacing: AppSpacing.xs,
+                  children: [
+                    for (final category in FeedbackCategory.values)
+                      ChoiceChip(
+                        label: Text(feedbackCategoryLabel(context, category)),
+                        selected: _category == category,
+                        materialTapTargetSize: MaterialTapTargetSize.padded,
+                        onSelected: (state.isSubmitting || isUnknownWrite)
+                            ? null
+                            : (_) => setState(() => _category = category),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                AppTextField(
+                  label: l10n.feedbackSubject,
+                  controller: _subject,
+                  counterOnFocus: true,
+                  maxLength: FeedbackDraft.subjectMax,
+                  enabled: !locked,
+                  textCapitalization: TextCapitalization.sentences,
+                  textInputAction: TextInputAction.next,
+                  onChanged: (_) => setState(() {}),
+                  errorText: _showErrors && !FeedbackDraft.isValidSubject(_subject.text)
+                      ? l10n.feedbackSubjectError
+                      : null,
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                AppTextField(
+                  label: l10n.feedbackMessage,
+                  controller: _message,
+                  minLines: 2,
+                  maxLines: 5,
+                  counterOnFocus: true,
+                  maxLength: FeedbackDraft.messageMax,
+                  enabled: !locked,
+                  textCapitalization: TextCapitalization.sentences,
+                  onChanged: (_) => setState(() {}),
+                  errorText: _showErrors && !FeedbackDraft.isValidMessage(_message.text)
+                      ? l10n.feedbackMessageError
+                      : null,
+                ),
+                const SizedBox(height: AppSpacing.lg),
+                AppButton(
+                  label: l10n.feedbackSubmit,
+                  icon: Icons.send_rounded,
+                  loading: state.isSubmitting,
+                  onPressed: isUnknownWrite ? null : _submit,
+                ),
+              ],
+            ),
           ),
         );
       },

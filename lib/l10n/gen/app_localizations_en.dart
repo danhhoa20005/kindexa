@@ -1968,10 +1968,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get announcementsEmptyMessage => 'Announcements from homeroom teachers will appear here.';
 
   @override
-  String get announcementsTargetClass => 'Target classroom';
+  String get announcementsTargetClass => 'Class';
 
   @override
-  String get announcementsTitleLabel => 'Announcement title';
+  String get announcementsTitleLabel => 'Title';
 
   @override
   String get announcementsTitleError => 'Title must be between 1 and 160 characters.';
@@ -1994,7 +1994,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get announcementsCreatedSuccess => 'Announcement sent to class parents.';
+  String get announcementsCreatedSuccess => 'Sent to class parents.';
 
   @override
   String announcementsByAuthor(String author, String time) {
@@ -2256,7 +2256,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get chatNewMessage => 'New message';
 
   @override
-  String get chatSearchHint => 'Search by contact, child, or class';
+  String get chatSearchHint => 'Search people, children or classes';
 
   @override
   String get chatEmptyTitle => 'No conversations yet';
@@ -2265,7 +2265,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get chatEmptyMessage => 'Start a direct conversation with a teacher or parent.';
 
   @override
-  String get chatSearchEmptyTitle => 'No matching conversations';
+  String get chatSearchEmptyTitle => 'No matching chats';
 
   @override
   String get chatNoMessagesPreview => 'No messages yet';
@@ -2279,10 +2279,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get chatContactsTitle => 'New message';
 
   @override
-  String get chatContactsSearchHint => 'Search by name, child, or class';
+  String get chatContactsSearchHint => 'Search people, children or classes';
 
   @override
-  String get chatContactsEmptyTitle => 'No available contacts';
+  String get chatContactsEmptyTitle => 'No contacts yet';
 
   @override
   String get chatContactsEmptyMessage => 'Contacts only include homeroom teachers and linked parents.';
@@ -2369,7 +2369,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get chatSafetyAction => 'Safety & school escalation';
 
   @override
-  String get chatSafetyTitle => 'School messaging safety';
+  String get chatSafetyTitle => 'Messaging safety';
 
   @override
   String get chatSafetyBody =>
@@ -2394,7 +2394,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rdChatFilterAllClasses => 'All classes';
 
   @override
-  String get rdChatEmptyArchivedTitle => 'No archived conversations';
+  String get rdChatEmptyArchivedTitle => 'No archived chats';
 
   @override
   String chatFilterUnread(int count) {
@@ -2466,7 +2466,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get chatSafetyOpenSupportLink => 'Open school support center';
 
   @override
-  String get chatReportReasonLabel => 'Reason for Principal moderation report';
+  String get chatReportReasonLabel => 'Reason for report';
 
   @override
   String get chatReportReasonInappropriate => 'Inappropriate content for school communication';
@@ -2484,7 +2484,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get chatReportReasonPrivacy => 'Inappropriate sharing of personal data';
 
   @override
-  String get chatReportSubmitBtn => 'Submit official report to Principal';
+  String get chatReportSubmitBtn => 'Send to school leadership';
 
   @override
   String get chatReportSubmittedToast => 'Message report submitted to the school Principal.';
@@ -2584,7 +2584,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get classroomsEmergencyContact => 'Emergency contact';
 
   @override
-  String get classroomsAuthorizedPickersTitle => 'Authorized pickers';
+  String get classroomsAuthorizedPickersTitle => 'Authorized pickups';
 
   @override
   String get classroomsNoPickers => 'No authorized pickers listed yet.';
@@ -2602,13 +2602,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get classroomsNoVaccinations => 'No vaccination records yet.';
 
   @override
-  String get classroomsAttendance30dTitle => 'Attendance (last 30 days)';
+  String get classroomsAttendance30dTitle => '30-day attendance';
 
   @override
   String get classroomsNoAttendance30d => 'No attendance records in the last 30 days.';
 
   @override
-  String get classroomsMessageParent => 'Message parent';
+  String get classroomsMessageParent => 'Message parents';
 
   @override
   String get classroomsHeadcount => 'Enrolled';
@@ -2652,10 +2652,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rdClsStudentFormAddTitle => 'Add student to class';
 
   @override
-  String get rdClsStudentFormEditTitle => 'Update student information';
+  String get rdClsStudentFormEditTitle => 'Edit student profile';
 
   @override
-  String get rdClsStudentFormPreviewTitle => 'Preview student information';
+  String get rdClsStudentFormPreviewTitle => 'Review profile';
 
   @override
   String get rdClsStudentFormSaved => 'Student information saved successfully.';
@@ -2676,7 +2676,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rdClsGrowthAddBtn => 'Record growth';
 
   @override
-  String get rdClsGrowthSheetTitle => 'Record weight & height';
+  String get rdClsGrowthSheetTitle => 'Record measurements';
 
   @override
   String get rdClsGrowthMonthLabel => 'Measurement month (YYYY-MM)';
@@ -2986,7 +2986,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get authLoginTitle => 'Sign in';
 
   @override
-  String get authLoginSubtitle => 'Portal for Parents, Teachers, and School Staff';
+  String get authLoginSubtitle => 'For Parents & School Staff';
 
   @override
   String get authUsername => 'Username';
@@ -3020,7 +3020,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Please contact the school office to reset your password. Self-service reset is not supported.';
 
   @override
-  String get authNoRegistration => 'Accounts are issued by the school. Self-registration is not supported.';
+  String get authNoRegistration => 'School-issued account · no self-registration';
 
   @override
   String get authInvalidCredentials => 'Incorrect username or password.';
@@ -3800,6 +3800,33 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rdCareHistoryAllDatesBtn => 'Show all dates';
 
   @override
+  String get dailyCareActivitiesHint => 'Class learning activities, play, and overall mood...';
+
+  @override
+  String get dailyCareMealsHint => 'How the class ate, portions, and favorite dishes...';
+
+  @override
+  String get dailyCareSleepHint => 'Nap schedule and how the children slept...';
+
+  @override
+  String get dailyCareHealthHint => 'General health, hygiene, and daily well-being...';
+
+  @override
+  String get dailyCareSearchStudentHint => 'Search student name or code...';
+
+  @override
+  String get dailyCareNoMatchingStudent => 'No matching students found.';
+
+  @override
+  String get dailyCareSleepQuickRangesLabel => 'Quick nap schedules';
+
+  @override
+  String get dailyCareFooterEmptyHint => 'Enter at least 1 general section or 1 private note to send';
+
+  @override
+  String get dailyCareRecordedBadge => 'Recorded';
+
+  @override
   String get feedbackTitle => 'Feedback to school';
 
   @override
@@ -3856,7 +3883,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get feedbackSubmitted => 'Your feedback has been sent.';
 
   @override
-  String get feedbackSchoolResponse => 'School response';
+  String get feedbackSchoolResponse => 'School reply';
 
   @override
   String feedbackResponder(String name, String time) {
@@ -3884,7 +3911,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get feedbackHeroSubtitle => 'Communicate privately directly with school management';
 
   @override
-  String get feedbackPrivacyAlertTitle => 'Privacy & response commitment';
+  String get feedbackPrivacyAlertTitle => 'Feedback privacy';
 
   @override
   String get feedbackPrivacyAlertMessage =>
@@ -5333,7 +5360,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get healthTitle => 'Child Health';
 
   @override
-  String get healthProfileTitle => 'Student Profile';
+  String get healthProfileTitle => 'Child profile';
 
   @override
   String get healthHeightLabel => 'Height';
@@ -5408,7 +5435,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get healthEmergencyEmpty => 'No emergency contact on file.';
 
   @override
-  String get healthRequestUpdateButton => 'Request profile update';
+  String get healthRequestUpdateButton => 'Request an update';
 
   @override
   String get healthProfileRequestUpdateButton => 'Request profile update';
@@ -5520,7 +5547,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Horizontal axis is ordered by measurement sequence because some records lack exact dates.';
 
   @override
-  String get healthGrowthDataTableHeader => 'Recorded measurements';
+  String get healthGrowthDataTableHeader => 'Measurements';
 
   @override
   String get hrOpsPrevMonth => 'Previous month';
@@ -9614,10 +9641,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notificationsAllMarkedRead => 'All notifications marked as read.';
 
   @override
-  String get notificationsEmptyTitle => 'No notifications yet';
+  String get notificationsEmptyTitle => 'No notifications';
 
   @override
-  String get notificationsEmptyUnreadTitle => 'No unread notifications';
+  String get notificationsEmptyUnreadTitle => 'All caught up';
 
   @override
   String get notificationsEmptyMessage => 'New updates from the school and classroom will appear here.';
@@ -9732,7 +9759,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get nutritionDietCustom => 'Custom';
 
   @override
-  String get nutritionDietaryAlertsTitle => 'Classroom dietary alerts';
+  String get nutritionDietaryAlertsTitle => 'Allergies';
 
   @override
   String nutritionDietaryAlertsCount(int count) {
@@ -9743,7 +9770,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get nutritionDietaryAlertsNone => 'No students with declared allergies or special medical diets.';
 
   @override
-  String get nutritionBlockedAllergens => 'Blocked allergens';
+  String get nutritionBlockedAllergens => 'Avoid';
 
   @override
   String get nutritionMedicalReviewBadge => 'Medical note';
@@ -9770,7 +9797,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get nutritionStatusArchived => 'Archived';
 
   @override
-  String get nutritionServingTitle => 'Class meal delivery';
+  String get nutritionServingTitle => 'Class meals';
 
   @override
   String nutritionServingPlanned(int count) {
@@ -9799,10 +9826,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get nutritionServingReadyConfirm => 'Meals delivered — waiting for teacher confirmation.';
 
   @override
-  String get nutritionServingConfirmedBadge => 'Meals confirmed';
+  String get nutritionServingConfirmedBadge => 'Received';
 
   @override
-  String get nutritionServingConfirmAction => 'Confirm meal receipt';
+  String get nutritionServingConfirmAction => 'Confirm receipt';
 
   @override
   String get nutritionServingCountLabel => 'Actual servings received';
@@ -9813,13 +9840,13 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get nutritionServingNoteLabel => 'Note (required if count differs)';
+  String get nutritionServingNoteLabel => 'Note required if counts differ';
 
   @override
   String get nutritionServingNoteRequired => 'Please enter a reason when received count differs from delivered count';
 
   @override
-  String get nutritionServingConfirmSuccess => 'Class meal receipt confirmed.';
+  String get nutritionServingConfirmSuccess => 'Meal count confirmed.';
 
   @override
   String get nutritionServingTodayOnly => 'Meal receipt confirmation is only available for today.';
@@ -9883,7 +9910,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String rdNutrPlannedServings(String count) {
-    return 'Planned servings: $count';
+    return 'Expected servings: $count';
   }
 
   @override
@@ -9895,7 +9922,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rdNutrServingStatusNone => 'Kitchen has not recorded serving delivery for this date yet.';
 
   @override
-  String get rdNutrReceiptPreviewTitle => 'Review meal serving receipt';
+  String get rdNutrReceiptPreviewTitle => 'Review meal count';
 
   @override
   String rdNutrReceiptPreviewBody(String className, String dateLabel, String delivered, String received) {
@@ -10104,7 +10131,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get personalProfileEditAction => 'Edit profile';
 
   @override
-  String get personalProfileEditTitle => 'Update personal profile';
+  String get personalProfileEditTitle => 'Edit profile';
 
   @override
   String get personalProfileSaveSuccess => 'Personal profile updated.';
@@ -10122,7 +10149,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get personalProfileSectionLegal => 'Legal ID & insurance';
 
   @override
-  String get personalProfileSectionBank => 'Bank account & salary';
+  String get personalProfileSectionBank => 'Banking and pay';
 
   @override
   String get personalProfileSectionClasses => 'Assigned classrooms';
@@ -10394,7 +10421,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pickupsHandoverSheetTitle => 'Verify child handover';
 
   @override
-  String get pickupsScheduledOptionLabel => 'Parent-scheduled pickup';
+  String get pickupsScheduledOptionLabel => 'Scheduled picker';
 
   @override
   String get pickupsOtherPickersLabel => 'Pickers on student profile';
@@ -10518,13 +10545,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pickupsOtpPickerName => 'Substitute picker name';
 
   @override
-  String get pickupsOtpPickerPhone => 'Substitute picker phone';
+  String get pickupsOtpPickerPhone => 'Picker phone';
 
   @override
-  String get pickupsOtpRelationship => 'Relationship to child';
+  String get pickupsOtpRelationship => 'Relation';
 
   @override
-  String get pickupsOtpIdLast4 => 'Last 4 ID digits (optional)';
+  String get pickupsOtpIdLast4 => 'Last 4 ID digits';
 
   @override
   String get pickupsOtpSendAction => 'Send OTP to parent';
@@ -10556,7 +10583,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pickupsOtpErrorCode => 'OTP code must be exactly 6 digits.';
 
   @override
-  String get pickupsOtpChangeStudent => 'Change student';
+  String get pickupsOtpChangeStudent => 'Change';
 
   @override
   String get pickupsOtpSearchEmpty => 'No matching students found.';
@@ -10574,7 +10601,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pickupsOtpHandoverSeparationNotice =>
-      'Note: Verifying OTP only creates a scheduled pickup. You must still confirm physical child handover on the class roster.';
+      'OTP only creates a scheduled pickup; confirm handover on the class roster.';
 
   @override
   String get pickupsOtpUnknownOutcome =>
@@ -13232,27 +13259,26 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileReqTitle => 'Profile Update Requests';
 
   @override
-  String get profileReqCreateTitle => 'New Update Request';
+  String get profileReqCreateTitle => 'Update profile';
 
   @override
   String get profileReqNewButton => 'New request';
 
   @override
-  String get profileReqEmptyTitle => 'No update requests yet';
+  String get profileReqEmptyTitle => 'No requests';
 
   @override
   String get profileReqEmptyMessage =>
       'Submit a request whenever you need to update address, allergies, emergency contact, or authorized pickers.';
 
   @override
-  String get profileReqChangesHeader => 'Requested changes';
+  String get profileReqChangesHeader => 'Proposed changes';
 
   @override
   String get profileReqReviewNote => 'School review note';
 
   @override
-  String get profileReqPrefillWarning =>
-      'Could not load current profile. You can still enter the fields you want to update.';
+  String get profileReqPrefillWarning => 'Profile unavailable. You can still enter changes.';
 
   @override
   String get profileReqFormIntro => 'Only fields you modify will be submitted for school approval.';
@@ -13309,7 +13335,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileReqSubmitSuccess => 'Profile update request submitted. The school will review before applying.';
 
   @override
-  String get profileReqNoChangesError => 'No changes detected compared to the current profile.';
+  String get profileReqNoChangesError => 'No changes yet.';
 
   @override
   String get profileReqInvalidPickerError => 'Each authorized picker requires a full name (maximum 10 pickers).';
@@ -13368,7 +13394,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rdProfReqCurrentEmpty => 'Not set';
 
   @override
-  String get rdProfReqPreviewTitle => 'Review proposed profile changes';
+  String get rdProfReqPreviewTitle => 'Review changes';
 
   @override
   String get rdProfReqPreviewSubtitle => 'Review current vs proposed values before submitting for school approval.';
@@ -13532,10 +13558,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get ptUpMenuParentGroupChild => 'Child information';
+  String get ptUpMenuParentGroupChild => 'Profile and health';
 
   @override
-  String get ptUpMenuParentGroupDaily => 'Daily life & learning';
+  String get ptUpMenuParentGroupDaily => 'Class activities';
 
   @override
   String get ptUpMenuParentGroupFinance => 'Finance';
@@ -13670,7 +13696,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String ptUpAnnouncementAudienceNote(String className) {
-    return 'Recipients: Parents of $className';
+    return 'Parents in $className';
   }
 
   @override
@@ -13807,7 +13833,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsSupportMessage =>
-      'Please contact the school office directly for help with your account, student records, or tuition inquiries.';
+      'Your school directly provisions accounts, manages student and pickup records, and provides first-line support for parents and staff. Please contact your school office or leadership, or open the Support Center for detailed guidance.';
 
   @override
   String settingsSupportSchool(String name, String code) {
@@ -13821,42 +13847,42 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsPrivacyIntro =>
-      'This app only displays information within your assigned account and school scope managed by the school system.';
+      'Privacy policy and child data protection disclosures for adult users (18+) accessing the Kindexa preschool platform within their school-assigned scope.';
 
   @override
   String get settingsPrivacyStorageTitle => 'What is stored on this device';
 
   @override
   String get settingsPrivacyStorageBody =>
-      'Only your sign-in token (in OS secure storage) and non-sensitive display settings (theme, text size, language, haptics) are saved locally.';
+      'Only your active session token (stored in hardware-backed OS Keychain / Encrypted Storage, excluded from cloud backup) and non-identifying display preferences (language, text size, haptics) are saved on your device.';
 
   @override
   String get settingsPrivacyNoCacheTitle => 'Sensitive records are not cached to disk';
 
   @override
   String get settingsPrivacyNoCacheBody =>
-      'Student profiles, health records, messages, and tuition information are not stored persistently on your device and are cleared from memory when you sign out.';
+      'Student profiles, health and allergy records, pickup rosters, messages, payroll, and tuition figures reside in volatile memory only while the app is open, are shielded in the OS app switcher, and are wiped immediately on sign-out.';
 
   @override
   String get settingsPrivacyAccessTitle => 'Server-enforced access control';
 
   @override
   String get settingsPrivacyAccessBody =>
-      'Every request is verified by the school server against your role and assigned students or classrooms. The app does not include ad tracking or online payment processing.';
+      'All traffic is encrypted over HTTPS/TLS and authorized by the school server per tenant, role, and assigned students or classrooms. The app contains no third-party advertising, no cross-app tracking, and never sells personal data.';
 
   @override
   String get settingsPrivacyContactTitle => 'Account and data requests';
 
   @override
   String get settingsPrivacyContactBody =>
-      'To update access permissions, reset your password, or request account deletion, please contact the school office directly.';
+      'Parents can submit student record corrections via Profile Update Requests in the app. To update access permissions, revoke lost devices, reset your password, or request account deletion, please contact the school office directly or use the official links below.';
 
   @override
   String get settingsPrivacyDeletionTitle => 'Data rights & account deletion';
 
   @override
   String get settingsPrivacyDeletionBody =>
-      'Adult accounts (parents, teachers, staff) are provisioned by the school: (1) Account lock/deactivation immediately suspends sign-in access across all devices while preserving records for potential reactivation; (2) Account deletion permanently removes personal sign-in account data following school verification. Official student enrollment, attendance, pickup, and health records remain retained by the school under statutory educational retention rules and are not automatically erased when a parent account is locked or deleted.';
+      'Adult accounts (parents, teachers, staff) are provisioned exclusively by participating schools (no public self-registration): (1) Account lock/deactivation immediately suspends sign-in access across all devices while preserving records for reactivation; (2) Account deletion permanently removes personal sign-in account data following school verification. Official student enrollment, attendance, pickup, health, and accounting records remain retained by the school under statutory educational obligations and are not automatically erased when a parent account is locked or deleted.';
 
   @override
   String get settingsOfficialLinksTitle => 'Official school links';
@@ -13881,35 +13907,36 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsTerms => 'Terms of use';
 
   @override
-  String get settingsTermsIntro => 'Guidelines for using the Kindexa portal for parents and school staff.';
+  String get settingsTermsIntro =>
+      'Terms of use, child-safety rules, and non-medical disclaimers for adult parents/legal guardians and authorized school staff using Kindexa.';
 
   @override
-  String get settingsTermsAccountsTitle => 'School-provisioned accounts';
+  String get settingsTermsAccountsTitle => 'School-provisioned accounts (Adults 18+)';
 
   @override
   String get settingsTermsAccountsBody =>
-      'Each account is issued by the school with a specific role and assigned student or classroom scope. Keep your password confidential and do not share account access.';
+      'This app is built exclusively for adults (parents/legal guardians and authorized preschool staff) using school-issued accounts; children do not sign in or use the app directly. Keep your credentials confidential, do not share accounts, and notify your school immediately if a device is lost.';
 
   @override
-  String get settingsTermsMessagingTitle => 'Closed-ecosystem messaging conduct';
+  String get settingsTermsMessagingTitle => 'Closed-ecosystem messaging & UGC moderation';
 
   @override
   String get settingsTermsMessagingBody =>
-      'Messaging connects verified parents and homeroom teachers for assigned students only. Keep conversations respectful; if inappropriate content occurs, you can archive the thread and escalate directly to the school office or Principal.';
+      'Messaging and feedback connect verified parents with assigned teachers or school leadership only. Harassment, threats, false statements, or unauthorized disclosure of child information are strictly prohibited; users can archive threads and report violations to school leadership for moderation, messaging suspension, or account revocation.';
 
   @override
   String get settingsTermsHealthDisclaimerTitle => 'Non-medical disclaimer for health records';
 
   @override
   String get settingsTermsHealthDisclaimerBody =>
-      'Health notes, allergy flags, growth logs, and daily care records are informational school records only and do NOT constitute medical diagnosis or clinical advice. Consult a qualified healthcare professional for medical decisions.';
+      'Health notes, allergy flags, nutrition menus, growth logs, and daily care records are informational school records only and do NOT constitute a medical device, medical diagnosis, or clinical advice. Consult a qualified physician or emergency medical service for health concerns.';
 
   @override
   String get settingsTermsSupportTitle => 'Support & school contact';
 
   @override
   String get settingsTermsSupportBody =>
-      'All technical support, record corrections, content escalations, and data requests are handled directly by the school administration office.';
+      'All technical support, record corrections, UGC content escalations, and personal data requests are handled through your school administration office and the Kindexa Support Center.';
 
   @override
   String get settingsMenuYourShortcuts => 'Your shortcuts';
@@ -14119,7 +14146,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get menuShortcutStudentPickups => 'Child pickups';
 
   @override
-  String get menuShortcutClassMenuAllergies => 'Class menu & allergies';
+  String get menuShortcutClassMenuAllergies => 'Menu and allergies';
 
   @override
   String get menuShortcutStudentLeaves => 'Student leave requests';
@@ -14465,13 +14492,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get brandKitTagPlayful => 'Playful';
 
   @override
-  String get rdMenuTeacherGroupClass => 'Classroom operations';
+  String get rdMenuTeacherGroupClass => 'Class';
 
   @override
   String get rdMenuTeacherGroupCare => 'Care & nutrition';
 
   @override
-  String get rdMenuTeacherGroupPersonal => 'Personal work & profile';
+  String get rdMenuTeacherGroupPersonal => 'Work and profile';
 
   @override
   String get rdMenuShortcutCareHistory => 'Care report history';
@@ -14732,7 +14759,173 @@ class AppLocalizationsEn extends AppLocalizations {
       'Removes personal user-account data after identity verification. Mandatory educational and financial records (student roster, attendance, child handovers, tuition receipts) remain retained under statutory school obligations.';
 
   @override
-  String get payrollTitle => 'My Payslip';
+  String get settingsPrivacySummaryBadge => 'No Ads · No Cross-App Tracking · Child Data Protection Compliant';
+
+  @override
+  String get settingsPrivacyCategoriesTitle => 'Data categories processed & purposes';
+
+  @override
+  String get settingsPrivacyCategoriesBody =>
+      'Your school acts as the educational Data Controller; the app transmits and displays data solely for school operations (App Functionality): (1) School-issued adult account & contact details; (2) Student profiles, attendance, leave notes & authorized pickup/OTP records; (3) Daily care logs, nutrition, growth metrics & allergy alerts; (4) In-app messages & school feedback; (5) Read-only tuition statements and staff timekeeping/payroll records (sensitive numbers masked by default); (6) Push installation identifier (FID) only when you opt in to notifications.';
+
+  @override
+  String get settingsPrivacyChildrenTitle => 'Child data protection & adult audience (18+)';
+
+  @override
+  String get settingsPrivacyChildrenBody =>
+      'Kindexa is designed solely for adult parents/legal guardians and school staff (18+); children never create accounts or sign in directly. Child records are never used for advertising, third-party behavioral analytics, or external AI training. The app collects no biometric templates from personal phones (staff timekeeping screens only reference school-gate hardware device IDs).';
+
+  @override
+  String get settingsPrivacyPermissionsTitle => 'Minimal device permissions';
+
+  @override
+  String get settingsPrivacyPermissionsBody =>
+      'The app uses only encrypted HTTPS network access, optional OS push notifications (which you can disable anytime in device Settings), and subtle haptic feedback. It never requests Contacts, background Location, Microphone, SMS, or broad file-storage permissions.';
+
+  @override
+  String get settingsTermsPickupSafetyTitle => 'Child handover safety & guardian verification';
+
+  @override
+  String get settingsTermsPickupSafetyBody =>
+      'Parents/guardians must safeguard pickup OTP codes and maintain accurate authorized-picker details. To protect preschool children, teachers and gate security are authorized to inspect physical government IDs and decline handover whenever identity verification is incomplete.';
+
+  @override
+  String get settingsTermsTuitionTitle => 'Tuition statements & in-person school services';
+
+  @override
+  String get settingsTermsTuitionBody =>
+      'The app is free to download and offers no paid digital subscriptions or in-app purchases. Tuition statements and receipts shown to parents are read-only references for real-world educational services delivered at the school.';
+
+  @override
+  String get settingsTermsLiabilityTitle => 'Intellectual property & institutional data accuracy';
+
+  @override
+  String get settingsTermsLiabilityBody =>
+      'The Kindexa software, interface, and brand assets remain the intellectual property of the platform provider. Educational records, menus, announcements, and financial receipts within each tenant are managed and verified by the respective school under applicable law.';
+
+  @override
+  String get settingsSupportPageTitle => 'Support Center';
+
+  @override
+  String get settingsSupportIntro =>
+      'Guidance on school-provisioned accounts, child handover safety, content reporting, and personal data rights on Kindexa.';
+
+  @override
+  String get settingsSupportPublicSchoolNotice =>
+      'Each participating preschool independently manages its own parent, student, and staff accounts. Once signed in, the app displays the exact campus name and school code managing your account.';
+
+  @override
+  String get settingsSupportAccountTitle => 'Accounts, passwords & lost-device revocation';
+
+  @override
+  String get settingsSupportAccountBody =>
+      'Accounts are issued by your school office by role. You can change your password or use \"Log out of all devices\" under Account & Security if a phone is lost or replaced; for password resets or account unlocks, contact your school administrator.';
+
+  @override
+  String get settingsSupportSafetyPickupTitle => 'Student records, allergies & pickup verification';
+
+  @override
+  String get settingsSupportSafetyPickupBody =>
+      'To update medical notes, food allergies, or authorized pickup delegates, submit a request in the app or notify your homeroom teacher and school office directly so changes are verified before mealtime or dismissal.';
+
+  @override
+  String get settingsSupportUgcTitle => 'Reporting inappropriate messages & community safety';
+
+  @override
+  String get settingsSupportUgcBody =>
+      'If you encounter inappropriate messages or conduct, archive the conversation in the app and report it immediately to school leadership for moderation and messaging suspension without interrupting emergency safety alerts.';
+
+  @override
+  String get settingsSupportDataRightsTitle => 'Data rights, account deletion & safe diagnostics';
+
+  @override
+  String get settingsSupportDataRightsBody =>
+      'You may request data access, corrections, emergency account lock, or personal account deletion under applicable data-protection law. For connectivity issues, open \"Technical Diagnostics\" in Menu to share a redacted, zero-PII fault code with support.';
+
+  @override
+  String get settingsOpenSupportCenter => 'Open Support Center';
+
+  @override
+  String get settingsLegalCrossLinksTitle => 'Related legal & support documents';
+
+  @override
+  String get settingsHomeWidgetsTitle => 'Home screen widgets';
+
+  @override
+  String get settingsHomeWidgetsSubtitle => 'Glance at attendance, pickup & class roster on your home screen';
+
+  @override
+  String get settingsHomeWidgetsSheetIntro =>
+      'Widgets adapt automatically to your signed-in Parent or Teacher account, hide sensitive OTP/medical notes, and wipe clean on sign-out.';
+
+  @override
+  String get settingsHomeWidgetTodayTitle => 'Today Card (4×2)';
+
+  @override
+  String get settingsHomeWidgetTodayDesc =>
+      'Shows attendance, pickup schedule or class headcount with 2 quick-action buttons.';
+
+  @override
+  String get settingsHomeWidgetCompactTitle => 'Compact Tile (2×2)';
+
+  @override
+  String get settingsHomeWidgetCompactDesc =>
+      'Compact square tile showing your child\'s live status or class headcount.';
+
+  @override
+  String get settingsHomeWidgetPinBtn => 'Pin to home screen';
+
+  @override
+  String get settingsHomeWidgetPinSent => 'Requested to pin the widget to your home screen.';
+
+  @override
+  String get settingsHomeWidgetManualGuide =>
+      'Tip: You can also press and hold an empty area on your phone\'s home screen -> tap Widgets (+) -> choose Kindexa.';
+
+  @override
+  String homeWidgetCareLine(String summary) {
+    return 'Meals/Nap: $summary';
+  }
+
+  @override
+  String get homeWidgetCarePending => 'Care log: No updates posted yet today';
+
+  @override
+  String get homeWidgetPickupPending => 'Pickup: Not scheduled for today';
+
+  @override
+  String homeWidgetTeacherPresentMetric(int present, int total) {
+    return '$present/$total present';
+  }
+
+  @override
+  String homeWidgetTeacherPickupLine(int waiting, int departed, int absent) {
+    return 'Waiting: $waiting · Picked up: $departed · Absent: $absent';
+  }
+
+  @override
+  String homeWidgetTeacherUnmarkedLine(int count) {
+    return '$count students not marked yet';
+  }
+
+  @override
+  String get homeWidgetTeacherCareSent => 'Class care report: Sent today';
+
+  @override
+  String get homeWidgetTeacherCarePending => 'Class care report: Not sent yet';
+
+  @override
+  String homeWidgetStaffReadyLine(String role) {
+    return 'Tap to open $role workspace';
+  }
+
+  @override
+  String homeWidgetUpdatedShort(String time) {
+    return 'Updated $time';
+  }
+
+  @override
+  String get payrollTitle => 'Payslip';
 
   @override
   String payrollPeriodLabel(int month, int year) {
@@ -14826,7 +15019,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get payrollPrivacyNote => 'Payslip details stay in memory only and are never cached to disk.';
 
   @override
-  String get staffLeaveTitle => 'My Leave Requests';
+  String get staffLeaveTitle => 'Leave requests';
 
   @override
   String get staffLeaveCreateTitle => 'New Leave Request';
@@ -14888,7 +15081,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get staffLeaveSubmit => 'Submit leave request';
 
   @override
-  String get staffLeaveSubmitSuccess => 'Leave request submitted for approval.';
+  String get staffLeaveSubmitSuccess => 'Sent for approval.';
 
   @override
   String get staffLeaveRejectionReason => 'Rejection reason';
@@ -14919,7 +15112,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get staffTasksCompleteDialogTitle => 'Report task completion';
 
   @override
-  String get staffTasksCompleteResultLabel => 'Completion note (optional)';
+  String get staffTasksCompleteResultLabel => 'Result (optional)';
 
   @override
   String get staffTasksCompleteConfirmAction => 'Confirm completion';
@@ -14985,7 +15178,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get staffTasksFilterAllStatuses => 'All statuses';
 
   @override
-  String get staffTasksFilterEmptyTitle => 'No tasks match the filter';
+  String get staffTasksFilterEmptyTitle => 'No matching tasks';
 
   @override
   String get staffTasksFilterEmptyMessage => 'Try another timeframe or clear the filter to view all tasks.';
@@ -15043,7 +15236,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get staffTasksStatCompleted => 'Completed';
 
   @override
-  String get staffTasksProgressTitle => 'Task completion progress';
+  String get staffTasksProgressTitle => 'Task progress';
 
   @override
   String staffTasksProgressSummary(int done, int total) {
@@ -15057,10 +15250,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get staffTasksMeterPending => 'Pending';
 
   @override
-  String get staffTasksChecklistTitle => 'Priority task list';
+  String get staffTasksChecklistTitle => 'Priority tasks';
 
   @override
-  String get staffTasksChecklistDetailSubtitle => 'Tap any task to view details, activity history, and update progress';
+  String get staffTasksChecklistDetailSubtitle => 'Task status';
 
   @override
   String get staffTasksChecklistExecutiveSubtitle => 'Track completion status across departments';
@@ -15150,7 +15343,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rdTaskOpenInternalNotices => 'Internal notices';
 
   @override
-  String get timekeepingTitle => 'My Timekeeping';
+  String get timekeepingTitle => 'Timekeeping';
 
   @override
   String get timekeepingRecordsTab => 'Attendance';
@@ -15315,7 +15508,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get timekeepingTimesheetDisputeTitle => 'Report timesheet issue';
 
   @override
-  String get timekeepingTimesheetDisputeLabel => 'Details for HR to review';
+  String get timekeepingTimesheetDisputeLabel => 'Details to review';
 
   @override
   String get timekeepingTimesheetDisputeConfirmTitle => 'Send feedback to HR?';
@@ -15410,7 +15603,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String rdTkDayDetailTitle(String dateLabel) {
-    return 'Workday detail — $dateLabel';
+    return 'Workday $dateLabel';
   }
 
   @override
@@ -15465,10 +15658,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rdTkScheduleSubBadge => 'Substitute duty';
 
   @override
-  String get rdTkScheduleShiftDetailTitle => 'Shift & assignment detail';
+  String get rdTkScheduleShiftDetailTitle => 'Shift details';
 
   @override
-  String get rdTkScheduleSchoolNotices => 'School internal notices';
+  String get rdTkScheduleSchoolNotices => 'Staff notices';
 
   @override
   String get studentsSwitchChild => 'Choose child';
@@ -15735,10 +15928,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tuitionDetailTitle => 'Invoice details';
 
   @override
-  String get tuitionSummaryDueLabel => 'Total remaining balance';
+  String get tuitionSummaryDueLabel => 'Balance due';
 
   @override
-  String get tuitionSummaryAllPaid => 'All tuition invoices are paid';
+  String get tuitionSummaryAllPaid => 'Paid in full';
 
   @override
   String tuitionSummaryUnpaidCount(int count) {
@@ -15797,7 +15990,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tuitionPaymentsTitle => 'Payment history';
 
   @override
-  String get tuitionPaymentsEmpty => 'No payments recorded yet.';
+  String get tuitionPaymentsEmpty => 'No payments yet';
 
   @override
   String get tuitionTapToViewReceipt => 'Tap to view receipt';
@@ -15927,7 +16120,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tuitionDueDateNoteTitle => 'Due dates & digital receipts';
 
   @override
-  String get tuitionDueDateNoteSubtitle => 'Updated automatically once the school confirms payment';
+  String get tuitionDueDateNoteSubtitle => 'Updates after the school confirms receipt';
 
   @override
   String get tuitionDueDateNoteBody =>

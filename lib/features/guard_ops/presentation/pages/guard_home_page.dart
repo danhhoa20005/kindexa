@@ -129,6 +129,7 @@ class GuardHomeView extends StatelessWidget {
                           if (context.mounted) refreshUnreadBadges(context);
                         },
                       ),
+                    const HnRoleAccountButton(role: UserRole.guard),
                   ],
                 ),
                 Expanded(

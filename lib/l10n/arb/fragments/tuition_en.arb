@@ -1,8 +1,8 @@
 {
   "tuitionTitle": "Tuition",
   "tuitionDetailTitle": "Invoice details",
-  "tuitionSummaryDueLabel": "Total remaining balance",
-  "tuitionSummaryAllPaid": "All tuition invoices are paid",
+  "tuitionSummaryDueLabel": "Balance due",
+  "tuitionSummaryAllPaid": "Paid in full",
   "tuitionSummaryUnpaidCount": "{count} unpaid invoices",
   "@tuitionSummaryUnpaidCount": {
     "placeholders": {
@@ -34,7 +34,7 @@
   "tuitionExtraFee": "Extra fee",
   "tuitionDiscount": "Discount",
   "tuitionPaymentsTitle": "Payment history",
-  "tuitionPaymentsEmpty": "No payments recorded yet.",
+  "tuitionPaymentsEmpty": "No payments yet",
   "tuitionTapToViewReceipt": "Tap to view receipt",
   "tuitionAdjustmentsTitle": "Invoice adjustments",
   "tuitionAdjustmentsEmpty": "No adjustments for this invoice.",
@@ -109,7 +109,7 @@
   "tuitionPaymentGuideTitle": "Payment & receipt guide",
   "tuitionPaymentGuideSubtitle": "Read-only lookup; reconcile directly with accounting",
   "tuitionDueDateNoteTitle": "Due dates & digital receipts",
-  "tuitionDueDateNoteSubtitle": "Updated automatically once the school confirms payment",
+  "tuitionDueDateNoteSubtitle": "Updates after the school confirms receipt",
   "tuitionDueDateNoteBody": "Tap any invoice in the list to view full payment history, adjustments, and official payment receipts.",
   "tuitionCopyReceiptNumber": "Copy receipt number",
   "tuitionCopyTxnRef": "Copy transaction reference",

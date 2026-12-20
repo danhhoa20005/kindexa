@@ -125,7 +125,7 @@ class ParentTodayStatusHero extends StatelessWidget {
       final checkOut = data?.checkOutTime != null ? Formatters.time(data!.checkOutTime, locale) : null;
 
       final String headline;
-      final String subtitle;
+      final String? subtitle;
       final HnHeroTone heroTone;
 
       if (isConfirmedHandover) {
@@ -144,7 +144,12 @@ class ParentTodayStatusHero extends StatelessWidget {
         headline = pres.label;
         subtitle = switch (checkIn) {
           final String ci => l10n.parentHomeCheckIn(ci),
-          null => data != null && data.note.isNotEmpty ? data.note : l10n.parentHomeAttendanceEmpty,
+          null =>
+            data == null || (data.status?.trim().isEmpty ?? true)
+                ? l10n.parentHomeAttendanceEmpty
+                : (data.note.isNotEmpty
+                      ? data.note
+                      : (data.recordedByName.isNotEmpty ? l10n.dailyCareRecordedBy(data.recordedByName) : null)),
         };
         // Mầm non tối giản: Đã đến lớp -> Xanh (mint); Vắng -> Đỏ (danger); Chưa điểm danh -> Trung tính (info).
         heroTone = switch (data?.status) {
@@ -165,15 +170,21 @@ class ParentTodayStatusHero extends StatelessWidget {
           ? pickupData!.expectedPickupTime.trim()
           : '—';
 
+      final sideBySide =
+          showScheduledLine &&
+          MediaQuery.sizeOf(context).width >= 370 &&
+          MediaQuery.textScalerOf(context).scale(16) <= 18 &&
+          scheduledPicker.length <= 20;
+      final scheduledLabel = l10n.ptUpScheduledPickupSub(scheduledPicker, scheduledTime);
       final footerItems = <Widget>[
-        if (showScheduledLine)
+        if (showScheduledLine && !sideBySide)
           Row(
             children: [
               Icon(Icons.schedule_rounded, size: 18, color: theme.colorScheme.onSurfaceVariant),
               const SizedBox(width: AppSpacing.xs),
               Expanded(
                 child: AppReadableText(
-                  l10n.ptUpScheduledPickupSub(scheduledPicker, scheduledTime),
+                  scheduledLabel,
                   style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w700),
                   preferSingleLine: false,
                 ),
@@ -194,11 +205,33 @@ class ParentTodayStatusHero extends StatelessWidget {
         key: const ValueKey('content'),
         child: HnStatusHeroCard(
           eyebrow: l10n.parentHomeAttendanceTitle,
-          badge: AppSvg(
-            asset: isConfirmedHandover ? AppAssets.featurePickup : AppAssets.featureAttendance,
-            size: 16,
-            fallbackIcon: isConfirmedHandover ? Icons.verified_outlined : pres.icon,
-          ),
+          badge: sideBySide
+              ? null
+              : AppSvg(
+                  asset: isConfirmedHandover ? AppAssets.featurePickup : AppAssets.featureAttendance,
+                  size: 16,
+                  fallbackIcon: isConfirmedHandover ? Icons.verified_outlined : pres.icon,
+                ),
+          trailingSummary: !sideBySide
+              ? null
+              : Container(
+                  padding: const EdgeInsetsDirectional.only(start: AppSpacing.sm),
+                  decoration: BoxDecoration(
+                    border: BorderDirectional(start: BorderSide(color: theme.colorScheme.outlineVariant)),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Icon(Icons.schedule_rounded, size: 20, color: theme.colorScheme.onSurfaceVariant),
+                      const SizedBox(height: AppSpacing.xxs),
+                      AppReadableText(
+                        scheduledLabel,
+                        style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w700),
+                        preferSingleLine: false,
+                      ),
+                    ],
+                  ),
+                ),
           headline: headline,
           subtitle: subtitle,
           tone: heroTone,

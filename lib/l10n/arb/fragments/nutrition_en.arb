@@ -48,7 +48,7 @@
   "nutritionDietAllergyAdjusted": "Allergy adjusted",
   "nutritionDietMedical": "Medical diet",
   "nutritionDietCustom": "Custom",
-  "nutritionDietaryAlertsTitle": "Classroom dietary alerts",
+  "nutritionDietaryAlertsTitle": "Allergies",
   "nutritionDietaryAlertsCount": "{count} students flagged",
   "@nutritionDietaryAlertsCount": {
     "placeholders": {
@@ -58,7 +58,7 @@
     }
   },
   "nutritionDietaryAlertsNone": "No students with declared allergies or special medical diets.",
-  "nutritionBlockedAllergens": "Blocked allergens",
+  "nutritionBlockedAllergens": "Avoid",
   "nutritionMedicalReviewBadge": "Medical note",
   "nutritionSeverityMild": "Mild",
   "nutritionSeverityModerate": "Moderate",
@@ -67,7 +67,7 @@
   "nutritionStatusDraft": "Draft",
   "nutritionStatusPendingApproval": "Pending approval",
   "nutritionStatusArchived": "Archived",
-  "nutritionServingTitle": "Class meal delivery",
+  "nutritionServingTitle": "Class meals",
   "nutritionServingPlanned": "Planned: {count} servings",
   "@nutritionServingPlanned": {
     "placeholders": {
@@ -102,8 +102,8 @@
   },
   "nutritionServingWaitingKitchen": "Kitchen has not delivered meals to this class today.",
   "nutritionServingReadyConfirm": "Meals delivered — waiting for teacher confirmation.",
-  "nutritionServingConfirmedBadge": "Meals confirmed",
-  "nutritionServingConfirmAction": "Confirm meal receipt",
+  "nutritionServingConfirmedBadge": "Received",
+  "nutritionServingConfirmAction": "Confirm receipt",
   "nutritionServingCountLabel": "Actual servings received",
   "nutritionServingCountInvalid": "Enter an integer from 0 to {max} delivered servings",
   "@nutritionServingCountInvalid": {
@@ -113,9 +113,9 @@
       }
     }
   },
-  "nutritionServingNoteLabel": "Note (required if count differs)",
+  "nutritionServingNoteLabel": "Note required if counts differ",
   "nutritionServingNoteRequired": "Please enter a reason when received count differs from delivered count",
-  "nutritionServingConfirmSuccess": "Class meal receipt confirmed.",
+  "nutritionServingConfirmSuccess": "Meal count confirmed.",
   "nutritionServingTodayOnly": "Meal receipt confirmation is only available for today.",
   "nutritionAlertsRefreshErrorTitle": "Could not refresh allergy alerts",
   "nutritionAlertsRefreshErrorMessage": "{reason} — Showing outdated data. Please retry before portioning meals.",
@@ -161,7 +161,7 @@
       }
     }
   },
-  "rdNutrPlannedServings": "Planned servings: {count}",
+  "rdNutrPlannedServings": "Expected servings: {count}",
   "@rdNutrPlannedServings": {
     "placeholders": {
       "count": {
@@ -178,7 +178,7 @@
     }
   },
   "rdNutrServingStatusNone": "Kitchen has not recorded serving delivery for this date yet.",
-  "rdNutrReceiptPreviewTitle": "Review meal serving receipt",
+  "rdNutrReceiptPreviewTitle": "Review meal count",
   "rdNutrReceiptPreviewBody": "Class: {className}\nDate: {dateLabel}\nDelivered: {delivered}\nConfirmed received: {received}",
   "@rdNutrReceiptPreviewBody": {
     "placeholders": {

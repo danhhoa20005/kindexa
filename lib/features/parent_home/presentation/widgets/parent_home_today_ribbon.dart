@@ -180,7 +180,7 @@ class ParentTodayRibbonSection extends StatelessWidget {
                             key: ValueKey('hn-note-${viewportWidth.round()}-$locale'),
                             title: l10n.parentHomeCarePrivateNote,
                             message: classData.privateNote,
-                            tone: LucianAlertTone.info,
+                            tone: LucianAlertTone.success,
                             icon: Icons.favorite_outline_rounded,
                           ),
                           const SizedBox(height: AppSpacing.sm),
@@ -352,9 +352,8 @@ class _PersonalCareSlotCard extends StatelessWidget {
     final scheme = theme.colorScheme;
     return AppCard(
       onTap: onTap,
+      elevated3d: true,
       semanticLabel: '$title: $value',
-      color: Color.lerp(scheme.surface, tone.container, 0.24),
-      borderColor: Color.lerp(scheme.outlineVariant, tone.container, 0.4),
       padding: const EdgeInsets.all(AppSpacing.sm),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -362,9 +361,10 @@ class _PersonalCareSlotCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              HnIconPod.fromTone(
+              HnIconPod(
                 asset: imageAsset,
-                tone: tone,
+                tintContainer: scheme.primaryContainer,
+                tintForeground: scheme.onPrimaryContainer,
                 size: 32,
                 iconSize: 20,
                 borderRadius: 10,
@@ -375,11 +375,11 @@ class _PersonalCareSlotCard extends StatelessWidget {
               Expanded(
                 child: AppReadableText(
                   title,
-                  style: theme.textTheme.bodyMedium?.copyWith(color: tone.foreground, fontWeight: FontWeight.w800),
+                  style: theme.textTheme.bodyMedium?.copyWith(color: scheme.onSurface, fontWeight: FontWeight.w800),
                   preferSingleLine: true,
                 ),
               ),
-              Icon(Icons.chevron_right_rounded, size: AppSizes.iconMetadata, color: tone.foreground),
+              Icon(Icons.chevron_right_rounded, size: AppSizes.iconMetadata, color: scheme.onSurfaceVariant),
             ],
           ),
           const SizedBox(height: 6),
@@ -497,9 +497,10 @@ class _SharedClassCareSubCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              HnIconPod.fromTone(
+              HnIconPod(
                 asset: HoaNangKitAssets.moduleSchool,
-                tone: act.learning,
+                tintContainer: scheme.primaryContainer,
+                tintForeground: scheme.onPrimaryContainer,
                 size: 32,
                 iconSize: 20,
                 borderRadius: 10,
@@ -539,14 +540,11 @@ class _SharedClassCareSubCard extends StatelessWidget {
                   final labelChip = Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(rows[i].$3, size: 15, color: rows[i].$4.foreground),
+                      Icon(rows[i].$3, size: 15, color: scheme.primary),
                       const SizedBox(width: AppSpacing.xxs),
                       Text(
                         rows[i].$1,
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          fontWeight: FontWeight.w700,
-                          color: rows[i].$4.foreground,
-                        ),
+                        style: theme.textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w700, color: scheme.primary),
                       ),
                     ],
                   );

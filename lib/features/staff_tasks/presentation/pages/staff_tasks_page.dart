@@ -139,6 +139,7 @@ class _StaffTasksViewState extends State<StaffTasksView> {
 
   @override
   Widget build(BuildContext context) {
+    final teacherView = widget.role == UserRole.teacher && !widget.isExecutive;
     final l10n = context.l10n;
     final gutter = AppSpacing.screenGutter(MediaQuery.sizeOf(context).width);
     final canPop = !widget.embedded && Navigator.of(context).canPop();
@@ -148,6 +149,21 @@ class _StaffTasksViewState extends State<StaffTasksView> {
       ('high', l10n.rdTaskPriorityHigh),
       ('urgent', l10n.rdTaskPriorityUrgent),
     ];
+
+    final scrollStatuses = teacherView;
+    final statuses = Wrap(
+      spacing: AppSpacing.xs,
+      runSpacing: AppSpacing.xs,
+      children: [
+        AppFilterChip(
+          label: l10n.staffTasksFilterAllStatuses,
+          selected: _filter == null,
+          onSelected: (_) => _selectFilter(null),
+        ),
+        for (final s in PrincipalTaskStatus.filterableValues)
+          AppFilterChip(label: s.label, selected: _filter == s, onSelected: (_) => _selectFilter(s)),
+      ],
+    );
 
     final fabLocked = context.select<StaffTasksBloc, bool>(
       (b) => b.state.submitStatus == SubmitStatus.submitting || b.state.hasUnknownWrite,
@@ -196,22 +212,14 @@ class _StaffTasksViewState extends State<StaffTasksView> {
               showBrandLogo: false,
               leading: canPop ? const BackButton() : null,
             ),
-            Padding(
-              padding: EdgeInsets.fromLTRB(gutter, AppSpacing.xs, gutter, AppSpacing.xs),
-              child: Align(
-                alignment: Alignment.centerLeft,
-                child: Wrap(
-                  spacing: AppSpacing.xs,
-                  runSpacing: AppSpacing.xs,
-                  children: [
-                    AppFilterChip(
-                      label: l10n.staffTasksFilterAllStatuses,
-                      selected: _filter == null,
-                      onSelected: (_) => _selectFilter(null),
-                    ),
-                    for (final s in PrincipalTaskStatus.filterableValues)
-                      AppFilterChip(label: s.label, selected: _filter == s, onSelected: (_) => _selectFilter(s)),
-                  ],
+            AppResponsiveFrame(
+              child: Padding(
+                padding: EdgeInsets.fromLTRB(gutter, AppSpacing.xs, gutter, AppSpacing.xs),
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: scrollStatuses
+                      ? SingleChildScrollView(scrollDirection: Axis.horizontal, child: statuses)
+                      : statuses,
                 ),
               ),
             ),
@@ -221,47 +229,51 @@ class _StaffTasksViewState extends State<StaffTasksView> {
                   builder: (context, constraints) => Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      Padding(
-                        padding: EdgeInsets.fromLTRB(gutter, 0, gutter, AppSpacing.xs),
-                        child: SingleChildScrollView(
-                          scrollDirection: Axis.horizontal,
-                          child: Row(
-                            children: [
-                              if (showInternalNotices)
-                                Padding(
-                                  padding: const EdgeInsets.only(right: AppSpacing.xs),
-                                  child: OutlinedButton.icon(
-                                    style: OutlinedButton.styleFrom(
-                                      minimumSize: const Size(AppSizes.minTouch, AppSizes.minTouch),
-                                      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+                      AppResponsiveFrame(
+                        child: Padding(
+                          padding: EdgeInsets.fromLTRB(gutter, 0, gutter, AppSpacing.xs),
+                          child: SingleChildScrollView(
+                            scrollDirection: Axis.horizontal,
+                            child: Row(
+                              children: [
+                                if (showInternalNotices)
+                                  Padding(
+                                    padding: const EdgeInsets.only(right: AppSpacing.xs),
+                                    child: OutlinedButton.icon(
+                                      style: OutlinedButton.styleFrom(
+                                        minimumSize: const Size(AppSizes.minTouch, AppSizes.minTouch),
+                                        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+                                      ),
+                                      onPressed: () => _openInternalNotices(context),
+                                      icon: const Icon(Icons.campaign_outlined, size: AppSizes.iconSm),
+                                      label: Text(l10n.rdTaskOpenInternalNotices),
                                     ),
-                                    onPressed: () => _openInternalNotices(context),
-                                    icon: const Icon(Icons.campaign_outlined, size: AppSizes.iconSm),
-                                    label: Text(l10n.rdTaskOpenInternalNotices),
                                   ),
-                                ),
-                              for (final (code, label) in priorityOptions)
-                                Padding(
-                                  padding: const EdgeInsets.only(right: AppSpacing.xs),
-                                  child: AppFilterChip(
-                                    label: label,
-                                    selected: _priorityFilter == code,
-                                    onSelected: (_) => _selectPriority(code),
+                                for (final (code, label) in priorityOptions)
+                                  Padding(
+                                    padding: const EdgeInsets.only(right: AppSpacing.xs),
+                                    child: AppFilterChip(
+                                      label: label,
+                                      selected: _priorityFilter == code,
+                                      onSelected: (_) => _selectPriority(code),
+                                    ),
                                   ),
-                                ),
-                            ],
+                              ],
+                            ),
                           ),
                         ),
                       ),
                       if (state.hasUnknownWrite)
-                        ConstrainedBox(
-                          constraints: BoxConstraints(maxHeight: (constraints.maxHeight * 0.6).clamp(80.0, 360.0)),
-                          child: SingleChildScrollView(
-                            child: AppUnknownWriteState(
-                              title: l10n.acctUnknownWriteTitle,
-                              message: l10n.acctUnknownWriteFallback,
-                              reconcileLabel: l10n.attendanceReloadStatus,
-                              onReconcile: () => context.read<StaffTasksBloc>().add(const StaffTasksRefreshed()),
+                        AppResponsiveFrame(
+                          child: ConstrainedBox(
+                            constraints: BoxConstraints(maxHeight: (constraints.maxHeight * 0.6).clamp(80.0, 360.0)),
+                            child: SingleChildScrollView(
+                              child: AppUnknownWriteState(
+                                title: l10n.acctUnknownWriteTitle,
+                                message: l10n.acctUnknownWriteFallback,
+                                reconcileLabel: l10n.attendanceReloadStatus,
+                                onReconcile: () => context.read<StaffTasksBloc>().add(const StaffTasksRefreshed()),
+                              ),
                             ),
                           ),
                         ),
@@ -305,16 +317,17 @@ class _StaffTasksViewState extends State<StaffTasksView> {
                                   child: Column(
                                     crossAxisAlignment: CrossAxisAlignment.stretch,
                                     children: [
-                                      HnPageHeading(
-                                        eyebrow: l10n.staffTasksHeroEyebrow,
-                                        title: widget.isExecutive
-                                            ? l10n.staffTasksHeroExecutiveTitle
-                                            : l10n.staffTasksHeroStaffTitle,
-                                        subtitle: widget.isExecutive
-                                            ? l10n.staffTasksHeroExecutiveSubtitle
-                                            : l10n.staffTasksHeroStaffSubtitle,
-                                      ),
-                                      StaffTasksSummarySection(tasks: state.tasks),
+                                      if (!teacherView || widget.embedded)
+                                        HnPageHeading(
+                                          eyebrow: l10n.staffTasksHeroEyebrow,
+                                          title: widget.isExecutive
+                                              ? l10n.staffTasksHeroExecutiveTitle
+                                              : l10n.staffTasksHeroStaffTitle,
+                                          subtitle: widget.isExecutive
+                                              ? l10n.staffTasksHeroExecutiveSubtitle
+                                              : l10n.staffTasksHeroStaffSubtitle,
+                                        ),
+                                      StaffTasksSummarySection(tasks: state.tasks, showTotals: !teacherView),
                                       const SizedBox(height: AppSpacing.sm),
                                       SingleChildScrollView(
                                         scrollDirection: Axis.horizontal,
@@ -349,19 +362,20 @@ class _StaffTasksViewState extends State<StaffTasksView> {
                                         ),
                                       ] else ...[
                                         const SizedBox(height: AppSpacing.sm),
-                                        StaffTasksChecklistCard(
-                                          tasks: visibleTasks,
-                                          isExecutive: widget.isExecutive,
-                                          busy: busy,
-                                          onOpenDetail: (t) => _openTaskDetail(context, t, busy),
-                                          onAccept: (t) => context.read<StaffTasksBloc>().add(
-                                            StaffTaskStatusUpdated(
-                                              taskId: t.id,
-                                              status: PrincipalTaskStatus.inProgress,
+                                        if (!teacherView)
+                                          StaffTasksChecklistCard(
+                                            tasks: visibleTasks,
+                                            isExecutive: widget.isExecutive,
+                                            busy: busy,
+                                            onOpenDetail: (t) => _openTaskDetail(context, t, busy),
+                                            onAccept: (t) => context.read<StaffTasksBloc>().add(
+                                              StaffTaskStatusUpdated(
+                                                taskId: t.id,
+                                                status: PrincipalTaskStatus.inProgress,
+                                              ),
                                             ),
+                                            onComplete: (t) => _completeTask(context, t),
                                           ),
-                                          onComplete: (t) => _completeTask(context, t),
-                                        ),
                                         AppSectionHeader(
                                           title: l10n.staffTasksDetailListHeader(visibleTasks.length),
                                           topPadding: AppSpacing.md,

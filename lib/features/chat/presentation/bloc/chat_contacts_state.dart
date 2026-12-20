@@ -139,9 +139,9 @@ final class ChatContactsState extends Equatable {
             return false;
           }
           if (q.isEmpty) return true;
-          return c.fullName.toLowerCase().contains(q) ||
-              c.studentName.toLowerCase().contains(q) ||
-              c.className.toLowerCase().contains(q);
+          return VietnameseSearch.contains(c.fullName, q) ||
+              VietnameseSearch.contains(c.studentName, q) ||
+              VietnameseSearch.contains(c.className, q);
         })
         .toList(growable: false);
   }

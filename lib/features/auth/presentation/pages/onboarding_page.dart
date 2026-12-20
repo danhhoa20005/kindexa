@@ -98,10 +98,10 @@ class _OnboardingPageState extends State<OnboardingPage> {
       _finish();
       return;
     }
-    if (MediaQuery.disableAnimationsOf(context)) {
+    if (context.shouldReduceMotion) {
       _pageController.jumpToPage(_page + 1);
     } else {
-      _pageController.nextPage(duration: const Duration(milliseconds: 360), curve: Curves.easeOutCubic);
+      _pageController.nextPage(duration: AppDurations.page, curve: AppCurves.spatialPush);
     }
   }
 
@@ -123,84 +123,75 @@ class _OnboardingPageState extends State<OnboardingPage> {
               controller: _pageController,
               itemCount: slides.length,
               onPageChanged: (index) => setState(() => _page = index),
-              itemBuilder: (context, index) => _OnboardingArtworkSlide(slide: slides[index], isDark: isDark),
+              itemBuilder: (context, index) => _OnboardingArtworkSlide(
+                slide: slides[index],
+                index: index,
+                pageController: _pageController,
+                isDark: isDark,
+              ),
             ),
-            // Nút "Bỏ qua" góc trên phải (C02) đạt vùng chạm >= 48dp, tương phản rõ trên nền trời.
+            // Nút "Bỏ qua" góc trên phải (C02) đạt vùng chạm >= 48dp, tự ẩn gọn ở trang cuối khi đã có nút "Bắt đầu".
             SafeArea(
               bottom: false,
               child: Align(
                 alignment: Alignment.topRight,
                 child: Padding(
-                  padding: const EdgeInsets.only(top: AppSpacing.xs, right: AppSpacing.sm),
-                  child: TextButton(
-                    style: TextButton.styleFrom(
-                      backgroundColor: Theme.of(context).colorScheme.surface,
-                      foregroundColor: Theme.of(context).colorScheme.onSurface,
-                      minimumSize: const Size(AppSizes.minTouch, AppSizes.minTouch),
-                      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
-                      shape: const StadiumBorder(),
+                  padding: const EdgeInsets.only(top: AppSpacing.xxs, right: AppSpacing.md),
+                  child: IgnorePointer(
+                    ignoring: _page >= slides.length - 1,
+                    child: AnimatedOpacity(
+                      duration: reducedMotion ? AppDurations.reducedMotion : AppDurations.standard,
+                      opacity: _page >= slides.length - 1 ? 0.0 : 1.0,
+                      child: OnboardingSkipPillButton(label: l10n.authOnboardingSkip, onPressed: _finish),
                     ),
-                    onPressed: _finish,
-                    child: Text(l10n.authOnboardingSkip, style: const TextStyle(fontWeight: FontWeight.w700)),
                   ),
                 ),
               ),
             ),
-            // Khối điều hướng đáy: 3 chấm trượt + nút màu xanh lá "Tiếp tục" / "Bắt đầu".
+            // Khối điều hướng đáy: cụm 3 chấm gọn trong viên nang mờ + nút xanh lá viền trắng "Tiếp tục" / "Bắt đầu".
             Align(
               alignment: Alignment.bottomCenter,
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [
-                      Colors.transparent,
-                      const Color(0xFF0E3A1B).withValues(alpha: 0.14),
-                      const Color(0xFF0E3A1B).withValues(alpha: 0.24),
-                    ],
-                    stops: const [0.0, 0.55, 1.0],
-                  ),
-                ),
-                child: SafeArea(
-                  top: false,
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(AppSpacing.xl, AppSpacing.md, AppSpacing.xl, AppSpacing.md + 4),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            for (var i = 0; i < slides.length; i++)
-                              AnimatedContainer(
-                                duration: reducedMotion ? AppDurations.reducedMotion : AppDurations.standard,
-                                curve: Curves.easeOutCubic,
-                                margin: const EdgeInsets.symmetric(horizontal: AppSpacing.xxs),
-                                width: i == _page ? 26 : 9,
-                                height: 9,
-                                decoration: BoxDecoration(
-                                  borderRadius: AppRadius.chip,
-                                  color: i == _page ? Colors.white : Colors.white.withValues(alpha: 0.62),
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color: (isDark ? Theme.of(context).colorScheme.scrim : AppPalette.scrimDark)
-                                          .withValues(alpha: 0.18),
-                                      blurRadius: 4,
-                                      offset: const Offset(0, 2),
-                                    ),
-                                  ],
+              child: SafeArea(
+                top: false,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.sm, AppSpacing.lg, AppSpacing.md),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: AppPalette.ink.withValues(alpha: 0.20),
+                          borderRadius: AppRadius.chip,
+                          border: Border.all(color: Colors.white.withValues(alpha: 0.28)),
+                        ),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              for (var i = 0; i < slides.length; i++)
+                                AnimatedContainer(
+                                  duration: reducedMotion ? AppDurations.reducedMotion : AppDurations.standard,
+                                  curve: Curves.easeOutCubic,
+                                  margin: const EdgeInsets.symmetric(horizontal: 3),
+                                  width: i == _page ? 22 : 7,
+                                  height: 7,
+                                  decoration: BoxDecoration(
+                                    borderRadius: AppRadius.chip,
+                                    color: i == _page ? Colors.white : Colors.white.withValues(alpha: 0.62),
+                                  ),
                                 ),
-                              ),
-                          ],
+                            ],
+                          ),
                         ),
-                        const SizedBox(height: AppSpacing.md),
-                        OnboardingGreenPillButton(
-                          label: _page >= slides.length - 1 ? l10n.authOnboardingStart : l10n.authOnboardingContinue,
-                          onPressed: _next,
-                        ),
-                      ],
-                    ),
+                      ),
+                      const SizedBox(height: 14),
+                      OnboardingGreenPillButton(
+                        label: _page >= slides.length - 1 ? l10n.authOnboardingStart : l10n.authOnboardingContinue,
+                        isFinal: _page >= slides.length - 1,
+                        onPressed: _next,
+                      ),
+                    ],
                   ),
                 ),
               ),
@@ -231,15 +222,23 @@ class _OnboardingSlide {
 }
 
 class _OnboardingArtworkSlide extends StatelessWidget {
-  const _OnboardingArtworkSlide({required this.slide, required this.isDark});
+  const _OnboardingArtworkSlide({
+    required this.slide,
+    required this.index,
+    required this.pageController,
+    required this.isDark,
+  });
 
   final _OnboardingSlide slide;
+  final int index;
+  final PageController pageController;
   final bool isDark;
 
   @override
   Widget build(BuildContext context) {
     final size = MediaQuery.sizeOf(context);
     final compact = size.width < AppBreakpoints.compactMax;
+    final reducedMotion = context.shouldReduceMotion;
     final titleSize = compact ? 34.0 : 38.0;
     // Cân giữa cụm tiêu đề nhãn dán trong vùng trời xanh thoáng phía trên tranh minh họa.
     const headerTopPad = AppSizes.minTouch + AppSpacing.md;
@@ -249,89 +248,138 @@ class _OnboardingArtworkSlide extends StatelessWidget {
       fit: StackFit.expand,
       children: [
         ExcludeSemantics(
-          child: Image.asset(
-            slide.imageAsset,
-            fit: BoxFit.cover,
-            alignment: Alignment.center,
-            gaplessPlayback: true,
-            errorBuilder: (_, _, _) => ColoredBox(color: isDark ? AppPalette.darkBackground : const Color(0xFF1BB8FE)),
+          child: AnimatedBuilder(
+            animation: pageController,
+            builder: (context, child) {
+              if (reducedMotion || !pageController.hasClients || !pageController.position.haveDimensions) {
+                return child!;
+              }
+              final page = pageController.page ?? index.toDouble();
+              final delta = (page - index).clamp(-1.0, 1.0);
+              if (delta.abs() < 0.001) return child!;
+              return Transform.translate(
+                offset: Offset(delta * size.width * 0.14, 0),
+                child: Transform.scale(scale: 1.0 + delta.abs() * 0.03, child: child),
+              );
+            },
+            child: Image.asset(
+              slide.imageAsset,
+              fit: BoxFit.cover,
+              alignment: Alignment.center,
+              gaplessPlayback: true,
+              errorBuilder: (_, _, _) =>
+                  ColoredBox(color: isDark ? AppPalette.darkBackground : const Color(0xFF1BB8FE)),
+            ),
           ),
         ),
-        if (isDark) ExcludeSemantics(child: ColoredBox(color: AppPalette.darkBackground.withValues(alpha: 0.18))),
+        if (isDark)
+          ExcludeSemantics(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    AppPalette.darkBackground.withValues(alpha: 0.36),
+                    AppPalette.darkBackground.withValues(alpha: 0.16),
+                    AppPalette.darkBackground.withValues(alpha: 0.28),
+                  ],
+                ),
+              ),
+            ),
+          ),
         SafeArea(
           bottom: false,
           child: SingleChildScrollView(
             padding: const EdgeInsets.fromLTRB(AppSpacing.md, headerTopPad, AppSpacing.md, 136),
             child: Align(
               alignment: Alignment.topCenter,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  if (slide.sparkleKind == _SlideSparkleKind.topRightGold) ...[
-                    // Đặt 3 tia nắng đúng phía trên chữ "chơi" như ảnh mẫu gốc.
-                    Padding(
-                      padding: EdgeInsets.only(left: compact ? 112 : 132),
-                      child: const StickerSparkleRays(width: 54, height: 19),
-                    ),
-                    const SizedBox(height: 1),
-                  ],
-                  if (slide.singleLineMixed)
-                    StickerMixedLine(
-                      firstText: slide.line1,
-                      firstColor: const Color(0xFF1B8F3A),
-                      firstTopColor: const Color(0xFF39C152),
-                      secondText: slide.line2,
-                      secondColor: const Color(0xFFF37000),
-                      secondTopColor: const Color(0xFFFFB41F),
-                      fontSize: titleSize + 2,
-                    )
-                  else
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.center,
-                      children: [
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 520),
+                child: AnimatedBuilder(
+                  animation: pageController,
+                  builder: (context, child) {
+                    if (reducedMotion || !pageController.hasClients || !pageController.position.haveDimensions) {
+                      return child!;
+                    }
+                    final page = pageController.page ?? index.toDouble();
+                    final delta = (page - index).clamp(-1.0, 1.0);
+                    if (delta.abs() < 0.001) return child!;
+                    return Opacity(
+                      opacity: (1.0 - delta.abs() * 0.5).clamp(0.0, 1.0),
+                      child: Transform.translate(offset: Offset(delta * -18.0, delta.abs() * 8.0), child: child),
+                    );
+                  },
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (slide.sparkleKind == _SlideSparkleKind.topRightGold) ...[
+                        // Đặt 3 tia nắng đúng phía trên chữ "chơi" như ảnh mẫu gốc.
                         Padding(
-                          padding: const EdgeInsets.only(right: AppSpacing.xxs, bottom: AppSpacing.sm),
-                          child: StickerSparkleRays(
-                            color: sparkleColor,
-                            style: StickerSparkleStyle.flankLeft,
-                            width: 26,
-                            height: 22,
-                          ),
+                          padding: EdgeInsets.only(left: compact ? 112 : 132),
+                          child: const StickerSparkleRays(width: 54, height: 19),
                         ),
-                        Flexible(
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              StickerText(
-                                slide.line1,
-                                color: const Color(0xFF1B8F3A),
-                                topColor: const Color(0xFF39C152),
-                                fontSize: titleSize,
-                                lineHeight: 1.02,
-                              ),
-                              StickerText(
-                                slide.line2,
-                                color: const Color(0xFFF37000),
-                                topColor: const Color(0xFFFFB41F),
-                                fontSize: titleSize,
-                                lineHeight: 1.02,
-                              ),
-                            ],
-                          ),
-                        ),
-                        Padding(
-                          padding: const EdgeInsets.only(left: AppSpacing.xxs, bottom: AppSpacing.sm),
-                          child: StickerSparkleRays(
-                            color: sparkleColor,
-                            style: StickerSparkleStyle.flankRight,
-                            width: 26,
-                            height: 22,
-                          ),
-                        ),
+                        const SizedBox(height: 1),
                       ],
-                    ),
-                ],
+                      if (slide.singleLineMixed)
+                        StickerMixedLine(
+                          firstText: slide.line1,
+                          firstColor: const Color(0xFF1B8F3A),
+                          firstTopColor: const Color(0xFF39C152),
+                          secondText: slide.line2,
+                          secondColor: const Color(0xFFF37000),
+                          secondTopColor: const Color(0xFFFFB41F),
+                          fontSize: titleSize + 2,
+                        )
+                      else
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          children: [
+                            Padding(
+                              padding: const EdgeInsets.only(right: AppSpacing.xxs, bottom: AppSpacing.sm),
+                              child: StickerSparkleRays(
+                                color: sparkleColor,
+                                style: StickerSparkleStyle.flankLeft,
+                                width: 26,
+                                height: 22,
+                              ),
+                            ),
+                            Flexible(
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  StickerText(
+                                    slide.line1,
+                                    color: const Color(0xFF1B8F3A),
+                                    topColor: const Color(0xFF39C152),
+                                    fontSize: titleSize,
+                                    lineHeight: 1.02,
+                                  ),
+                                  StickerText(
+                                    slide.line2,
+                                    color: const Color(0xFFF37000),
+                                    topColor: const Color(0xFFFFB41F),
+                                    fontSize: titleSize,
+                                    lineHeight: 1.02,
+                                  ),
+                                ],
+                              ),
+                            ),
+                            Padding(
+                              padding: const EdgeInsets.only(left: AppSpacing.xxs, bottom: AppSpacing.sm),
+                              child: StickerSparkleRays(
+                                color: sparkleColor,
+                                style: StickerSparkleStyle.flankRight,
+                                width: 26,
+                                height: 22,
+                              ),
+                            ),
+                          ],
+                        ),
+                    ],
+                  ),
+                ),
               ),
             ),
           ),

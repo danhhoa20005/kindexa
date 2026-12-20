@@ -9,6 +9,7 @@ import '../../../../core/bloc/load_status.dart';
 import '../../../../core/localization/l10n.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_dialogs.dart';
+import '../../../../core/widgets/app_responsive_frame.dart';
 import '../../../../core/widgets/async_content.dart';
 import '../../../../core/widgets/privacy_mask_widgets.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
@@ -135,30 +136,33 @@ class _PersonalProfileViewState extends State<PersonalProfileView> {
             },
             builder: (context) {
               final profile = state.profile!;
-              return ListView(
-                physics: const AlwaysScrollableScrollPhysics(),
-                padding: AppSpacing.page,
-                children: [
-                  if (state.lastUpdated != null)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: AppSpacing.xs),
-                      child: LastUpdatedLabel(time: state.lastUpdated),
+              final gutter = AppSpacing.screenGutter(MediaQuery.sizeOf(context).width);
+              return AppResponsiveFrame(
+                child: ListView(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  padding: EdgeInsets.fromLTRB(gutter, AppSpacing.md, gutter, AppSpacing.lg),
+                  children: [
+                    if (state.lastUpdated != null)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: AppSpacing.xs),
+                        child: LastUpdatedLabel(time: state.lastUpdated),
+                      ),
+                    PersonalProfileSections(profile: profile, revealed: _revealed, schoolName: schoolName),
+                    const SizedBox(height: AppSpacing.lg),
+                    AppButton(
+                      label: l10n.personalProfileEditAction,
+                      icon: Icons.edit_outlined,
+                      onPressed: () => _openEdit(profile),
                     ),
-                  PersonalProfileSections(profile: profile, revealed: _revealed, schoolName: schoolName),
-                  const SizedBox(height: AppSpacing.lg),
-                  AppButton(
-                    label: l10n.personalProfileEditAction,
-                    icon: Icons.edit_outlined,
-                    onPressed: () => _openEdit(profile),
-                  ),
-                  const SizedBox(height: AppSpacing.xs),
-                  AppButton(
-                    label: l10n.passwordTitle,
-                    icon: Icons.key_outlined,
-                    variant: AppButtonVariant.outlined,
-                    onPressed: () => context.push(AppPaths.changePassword),
-                  ),
-                ],
+                    const SizedBox(height: AppSpacing.xs),
+                    AppButton(
+                      label: l10n.passwordTitle,
+                      icon: Icons.key_outlined,
+                      variant: AppButtonVariant.outlined,
+                      onPressed: () => context.push(AppPaths.changePassword),
+                    ),
+                  ],
+                ),
               );
             },
           ),

@@ -175,6 +175,7 @@ class TeacherRosterList extends StatelessWidget {
         ),
         const SizedBox(height: AppSpacing.sm),
         AppSearchBar(
+          key: ValueKey('pickup-roster-search-${state.classroomId ?? ''}'),
           hint: l10n.pickupsSearchHint,
           onChanged: (q) => context.read<TeacherPickupBloc>().add(TeacherPickupSearchChanged(q)),
         ),

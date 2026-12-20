@@ -11,11 +11,15 @@ import '../../../../core/formatting/formatters.dart';
 import '../../../../core/localization/l10n.dart';
 import '../../../../core/platform/system_notification_service.dart';
 import '../../../../core/session/tenant_modules.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/utils/app_haptics.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_dialogs.dart';
 import '../../../../core/widgets/app_readable_text.dart';
+import '../../../../core/widgets/app_responsive_frame.dart';
 import '../../../../core/widgets/app_skeleton.dart';
 import '../../../../core/widgets/app_states.dart';
+import '../../../../core/widgets/lucian_section_switcher.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
 import '../../../notifications/presentation/bloc/push_notification_bloc.dart';
 import '../bloc/chat_thread_bloc.dart';
@@ -113,10 +117,10 @@ class _ChatThreadViewState extends State<ChatThreadView> {
 
   void _jumpToLatest() {
     if (!_scrollController.hasClients) return;
-    if (MediaQuery.disableAnimationsOf(context)) {
+    if (context.shouldReduceMotion) {
       _scrollController.jumpTo(0);
     } else {
-      _scrollController.animateTo(0, duration: AppDurations.medium, curve: Curves.easeOutCubic);
+      _scrollController.animateTo(0, duration: AppDurations.page, curve: AppCurves.spatialPush);
     }
     if (_unreadArrivedWhileScrolled > 0) {
       setState(() => _unreadArrivedWhileScrolled = 0);
@@ -409,52 +413,62 @@ class _ChatThreadViewState extends State<ChatThreadView> {
                           : () => bloc.add(ChatUserBlockToggled(blockedUserId: conv.otherUserId, blocked: false)),
                     ),
                   Expanded(
-                    child: Stack(
-                      children: [
-                        _ThreadBody(
-                          state: state,
-                          scrollController: _scrollController,
-                          onRetryLoad: () {
-                            final myUserId = context.read<AuthBloc>().state.session?.user.id ?? '';
-                            bloc.add(ChatThreadStarted(conversationId: widget.conversationId, myUserId: myUserId));
-                          },
-                          onLoadOlder: () => bloc.add(const ChatOlderRequested()),
-                          onLongPress: (item, canEditOrDelete, isIncoming) => showChatMessageActions(
-                            context,
-                            item: item,
-                            bloc: bloc,
-                            canEditOrDelete: canEditOrDelete,
-                            isIncoming: isIncoming,
-                            onStartInlineEdit: (target) => setState(() => _editingItem = target),
-                          ),
-                          onCheckDelivery: () => bloc.add(const ChatThreadRefreshed()),
-                          onRetrySend: (key) => bloc.add(ChatMessageRetried(key)),
-                          onDiscardFailed: (key) => bloc.add(ChatFailedMessageDiscarded(key)),
-                        ),
-                        if (_showScrollToBottom)
-                          Positioned(
-                            right: AppSpacing.md,
-                            bottom: AppSpacing.sm,
-                            child: _JumpToLatestButton(
-                              unreadCount: _unreadArrivedWhileScrolled,
-                              onPressed: _jumpToLatest,
+                    child: Center(
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: AppSizes.maxContentWidth),
+                        child: Stack(
+                          children: [
+                            _ThreadBody(
+                              state: state,
+                              scrollController: _scrollController,
+                              onRetryLoad: () {
+                                final myUserId = context.read<AuthBloc>().state.session?.user.id ?? '';
+                                bloc.add(ChatThreadStarted(conversationId: widget.conversationId, myUserId: myUserId));
+                              },
+                              onLoadOlder: () => bloc.add(const ChatOlderRequested()),
+                              onLongPress: (item, canEditOrDelete, isIncoming) => showChatMessageActions(
+                                context,
+                                item: item,
+                                bloc: bloc,
+                                canEditOrDelete: canEditOrDelete,
+                                isIncoming: isIncoming,
+                                onStartInlineEdit: (target) => setState(() => _editingItem = target),
+                              ),
+                              onCheckDelivery: () => bloc.add(const ChatThreadRefreshed()),
+                              onRetrySend: (key) => bloc.add(ChatMessageRetried(key)),
+                              onDiscardFailed: (key) => bloc.add(ChatFailedMessageDiscarded(key)),
                             ),
-                          ),
-                      ],
+                            if (_showScrollToBottom)
+                              Positioned(
+                                right: AppSpacing.md,
+                                bottom: AppSpacing.sm,
+                                child: _JumpToLatestButton(
+                                  unreadCount: _unreadArrivedWhileScrolled,
+                                  onPressed: _jumpToLatest,
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
                     ),
                   ),
                   if (canCompose && !state.isConversationBlocked)
-                    ChatComposer(
-                      conversationId: widget.conversationId,
-                      sending: state.isSending || state.actionStatus == SubmitStatus.submitting,
-                      editingMessageId: _editingItem?.message.id,
-                      editingInitialBody: _editingItem?.message.body,
-                      onCancelEdit: () => setState(() => _editingItem = null),
-                      onSubmitEdit: (messageId, body) => bloc.add(ChatMessageEdited(messageId, body)),
-                      onSubmit: (text) {
-                        bloc.add(ChatMessageSubmitted(text));
-                        _jumpToLatest();
-                      },
+                    DecoratedBox(
+                      decoration: BoxDecoration(color: Theme.of(context).colorScheme.surface),
+                      child: AppResponsiveFrame(
+                        child: ChatComposer(
+                          conversationId: widget.conversationId,
+                          sending: state.isSending || state.actionStatus == SubmitStatus.submitting,
+                          editingMessageId: _editingItem?.message.id,
+                          editingInitialBody: _editingItem?.message.body,
+                          onCancelEdit: () => setState(() => _editingItem = null),
+                          onSubmitEdit: (messageId, body) => bloc.add(ChatMessageEdited(messageId, body)),
+                          onSubmit: (text) {
+                            bloc.add(ChatMessageSubmitted(text));
+                            _jumpToLatest();
+                          },
+                        ),
+                      ),
                     ),
                 ],
               ),
@@ -541,35 +555,48 @@ class _JumpToLatestButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final scheme = Theme.of(context).colorScheme;
-    final label = unreadCount > 0 ? l10n.chatJumpToNewCount(unreadCount) : l10n.chatJumpToLatest;
-    return Material(
-      elevation: 3,
-      color: unreadCount > 0 ? scheme.primary : scheme.secondaryContainer,
-      borderRadius: AppRadius.chip,
-      child: InkWell(
-        borderRadius: AppRadius.chip,
-        onTap: onPressed,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minWidth: AppSizes.minTouch, minHeight: AppSizes.minTouch),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm + 2, vertical: AppSpacing.xs),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(
-                  Icons.arrow_downward_rounded,
-                  size: 16,
-                  color: unreadCount > 0 ? scheme.onPrimary : scheme.onSecondaryContainer,
+    final tactile = context.tactile;
+    final hasUnread = unreadCount > 0;
+    final bgColor = hasUnread ? scheme.primary : scheme.surface;
+    final fgColor = hasUnread ? scheme.onPrimary : scheme.onSurface;
+    final borderColor = hasUnread ? scheme.primary : tactile.outlineSubtle;
+    final lipColor = hasUnread ? tactile.brandDepth : tactile.secondaryDepth;
+    final label = hasUnread ? l10n.chatJumpToNewCount(unreadCount) : l10n.chatJumpToLatest;
+    return HnSpringScale(
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: bgColor,
+          borderRadius: AppRadius.chip,
+          border: Border.all(color: borderColor, width: AppSizes.borderWidth),
+          boxShadow: [BoxShadow(color: lipColor, offset: const Offset(0, 2))],
+        ),
+        child: Material(
+          color: Colors.transparent,
+          borderRadius: AppRadius.chip,
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            borderRadius: AppRadius.chip,
+            onTap: () {
+              AppHaptics.selection();
+              onPressed();
+            },
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minWidth: AppSizes.minTouch, minHeight: AppSizes.minTouch),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm + 2, vertical: AppSpacing.xs),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(Icons.arrow_downward_rounded, size: 16, color: fgColor),
+                    const SizedBox(width: AppSpacing.xxs),
+                    Text(
+                      label,
+                      style: Theme.of(context).textTheme.labelMedium
+                          ?.copyWith(color: fgColor, fontWeight: FontWeight.w800),
+                    ),
+                  ],
                 ),
-                const SizedBox(width: AppSpacing.xxs),
-                Text(
-                  label,
-                  style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                    color: unreadCount > 0 ? scheme.onPrimary : scheme.onSecondaryContainer,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ],
+              ),
             ),
           ),
         ),
@@ -602,11 +629,18 @@ class _ThreadBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final gutter = AppSpacing.screenGutter(MediaQuery.sizeOf(context).width);
+    final String phaseKey;
+    final Widget phaseChild;
     if (state.status == LoadStatus.initial || state.status == LoadStatus.loading) {
-      return const Padding(padding: AppSpacing.page, child: AppSkeleton(lines: 2, showAvatar: false, itemCount: 5));
-    }
-    if (state.status == LoadStatus.failure && state.failure != null) {
-      return LayoutBuilder(
+      phaseKey = 'loading';
+      phaseChild = Padding(
+        padding: EdgeInsets.fromLTRB(gutter, AppSpacing.md, gutter, AppSpacing.lg),
+        child: const AppSkeleton(lines: 2, showAvatar: false, itemCount: 5),
+      );
+    } else if (state.status == LoadStatus.failure && state.failure != null) {
+      phaseKey = 'error';
+      phaseChild = LayoutBuilder(
         builder: (context, constraints) => SingleChildScrollView(
           child: ConstrainedBox(
             constraints: BoxConstraints(minHeight: constraints.maxHeight),
@@ -614,9 +648,9 @@ class _ThreadBody extends StatelessWidget {
           ),
         ),
       );
-    }
-    if (state.items.isEmpty) {
-      return LayoutBuilder(
+    } else if (state.items.isEmpty) {
+      phaseKey = 'empty';
+      phaseChild = LayoutBuilder(
         builder: (context, constraints) => SingleChildScrollView(
           child: ConstrainedBox(
             constraints: BoxConstraints(minHeight: constraints.maxHeight),
@@ -628,86 +662,88 @@ class _ThreadBody extends StatelessWidget {
           ),
         ),
       );
-    }
-
-    final totalCount = state.items.length + (state.hasMore ? 1 : 0);
-    final now = SchoolTime.now();
-    final todayKey = SchoolTime.dateKey(now);
-    final yesterdayKey = SchoolTime.dateKey(DateTime(now.year, now.month, now.day - 1));
-    var latestConfirmedMineIndex = -1;
-    for (var i = state.items.length - 1; i >= 0; i--) {
-      final candidate = state.items[i];
-      if (!candidate.isLocal && state.isMine(candidate.message) && !candidate.message.deleted) {
-        latestConfirmedMineIndex = i;
-        break;
-      }
-    }
-
-    return NotificationListener<ScrollNotification>(
-      onNotification: (n) {
-        // NOTE: ListView reverse=true nên cuộn lên đầu là tiến tới maxScrollExtent.
-        if (n.metrics.pixels >= n.metrics.maxScrollExtent - 160 && state.hasMore && !state.loadingOlder) {
-          onLoadOlder();
+    } else {
+      phaseKey = 'list';
+      final totalCount = state.items.length + (state.hasMore ? 1 : 0);
+      final now = SchoolTime.now();
+      final todayKey = SchoolTime.dateKey(now);
+      final yesterdayKey = SchoolTime.dateKey(DateTime(now.year, now.month, now.day - 1));
+      var latestConfirmedMineIndex = -1;
+      for (var i = state.items.length - 1; i >= 0; i--) {
+        final candidate = state.items[i];
+        if (!candidate.isLocal && state.isMine(candidate.message) && !candidate.message.deleted) {
+          latestConfirmedMineIndex = i;
+          break;
         }
-        return false;
-      },
-      child: ListView.builder(
-        key: PageStorageKey<String>('chat-thread-${state.conversationId}'),
-        controller: scrollController,
-        reverse: true,
-        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
-        itemCount: totalCount,
-        itemBuilder: (context, index) {
-          if (state.hasMore && index == state.items.length) {
-            return Padding(
-              padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
-              child: Center(
-                child: state.loadingOlder
-                    ? const SizedBox.square(dimension: 22, child: CircularProgressIndicator(strokeWidth: 2))
-                    : TextButton(onPressed: onLoadOlder, child: Text(l10n.chatLoadOlder)),
-              ),
-            );
-          }
-          final chronoIndex = state.items.length - 1 - index;
-          final item = state.items[chronoIndex];
-          final currAt = item.message.createdAt;
-          final currKey = currAt == null ? null : SchoolTime.dateKey(currAt);
-          final prevAt = chronoIndex > 0 ? state.items[chronoIndex - 1].message.createdAt : null;
-          final prevKey = prevAt == null ? null : SchoolTime.dateKey(prevAt);
-          final showDateChip = currKey != null && (chronoIndex == 0 || currKey != prevKey);
-          final showUnreadDivider =
-              state.initialFirstUnreadId != null && !item.isLocal && item.message.id == state.initialFirstUnreadId;
-          final isMine = state.isMine(item.message);
-          final canEditOrDelete = !item.isLocal && isMine && !item.message.deleted;
-          final canCopy = !item.message.deleted;
+      }
 
-          final messageWidget = ChatMessageItem(
-            key: ValueKey('msg-${item.key}'),
-            item: item,
-            isMine: isMine,
-            showSentConfirmed: chronoIndex == latestConfirmedMineIndex,
-            onLongPress: canCopy ? () => onLongPress(item, canEditOrDelete, !isMine && !item.isLocal) : null,
-            onCheckDelivery: item.delivery == DeliveryState.unknown ? onCheckDelivery : null,
-            onRetry: item.delivery == DeliveryState.failed ? () => onRetrySend(item.key) : null,
-            onDiscard: item.isFailedOrUnknown ? () => onDiscardFailed(item.key) : null,
-          );
-          if (!showDateChip && !showUnreadDivider) return messageWidget;
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (showDateChip)
-                _ChatDateSeparator(
-                  label: currKey == todayKey
-                      ? l10n.commonToday
-                      : (currKey == yesterdayKey ? l10n.commonYesterday : Formatters.date(currAt)),
-                ),
-              if (showUnreadDivider) _ChatUnreadDivider(label: l10n.chatUnreadDivider),
-              messageWidget,
-            ],
-          );
+      phaseChild = NotificationListener<ScrollNotification>(
+        onNotification: (n) {
+          // NOTE: ListView reverse=true nên cuộn lên đầu là tiến tới maxScrollExtent.
+          if (n.metrics.pixels >= n.metrics.maxScrollExtent - 160 && state.hasMore && !state.loadingOlder) {
+            onLoadOlder();
+          }
+          return false;
         },
-      ),
-    );
+        child: ListView.builder(
+          key: PageStorageKey<String>('chat-thread-${state.conversationId}'),
+          controller: scrollController,
+          reverse: true,
+          padding: EdgeInsets.symmetric(horizontal: gutter, vertical: AppSpacing.sm),
+          itemCount: totalCount,
+          itemBuilder: (context, index) {
+            if (state.hasMore && index == state.items.length) {
+              return state.loadingOlder
+                  ? const AppLoadMoreFooter(compact: true, showAvatar: false)
+                  : Padding(
+                      padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+                      child: Center(
+                        child: TextButton(onPressed: onLoadOlder, child: Text(l10n.chatLoadOlder)),
+                      ),
+                    );
+            }
+            final chronoIndex = state.items.length - 1 - index;
+            final item = state.items[chronoIndex];
+            final currAt = item.message.createdAt;
+            final currKey = currAt == null ? null : SchoolTime.dateKey(currAt);
+            final prevAt = chronoIndex > 0 ? state.items[chronoIndex - 1].message.createdAt : null;
+            final prevKey = prevAt == null ? null : SchoolTime.dateKey(prevAt);
+            final showDateChip = currKey != null && (chronoIndex == 0 || currKey != prevKey);
+            final showUnreadDivider =
+                state.initialFirstUnreadId != null && !item.isLocal && item.message.id == state.initialFirstUnreadId;
+            final isMine = state.isMine(item.message);
+            final canEditOrDelete = !item.isLocal && isMine && !item.message.deleted;
+            final canCopy = !item.message.deleted;
+
+            final messageWidget = ChatMessageItem(
+              key: ValueKey('msg-${item.key}'),
+              item: item,
+              isMine: isMine,
+              showSentConfirmed: chronoIndex == latestConfirmedMineIndex,
+              onLongPress: canCopy ? () => onLongPress(item, canEditOrDelete, !isMine && !item.isLocal) : null,
+              onCheckDelivery: item.delivery == DeliveryState.unknown ? onCheckDelivery : null,
+              onRetry: item.delivery == DeliveryState.failed ? () => onRetrySend(item.key) : null,
+              onDiscard: item.isFailedOrUnknown ? () => onDiscardFailed(item.key) : null,
+            );
+            if (!showDateChip && !showUnreadDivider) return messageWidget;
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (showDateChip)
+                  _ChatDateSeparator(
+                    label: currKey == todayKey
+                        ? l10n.commonToday
+                        : (currKey == yesterdayKey ? l10n.commonYesterday : Formatters.date(currAt)),
+                  ),
+                if (showUnreadDivider) _ChatUnreadDivider(label: l10n.chatUnreadDivider),
+                messageWidget,
+              ],
+            );
+          },
+        ),
+      );
+    }
+    return LucianSectionSwitcher(sectionKey: ValueKey<String>(phaseKey), child: phaseChild);
   }
 }
 

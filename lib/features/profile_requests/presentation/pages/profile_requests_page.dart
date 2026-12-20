@@ -11,6 +11,7 @@ import '../../../../core/formatting/formatters.dart';
 import '../../../../core/localization/l10n.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_card.dart';
+import '../../../../core/widgets/app_responsive_frame.dart';
 import '../../../../core/widgets/app_states.dart';
 import '../../../../core/widgets/app_status_chip.dart';
 import '../../../../core/widgets/async_content.dart';
@@ -72,9 +73,16 @@ class ProfileRequestsView extends StatelessWidget {
         body: SafeArea(
           child: Column(
             children: [
-              const Padding(
-                padding: EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.xs, AppSpacing.md, AppSpacing.xs),
-                child: ChildSwitcher(),
+              AppResponsiveFrame(
+                child: Padding(
+                  padding: EdgeInsets.fromLTRB(
+                    AppSpacing.screenGutter(MediaQuery.sizeOf(context).width),
+                    AppSpacing.xs,
+                    AppSpacing.screenGutter(MediaQuery.sizeOf(context).width),
+                    AppSpacing.xs,
+                  ),
+                  child: const ChildSwitcher(),
+                ),
               ),
               Expanded(
                 child: ChildScope(
@@ -170,63 +178,68 @@ class _RequestListState extends State<_RequestList> {
       ('rejected', l10n.statusRejected, _countByStatus('rejected'), 'profile_req_filter_rejected'),
     ];
 
+    final gutter = AppSpacing.screenGutter(MediaQuery.sizeOf(context).width);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          padding: const EdgeInsets.fromLTRB(AppSpacing.md, 0, AppSpacing.md, AppSpacing.xs),
-          child: Row(
-            children: [
-              for (var i = 0; i < chips.length; i++) ...[
-                if (i > 0) const SizedBox(width: AppSpacing.xs),
-                AppFilterChip(
-                  key: ValueKey(chips[i].$4),
-                  label: chips[i].$2,
-                  count: chips[i].$3,
-                  selected: _statusFilter == chips[i].$1,
-                  onSelected: (_) => setState(() => _statusFilter = chips[i].$1),
-                ),
+        Center(
+          child: SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            padding: EdgeInsets.fromLTRB(gutter, 0, gutter, AppSpacing.xs),
+            child: Row(
+              children: [
+                for (var i = 0; i < chips.length; i++) ...[
+                  if (i > 0) const SizedBox(width: AppSpacing.xs),
+                  AppFilterChip(
+                    key: ValueKey(chips[i].$4),
+                    label: chips[i].$2,
+                    count: chips[i].$3,
+                    selected: _statusFilter == chips[i].$1,
+                    onSelected: (_) => setState(() => _statusFilter = chips[i].$1),
+                  ),
+                ],
               ],
-            ],
+            ),
           ),
         ),
         const Divider(height: 1),
         Expanded(
-          child: visible.isEmpty
-              ? SingleChildScrollView(
-                  physics: const AlwaysScrollableScrollPhysics(),
-                  padding: AppSpacing.page,
-                  child: AppEmptyState(
-                    title: l10n.profileReqEmptyTitle,
-                    icon: Icons.filter_list_off_rounded,
-                    action: AppButton(
-                      label: l10n.commonClearFilter,
-                      variant: AppButtonVariant.tonal,
-                      expand: false,
-                      onPressed: () => setState(() => _statusFilter = null),
+          child: AppResponsiveFrame(
+            child: visible.isEmpty
+                ? SingleChildScrollView(
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    padding: EdgeInsets.fromLTRB(gutter, AppSpacing.md, gutter, AppSpacing.lg),
+                    child: AppEmptyState(
+                      title: l10n.profileReqEmptyTitle,
+                      icon: Icons.filter_list_off_rounded,
+                      action: AppButton(
+                        label: l10n.commonClearFilter,
+                        variant: AppButtonVariant.tonal,
+                        expand: false,
+                        onPressed: () => setState(() => _statusFilter = null),
+                      ),
                     ),
+                  )
+                : ListView.separated(
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    padding: EdgeInsets.fromLTRB(
+                      gutter,
+                      AppSpacing.xs,
+                      gutter,
+                      AppSpacing.sectionLarge + AppSpacing.xl,
+                    ),
+                    itemCount: visible.length + (widget.lastUpdated != null ? 1 : 0),
+                    separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.sm),
+                    itemBuilder: (context, index) {
+                      if (widget.lastUpdated != null && index == 0) {
+                        return LastUpdatedLabel(time: widget.lastUpdated);
+                      }
+                      final itemIndex = widget.lastUpdated != null ? index - 1 : index;
+                      final item = visible[itemIndex];
+                      return _ProfileRequestCard(request: item, currentStudent: widget.currentStudent, locale: locale);
+                    },
                   ),
-                )
-              : ListView.separated(
-                  physics: const AlwaysScrollableScrollPhysics(),
-                  padding: const EdgeInsets.fromLTRB(
-                    AppSpacing.md,
-                    AppSpacing.xs,
-                    AppSpacing.md,
-                    AppSpacing.sectionLarge + AppSpacing.xl,
-                  ),
-                  itemCount: visible.length + (widget.lastUpdated != null ? 1 : 0),
-                  separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.sm),
-                  itemBuilder: (context, index) {
-                    if (widget.lastUpdated != null && index == 0) {
-                      return LastUpdatedLabel(time: widget.lastUpdated);
-                    }
-                    final itemIndex = widget.lastUpdated != null ? index - 1 : index;
-                    final item = visible[itemIndex];
-                    return _ProfileRequestCard(request: item, currentStudent: widget.currentStudent, locale: locale);
-                  },
-                ),
+          ),
         ),
       ],
     );

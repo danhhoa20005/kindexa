@@ -10,6 +10,7 @@ import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_dialogs.dart';
 import '../../../../core/widgets/app_inputs.dart';
+import '../../../../core/widgets/app_skeleton.dart';
 import '../../../../core/widgets/app_states.dart';
 import '../../../../core/widgets/app_status_chip.dart';
 import '../../../../core/widgets/app_text_field.dart';
@@ -255,9 +256,13 @@ class _GuardOtpStudentPickerSheetState extends State<_GuardOtpStudentPickerSheet
                 AppSearchBar(controller: _searchCtrl, hint: l10n.guardArrivalSearchHint, onChanged: _onQueryChanged),
                 const SizedBox(height: AppSpacing.xs),
                 if (state.studentsLoading)
-                  const Padding(
-                    padding: EdgeInsets.symmetric(vertical: AppSpacing.lg),
-                    child: Center(child: CircularProgressIndicator()),
+                  const Flexible(
+                    child: SingleChildScrollView(
+                      child: Padding(
+                        padding: EdgeInsets.symmetric(vertical: AppSpacing.xs),
+                        child: AppSkeleton(itemCount: 3),
+                      ),
+                    ),
                   )
                 else if (state.students.isEmpty)
                   Padding(

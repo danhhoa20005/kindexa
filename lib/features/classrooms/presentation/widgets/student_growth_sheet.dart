@@ -117,9 +117,18 @@ class _StudentGrowthSheetState extends State<_StudentGrowthSheet> {
   void _goToPreview(BuildContext context) {
     final l10n = context.l10n;
     final month = _monthCtrl.text.trim();
+    final now = SchoolTime.now();
+    final maxMonth = '${now.year}-${now.month.toString().padLeft(2, '0')}';
+    final bd = widget.detail.summary.birthDate;
+    final localBd = bd == null ? null : (bd.isUtc ? SchoolTime.toSchool(bd) : bd);
+    final minMonth = localBd != null
+        ? '${localBd.year}-${localBd.month.toString().padLeft(2, '0')}'
+        : '${now.year - 12}-01';
     final weight = _parseDecimal(_weightCtrl.text);
     final height = _parseDecimal(_heightCtrl.text);
     if (!_monthRe.hasMatch(month) ||
+        month.compareTo(maxMonth) > 0 ||
+        month.compareTo(minMonth) < 0 ||
         weight == null ||
         !weight.isFinite ||
         weight < 1 ||
@@ -225,9 +234,10 @@ class _StudentGrowthSheetState extends State<_StudentGrowthSheet> {
               minChildSize: 0.5,
               maxChildSize: 0.94,
               builder: (context, scrollController) => SafeArea(
-                child: Column(
-                  children: [
-                    Padding(
+                child: LayoutBuilder(
+                  builder: (context, constraints) {
+                    final compactHeight = constraints.maxHeight < 280;
+                    final header = Padding(
                       padding: const EdgeInsets.fromLTRB(AppSpacing.md, 0, AppSpacing.md, AppSpacing.xs),
                       child: Row(
                         children: [
@@ -253,39 +263,32 @@ class _StudentGrowthSheetState extends State<_StudentGrowthSheet> {
                           ),
                         ],
                       ),
-                    ),
-                    const Divider(height: 1),
-                    Expanded(
-                      child: ListView(
-                        controller: scrollController,
-                        padding: AppSpacing.page,
-                        children: [
-                          if (hasUnknownWrite) ...[
-                            AppUnknownWriteState(
-                              title: l10n.acctUnknownWriteTitle,
-                              message: l10n.acctUnknownWriteFallback,
-                              reconcileLabel: l10n.attendanceReloadStatus,
-                              onReconcile: () => context.read<StudentDetailBloc>().add(
-                                StudentDetailRefreshed(
-                                  attendanceEnabled: readTenantModuleEnabled(context, TenantModules.attendance),
-                                  nutritionEnabled: readTenantModuleEnabled(context, TenantModules.nutrition),
-                                ),
-                              ),
+                    );
+                    final bodyChildren = <Widget>[
+                      if (hasUnknownWrite) ...[
+                        AppUnknownWriteState(
+                          title: l10n.acctUnknownWriteTitle,
+                          message: l10n.acctUnknownWriteFallback,
+                          reconcileLabel: l10n.attendanceReloadStatus,
+                          onReconcile: () => context.read<StudentDetailBloc>().add(
+                            StudentDetailRefreshed(
+                              attendanceEnabled: readTenantModuleEnabled(context, TenantModules.attendance),
+                              nutritionEnabled: readTenantModuleEnabled(context, TenantModules.nutrition),
                             ),
-                            const SizedBox(height: AppSpacing.sm),
-                          ],
-                          if (errorMsg != null) ...[
-                            AppInlineErrorText(message: errorMsg),
-                            const SizedBox(height: AppSpacing.sm),
-                          ],
-                          if (_previewing && _validatedDraft != null)
-                            _buildPreviewCard(context, _validatedDraft!, _previewBmi!)
-                          else
-                            _buildFormFields(context, formLocked),
-                        ],
-                      ),
-                    ),
-                    Padding(
+                          ),
+                        ),
+                        const SizedBox(height: AppSpacing.sm),
+                      ],
+                      if (errorMsg != null) ...[
+                        AppInlineErrorText(message: errorMsg),
+                        const SizedBox(height: AppSpacing.sm),
+                      ],
+                      if (_previewing && _validatedDraft != null)
+                        _buildPreviewCard(context, _validatedDraft!, _previewBmi!)
+                      else
+                        _buildFormFields(context, formLocked),
+                    ];
+                    final footer = Padding(
                       padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.xs, AppSpacing.md, AppSpacing.md),
                       child: _previewing
                           ? Column(
@@ -316,8 +319,39 @@ class _StudentGrowthSheetState extends State<_StudentGrowthSheet> {
                               icon: Icons.visibility_outlined,
                               onPressed: formLocked ? null : () => _goToPreview(context),
                             ),
-                    ),
-                  ],
+                    );
+                    if (compactHeight) {
+                      return SingleChildScrollView(
+                        controller: scrollController,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            header,
+                            const Divider(height: 1),
+                            Padding(
+                              padding: AppSpacing.page,
+                              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: bodyChildren),
+                            ),
+                            footer,
+                          ],
+                        ),
+                      );
+                    }
+                    return Column(
+                      children: [
+                        header,
+                        const Divider(height: 1),
+                        Expanded(
+                          child: ListView(
+                            controller: scrollController,
+                            padding: AppSpacing.page,
+                            children: bodyChildren,
+                          ),
+                        ),
+                        footer,
+                      ],
+                    );
+                  },
                 ),
               ),
             ),
@@ -375,6 +409,7 @@ class _StudentGrowthSheetState extends State<_StudentGrowthSheet> {
           controller: _noteCtrl,
           prefixIcon: Icons.sticky_note_2_outlined,
           maxLines: 3,
+          counterOnFocus: true,
           maxLength: 500,
           enabled: !submitting,
         ),

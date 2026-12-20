@@ -15,6 +15,7 @@ import '../../../../core/localization/l10n.dart';
 import '../../../../core/session/tenant_modules.dart';
 import '../../../../core/widgets/app_dialogs.dart';
 import '../../../../core/widgets/app_inputs.dart';
+import '../../../../core/widgets/app_responsive_frame.dart';
 import '../../../../core/widgets/app_states.dart';
 import '../../../../core/widgets/async_content.dart';
 import '../../../../core/widgets/lucian_morph_action_button.dart';
@@ -259,7 +260,10 @@ class _TeacherCareViewState extends State<TeacherCareView> {
     final ctrl = _ctrls[CareField.sleep]!;
     final current = ctrl.text.trim();
     final updated = current.isEmpty ? formatted : '$current\n$formatted';
-    if (updated.length > kCareFieldMaxLength) return;
+    if (updated.length > kCareFieldMaxLength) {
+      _snack(context, context.l10n.dailyCareErrorTooLong);
+      return;
+    }
     ctrl.text = updated;
     context.read<TeacherCareBloc>().add(TeacherCareFieldChanged(CareField.sleep, updated));
   }
@@ -370,13 +374,24 @@ class _TeacherCareViewState extends State<TeacherCareView> {
 
   Widget _buildCareShell(BuildContext context, Classroom room, bool separateClass) {
     final l10n = context.l10n;
+    final theme = Theme.of(context);
     final bloc = context.read<TeacherCareBloc>();
     final now = SchoolTime.now();
     final today = DateTime(now.year, now.month, now.day);
 
+    final gutter = AppSpacing.screenGutter(MediaQuery.sizeOf(context).width);
     return Column(
       children: [
-        if (separateClass) const ClassSwitcher(maxWidth: null),
+        if (separateClass)
+          AppResponsiveFrame(
+            child: Padding(
+              padding: EdgeInsets.fromLTRB(gutter, AppSpacing.xxs, gutter, AppSpacing.xxs),
+              child: const Align(
+                alignment: Alignment.centerLeft,
+                child: IntrinsicWidth(child: ClassSwitcher(maxWidth: null)),
+              ),
+            ),
+          ),
         Expanded(
           child: BlocBuilder<TeacherCareBloc, TeacherCareState>(
             buildWhen: (a, b) => a.status != b.status || a.failure != b.failure || a.classroomId != b.classroomId,
@@ -395,10 +410,18 @@ class _TeacherCareViewState extends State<TeacherCareView> {
         BlocSelector<
           TeacherCareBloc,
           TeacherCareState,
-          ({bool hasContent, bool busy, bool isDirty, SubmitStatus submitStatus, bool hasUnknownWrite})
+          ({
+            bool hasContent,
+            bool hasDraftInput,
+            bool busy,
+            bool isDirty,
+            SubmitStatus submitStatus,
+            bool hasUnknownWrite,
+          })
         >(
           selector: (s) => (
             hasContent: s.status.hasContent,
+            hasDraftInput: s.draft?.hasContent ?? false,
             busy: s.submitStatus == SubmitStatus.submitting,
             isDirty: s.isDirty,
             submitStatus: s.submitStatus,
@@ -414,17 +437,40 @@ class _TeacherCareViewState extends State<TeacherCareView> {
             } else {
               phase = LucianActionButtonPhase.idle;
             }
-            return SafeArea(
-              top: false,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.xs),
-                child: LucianMorphActionButton(
-                  label: l10n.dailyCarePreview,
-                  icon: Icons.visibility_outlined,
-                  phase: phase,
-                  onPressed: footer.hasUnknownWrite
-                      ? null
-                      : () => _previewAndSubmit(room.name, context.read<TeacherCareBloc>().state),
+            return DecoratedBox(
+              decoration: BoxDecoration(
+                color: theme.colorScheme.surface,
+                border: Border(top: BorderSide(color: theme.colorScheme.outlineVariant)),
+              ),
+              child: SafeArea(
+                top: false,
+                child: AppResponsiveFrame(
+                  child: Padding(
+                    padding: EdgeInsets.fromLTRB(gutter, AppSpacing.xs, gutter, AppSpacing.xs),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        if (!footer.hasDraftInput)
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: AppSpacing.xxs),
+                            child: Text(
+                              l10n.dailyCareFooterEmptyHint,
+                              textAlign: TextAlign.center,
+                              style: theme.textTheme.labelSmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                            ),
+                          ),
+                        LucianMorphActionButton(
+                          label: l10n.dailyCarePreview,
+                          icon: Icons.visibility_outlined,
+                          phase: phase,
+                          onPressed: footer.hasUnknownWrite
+                              ? null
+                              : () => _previewAndSubmit(room.name, context.read<TeacherCareBloc>().state),
+                        ),
+                      ],
+                    ),
+                  ),
                 ),
               ),
             );
@@ -439,114 +485,121 @@ class _TeacherCareViewState extends State<TeacherCareView> {
     final gutter = AppSpacing.screenGutter(MediaQuery.sizeOf(ctx).width);
     final nutritionOn = isTenantModuleEnabled(ctx, TenantModules.nutrition);
 
-    return CustomScrollView(
-      physics: const AlwaysScrollableScrollPhysics(),
-      slivers: [
-        SliverPadding(
-          padding: EdgeInsets.fromLTRB(gutter, AppSpacing.xs, gutter, AppSpacing.sm),
-          sliver: SliverToBoxAdapter(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                BlocSelector<TeacherCareBloc, TeacherCareState, Failure?>(
-                  selector: (s) => s.hasUnknownWrite ? s.submitFailure : null,
-                  builder: (context, unknownFailure) {
-                    if (unknownFailure == null) return const SizedBox.shrink();
-                    return Padding(
-                      padding: const EdgeInsets.only(bottom: AppSpacing.xs),
-                      child: AppUnknownWriteState(
-                        title: l10n.attendanceUnknownSaveTitle,
-                        message: unknownFailure is TimeoutFailure
-                            ? l10n.errorTimeoutMutation
-                            : l10n.acctUnknownWriteFallback,
-                        reconcileLabel: l10n.attendanceReloadStatus,
-                        onReconcile: () => ctx.read<TeacherCareBloc>().add(const TeacherCareRefreshed()),
-                      ),
-                    );
-                  },
-                ),
-                BlocSelector<TeacherCareBloc, TeacherCareState, DateTime?>(
-                  selector: (s) => s.lastUpdated,
-                  builder: (_, lastUpdated) =>
-                      lastUpdated == null ? const SizedBox.shrink() : LastUpdatedLabel(time: lastUpdated),
-                ),
-                BlocSelector<TeacherCareBloc, TeacherCareState, String?>(
-                  selector: (s) => s.dateKey,
-                  builder: (_, dateKey) => AppDateSelector(
-                    date: SchoolTime.parseDateKey(dateKey) ?? today,
-                    first: DateTime(today.year - 1),
-                    last: today,
-                    onChanged: _onDatePicked,
+    return AppResponsiveFrame(
+      child: CustomScrollView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        slivers: [
+          SliverPadding(
+            padding: EdgeInsets.fromLTRB(gutter, AppSpacing.xs, gutter, AppSpacing.sm),
+            sliver: SliverToBoxAdapter(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  BlocSelector<TeacherCareBloc, TeacherCareState, Failure?>(
+                    selector: (s) => s.hasUnknownWrite ? s.submitFailure : null,
+                    builder: (context, unknownFailure) {
+                      if (unknownFailure == null) return const SizedBox.shrink();
+                      return Padding(
+                        padding: const EdgeInsets.only(bottom: AppSpacing.xs),
+                        child: AppUnknownWriteState(
+                          title: l10n.attendanceUnknownSaveTitle,
+                          message: unknownFailure is TimeoutFailure
+                              ? l10n.errorTimeoutMutation
+                              : l10n.acctUnknownWriteFallback,
+                          reconcileLabel: l10n.attendanceReloadStatus,
+                          onReconcile: () => ctx.read<TeacherCareBloc>().add(const TeacherCareRefreshed()),
+                        ),
+                      );
+                    },
                   ),
-                ),
-                const SizedBox(height: AppSpacing.xs),
-                BlocSelector<
-                  TeacherCareBloc,
-                  TeacherCareState,
-                  ({
-                    CareContent content,
-                    int notesCount,
-                    bool isDirty,
-                    bool submitting,
-                    ClassCareReport? existingReport,
-                  })
-                >(
-                  selector: (s) => (
-                    content: s.draft?.content ?? const CareContent(),
-                    notesCount: s.draft?.nonEmptyNotes.length ?? 0,
-                    isDirty: s.isDirty,
-                    submitting: s.submitStatus == SubmitStatus.submitting || s.hasUnknownWrite,
-                    existingReport: s.existingReport,
+                  BlocSelector<TeacherCareBloc, TeacherCareState, String?>(
+                    selector: (s) => s.dateKey,
+                    builder: (_, dateKey) => AppDateSelector(
+                      date: SchoolTime.parseDateKey(dateKey) ?? today,
+                      first: DateTime(today.year - 1),
+                      last: today,
+                      onChanged: _onDatePicked,
+                    ),
                   ),
-                  builder: (_, header) => TeacherCareStatusHeader(
-                    content: header.content,
-                    notesCount: header.notesCount,
-                    isDirty: header.isDirty,
-                    submitting: header.submitting,
-                    existingReport: header.existingReport,
-                    onDiscard: () => _confirmDiscard(popAfter: false),
+                  const SizedBox(height: AppSpacing.xs),
+                  BlocSelector<
+                    TeacherCareBloc,
+                    TeacherCareState,
+                    ({
+                      CareContent content,
+                      int notesCount,
+                      bool isDirty,
+                      bool submitting,
+                      ClassCareReport? existingReport,
+                      DateTime? lastUpdated,
+                    })
+                  >(
+                    selector: (s) => (
+                      content: s.draft?.content ?? const CareContent(),
+                      notesCount: s.draft?.nonEmptyNotes.length ?? 0,
+                      isDirty: s.isDirty,
+                      submitting: s.submitStatus == SubmitStatus.submitting || s.hasUnknownWrite,
+                      existingReport: s.existingReport,
+                      lastUpdated: s.lastUpdated,
+                    ),
+                    builder: (_, header) => TeacherCareStatusHeader(
+                      content: header.content,
+                      notesCount: header.notesCount,
+                      isDirty: header.isDirty,
+                      submitting: header.submitting,
+                      existingReport: header.existingReport,
+                      lastUpdated: header.lastUpdated,
+                      onDiscard: () => _confirmDiscard(popAfter: false),
+                    ),
                   ),
-                ),
-                const SizedBox(height: AppSpacing.sm),
-                BlocSelector<
-                  TeacherCareBloc,
-                  TeacherCareState,
-                  ({bool submitting, ClassroomDietaryAlerts? alerts, Failure? alertsFailure})
-                >(
-                  selector: (s) => (
-                    submitting: s.submitStatus == SubmitStatus.submitting || s.hasUnknownWrite,
-                    alerts: s.dietaryAlerts,
-                    alertsFailure: s.dietaryAlertsFailure,
+                  const SizedBox(height: AppSpacing.sm),
+                  BlocSelector<
+                    TeacherCareBloc,
+                    TeacherCareState,
+                    ({
+                      bool submitting,
+                      ClassroomDietaryAlerts? alerts,
+                      Failure? alertsFailure,
+                      List<StudentSummary> students,
+                    })
+                  >(
+                    selector: (s) => (
+                      submitting: s.submitStatus == SubmitStatus.submitting || s.hasUnknownWrite,
+                      alerts: s.dietaryAlerts,
+                      alertsFailure: s.dietaryAlertsFailure,
+                      students: s.students,
+                    ),
+                    builder: (_, fields) => TeacherCareFieldsSection(
+                      controllers: _ctrls,
+                      submitting: fields.submitting,
+                      dietaryAlerts: fields.alerts,
+                      dietaryAlertsFailure: fields.alertsFailure,
+                      unverifiedAllergySource: !nutritionOn,
+                      studentNamesById: {for (final s in fields.students) s.id: s.fullName},
+                      onRetryAlerts: () => ctx.read<TeacherCareBloc>().add(const TeacherCareRefreshed()),
+                      onFieldChanged: (f, v) => ctx.read<TeacherCareBloc>().add(TeacherCareFieldChanged(f, v)),
+                      onPickSleepTime: _pickSleepTime,
+                    ),
                   ),
-                  builder: (_, fields) => TeacherCareFieldsSection(
-                    controllers: _ctrls,
-                    submitting: fields.submitting,
-                    dietaryAlerts: fields.alerts,
-                    dietaryAlertsFailure: fields.alertsFailure,
-                    unverifiedAllergySource: !nutritionOn,
-                    onRetryAlerts: () => ctx.read<TeacherCareBloc>().add(const TeacherCareRefreshed()),
-                    onFieldChanged: (f, v) => ctx.read<TeacherCareBloc>().add(TeacherCareFieldChanged(f, v)),
-                    onPickSleepTime: _pickSleepTime,
+                  const SizedBox(height: AppSpacing.xs),
+                  BlocSelector<TeacherCareBloc, TeacherCareState, int>(
+                    selector: (s) => s.draft?.nonEmptyNotes.length ?? 0,
+                    builder: (_, count) => TeacherCareStudentsHeader(activeCount: count),
                   ),
-                ),
-                const SizedBox(height: AppSpacing.xs),
-                BlocSelector<TeacherCareBloc, TeacherCareState, int>(
-                  selector: (s) => s.draft?.nonEmptyNotes.length ?? 0,
-                  builder: (_, count) => TeacherCareStudentsHeader(activeCount: count),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
-        ),
-        SliverPadding(
-          padding: EdgeInsets.fromLTRB(gutter, 0, gutter, AppSpacing.lg),
-          sliver: TeacherCareStudentsSliver(
-            onRetryStudents: () => ctx.read<TeacherCareBloc>().add(const TeacherCareRefreshed()),
-            onEditNote: _editNote,
-            onOpenPersonalReport: (student) => _openPersonal(student, className: room.name),
+          SliverPadding(
+            padding: EdgeInsets.fromLTRB(gutter, 0, gutter, AppSpacing.lg),
+            sliver: TeacherCareStudentsSliver(
+              onRetryStudents: () => ctx.read<TeacherCareBloc>().add(const TeacherCareRefreshed()),
+              onEditNote: _editNote,
+              onOpenPersonalReport: (student) => _openPersonal(student, className: room.name),
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }

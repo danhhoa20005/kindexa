@@ -48,7 +48,7 @@ void main() {
     await tester.tap(find.text('Gửi đơn nghỉ phép'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Kiểm tra đơn xin nghỉ phép'), findsOneWidget);
+    expect(find.text('Kiểm tra đơn nghỉ phép'), findsOneWidget);
     expect(find.text('1 ngày'), findsOneWidget);
     expect(find.text('Nghỉ có việc gia đình tại quê'), findsWidgets);
     verifyNever(() => bloc.add(any<StaffLeaveFormSubmitted>()));

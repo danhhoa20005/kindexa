@@ -9,6 +9,8 @@ import '../utils/app_haptics.dart';
 import 'app_card.dart';
 import 'app_readable_text.dart';
 
+export 'app_responsive_frame.dart';
+export 'hn_role_account_button.dart';
 export 'hn_status_cards.dart';
 
 /// Nút biểu tượng tròn `38×38` chuẩn top bar Facebook × Duolingo (vùng chạm `48×48dp` chuẩn WCAG):

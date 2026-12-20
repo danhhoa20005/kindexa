@@ -34,6 +34,7 @@ class PrincipalHomeHeroCard extends StatelessWidget {
     );
     return AppCard(
       onTap: onTap,
+      elevated3d: true,
       color: background,
       borderColor: Color.lerp(background, ink, 0.22),
       padding: const EdgeInsets.all(AppSpacing.md),

@@ -128,6 +128,7 @@ class _EditMessageDialogState extends State<_EditMessageDialog> {
     final l10n = context.l10n;
     final valid = ChatRules.isValidBody(_controller.text);
     return AlertDialog(
+      scrollable: true,
       title: Text(l10n.chatEditTitle),
       content: TextField(
         controller: _controller,

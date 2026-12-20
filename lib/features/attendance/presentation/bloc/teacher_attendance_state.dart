@@ -126,7 +126,7 @@ final class TeacherAttendanceState extends Equatable {
 
   static bool _matchesQuery(AttendanceRow r, String q) {
     if (q.isEmpty) return true;
-    return r.student.fullName.toLowerCase().contains(q) || r.student.studentCode.toLowerCase().contains(q);
+    return VietnameseSearch.contains(r.student.fullName, q) || VietnameseSearch.contains(r.student.studentCode, q);
   }
 
   bool isScope(String classroomId, String dateKey) => this.classroomId == classroomId && this.dateKey == dateKey;

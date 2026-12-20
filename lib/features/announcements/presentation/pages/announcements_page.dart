@@ -13,6 +13,7 @@ import '../../../../core/localization/l10n.dart';
 import '../../../../core/session/tenant_modules.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_card.dart';
+import '../../../../core/widgets/app_responsive_frame.dart';
 import '../../../../core/widgets/app_status_chip.dart';
 import '../../../../core/widgets/async_content.dart';
 import '../../../auth/domain/entities/auth_entities.dart';
@@ -158,8 +159,8 @@ class AnnouncementsView extends StatelessWidget {
     String? previousGroupKey;
     for (final item in visibleItems) {
       final itemDateKey = item.publishedAt == null ? null : SchoolTime.dateKey(item.publishedAt!);
-      final groupKey = itemDateKey ?? '__undated__';
-      if (groupKey != previousGroupKey) {
+      final groupKey = itemDateKey;
+      if (groupKey != null && groupKey != previousGroupKey) {
         previousGroupKey = groupKey;
         rows.add(
           AppSectionHeader(
@@ -199,12 +200,15 @@ class AnnouncementsView extends StatelessWidget {
       );
     }
 
-    return ListView.separated(
-      physics: const AlwaysScrollableScrollPhysics(),
-      padding: EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.xs, AppSpacing.md, isTeacher ? 88 : AppSpacing.xl),
-      itemCount: rows.length,
-      separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.sm),
-      itemBuilder: (_, index) => rows[index],
+    final gutter = AppSpacing.screenGutter(MediaQuery.sizeOf(context).width);
+    return AppResponsiveFrame(
+      child: ListView.separated(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: EdgeInsets.fromLTRB(gutter, AppSpacing.xs, gutter, isTeacher ? 88 : AppSpacing.xl),
+        itemCount: rows.length,
+        separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.sm),
+        itemBuilder: (_, index) => rows[index],
+      ),
     );
   }
 
@@ -237,13 +241,14 @@ class AnnouncementsView extends StatelessWidget {
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              _PrincipalScopeBar(selectedClassroomId: state.classroomId),
+              AppResponsiveFrame(child: _PrincipalScopeBar(selectedClassroomId: state.classroomId)),
               Expanded(child: content),
             ],
           );
         }
         if (!isTeacher) {
           final childBloc = _maybeChildBloc(context);
+          final gutter = AppSpacing.screenGutter(MediaQuery.sizeOf(context).width);
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -252,13 +257,15 @@ class AnnouncementsView extends StatelessWidget {
                   bloc: childBloc,
                   selector: (s) => s.hasMultiple,
                   builder: (_, hasMultiple) => hasMultiple
-                      ? const Padding(
-                          padding: EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.xs, AppSpacing.md, 0),
-                          child: ChildSwitcher(),
+                      ? AppResponsiveFrame(
+                          child: Padding(
+                            padding: EdgeInsets.fromLTRB(gutter, AppSpacing.xs, gutter, 0),
+                            child: const ChildSwitcher(),
+                          ),
                         )
                       : const SizedBox.shrink(),
                 ),
-              _ParentScopeBar(filterByChildClass: state.filterByChildClass),
+              AppResponsiveFrame(child: _ParentScopeBar(filterByChildClass: state.filterByChildClass)),
               Expanded(child: content),
             ],
           );
@@ -399,8 +406,10 @@ class _AnnouncementCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final l10n = context.l10n;
-    final formattedTime = Formatters.dateTime(item.publishedAt);
-    final meta = item.createdByName.isNotEmpty
+    final formattedTime = item.publishedAt == null ? '' : Formatters.time(item.publishedAt);
+    final meta = formattedTime.isEmpty
+        ? item.createdByName
+        : item.createdByName.isNotEmpty
         ? l10n.announcementsByAuthor(item.createdByName, formattedTime)
         : formattedTime;
     return AppCard(
@@ -413,7 +422,8 @@ class _AnnouncementCard extends StatelessWidget {
           ],
           Text(item.title, style: theme.textTheme.titleMedium),
           const SizedBox(height: AppSpacing.xxs),
-          Text(meta, style: theme.textTheme.labelSmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+          if (meta.isNotEmpty)
+            Text(meta, style: theme.textTheme.labelSmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
           const SizedBox(height: AppSpacing.sm),
           Text(item.content, style: theme.textTheme.bodyMedium),
           if (isParent && (hasSameDayCareReport || onMessageTeacher != null)) ...[

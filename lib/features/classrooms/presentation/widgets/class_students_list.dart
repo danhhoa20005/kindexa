@@ -13,6 +13,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_readable_text.dart';
+import '../../../../core/widgets/app_responsive_frame.dart';
 import '../../../../core/widgets/app_states.dart';
 import '../../../../core/widgets/app_status_chip.dart';
 import '../../../../core/widgets/domain_cards.dart';
@@ -277,10 +278,7 @@ class _LoadMoreFooter extends StatelessWidget {
   Widget build(BuildContext context) {
     final bloc = context.read<ClassStudentsBloc>();
     if (state.isLoadingMore) {
-      return const Padding(
-        padding: EdgeInsets.symmetric(vertical: AppSpacing.md),
-        child: Center(child: CircularProgressIndicator()),
-      );
+      return const AppLoadMoreFooter();
     }
     if (state.loadMoreFailure != null) {
       return AppErrorState(

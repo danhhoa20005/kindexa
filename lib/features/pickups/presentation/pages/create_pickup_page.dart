@@ -16,6 +16,7 @@ import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_dialogs.dart';
 import '../../../../core/widgets/app_inputs.dart';
+import '../../../../core/widgets/app_responsive_frame.dart';
 import '../../../../core/widgets/app_states.dart';
 import '../../../../core/widgets/app_status_chip.dart';
 import '../../../../core/widgets/app_text_field.dart';
@@ -49,10 +50,15 @@ class CreatePickupView extends StatefulWidget {
 class _CreatePickupViewState extends State<CreatePickupView> {
   static const _profileRequestNewPath = '/parent/profile-requests/new';
   final _noteController = TextEditingController();
+  bool _isReviewOpen = false;
 
   @override
   void initState() {
     super.initState();
+    final initialNote = context.read<CreatePickupBloc>().state.note;
+    if (initialNote.isNotEmpty) {
+      _noteController.text = initialNote;
+    }
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       final selected = context.read<ChildSelectorBloc>().state.selectedId;
@@ -115,17 +121,24 @@ class _CreatePickupViewState extends State<CreatePickupView> {
   }
 
   Future<void> _reviewAndSubmit(StudentSummary child, CreatePickupState state) async {
-    if (state.studentId != child.id) return;
+    if (_isReviewOpen || state.studentId != child.id) return;
+    FocusScope.of(context).unfocus();
     final picker = state.pickers.where((p) => p.id == state.selectedPickerId).firstOrNull;
     if (picker == null) return;
-    final confirmed = await showPickupReviewSheet(
-      context,
-      childName: child.fullName,
-      picker: picker,
-      pickupDate: state.pickupDate,
-      expectedPickupTime: state.expectedPickupTime,
-      note: state.note,
-    );
+    _isReviewOpen = true;
+    final bool confirmed;
+    try {
+      confirmed = await showPickupReviewSheet(
+        context,
+        childName: child.fullName,
+        picker: picker,
+        pickupDate: state.pickupDate,
+        expectedPickupTime: state.expectedPickupTime,
+        note: state.note,
+      );
+    } finally {
+      _isReviewOpen = false;
+    }
     if (!confirmed || !mounted) return;
     final activeId = context.read<ChildSelectorBloc>().state.selectedId;
     final currentBloc = context.read<CreatePickupBloc>();
@@ -200,217 +213,221 @@ class _CreatePickupViewState extends State<CreatePickupView> {
                     emptyTitle: l10n.pickupsAuthorizedEmpty,
                     emptyMessage: l10n.pickupsAuthorizedGuide,
                     emptyIcon: Icons.person_off_outlined,
-                    builder: (ctx) => Column(
-                      children: [
-                        Expanded(
-                          child: ListView(
-                            padding: AppSpacing.page,
-                            children: [
-                              if (hasUnknownWrite) ...[
-                                AppUnknownWriteState(
-                                  title: l10n.acctUnknownWriteTitle,
-                                  message: l10n.acctUnknownWriteFallback,
-                                  reconcileLabel: l10n.attendanceReloadStatus,
-                                  onReconcile: () => ctx.read<CreatePickupBloc>().add(
-                                    CreatePickupStarted(studentId: child.id, preserveDraft: true),
-                                  ),
-                                ),
-                                const SizedBox(height: AppSpacing.sm),
-                              ],
-                              AppCard(
-                                padding: const EdgeInsets.all(AppSpacing.sm),
-                                child: Row(
-                                  children: [
-                                    AppAvatar(name: child.fullName, size: AppSizes.avatarSm),
-                                    const SizedBox(width: AppSpacing.sm),
-                                    Expanded(
-                                      child: Column(
-                                        crossAxisAlignment: CrossAxisAlignment.start,
-                                        children: [
-                                          Text(child.fullName, style: theme.textTheme.titleSmall),
-                                          if (child.className.isNotEmpty)
-                                            Text(child.className, style: theme.textTheme.bodySmall),
-                                        ],
+                    builder: (ctx) {
+                      final gutter = AppSpacing.screenGutter(MediaQuery.sizeOf(ctx).width);
+                      return AppResponsiveFrame.form(
+                        child: Column(
+                          children: [
+                            Expanded(
+                              child: ListView(
+                                padding: EdgeInsets.fromLTRB(gutter, AppSpacing.md, gutter, AppSpacing.lg),
+                                children: [
+                                  if (hasUnknownWrite) ...[
+                                    AppUnknownWriteState(
+                                      title: l10n.acctUnknownWriteTitle,
+                                      message: l10n.acctUnknownWriteFallback,
+                                      reconcileLabel: l10n.attendanceReloadStatus,
+                                      onReconcile: () => ctx.read<CreatePickupBloc>().add(
+                                        CreatePickupStarted(studentId: child.id, preserveDraft: true),
                                       ),
                                     ),
+                                    const SizedBox(height: AppSpacing.sm),
                                   ],
-                                ),
-                              ),
-                              const SizedBox(height: AppSpacing.md),
-                              Text(l10n.pickupsSelectPickerPrompt, style: theme.textTheme.titleSmall),
-                              const SizedBox(height: AppSpacing.xs),
-                              if (state.pickers.isEmpty)
-                                Padding(
-                                  padding: const EdgeInsets.only(bottom: AppSpacing.xs),
-                                  child: AppCard(
-                                    child: Text(
-                                      l10n.pickupsAuthorizedEmpty,
-                                      style: theme.textTheme.bodyMedium?.copyWith(
-                                        color: theme.colorScheme.onSurfaceVariant,
-                                      ),
-                                    ),
-                                  ),
-                                )
-                              else
-                                RadioGroup<String>(
-                                  groupValue: state.selectedPickerId,
-                                  onChanged: (value) {
-                                    if (!locked && value != null) {
-                                      ctx.read<CreatePickupBloc>().add(CreatePickupPickerSelected(value));
-                                    }
-                                  },
-                                  child: Column(
-                                    children: [
-                                      for (final picker in state.pickers)
-                                        Padding(
-                                          padding: const EdgeInsets.only(bottom: AppSpacing.xs),
-                                          child: AppCard(
-                                            padding: EdgeInsets.zero,
-                                            child: RadioListTile<String>(
-                                              value: picker.id,
-                                              title: Text(picker.fullName),
-                                              subtitle: Text(
-                                                [
-                                                  if (picker.relationship.isNotEmpty)
-                                                    PreschoolEnums.pickerRelationLabel(
-                                                      formatPickerRelationLabel(picker.relationship, 'vi'),
-                                                      locale,
-                                                    ),
-                                                  if (picker.phone.isNotEmpty) picker.phone,
-                                                ].join(' · '),
-                                              ),
-                                            ),
-                                          ),
-                                        ),
-                                    ],
-                                  ),
-                                ),
-                              if (canProfileRequest)
-                                _NewPickerGuideCard(
-                                  enabled: !locked,
-                                  onRegisterNewPicker: () => ctx.push('$_profileRequestNewPath?section=pickers'),
-                                ),
-                              const SizedBox(height: AppSpacing.sm),
-                              Builder(
-                                builder: (context) {
-                                  final nowSchool = SchoolTime.now();
-                                  final baseDate =
-                                      SchoolTime.parseDateKey(state.initialDate) ??
-                                      DateTime(nowSchool.year, nowSchool.month, nowSchool.day);
-                                  final todayKey = SchoolTime.dateKey(baseDate);
-                                  final tomorrowKey = SchoolTime.dateKey(
-                                    DateTime(baseDate.year, baseDate.month, baseDate.day + 1),
-                                  );
-                                  return Padding(
-                                    padding: const EdgeInsets.only(bottom: AppSpacing.xxs),
-                                    child: Wrap(
-                                      spacing: AppSpacing.xs,
-                                      runSpacing: AppSpacing.xxs,
+                                  AppCard(
+                                    padding: const EdgeInsets.all(AppSpacing.sm),
+                                    child: Row(
                                       children: [
-                                        AppFilterChip(
-                                          label: l10n.ptFastPickupDateToday,
-                                          selected: state.pickupDate == todayKey,
-                                          onSelected: locked
-                                              ? null
-                                              : (_) =>
-                                                    ctx.read<CreatePickupBloc>().add(CreatePickupDateChanged(todayKey)),
-                                        ),
-                                        AppFilterChip(
-                                          label: l10n.ptFastPickupDateTomorrow,
-                                          selected: state.pickupDate == tomorrowKey,
-                                          onSelected: locked
-                                              ? null
-                                              : (_) => ctx.read<CreatePickupBloc>().add(
-                                                  CreatePickupDateChanged(tomorrowKey),
-                                                ),
+                                        AppAvatar(name: child.fullName, size: AppSizes.avatarSm),
+                                        const SizedBox(width: AppSpacing.sm),
+                                        Expanded(
+                                          child: Column(
+                                            crossAxisAlignment: CrossAxisAlignment.start,
+                                            children: [
+                                              Text(child.fullName, style: theme.textTheme.titleSmall),
+                                              if (child.className.isNotEmpty)
+                                                Text(child.className, style: theme.textTheme.bodySmall),
+                                            ],
+                                          ),
                                         ),
                                       ],
                                     ),
-                                  );
-                                },
-                              ),
-                              AppCard(
-                                padding: EdgeInsets.zero,
-                                child: ListTile(
-                                  leading: const Icon(Icons.event_outlined),
-                                  title: Text(l10n.pickupsDateLabel),
-                                  subtitle: Text(Formatters.date(date)),
-                                  trailing: const Icon(Icons.chevron_right),
-                                  onTap: locked ? null : () => _pickDate(state.pickupDate),
-                                ),
-                              ),
-                              const SizedBox(height: AppSpacing.sm),
-                              Wrap(
-                                spacing: AppSpacing.xs,
-                                runSpacing: AppSpacing.xxs,
-                                children: [
-                                  for (final slot in const ['16:00', '16:30', '17:00', '17:30'])
-                                    AppFilterChip(
-                                      label: slot,
-                                      selected: state.expectedPickupTime == slot,
-                                      onSelected: locked
-                                          ? null
-                                          : (_) => ctx.read<CreatePickupBloc>().add(
-                                              CreatePickupTimeChanged(state.expectedPickupTime == slot ? null : slot),
+                                  ),
+                                  const SizedBox(height: AppSpacing.md),
+                                  Text(l10n.pickupsSelectPickerPrompt, style: theme.textTheme.titleSmall),
+                                  const SizedBox(height: AppSpacing.xs),
+                                  if (state.pickers.isEmpty)
+                                    Padding(
+                                      padding: const EdgeInsets.only(bottom: AppSpacing.xs),
+                                      child: AppCard(
+                                        child: Text(
+                                          l10n.pickupsAuthorizedEmpty,
+                                          style: theme.textTheme.bodyMedium?.copyWith(
+                                            color: theme.colorScheme.onSurfaceVariant,
+                                          ),
+                                        ),
+                                      ),
+                                    )
+                                  else
+                                    RadioGroup<String>(
+                                      groupValue: state.selectedPickerId,
+                                      onChanged: (value) {
+                                        if (!locked && value != null) {
+                                          ctx.read<CreatePickupBloc>().add(CreatePickupPickerSelected(value));
+                                        }
+                                      },
+                                      child: Column(
+                                        children: [
+                                          for (final picker in state.pickers)
+                                            Padding(
+                                              padding: const EdgeInsets.only(bottom: AppSpacing.xs),
+                                              child: AppCard(
+                                                padding: EdgeInsets.zero,
+                                                child: RadioListTile<String>(
+                                                  value: picker.id,
+                                                  title: Text(picker.fullName),
+                                                  subtitle: Text(
+                                                    [
+                                                      if (picker.relationship.isNotEmpty)
+                                                        PreschoolEnums.pickerRelationLabel(
+                                                          formatPickerRelationLabel(picker.relationship, 'vi'),
+                                                          locale,
+                                                        ),
+                                                      if (picker.phone.isNotEmpty) picker.phone,
+                                                    ].join(' · '),
+                                                  ),
+                                                ),
+                                              ),
                                             ),
+                                        ],
+                                      ),
                                     ),
+                                  if (canProfileRequest)
+                                    _NewPickerGuideCard(
+                                      enabled: !locked,
+                                      onRegisterNewPicker: () => ctx.push('$_profileRequestNewPath?section=pickers'),
+                                    ),
+                                  const SizedBox(height: AppSpacing.sm),
+                                  Builder(
+                                    builder: (context) {
+                                      final nowSchool = SchoolTime.now();
+                                      final baseDate =
+                                          SchoolTime.parseDateKey(state.initialDate) ??
+                                          DateTime(nowSchool.year, nowSchool.month, nowSchool.day);
+                                      final todayKey = SchoolTime.dateKey(baseDate);
+                                      final tomorrowKey = SchoolTime.dateKey(
+                                        DateTime(baseDate.year, baseDate.month, baseDate.day + 1),
+                                      );
+                                      return Padding(
+                                        padding: const EdgeInsets.only(bottom: AppSpacing.xxs),
+                                        child: Wrap(
+                                          spacing: AppSpacing.xs,
+                                          runSpacing: AppSpacing.xxs,
+                                          children: [
+                                            AppFilterChip(
+                                              label: l10n.ptFastPickupDateToday,
+                                              selected: state.pickupDate == todayKey,
+                                              onSelected: locked
+                                                  ? null
+                                                  : (_) => ctx.read<CreatePickupBloc>().add(
+                                                      CreatePickupDateChanged(todayKey),
+                                                    ),
+                                            ),
+                                            AppFilterChip(
+                                              label: l10n.ptFastPickupDateTomorrow,
+                                              selected: state.pickupDate == tomorrowKey,
+                                              onSelected: locked
+                                                  ? null
+                                                  : (_) => ctx.read<CreatePickupBloc>().add(
+                                                      CreatePickupDateChanged(tomorrowKey),
+                                                    ),
+                                            ),
+                                          ],
+                                        ),
+                                      );
+                                    },
+                                  ),
+                                  AppCard(
+                                    padding: EdgeInsets.zero,
+                                    child: ListTile(
+                                      leading: const Icon(Icons.event_outlined),
+                                      title: Text(l10n.pickupsDateLabel),
+                                      subtitle: Text(Formatters.date(date)),
+                                      trailing: const Icon(Icons.chevron_right),
+                                      onTap: locked ? null : () => _pickDate(state.pickupDate),
+                                    ),
+                                  ),
+                                  const SizedBox(height: AppSpacing.sm),
+                                  Wrap(
+                                    spacing: AppSpacing.xs,
+                                    runSpacing: AppSpacing.xxs,
+                                    children: [
+                                      for (final slot in const ['16:00', '16:30', '17:00', '17:30'])
+                                        AppFilterChip(
+                                          label: slot,
+                                          selected: state.expectedPickupTime == slot,
+                                          onSelected: locked
+                                              ? null
+                                              : (_) => ctx.read<CreatePickupBloc>().add(
+                                                  CreatePickupTimeChanged(
+                                                    state.expectedPickupTime == slot ? null : slot,
+                                                  ),
+                                                ),
+                                        ),
+                                    ],
+                                  ),
+                                  const SizedBox(height: AppSpacing.xxs),
+                                  AppCard(
+                                    padding: EdgeInsets.zero,
+                                    child: ListTile(
+                                      leading: const Icon(Icons.schedule_outlined),
+                                      title: Text(l10n.pickupsExpectedTimeLabel),
+                                      subtitle: Text(state.expectedPickupTime ?? l10n.pickupsExpectedTimeHint),
+                                      trailing: state.expectedPickupTime == null
+                                          ? const Icon(Icons.chevron_right)
+                                          : IconButton(
+                                              tooltip: l10n.pickupsClearTime,
+                                              onPressed: locked
+                                                  ? null
+                                                  : () => ctx.read<CreatePickupBloc>().add(
+                                                      const CreatePickupTimeChanged(null),
+                                                    ),
+                                              icon: const Icon(Icons.clear),
+                                            ),
+                                      onTap: locked ? null : () => _pickTime(state.expectedPickupTime),
+                                    ),
+                                  ),
+                                  const SizedBox(height: AppSpacing.md),
+                                  AppTextField(
+                                    label: l10n.pickupsNoteLabel,
+                                    controller: _noteController,
+                                    minLines: 1,
+                                    maxLines: 3,
+                                    counterOnFocus: true,
+                                    maxLength: kPickupNoteMaxLength,
+                                    enabled: !locked,
+                                    onChanged: (v) => ctx.read<CreatePickupBloc>().add(CreatePickupNoteChanged(v)),
+                                  ),
                                 ],
                               ),
-                              const SizedBox(height: AppSpacing.xxs),
-                              AppCard(
-                                padding: EdgeInsets.zero,
-                                child: ListTile(
-                                  leading: const Icon(Icons.schedule_outlined),
-                                  title: Text(l10n.pickupsExpectedTimeLabel),
-                                  subtitle: Text(state.expectedPickupTime ?? l10n.pickupsExpectedTimeHint),
-                                  trailing: state.expectedPickupTime == null
-                                      ? const Icon(Icons.chevron_right)
-                                      : IconButton(
-                                          tooltip: l10n.pickupsClearTime,
-                                          onPressed: locked
-                                              ? null
-                                              : () => ctx.read<CreatePickupBloc>().add(
-                                                  const CreatePickupTimeChanged(null),
-                                                ),
-                                          icon: const Icon(Icons.clear),
-                                        ),
-                                  onTap: locked ? null : () => _pickTime(state.expectedPickupTime),
+                            ),
+                            SafeArea(
+                              top: false,
+                              child: Padding(
+                                padding: EdgeInsets.fromLTRB(gutter, AppSpacing.xs, gutter, AppSpacing.md),
+                                child: AppButton(
+                                  label: l10n.pickupsSubmitCreate,
+                                  icon: Icons.check_rounded,
+                                  loading: submitting,
+                                  onPressed: state.canSubmit && isSyncedChild && !hasUnknownWrite
+                                      ? () => _reviewAndSubmit(child, state)
+                                      : null,
                                 ),
                               ),
-                              const SizedBox(height: AppSpacing.md),
-                              AppTextField(
-                                label: l10n.pickupsNoteLabel,
-                                controller: _noteController,
-                                minLines: 1,
-                                maxLines: 3,
-                                maxLength: kPickupNoteMaxLength,
-                                enabled: !locked,
-                                onChanged: (v) => ctx.read<CreatePickupBloc>().add(CreatePickupNoteChanged(v)),
-                              ),
-                            ],
-                          ),
-                        ),
-                        SafeArea(
-                          top: false,
-                          child: Padding(
-                            padding: const EdgeInsets.fromLTRB(
-                              AppSpacing.md,
-                              AppSpacing.xs,
-                              AppSpacing.md,
-                              AppSpacing.md,
                             ),
-                            child: AppButton(
-                              label: l10n.pickupsSubmitCreate,
-                              icon: Icons.check_rounded,
-                              loading: submitting,
-                              onPressed: state.canSubmit && isSyncedChild && !hasUnknownWrite
-                                  ? () => _reviewAndSubmit(child, state)
-                                  : null,
-                            ),
-                          ),
+                          ],
                         ),
-                      ],
-                    ),
+                      );
+                    },
                   );
                 },
               ),
@@ -448,11 +465,6 @@ class _NewPickerGuideCard extends StatelessWidget {
                 ),
               ),
             ],
-          ),
-          const SizedBox(height: AppSpacing.xxs),
-          Text(
-            l10n.pickupsAuthorizedGuide,
-            style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
           ),
           const SizedBox(height: AppSpacing.xs),
           AppButton(

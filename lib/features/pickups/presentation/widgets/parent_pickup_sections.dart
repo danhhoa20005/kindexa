@@ -238,11 +238,6 @@ class _AuthorizedPickersCard extends StatelessWidget {
                 ],
               if (onRequestChange != null) ...[
                 const Divider(height: AppSpacing.lg),
-                Text(
-                  l10n.pickupsAuthorizedGuide,
-                  style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-                ),
-                const SizedBox(height: AppSpacing.xs),
                 AppButton(
                   label: l10n.pickupsRequestChangePickers,
                   icon: Icons.edit_note_rounded,

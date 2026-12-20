@@ -11,6 +11,7 @@ import '../../../../core/localization/app_locale.dart';
 import '../../../../core/result/cancellation.dart';
 import '../../../../core/result/result.dart';
 import '../../../../core/storage/pending_write_marker_tracker.dart';
+import '../../../../core/utils/vietnamese_search.dart';
 import '../../domain/entities/pickup_entities.dart';
 import '../../domain/usecases/pickup_usecases.dart';
 

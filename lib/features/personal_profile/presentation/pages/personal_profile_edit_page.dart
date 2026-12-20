@@ -215,7 +215,7 @@ class _PersonalProfileEditPageState extends State<PersonalProfileEditPage> {
     final l10n = context.l10n;
     final hasEmployee = widget.initial.employee != null;
     return BlocConsumer<PersonalProfileBloc, PersonalProfileState>(
-      listenWhen: (a, b) => a.submitStatus != b.submitStatus,
+      listenWhen: (a, b) => a.submitStatus != b.submitStatus || a.submitFailure != b.submitFailure,
       listener: (context, state) {
         if (state.submitStatus == SubmitStatus.success) {
           final updated = state.profile;
@@ -230,6 +230,16 @@ class _PersonalProfileEditPageState extends State<PersonalProfileEditPage> {
             showLucianPopupToast(context, message: l10n.personalProfileSaveSuccess);
             GoRouter.maybeOf(context)?.go(AppPaths.personalProfile);
           }
+          return;
+        }
+        if (state.submitStatus == SubmitStatus.failure &&
+            state.submitFailure != null &&
+            state.submitFailure is! TimeoutFailure &&
+            state.submitFailure is! NetworkFailure &&
+            state.submitFailure is! MalformedResponseFailure) {
+          ScaffoldMessenger.maybeOf(context)
+            ?..hideCurrentSnackBar()
+            ..showSnackBar(SnackBar(content: Text(_errorMessage(context, state.submitFailure!))));
           return;
         }
         if (state.submitStatus == SubmitStatus.idle && state.profile != null) {
@@ -250,18 +260,20 @@ class _PersonalProfileEditPageState extends State<PersonalProfileEditPage> {
         final ethnicityOptions = PreschoolEnums.ethnicities.contains(_ethnicity)
             ? PreschoolEnums.ethnicities
             : [...PreschoolEnums.ethnicities, _ethnicity];
+        final gutter = AppSpacing.screenGutter(MediaQuery.sizeOf(context).width);
         return FormGuardScope(
           isDirty: _dirty,
           showUnsavedBar: true,
           onSave: isUnknownWrite ? null : _submit,
-          saving: saving,
+          saving: locked,
           child: Scaffold(
             appBar: AppBar(title: Text(l10n.personalProfileEditTitle)),
-            body: Center(
+            body: Align(
+              alignment: Alignment.topCenter,
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: AppSizes.maxFormWidth),
                 child: ListView(
-                  padding: AppSpacing.page,
+                  padding: EdgeInsets.fromLTRB(gutter, AppSpacing.md, gutter, AppSpacing.xxxl + AppSpacing.xxl),
                   children: [
                     if (isUnknownWrite) ...[
                       AppUnknownWriteState(
@@ -272,11 +284,20 @@ class _PersonalProfileEditPageState extends State<PersonalProfileEditPage> {
                       ),
                       const SizedBox(height: AppSpacing.md),
                     ],
-                    AppTextField(label: l10n.personalProfileFullName, controller: _fullName, enabled: !locked),
+                    AppTextField(
+                      label: l10n.personalProfileFullName,
+                      controller: _fullName,
+                      maxLength: 120,
+                      counterOnFocus: true,
+                      textCapitalization: TextCapitalization.words,
+                      enabled: !locked,
+                    ),
                     const SizedBox(height: AppSpacing.sm),
                     AppTextField(
                       label: l10n.settingsPhoneLabel,
                       controller: _phone,
+                      maxLength: 20,
+                      counterOnFocus: true,
                       keyboardType: TextInputType.phone,
                       enabled: !locked,
                     ),
@@ -284,6 +305,8 @@ class _PersonalProfileEditPageState extends State<PersonalProfileEditPage> {
                     AppTextField(
                       label: l10n.settingsEmailLabel,
                       controller: _email,
+                      maxLength: 120,
+                      counterOnFocus: true,
                       keyboardType: TextInputType.emailAddress,
                       enabled: !locked,
                     ),
@@ -336,9 +359,21 @@ class _PersonalProfileEditPageState extends State<PersonalProfileEditPage> {
                             }),
                     ),
                     const SizedBox(height: AppSpacing.sm),
-                    AppTextField(label: l10n.personalProfileAddress, controller: _address, enabled: !locked),
+                    AppTextField(
+                      label: l10n.personalProfileAddress,
+                      controller: _address,
+                      maxLength: 500,
+                      counterOnFocus: true,
+                      enabled: !locked,
+                    ),
                     const SizedBox(height: AppSpacing.sm),
-                    AppTextField(label: l10n.personalProfileHometown, controller: _hometown, enabled: !locked),
+                    AppTextField(
+                      label: l10n.personalProfileHometown,
+                      controller: _hometown,
+                      maxLength: 250,
+                      counterOnFocus: true,
+                      enabled: !locked,
+                    ),
                     const SizedBox(height: AppSpacing.md),
                     DropdownButtonFormField<String>(
                       isExpanded: true,
@@ -361,11 +396,20 @@ class _PersonalProfileEditPageState extends State<PersonalProfileEditPage> {
                             }),
                     ),
                     const SizedBox(height: AppSpacing.sm),
-                    AppTextField(label: l10n.personalProfileSpouseName, controller: _spouseName, enabled: !locked),
+                    AppTextField(
+                      label: l10n.personalProfileSpouseName,
+                      controller: _spouseName,
+                      maxLength: 120,
+                      counterOnFocus: true,
+                      textCapitalization: TextCapitalization.words,
+                      enabled: !locked,
+                    ),
                     const SizedBox(height: AppSpacing.sm),
                     AppTextField(
                       label: l10n.personalProfileSpousePhone,
                       controller: _spousePhone,
+                      maxLength: 20,
+                      counterOnFocus: true,
                       keyboardType: TextInputType.phone,
                       enabled: !locked,
                     ),
@@ -373,6 +417,9 @@ class _PersonalProfileEditPageState extends State<PersonalProfileEditPage> {
                     AppTextField(
                       label: l10n.personalProfileEmergencyName,
                       controller: _emergencyName,
+                      maxLength: 120,
+                      counterOnFocus: true,
+                      textCapitalization: TextCapitalization.words,
                       enabled: !locked,
                     ),
                     const SizedBox(height: AppSpacing.sm),
@@ -400,6 +447,8 @@ class _PersonalProfileEditPageState extends State<PersonalProfileEditPage> {
                     AppTextField(
                       label: l10n.personalProfileEmergencyPhone,
                       controller: _emergencyPhone,
+                      maxLength: 20,
+                      counterOnFocus: true,
                       keyboardType: TextInputType.phone,
                       enabled: !locked,
                     ),
@@ -424,11 +473,19 @@ class _PersonalProfileEditPageState extends State<PersonalProfileEditPage> {
                               }),
                       ),
                       const SizedBox(height: AppSpacing.sm),
-                      AppTextField(label: l10n.personalProfileBankAccount, controller: _bankNumber, enabled: !locked),
+                      AppTextField(
+                        label: l10n.personalProfileBankAccount,
+                        controller: _bankNumber,
+                        maxLength: 40,
+                        counterOnFocus: true,
+                        enabled: !locked,
+                      ),
                       const SizedBox(height: AppSpacing.sm),
                       AppTextField(
                         label: l10n.personalProfileBankHolder,
                         controller: _bankHolder,
+                        maxLength: 120,
+                        counterOnFocus: true,
                         textCapitalization: TextCapitalization.characters,
                         enabled: !locked,
                       ),

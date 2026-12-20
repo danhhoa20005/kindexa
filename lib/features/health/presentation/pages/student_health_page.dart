@@ -15,6 +15,7 @@ import '../../../../core/session/tenant_modules.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_card.dart';
+import '../../../../core/widgets/app_responsive_frame.dart';
 import '../../../../core/widgets/app_skeleton.dart';
 import '../../../../core/widgets/app_status_chip.dart';
 import '../../../../core/widgets/async_content.dart';
@@ -75,9 +76,16 @@ class StudentHealthView extends StatelessWidget {
         body: SafeArea(
           child: Column(
             children: [
-              const Padding(
-                padding: EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.xs, AppSpacing.md, AppSpacing.xs),
-                child: ChildSwitcher(),
+              AppResponsiveFrame(
+                child: Padding(
+                  padding: EdgeInsets.fromLTRB(
+                    AppSpacing.screenGutter(MediaQuery.sizeOf(context).width),
+                    AppSpacing.xs,
+                    AppSpacing.screenGutter(MediaQuery.sizeOf(context).width),
+                    AppSpacing.xs,
+                  ),
+                  child: const ChildSwitcher(),
+                ),
               ),
               Expanded(
                 child: ChildScope(
@@ -96,14 +104,16 @@ class StudentHealthView extends StatelessWidget {
                             bloc.add(StudentHealthRefreshed(child.id));
                             await awaitBlocIdle(bloc, (s) => s.status.isBusy);
                           },
-                          builder: (context) => _HealthBody(
-                            detail: state.detail!,
-                            todayHealthReport: state.todayHealthReport,
-                            todayHealthStatus: state.todayHealthStatus,
-                            todayHealthFailure: state.todayHealthFailure,
-                            lastUpdated: state.lastUpdated,
-                            onRetryTodayHealth: () =>
-                                context.read<StudentHealthBloc>().add(StudentHealthRefreshed(child.id)),
+                          builder: (context) => AppResponsiveFrame(
+                            child: _HealthBody(
+                              detail: state.detail!,
+                              todayHealthReport: state.todayHealthReport,
+                              todayHealthStatus: state.todayHealthStatus,
+                              todayHealthFailure: state.todayHealthFailure,
+                              lastUpdated: state.lastUpdated,
+                              onRetryTodayHealth: () =>
+                                  context.read<StudentHealthBloc>().add(StudentHealthRefreshed(child.id)),
+                            ),
                           ),
                         );
                       },
@@ -161,9 +171,10 @@ class _HealthBody extends StatelessWidget {
     final weightText = latest?.weightKg != null ? l10n.healthKgValue(latest!.weightKg!.toStringAsFixed(1)) : '—';
     final latestMeasuredLabel = _resolveGrowthMeasuredLabel(latest, locale);
 
+    final gutter = AppSpacing.screenGutter(MediaQuery.sizeOf(context).width);
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
-      padding: AppSpacing.page,
+      padding: EdgeInsets.fromLTRB(gutter, AppSpacing.md, gutter, AppSpacing.lg),
       children: [
         if (lastUpdated != null)
           Padding(
@@ -195,12 +206,14 @@ class _HealthBody extends StatelessWidget {
                 runSpacing: AppSpacing.sm,
                 children: [
                   StatTile(
+                    labelAboveValue: true,
                     label: l10n.healthHeightLabel,
                     value: heightText,
                     icon: Icons.height_rounded,
                     tone: StatusTone.primary,
                   ),
                   StatTile(
+                    labelAboveValue: true,
                     label: l10n.healthWeightLabel,
                     value: weightText,
                     icon: Icons.monitor_weight_outlined,

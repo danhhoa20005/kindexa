@@ -211,7 +211,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Công việc lớp học'), findsOneWidget);
+    expect(find.text('Lớp học'), findsOneWidget);
     expect(find.text('Chăm sóc & bữa ăn'), findsOneWidget);
     expect(find.text('Phối hợp nhà trường'), findsOneWidget);
     expect(find.text('Chấm công & chế độ cá nhân'), findsOneWidget);

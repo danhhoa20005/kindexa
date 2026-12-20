@@ -39,7 +39,7 @@
   "settingsHapticsSubtitle": "Subtle vibration on key actions",
   "settingsPrivacy": "Privacy",
   "settingsSupport": "Help & school contact",
-  "settingsSupportMessage": "Please contact the school office directly for help with your account, student records, or tuition inquiries.",
+  "settingsSupportMessage": "Your school directly provisions accounts, manages student and pickup records, and provides first-line support for parents and staff. Please contact your school office or leadership, or open the Support Center for detailed guidance.",
   "settingsSupportSchool": "School: {name} ({code})",
   "@settingsSupportSchool": {
     "placeholders": {
@@ -59,17 +59,17 @@
       }
     }
   },
-  "settingsPrivacyIntro": "This app only displays information within your assigned account and school scope managed by the school system.",
+  "settingsPrivacyIntro": "Privacy policy and child data protection disclosures for adult users (18+) accessing the Kindexa preschool platform within their school-assigned scope.",
   "settingsPrivacyStorageTitle": "What is stored on this device",
-  "settingsPrivacyStorageBody": "Only your sign-in token (in OS secure storage) and non-sensitive display settings (theme, text size, language, haptics) are saved locally.",
+  "settingsPrivacyStorageBody": "Only your active session token (stored in hardware-backed OS Keychain / Encrypted Storage, excluded from cloud backup) and non-identifying display preferences (language, text size, haptics) are saved on your device.",
   "settingsPrivacyNoCacheTitle": "Sensitive records are not cached to disk",
-  "settingsPrivacyNoCacheBody": "Student profiles, health records, messages, and tuition information are not stored persistently on your device and are cleared from memory when you sign out.",
+  "settingsPrivacyNoCacheBody": "Student profiles, health and allergy records, pickup rosters, messages, payroll, and tuition figures reside in volatile memory only while the app is open, are shielded in the OS app switcher, and are wiped immediately on sign-out.",
   "settingsPrivacyAccessTitle": "Server-enforced access control",
-  "settingsPrivacyAccessBody": "Every request is verified by the school server against your role and assigned students or classrooms. The app does not include ad tracking or online payment processing.",
+  "settingsPrivacyAccessBody": "All traffic is encrypted over HTTPS/TLS and authorized by the school server per tenant, role, and assigned students or classrooms. The app contains no third-party advertising, no cross-app tracking, and never sells personal data.",
   "settingsPrivacyContactTitle": "Account and data requests",
-  "settingsPrivacyContactBody": "To update access permissions, reset your password, or request account deletion, please contact the school office directly.",
+  "settingsPrivacyContactBody": "Parents can submit student record corrections via Profile Update Requests in the app. To update access permissions, revoke lost devices, reset your password, or request account deletion, please contact the school office directly or use the official links below.",
   "settingsPrivacyDeletionTitle": "Data rights & account deletion",
-  "settingsPrivacyDeletionBody": "Adult accounts (parents, teachers, staff) are provisioned by the school: (1) Account lock/deactivation immediately suspends sign-in access across all devices while preserving records for potential reactivation; (2) Account deletion permanently removes personal sign-in account data following school verification. Official student enrollment, attendance, pickup, and health records remain retained by the school under statutory educational retention rules and are not automatically erased when a parent account is locked or deleted.",
+  "settingsPrivacyDeletionBody": "Adult accounts (parents, teachers, staff) are provisioned exclusively by participating schools (no public self-registration): (1) Account lock/deactivation immediately suspends sign-in access across all devices while preserving records for reactivation; (2) Account deletion permanently removes personal sign-in account data following school verification. Official student enrollment, attendance, pickup, health, and accounting records remain retained by the school under statutory educational obligations and are not automatically erased when a parent account is locked or deleted.",
   "settingsOfficialLinksTitle": "Official school links",
   "settingsOfficialLinksNotConfigured": "Official online pages (Privacy Policy, Terms, Support, Account Deletion) are not yet configured. Please contact the school office for full documents.",
   "settingsLinkPrivacyPolicy": "Privacy Policy (Web)",
@@ -77,15 +77,15 @@
   "settingsLinkSupport": "Support Center (Web)",
   "settingsLinkAccountDeletion": "Account deletion request (Web)",
   "settingsTerms": "Terms of use",
-  "settingsTermsIntro": "Guidelines for using the Kindexa portal for parents and school staff.",
-  "settingsTermsAccountsTitle": "School-provisioned accounts",
-  "settingsTermsAccountsBody": "Each account is issued by the school with a specific role and assigned student or classroom scope. Keep your password confidential and do not share account access.",
-  "settingsTermsMessagingTitle": "Closed-ecosystem messaging conduct",
-  "settingsTermsMessagingBody": "Messaging connects verified parents and homeroom teachers for assigned students only. Keep conversations respectful; if inappropriate content occurs, you can archive the thread and escalate directly to the school office or Principal.",
+  "settingsTermsIntro": "Terms of use, child-safety rules, and non-medical disclaimers for adult parents/legal guardians and authorized school staff using Kindexa.",
+  "settingsTermsAccountsTitle": "School-provisioned accounts (Adults 18+)",
+  "settingsTermsAccountsBody": "This app is built exclusively for adults (parents/legal guardians and authorized preschool staff) using school-issued accounts; children do not sign in or use the app directly. Keep your credentials confidential, do not share accounts, and notify your school immediately if a device is lost.",
+  "settingsTermsMessagingTitle": "Closed-ecosystem messaging & UGC moderation",
+  "settingsTermsMessagingBody": "Messaging and feedback connect verified parents with assigned teachers or school leadership only. Harassment, threats, false statements, or unauthorized disclosure of child information are strictly prohibited; users can archive threads and report violations to school leadership for moderation, messaging suspension, or account revocation.",
   "settingsTermsHealthDisclaimerTitle": "Non-medical disclaimer for health records",
-  "settingsTermsHealthDisclaimerBody": "Health notes, allergy flags, growth logs, and daily care records are informational school records only and do NOT constitute medical diagnosis or clinical advice. Consult a qualified healthcare professional for medical decisions.",
+  "settingsTermsHealthDisclaimerBody": "Health notes, allergy flags, nutrition menus, growth logs, and daily care records are informational school records only and do NOT constitute a medical device, medical diagnosis, or clinical advice. Consult a qualified physician or emergency medical service for health concerns.",
   "settingsTermsSupportTitle": "Support & school contact",
-  "settingsTermsSupportBody": "All technical support, record corrections, content escalations, and data requests are handled directly by the school administration office.",
+  "settingsTermsSupportBody": "All technical support, record corrections, UGC content escalations, and personal data requests are handled through your school administration office and the Kindexa Support Center.",
   "settingsMenuYourShortcuts": "Your shortcuts",
   "settingsMenuAllShortcuts": "All shortcuts",
   "settingsMenuSearchResults": "Search results ({count})",
@@ -174,7 +174,7 @@
   "menuShortcutPrincipalTasks": "Principal tasks",
   "menuShortcutClassAttendance": "Class attendance",
   "menuShortcutStudentPickups": "Child pickups",
-  "menuShortcutClassMenuAllergies": "Class menu & allergies",
+  "menuShortcutClassMenuAllergies": "Menu and allergies",
   "menuShortcutStudentLeaves": "Student leave requests",
   "brandKitTitle": "Kindexa Brand Kit",
   "brandKitTabLogo": "Logo",
@@ -289,9 +289,9 @@
   "brandKitTagNurturing": "Nurturing",
   "brandKitTagSafety": "Safety",
   "brandKitTagPlayful": "Playful",
-  "rdMenuTeacherGroupClass": "Classroom operations",
+  "rdMenuTeacherGroupClass": "Class",
   "rdMenuTeacherGroupCare": "Care & nutrition",
-  "rdMenuTeacherGroupPersonal": "Personal work & profile",
+  "rdMenuTeacherGroupPersonal": "Work and profile",
   "rdMenuShortcutCareHistory": "Care report history",
   "rdMenuShortcutCareHistorySub": "Review past class reports",
   "settingsCheckForUpdates": "Check for updates",
@@ -400,5 +400,102 @@
   "settingsPrivacyLockOutcomeTitle": "1. Temporary account lock / access revocation",
   "settingsPrivacyLockOutcomeBody": "Immediately revokes active sessions across all devices (for lost devices or temporary leave) and can be restored after school office verification.",
   "settingsPrivacyEraseOutcomeTitle": "2. Personal account deletion & statutory retention",
-  "settingsPrivacyEraseOutcomeBody": "Removes personal user-account data after identity verification. Mandatory educational and financial records (student roster, attendance, child handovers, tuition receipts) remain retained under statutory school obligations."
+  "settingsPrivacyEraseOutcomeBody": "Removes personal user-account data after identity verification. Mandatory educational and financial records (student roster, attendance, child handovers, tuition receipts) remain retained under statutory school obligations.",
+  "settingsPrivacySummaryBadge": "No Ads · No Cross-App Tracking · Child Data Protection Compliant",
+  "settingsPrivacyCategoriesTitle": "Data categories processed & purposes",
+  "settingsPrivacyCategoriesBody": "Your school acts as the educational Data Controller; the app transmits and displays data solely for school operations (App Functionality): (1) School-issued adult account & contact details; (2) Student profiles, attendance, leave notes & authorized pickup/OTP records; (3) Daily care logs, nutrition, growth metrics & allergy alerts; (4) In-app messages & school feedback; (5) Read-only tuition statements and staff timekeeping/payroll records (sensitive numbers masked by default); (6) Push installation identifier (FID) only when you opt in to notifications.",
+  "settingsPrivacyChildrenTitle": "Child data protection & adult audience (18+)",
+  "settingsPrivacyChildrenBody": "Kindexa is designed solely for adult parents/legal guardians and school staff (18+); children never create accounts or sign in directly. Child records are never used for advertising, third-party behavioral analytics, or external AI training. The app collects no biometric templates from personal phones (staff timekeeping screens only reference school-gate hardware device IDs).",
+  "settingsPrivacyPermissionsTitle": "Minimal device permissions",
+  "settingsPrivacyPermissionsBody": "The app uses only encrypted HTTPS network access, optional OS push notifications (which you can disable anytime in device Settings), and subtle haptic feedback. It never requests Contacts, background Location, Microphone, SMS, or broad file-storage permissions.",
+  "settingsTermsPickupSafetyTitle": "Child handover safety & guardian verification",
+  "settingsTermsPickupSafetyBody": "Parents/guardians must safeguard pickup OTP codes and maintain accurate authorized-picker details. To protect preschool children, teachers and gate security are authorized to inspect physical government IDs and decline handover whenever identity verification is incomplete.",
+  "settingsTermsTuitionTitle": "Tuition statements & in-person school services",
+  "settingsTermsTuitionBody": "The app is free to download and offers no paid digital subscriptions or in-app purchases. Tuition statements and receipts shown to parents are read-only references for real-world educational services delivered at the school.",
+  "settingsTermsLiabilityTitle": "Intellectual property & institutional data accuracy",
+  "settingsTermsLiabilityBody": "The Kindexa software, interface, and brand assets remain the intellectual property of the platform provider. Educational records, menus, announcements, and financial receipts within each tenant are managed and verified by the respective school under applicable law.",
+  "settingsSupportPageTitle": "Support Center",
+  "settingsSupportIntro": "Guidance on school-provisioned accounts, child handover safety, content reporting, and personal data rights on Kindexa.",
+  "settingsSupportPublicSchoolNotice": "Each participating preschool independently manages its own parent, student, and staff accounts. Once signed in, the app displays the exact campus name and school code managing your account.",
+  "settingsSupportAccountTitle": "Accounts, passwords & lost-device revocation",
+  "settingsSupportAccountBody": "Accounts are issued by your school office by role. You can change your password or use \"Log out of all devices\" under Account & Security if a phone is lost or replaced; for password resets or account unlocks, contact your school administrator.",
+  "settingsSupportSafetyPickupTitle": "Student records, allergies & pickup verification",
+  "settingsSupportSafetyPickupBody": "To update medical notes, food allergies, or authorized pickup delegates, submit a request in the app or notify your homeroom teacher and school office directly so changes are verified before mealtime or dismissal.",
+  "settingsSupportUgcTitle": "Reporting inappropriate messages & community safety",
+  "settingsSupportUgcBody": "If you encounter inappropriate messages or conduct, archive the conversation in the app and report it immediately to school leadership for moderation and messaging suspension without interrupting emergency safety alerts.",
+  "settingsSupportDataRightsTitle": "Data rights, account deletion & safe diagnostics",
+  "settingsSupportDataRightsBody": "You may request data access, corrections, emergency account lock, or personal account deletion under applicable data-protection law. For connectivity issues, open \"Technical Diagnostics\" in Menu to share a redacted, zero-PII fault code with support.",
+  "settingsOpenSupportCenter": "Open Support Center",
+  "settingsLegalCrossLinksTitle": "Related legal & support documents",
+  "settingsHomeWidgetsTitle": "Home screen widgets",
+  "settingsHomeWidgetsSubtitle": "Glance at attendance, pickup & class roster on your home screen",
+  "settingsHomeWidgetsSheetIntro": "Widgets adapt automatically to your signed-in Parent or Teacher account, hide sensitive OTP/medical notes, and wipe clean on sign-out.",
+  "settingsHomeWidgetTodayTitle": "Today Card (4×2)",
+  "settingsHomeWidgetTodayDesc": "Shows attendance, pickup schedule or class headcount with 2 quick-action buttons.",
+  "settingsHomeWidgetCompactTitle": "Compact Tile (2×2)",
+  "settingsHomeWidgetCompactDesc": "Compact square tile showing your child's live status or class headcount.",
+  "settingsHomeWidgetPinBtn": "Pin to home screen",
+  "settingsHomeWidgetPinSent": "Requested to pin the widget to your home screen.",
+  "settingsHomeWidgetManualGuide": "Tip: You can also press and hold an empty area on your phone's home screen -> tap Widgets (+) -> choose Kindexa.",
+  "homeWidgetCareLine": "Meals/Nap: {summary}",
+  "@homeWidgetCareLine": {
+    "placeholders": {
+      "summary": {
+        "type": "String"
+      }
+    }
+  },
+  "homeWidgetCarePending": "Care log: No updates posted yet today",
+  "homeWidgetPickupPending": "Pickup: Not scheduled for today",
+  "homeWidgetTeacherPresentMetric": "{present}/{total} present",
+  "@homeWidgetTeacherPresentMetric": {
+    "placeholders": {
+      "present": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "homeWidgetTeacherPickupLine": "Waiting: {waiting} · Picked up: {departed} · Absent: {absent}",
+  "@homeWidgetTeacherPickupLine": {
+    "placeholders": {
+      "waiting": {
+        "type": "int"
+      },
+      "departed": {
+        "type": "int"
+      },
+      "absent": {
+        "type": "int"
+      }
+    }
+  },
+  "homeWidgetTeacherUnmarkedLine": "{count} students not marked yet",
+  "@homeWidgetTeacherUnmarkedLine": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeWidgetTeacherCareSent": "Class care report: Sent today",
+  "homeWidgetTeacherCarePending": "Class care report: Not sent yet",
+  "homeWidgetStaffReadyLine": "Tap to open {role} workspace",
+  "@homeWidgetStaffReadyLine": {
+    "placeholders": {
+      "role": {
+        "type": "String"
+      }
+    }
+  },
+  "homeWidgetUpdatedShort": "Updated {time}",
+  "@homeWidgetUpdatedShort": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  }
 }

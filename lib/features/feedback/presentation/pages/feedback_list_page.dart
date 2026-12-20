@@ -81,21 +81,23 @@ class _FeedbackListView extends StatelessWidget {
         onChanged: (child) => context.read<FeedbackListBloc>().add(FeedbackListStarted(child.id)),
         builder: (context, _) => Column(
           children: [
-            Padding(
-              padding: EdgeInsets.fromLTRB(gutter, AppSpacing.xs, gutter, 0),
-              child: BlocBuilder<ChildSelectorBloc, ChildSelectorState>(
-                buildWhen: (a, b) => a.selectedId != b.selectedId || a.children != b.children,
-                builder: (ctx, childState) {
-                  final child = childState.selected;
-                  if (child == null) return const SizedBox.shrink();
-                  return HnContextSelectorCard(
-                    leading: AppAvatar(name: child.fullName, size: 38),
-                    title: child.fullName,
-                    subtitle: child.className.isNotEmpty ? child.className : null,
-                    semanticLabel: childState.hasMultiple ? l10n.studentsSwitchChild : child.fullName,
-                    onTap: childState.hasMultiple ? () => showChildPicker(ctx) : null,
-                  );
-                },
+            AppResponsiveFrame(
+              child: Padding(
+                padding: EdgeInsets.fromLTRB(gutter, AppSpacing.xs, gutter, 0),
+                child: BlocBuilder<ChildSelectorBloc, ChildSelectorState>(
+                  buildWhen: (a, b) => a.selectedId != b.selectedId || a.children != b.children,
+                  builder: (ctx, childState) {
+                    final child = childState.selected;
+                    if (child == null) return const SizedBox.shrink();
+                    return HnContextSelectorCard(
+                      leading: AppAvatar(name: child.fullName, size: 38),
+                      title: child.fullName,
+                      subtitle: child.className.isNotEmpty ? child.className : null,
+                      semanticLabel: childState.hasMultiple ? l10n.studentsSwitchChild : child.fullName,
+                      onTap: childState.hasMultiple ? () => showChildPicker(ctx) : null,
+                    );
+                  },
+                ),
               ),
             ),
             Expanded(
@@ -113,7 +115,7 @@ class _FeedbackListView extends StatelessWidget {
                   emptyTitle: l10n.feedbackEmptyTitle,
                   emptyMessage: l10n.feedbackEmptyMessage,
                   emptyIcon: Icons.forum_outlined,
-                  builder: (_) => _FeedbackList(state: state),
+                  builder: (_) => AppResponsiveFrame(child: _FeedbackList(state: state)),
                 ),
               ),
             ),
@@ -136,10 +138,11 @@ class _FeedbackList extends StatelessWidget {
     final respondedCount = state.items.where((e) => e.hasResponse || e.status == 'responded').length;
     final pendingCount = state.items.length - respondedCount;
 
+    final gutter = AppSpacing.screenGutter(MediaQuery.sizeOf(context).width);
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
       // NOTE: chừa chỗ cho FAB để thẻ cuối không bị che.
-      padding: AppSpacing.page.copyWith(bottom: AppSpacing.xxl * 3),
+      padding: EdgeInsets.fromLTRB(gutter, AppSpacing.md, gutter, AppSpacing.xxl * 3),
       children: [
         LucianInlineAlert(
           title: l10n.feedbackPrivacyAlertTitle,

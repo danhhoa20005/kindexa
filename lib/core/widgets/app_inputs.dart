@@ -14,11 +14,12 @@ import 'app_readable_text.dart';
 /// `SearchBar` mặc định của Material (vốn ép `isDense: true` khiến semantics rect < 48dp trên Android/iOS).
 /// Đảm bảo vùng chạm trường tìm kiếm >= 48dp, chữ/placeholder/biểu tượng căn giữa dọc tuyệt đối ở mọi mức phóng chữ.
 class AppSearchBar extends StatefulWidget {
-  const AppSearchBar({super.key, required this.onChanged, this.hint, this.controller});
+  const AppSearchBar({super.key, required this.onChanged, this.hint, this.controller, this.autofocus = false});
 
   final ValueChanged<String> onChanged;
   final String? hint;
   final TextEditingController? controller;
+  final bool autofocus;
 
   @override
   State<AppSearchBar> createState() => _AppSearchBarState();
@@ -66,6 +67,7 @@ class _AppSearchBarState extends State<AppSearchBar> {
       inputType: SemanticsInputType.search,
       child: TextField(
         controller: ctrl,
+        autofocus: widget.autofocus,
         onChanged: widget.onChanged,
         textInputAction: TextInputAction.search,
         textAlignVertical: TextAlignVertical.center,

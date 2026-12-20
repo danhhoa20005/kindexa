@@ -1,6 +1,7 @@
 import '../../../../core/errors/failure.dart';
 import '../../../../core/result/cancellation.dart';
 import '../../../../core/result/result.dart';
+import '../../../../core/utils/vietnamese_search.dart';
 import '../entities/pickup_entities.dart';
 import '../repositories/pickup_repository.dart';
 
@@ -20,7 +21,6 @@ class RequestPickupOtp {
 
   final PickupRepository _repository;
 
-  static final RegExp _phoneRegex = RegExp(r'^[0-9+().\s-]{8,20}$');
   static final RegExp _last4Regex = RegExp(r'^\d{4}$');
 
   Future<Result<PickupOtpChallenge>> call(RequestPickupOtpParams params) {
@@ -35,11 +35,15 @@ class RequestPickupOtp {
     if (fullName.isEmpty || fullName.length > 120) {
       return Future.value(const Result.failure(ValidationFailure(code: 'PICKUP_OTP_NAME_REQUIRED')));
     }
-    if (!_phoneRegex.hasMatch(phone)) {
+    if (!VietnameseSearch.isValidPhone(phone)) {
       return Future.value(const Result.failure(ValidationFailure(code: 'PICKUP_OTP_PHONE_INVALID')));
     }
     if (idLast4.isNotEmpty && !_last4Regex.hasMatch(idLast4)) {
       return Future.value(const Result.failure(ValidationFailure(code: 'PICKUP_OTP_ID_LAST4_INVALID')));
+    }
+    final cleanPlate = params.vehiclePlate.trim().toUpperCase();
+    if (cleanPlate.length > 20) {
+      return Future.value(const Result.failure(ValidationFailure(code: 'PICKUP_OTP_PLATE_TOO_LONG')));
     }
     return _repository.requestPickupOtp(
       RequestPickupOtpParams(
@@ -49,7 +53,7 @@ class RequestPickupOtp {
         relationship: params.relationship.trim(),
         identityCardLast4: idLast4,
         vehicleType: params.vehicleType.trim(),
-        vehiclePlate: params.vehiclePlate.trim().toUpperCase(),
+        vehiclePlate: cleanPlate,
       ),
     );
   }

@@ -194,5 +194,14 @@
     }
   },
   "rdCareHistoryEmptyForDate": "No daily care report saved for the selected date.",
-  "rdCareHistoryAllDatesBtn": "Show all dates"
+  "rdCareHistoryAllDatesBtn": "Show all dates",
+  "dailyCareActivitiesHint": "Class learning activities, play, and overall mood...",
+  "dailyCareMealsHint": "How the class ate, portions, and favorite dishes...",
+  "dailyCareSleepHint": "Nap schedule and how the children slept...",
+  "dailyCareHealthHint": "General health, hygiene, and daily well-being...",
+  "dailyCareSearchStudentHint": "Search student name or code...",
+  "dailyCareNoMatchingStudent": "No matching students found.",
+  "dailyCareSleepQuickRangesLabel": "Quick nap schedules",
+  "dailyCareFooterEmptyHint": "Enter at least 1 general section or 1 private note to send",
+  "dailyCareRecordedBadge": "Recorded"
 }

@@ -61,6 +61,30 @@
         <meta-data
             android:name="com.google.firebase.messaging.default_notification_icon"
             android:resource="@drawable/ic_stat_kindexa" />
+
+        <!-- Tiện ích màn hình chính Kindexa: Thẻ Hôm nay (4x2) & Ô Gọn nhẹ (2x2). -->
+        <receiver
+            android:name=".KindexaTodayWidgetProvider"
+            android:exported="true"
+            android:label="@string/kw_today_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/kindexa_today_widget_info" />
+        </receiver>
+        <receiver
+            android:name=".KindexaCompactWidgetProvider"
+            android:exported="true"
+            android:label="@string/kw_compact_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/kindexa_compact_widget_info" />
+        </receiver>
     </application>
     <!-- Required to query activities that can process text, see:
          https://developer.android.com/training/package-visibility and

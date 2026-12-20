@@ -3,6 +3,22 @@ import '../../../../core/network/api_response.dart';
 import '../../domain/entities/parent_home_entities.dart';
 
 final RegExp _plainSchoolDateRe = RegExp(r'^\d{4}-\d{2}-\d{2}$');
+final RegExp _plainClockRe = RegExp(r'^(\d{1,2}):(\d{2})(?::(\d{2}))?$');
+
+DateTime? _parseAttendanceClock(JsonMap item, String key, String todayKey) {
+  final iso = item.dateTime(key);
+  if (iso != null) return iso;
+  final raw = item.str(key)?.trim();
+  if (raw == null || raw.isEmpty) return null;
+  final m = _plainClockRe.firstMatch(raw);
+  final day = SchoolTime.parseDateKey(todayKey);
+  if (m == null || day == null) return null;
+  final h = int.tryParse(m.group(1) ?? '');
+  final min = int.tryParse(m.group(2) ?? '');
+  final sec = int.tryParse(m.group(3) ?? '0') ?? 0;
+  if (h == null || min == null || h < 0 || h > 23 || min < 0 || min > 59) return null;
+  return DateTime.utc(day.year, day.month, day.day, h, min, sec).subtract(const Duration(hours: 7));
+}
 
 String? _parseSchoolDateKey(String? raw) {
   final trimmed = raw?.trim();
@@ -102,8 +118,8 @@ abstract final class ParentHomeMapper {
     if (match == null) return null;
     return TodayAttendance(
       status: match.str('status'),
-      checkInTime: match.dateTime('checkInTime'),
-      checkOutTime: match.dateTime('checkOutTime'),
+      checkInTime: _parseAttendanceClock(match, 'checkInTime', todayKey),
+      checkOutTime: _parseAttendanceClock(match, 'checkOutTime', todayKey),
       note: match.strOr('note').trim(),
       recordedByName: match.strOr('recordedByName').trim(),
     );

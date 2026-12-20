@@ -85,18 +85,17 @@ class InfoRow extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Icon(icon, size: AppSizes.iconSm, color: theme.colorScheme.onSurfaceVariant),
-            const SizedBox(width: AppSpacing.sm),
-            Expanded(
-              flex: 2,
-              child: Text(
-                label,
-                style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-              ),
-            ),
             const SizedBox(width: AppSpacing.xs),
             Expanded(
-              flex: 3,
-              child: Text(value, style: theme.textTheme.bodyMedium, textAlign: TextAlign.end),
+              child: Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                spacing: AppSpacing.sm,
+                runSpacing: AppSpacing.xxs,
+                children: [
+                  Text(label, style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+                  Text(value, style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w700)),
+                ],
+              ),
             ),
           ],
         ),
@@ -114,6 +113,7 @@ class StatTile extends StatelessWidget {
     required this.icon,
     this.tone = StatusTone.primary,
     this.onTap,
+    this.labelAboveValue = false,
   });
 
   final String label;
@@ -121,6 +121,7 @@ class StatTile extends StatelessWidget {
   final IconData icon;
   final StatusTone tone;
   final VoidCallback? onTap;
+  final bool labelAboveValue;
 
   @override
   Widget build(BuildContext context) {
@@ -144,35 +145,60 @@ class StatTile extends StatelessWidget {
           onTap: onTap,
           child: Padding(
             padding: const EdgeInsets.all(AppSpacing.sm + 2),
-            child: Row(
-              children: [
-                Container(
-                  width: 44,
-                  height: 44,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(color: bg, borderRadius: AppRadius.input),
-                  child: Icon(icon, color: fg, size: AppSizes.icon),
-                ),
-                const SizedBox(width: AppSpacing.sm),
-                Expanded(
-                  child: Column(
+            child: labelAboveValue
+                ? Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
+                    spacing: AppSpacing.xxs,
                     children: [
+                      Row(
+                        spacing: AppSpacing.xs,
+                        children: [
+                          Icon(icon, color: fg, size: AppSizes.iconSm),
+                          Expanded(
+                            child: Text(
+                              label,
+                              style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                            ),
+                          ),
+                        ],
+                      ),
                       LucianRollingMetric(
                         value: value,
                         style: theme.textTheme.titleLarge?.copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
                       ),
-                      AppReadableText(
-                        label,
-                        style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-                        preferSingleLine: true,
-                        minSingleLineScale: 0.88,
+                    ],
+                  )
+                : Row(
+                    children: [
+                      Container(
+                        width: 44,
+                        height: 44,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(color: bg, borderRadius: AppRadius.input),
+                        child: Icon(icon, color: fg, size: AppSizes.icon),
+                      ),
+                      const SizedBox(width: AppSpacing.sm),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            LucianRollingMetric(
+                              value: value,
+                              style: theme.textTheme.titleLarge?.copyWith(
+                                fontFeatures: const [FontFeature.tabularFigures()],
+                              ),
+                            ),
+                            AppReadableText(
+                              label,
+                              style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                              preferSingleLine: true,
+                              minSingleLineScale: 0.88,
+                            ),
+                          ],
+                        ),
                       ),
                     ],
                   ),
-                ),
-              ],
-            ),
           ),
         ),
       ),

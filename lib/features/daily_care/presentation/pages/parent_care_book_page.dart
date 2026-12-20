@@ -195,70 +195,89 @@ class _ParentCareBookViewState extends State<ParentCareBookView> {
         body: BlocBuilder<ChildSelectorBloc, ChildSelectorState>(
           builder: (context, childState) {
             final child = childState.selected;
+            final String phaseKey;
+            final Widget phaseChild;
             if (childState.status == LoadStatus.loading && child == null) {
-              return const Padding(padding: AppSpacing.page, child: AppSkeleton());
-            }
-            if (childState.status == LoadStatus.failure && child == null && childState.failure != null) {
-              return AppErrorState(
-                failure: childState.failure!,
-                onRetry: () => context.read<ChildSelectorBloc>().add(const ChildSelectorRefreshed()),
+              phaseKey = 'loading';
+              phaseChild = AppResponsiveFrame(
+                child: Padding(
+                  padding: EdgeInsets.fromLTRB(gutter, AppSpacing.md, gutter, AppSpacing.lg),
+                  child: const AppSkeleton(),
+                ),
+              );
+            } else if (childState.status == LoadStatus.failure && child == null && childState.failure != null) {
+              phaseKey = 'error';
+              phaseChild = AppResponsiveFrame(
+                child: AppErrorState(
+                  failure: childState.failure!,
+                  onRetry: () => context.read<ChildSelectorBloc>().add(const ChildSelectorRefreshed()),
+                ),
+              );
+            } else if (child == null) {
+              phaseKey = 'empty';
+              phaseChild = AppResponsiveFrame(
+                child: AppEmptyState(title: l10n.dailyCareNoChildSelected, icon: Icons.child_care_outlined),
+              );
+            } else {
+              phaseKey = 'child:${child.id}';
+              phaseChild = Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  AppResponsiveFrame(
+                    child: Padding(
+                      padding: EdgeInsets.fromLTRB(gutter, AppSpacing.xs, gutter, AppSpacing.xs),
+                      child: HnContextSelectorCard(
+                        leading: AppAvatar(name: child.fullName, photoUrl: child.avatarUrl, size: 38),
+                        title: child.fullName,
+                        subtitle: child.className.isNotEmpty ? child.className : null,
+                        semanticLabel: childState.hasMultiple ? l10n.studentsSwitchChild : child.fullName,
+                        onTap: childState.hasMultiple ? () => showChildPicker(context) : null,
+                      ),
+                    ),
+                  ),
+                  AppResponsiveFrame(
+                    child: BlocSelector<ParentCareBloc, ParentCareState, String?>(
+                      selector: (s) => s.filterDateKey,
+                      builder: (_, key) => CareDateFilterStrip(
+                        selectedDateKey: key,
+                        clock: widget.clock,
+                        onSelected: _onDateFilterSelected,
+                        onPickDate: () => _pickDate(key),
+                      ),
+                    ),
+                  ),
+                  const Divider(height: 1),
+                  Expanded(
+                    child: BlocBuilder<ParentCareBloc, ParentCareState>(
+                      builder: (context, state) {
+                        // Khi đang lọc theo ngày cụ thể (vd Hôm nay), giữ builder để hiện nút 1 chạm chuyển sang Lịch sử.
+                        final effectiveStatus = state.status == LoadStatus.empty && state.filterDateKey != null
+                            ? LoadStatus.success
+                            : state.status;
+                        return AsyncContent(
+                          status: effectiveStatus,
+                          failure: state.failure,
+                          onRetry: () => context.read<ParentCareBloc>().add(const ParentCareRefreshed()),
+                          onRefresh: _refresh,
+                          emptyTitle: l10n.dailyCareEmptyTitle,
+                          emptyMessage: l10n.dailyCareEmptyMessage,
+                          emptyIcon: Icons.menu_book_outlined,
+                          emptyIllustrationAsset: AppAssets.illustrationEmptyCare,
+                          lastUpdated: state.lastUpdated,
+                          builder: (_) => _CareBookList(
+                            child: child,
+                            state: state,
+                            todayKey: todayKey,
+                            onClearFilter: () => _onDateFilterSelected(null),
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                ],
               );
             }
-            if (child == null) {
-              return AppEmptyState(title: l10n.dailyCareNoChildSelected, icon: Icons.child_care_outlined);
-            }
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Padding(
-                  padding: EdgeInsets.fromLTRB(gutter, AppSpacing.xs, gutter, AppSpacing.xs),
-                  child: HnContextSelectorCard(
-                    leading: AppAvatar(name: child.fullName, photoUrl: child.avatarUrl, size: 38),
-                    title: child.fullName,
-                    subtitle: child.className.isNotEmpty ? child.className : null,
-                    semanticLabel: childState.hasMultiple ? l10n.studentsSwitchChild : child.fullName,
-                    onTap: childState.hasMultiple ? () => showChildPicker(context) : null,
-                  ),
-                ),
-                BlocSelector<ParentCareBloc, ParentCareState, String?>(
-                  selector: (s) => s.filterDateKey,
-                  builder: (_, key) => CareDateFilterStrip(
-                    selectedDateKey: key,
-                    clock: widget.clock,
-                    onSelected: _onDateFilterSelected,
-                    onPickDate: () => _pickDate(key),
-                  ),
-                ),
-                const Divider(height: 1),
-                Expanded(
-                  child: BlocBuilder<ParentCareBloc, ParentCareState>(
-                    builder: (context, state) {
-                      // Khi đang lọc theo ngày cụ thể (vd Hôm nay), giữ builder để hiện nút 1 chạm chuyển sang Lịch sử.
-                      final effectiveStatus = state.status == LoadStatus.empty && state.filterDateKey != null
-                          ? LoadStatus.success
-                          : state.status;
-                      return AsyncContent(
-                        status: effectiveStatus,
-                        failure: state.failure,
-                        onRetry: () => context.read<ParentCareBloc>().add(const ParentCareRefreshed()),
-                        onRefresh: _refresh,
-                        emptyTitle: l10n.dailyCareEmptyTitle,
-                        emptyMessage: l10n.dailyCareEmptyMessage,
-                        emptyIcon: Icons.menu_book_outlined,
-                        emptyIllustrationAsset: AppAssets.illustrationEmptyCare,
-                        lastUpdated: state.lastUpdated,
-                        builder: (_) => _CareBookList(
-                          child: child,
-                          state: state,
-                          todayKey: todayKey,
-                          onClearFilter: () => _onDateFilterSelected(null),
-                        ),
-                      );
-                    },
-                  ),
-                ),
-              ],
-            );
+            return LucianSectionSwitcher(sectionKey: ValueKey<String>(phaseKey), child: phaseChild);
           },
         ),
       ),
@@ -277,132 +296,125 @@ class _CareBookList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final theme = Theme.of(context);
     final locale = Localizations.localeOf(context).languageCode;
     final days = state.visibleDays;
     final isTodayFilter = state.filterDateKey == todayKey;
     void retry() => context.read<ParentCareBloc>().add(const ParentCareRefreshed());
 
-    return CustomScrollView(
-      physics: const AlwaysScrollableScrollPhysics(),
-      slivers: [
-        SliverPadding(
-          padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.md, AppSpacing.md, 0),
-          sliver: SliverToBoxAdapter(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                if (state.lastUpdated != null) ...[
-                  LastUpdatedLabel(time: state.lastUpdated),
-                  const SizedBox(height: AppSpacing.xs),
-                ],
-                if (child.classroomId == null || child.classroomId!.isEmpty) ...[
-                  LucianInlineAlert(
-                    title: l10n.dailyCareParentTitle,
-                    message: l10n.dailyCareNoClass,
-                    tone: LucianAlertTone.info,
-                  ),
-                  const SizedBox(height: AppSpacing.sm),
-                ],
-                for (final err in [
-                  if (state.classFailure != null) (l10n.dailyCareClassSourceError, state.classFailure!),
-                  if (state.personalFailure != null) (l10n.dailyCarePersonalSourceError, state.personalFailure!),
-                ]) ...[
-                  LucianInlineAlert(
-                    title: err.$1,
-                    message: failureMessage(l10n, err.$2),
-                    tone: LucianAlertTone.danger,
-                    action: TextButton(onPressed: retry, child: Text(l10n.commonRetry)),
-                  ),
-                  const SizedBox(height: AppSpacing.sm),
-                ],
-                if (state.filterDateKey != null && days.isNotEmpty) ...[
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Align(
-                          alignment: Alignment.centerLeft,
-                          child: AppStatusChip(
-                            label: Formatters.date(SchoolTime.parseDateKey(state.filterDateKey), locale),
-                            tone: StatusTone.primary,
-                            icon: Icons.event_available_outlined,
-                            dense: true,
+    final gutter = AppSpacing.screenGutter(MediaQuery.sizeOf(context).width);
+    return AppResponsiveFrame(
+      child: CustomScrollView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        slivers: [
+          SliverPadding(
+            padding: EdgeInsets.fromLTRB(gutter, AppSpacing.md, gutter, 0),
+            sliver: SliverToBoxAdapter(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (state.lastUpdated != null) ...[
+                    LastUpdatedLabel(time: state.lastUpdated),
+                    const SizedBox(height: AppSpacing.xs),
+                  ],
+                  if (child.classroomId == null || child.classroomId!.isEmpty) ...[
+                    LucianInlineAlert(
+                      title: l10n.dailyCareParentTitle,
+                      message: l10n.dailyCareNoClass,
+                      tone: LucianAlertTone.info,
+                    ),
+                    const SizedBox(height: AppSpacing.sm),
+                  ],
+                  for (final err in [
+                    if (state.classFailure != null) (l10n.dailyCareClassSourceError, state.classFailure!),
+                    if (state.personalFailure != null) (l10n.dailyCarePersonalSourceError, state.personalFailure!),
+                  ]) ...[
+                    LucianInlineAlert(
+                      title: err.$1,
+                      message: failureMessage(l10n, err.$2),
+                      tone: LucianAlertTone.danger,
+                      action: TextButton(onPressed: retry, child: Text(l10n.commonRetry)),
+                    ),
+                    const SizedBox(height: AppSpacing.sm),
+                  ],
+                  if (state.filterDateKey != null && days.isNotEmpty) ...[
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Align(
+                            alignment: Alignment.centerLeft,
+                            child: AppStatusChip(
+                              label: Formatters.date(SchoolTime.parseDateKey(state.filterDateKey), locale),
+                              tone: StatusTone.primary,
+                              icon: Icons.event_available_outlined,
+                              dense: true,
+                            ),
                           ),
                         ),
-                      ),
-                      TextButton.icon(
-                        onPressed: onClearFilter,
-                        icon: const Icon(Icons.restart_alt_rounded, size: AppSizes.iconSm),
-                        label: Text(l10n.dailyCareClearFilter),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: AppSpacing.xs),
-                ],
-                if (days.isNotEmpty && days.first.personal?.content.isEmpty == false) ...[
-                  _buildMeter(context, days.first, locale),
-                  const SizedBox(height: AppSpacing.md),
-                ],
-              ],
-            ),
-          ),
-        ),
-        if (days.isEmpty && state.filterDateKey != null)
-          SliverPadding(
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
-            sliver: SliverToBoxAdapter(
-              child: isTodayFilter
-                  ? AppEmptyState(
-                      title: l10n.ptUpCareEmptyTodayTitle,
-                      message: l10n.ptUpCareEmptyTodaySub,
-                      icon: Icons.wb_sunny_outlined,
-                      action: AppButton(
-                        label: l10n.ptUpCareViewHistoryBtn,
-                        variant: AppButtonVariant.tonal,
-                        expand: false,
-                        onPressed: onClearFilter,
-                      ),
-                    )
-                  : AppEmptyState(
-                      title: l10n.dailyCareEmptyFiltered,
-                      icon: Icons.event_busy_outlined,
-                      action: AppButton(
-                        label: l10n.dailyCareClearFilter,
-                        variant: AppButtonVariant.tonal,
-                        expand: false,
-                        onPressed: onClearFilter,
-                      ),
+                        TextButton.icon(
+                          onPressed: onClearFilter,
+                          icon: const Icon(Icons.restart_alt_rounded, size: AppSizes.iconSm),
+                          label: Text(l10n.dailyCareClearFilter),
+                        ),
+                      ],
                     ),
-            ),
-          )
-        else
-          SliverPadding(
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
-            sliver: SliverList.builder(
-              itemCount: days.length,
-              itemBuilder: (context, index) {
-                final day = days[index];
-                return KeyedSubtree(
-                  key: ValueKey(day.dateKey),
-                  child: Padding(
-                    padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-                    child: _buildDay(context, day, locale),
-                  ),
-                );
-              },
+                    const SizedBox(height: AppSpacing.xs),
+                  ],
+                  if (days.isNotEmpty && days.first.personal?.content.isEmpty == false) ...[
+                    _buildMeter(context, days.first, locale),
+                    const SizedBox(height: AppSpacing.md),
+                  ],
+                ],
+              ),
             ),
           ),
-        SliverPadding(
-          padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.xs, AppSpacing.md, AppSpacing.md),
-          sliver: SliverToBoxAdapter(
-            child: Text(
-              l10n.dailyCareMediaNotice,
-              style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-              textAlign: TextAlign.center,
+          if (days.isEmpty && state.filterDateKey != null)
+            SliverPadding(
+              padding: EdgeInsets.symmetric(horizontal: gutter, vertical: AppSpacing.sm),
+              sliver: SliverToBoxAdapter(
+                child: isTodayFilter
+                    ? AppEmptyState(
+                        title: l10n.ptUpCareEmptyTodayTitle,
+                        message: l10n.ptUpCareEmptyTodaySub,
+                        icon: Icons.wb_sunny_outlined,
+                        action: AppButton(
+                          label: l10n.ptUpCareViewHistoryBtn,
+                          variant: AppButtonVariant.tonal,
+                          expand: false,
+                          onPressed: onClearFilter,
+                        ),
+                      )
+                    : AppEmptyState(
+                        title: l10n.dailyCareEmptyFiltered,
+                        icon: Icons.event_busy_outlined,
+                        action: AppButton(
+                          label: l10n.dailyCareClearFilter,
+                          variant: AppButtonVariant.tonal,
+                          expand: false,
+                          onPressed: onClearFilter,
+                        ),
+                      ),
+              ),
+            )
+          else
+            SliverPadding(
+              padding: EdgeInsets.symmetric(horizontal: gutter),
+              sliver: SliverList.builder(
+                itemCount: days.length,
+                itemBuilder: (context, index) {
+                  final day = days[index];
+                  return KeyedSubtree(
+                    key: ValueKey(day.dateKey),
+                    child: Padding(
+                      padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                      child: _buildDay(context, day, locale),
+                    ),
+                  );
+                },
+              ),
             ),
-          ),
-        ),
-      ],
+          const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.md)),
+        ],
+      ),
     );
   }
 

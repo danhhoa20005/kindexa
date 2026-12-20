@@ -31,7 +31,9 @@ python3 tools/verify_guard_mutations.py --self-test
 # Runtime mutation controls need package_config even on a fresh checkout.
 # Resolve the committed lockfile before invoking any Dart-dependent guard.
 flutter --suppress-analytics pub get --enforce-lockfile
-python3 tools/verify_guard_mutations.py
+if [[ "$MODE" == "--full" ]]; then
+  python3 tools/verify_guard_mutations.py
+fi
 
 echo "=== [1/5] Dart Format Check (page_width=120) ==="
 dart format -l 120 --output=none --set-exit-if-changed lib test integration_test test_driver tools
@@ -52,8 +54,9 @@ echo "=== [4/5] Structural Quality Metrics Ratchet & LOC Advisory ==="
 dart run tools/check_quality_metrics.dart
 
 if [[ "$MODE" == "--full" ]]; then
-  echo "=== [5/5] Full Flutter Test Suite + 4-Tier/28-Feature Coverage Ratchet (TZ=UTC + Multi-Timezone) ==="
-  TZ=UTC flutter test --exclude-tags=golden --coverage --concurrency=2 --test-randomize-ordering-seed=0 -r compact
+  CONCURRENCY="${FLUTTER_TEST_CONCURRENCY:-4}"
+  echo "=== [5/5] Full Flutter Test Suite + 4-Tier/28-Feature Coverage Ratchet (TZ=UTC + Multi-Timezone, concurrency=$CONCURRENCY) ==="
+  TZ=UTC flutter test --exclude-tags=golden --coverage --concurrency="$CONCURRENCY" --test-randomize-ordering-seed=0 -r compact
   TZ=UTC flutter test --tags=golden test/app/ -r compact
   TZ=Asia/Ho_Chi_Minh flutter test test/core/formatting/formatters_timezone_test.dart -r compact
   TZ=America/Los_Angeles flutter test test/core/formatting/formatters_timezone_test.dart -r compact

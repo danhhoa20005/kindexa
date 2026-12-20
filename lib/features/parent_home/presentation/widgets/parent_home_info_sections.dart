@@ -34,7 +34,6 @@ class TuitionHomeSection extends StatelessWidget {
       title: l10n.parentHomeTuitionTitle,
       icon: Icons.receipt_long_rounded,
       imageAsset: HoaNangKitAssets.moduleFees,
-      tone: context.activityColors.learning,
       section: section,
       emptyText: l10n.parentHomeTuitionEmpty,
       onTap: onTap,

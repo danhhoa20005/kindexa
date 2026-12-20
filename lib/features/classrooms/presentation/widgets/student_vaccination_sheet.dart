@@ -52,7 +52,8 @@ class _StudentVaccinationSheetState extends State<_StudentVaccinationSheet> {
   final TextEditingController _facilityCtrl = TextEditingController();
   final TextEditingController _noteCtrl = TextEditingController();
 
-  DateTime? _vaccinatedDate = _today();
+  late final DateTime _initialVaccinatedDate = _today();
+  late DateTime? _vaccinatedDate = _initialVaccinatedDate;
   String _status = 'completed';
   bool _previewing = false;
   CreateVaccinationInput? _validatedDraft;
@@ -94,7 +95,8 @@ class _StudentVaccinationSheetState extends State<_StudentVaccinationSheet> {
       _doseCtrl.text.trim() != '1' ||
       _facilityCtrl.text.trim().isNotEmpty ||
       _noteCtrl.text.trim().isNotEmpty ||
-      _status != 'completed';
+      _status != 'completed' ||
+      _vaccinatedDate != _initialVaccinatedDate;
 
   DateTime? get _birthDay {
     final bd = widget.detail.summary.birthDate;
@@ -124,13 +126,15 @@ class _StudentVaccinationSheetState extends State<_StudentVaccinationSheet> {
     final dose = int.tryParse(_doseCtrl.text.trim());
     final date = _vaccinatedDate;
     final bd = _birthDay;
+    final today = _today();
     if (vaccineName.isEmpty ||
         vaccineName.length > 150 ||
         dose == null ||
         dose < 1 ||
         dose > 20 ||
         date == null ||
-        (bd != null && date.isBefore(bd))) {
+        (bd != null && date.isBefore(bd)) ||
+        (_status == 'completed' && date.isAfter(today))) {
       setState(() => _localError = l10n.rdClsVaxInvalidInput);
       return;
     }
@@ -230,9 +234,10 @@ class _StudentVaccinationSheetState extends State<_StudentVaccinationSheet> {
               minChildSize: 0.55,
               maxChildSize: 0.95,
               builder: (context, scrollController) => SafeArea(
-                child: Column(
-                  children: [
-                    Padding(
+                child: LayoutBuilder(
+                  builder: (context, constraints) {
+                    final compactHeight = constraints.maxHeight < 280;
+                    final header = Padding(
                       padding: const EdgeInsets.fromLTRB(AppSpacing.md, 0, AppSpacing.md, AppSpacing.xs),
                       child: Row(
                         children: [
@@ -261,39 +266,32 @@ class _StudentVaccinationSheetState extends State<_StudentVaccinationSheet> {
                           ),
                         ],
                       ),
-                    ),
-                    const Divider(height: 1),
-                    Expanded(
-                      child: ListView(
-                        controller: scrollController,
-                        padding: AppSpacing.page,
-                        children: [
-                          if (hasUnknownWrite) ...[
-                            AppUnknownWriteState(
-                              title: l10n.acctUnknownWriteTitle,
-                              message: l10n.acctUnknownWriteFallback,
-                              reconcileLabel: l10n.attendanceReloadStatus,
-                              onReconcile: () => context.read<StudentDetailBloc>().add(
-                                StudentDetailRefreshed(
-                                  attendanceEnabled: readTenantModuleEnabled(context, TenantModules.attendance),
-                                  nutritionEnabled: readTenantModuleEnabled(context, TenantModules.nutrition),
-                                ),
-                              ),
+                    );
+                    final bodyChildren = <Widget>[
+                      if (hasUnknownWrite) ...[
+                        AppUnknownWriteState(
+                          title: l10n.acctUnknownWriteTitle,
+                          message: l10n.acctUnknownWriteFallback,
+                          reconcileLabel: l10n.attendanceReloadStatus,
+                          onReconcile: () => context.read<StudentDetailBloc>().add(
+                            StudentDetailRefreshed(
+                              attendanceEnabled: readTenantModuleEnabled(context, TenantModules.attendance),
+                              nutritionEnabled: readTenantModuleEnabled(context, TenantModules.nutrition),
                             ),
-                            const SizedBox(height: AppSpacing.sm),
-                          ],
-                          if (errorMsg != null) ...[
-                            AppInlineErrorText(message: errorMsg),
-                            const SizedBox(height: AppSpacing.sm),
-                          ],
-                          if (_previewing && _validatedDraft != null)
-                            _buildPreviewCard(context, _validatedDraft!)
-                          else
-                            _buildFormFields(context, formLocked),
-                        ],
-                      ),
-                    ),
-                    Padding(
+                          ),
+                        ),
+                        const SizedBox(height: AppSpacing.sm),
+                      ],
+                      if (errorMsg != null) ...[
+                        AppInlineErrorText(message: errorMsg),
+                        const SizedBox(height: AppSpacing.sm),
+                      ],
+                      if (_previewing && _validatedDraft != null)
+                        _buildPreviewCard(context, _validatedDraft!)
+                      else
+                        _buildFormFields(context, formLocked),
+                    ];
+                    final footer = Padding(
                       padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.xs, AppSpacing.md, AppSpacing.md),
                       child: _previewing
                           ? Column(
@@ -324,8 +322,39 @@ class _StudentVaccinationSheetState extends State<_StudentVaccinationSheet> {
                               icon: Icons.visibility_outlined,
                               onPressed: formLocked ? null : () => _goToPreview(context),
                             ),
-                    ),
-                  ],
+                    );
+                    if (compactHeight) {
+                      return SingleChildScrollView(
+                        controller: scrollController,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            header,
+                            const Divider(height: 1),
+                            Padding(
+                              padding: AppSpacing.page,
+                              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: bodyChildren),
+                            ),
+                            footer,
+                          ],
+                        ),
+                      );
+                    }
+                    return Column(
+                      children: [
+                        header,
+                        const Divider(height: 1),
+                        Expanded(
+                          child: ListView(
+                            controller: scrollController,
+                            padding: AppSpacing.page,
+                            children: bodyChildren,
+                          ),
+                        ),
+                        footer,
+                      ],
+                    );
+                  },
                 ),
               ),
             ),
@@ -351,6 +380,7 @@ class _StudentVaccinationSheetState extends State<_StudentVaccinationSheet> {
           label: l10n.rdClsVaxNameLabel,
           controller: _nameCtrl,
           prefixIcon: Icons.vaccines_outlined,
+          counterOnFocus: true,
           maxLength: 150,
           enabled: !submitting,
         ),
@@ -360,6 +390,8 @@ class _StudentVaccinationSheetState extends State<_StudentVaccinationSheet> {
           controller: _doseCtrl,
           keyboardType: TextInputType.number,
           prefixIcon: Icons.format_list_numbered_rounded,
+          maxLength: 2,
+          counterOnFocus: true,
           enabled: !submitting,
         ),
         const SizedBox(height: AppSpacing.sm),
@@ -391,6 +423,7 @@ class _StudentVaccinationSheetState extends State<_StudentVaccinationSheet> {
           label: '${l10n.rdClsVaxFacilityLabel} (${l10n.commonOptional})',
           controller: _facilityCtrl,
           prefixIcon: Icons.local_hospital_outlined,
+          counterOnFocus: true,
           maxLength: 150,
           enabled: !submitting,
         ),
@@ -400,6 +433,7 @@ class _StudentVaccinationSheetState extends State<_StudentVaccinationSheet> {
           controller: _noteCtrl,
           prefixIcon: Icons.sticky_note_2_outlined,
           maxLines: 3,
+          counterOnFocus: true,
           maxLength: 500,
           enabled: !submitting,
         ),

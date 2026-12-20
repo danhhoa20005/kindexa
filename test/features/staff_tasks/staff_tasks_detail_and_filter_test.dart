@@ -9,10 +9,12 @@ import 'package:school_mobile/core/bloc/load_status.dart';
 import 'package:school_mobile/core/errors/failure.dart';
 import 'package:school_mobile/core/formatting/formatters.dart';
 import 'package:school_mobile/core/widgets/app_feedback_states.dart';
+import 'package:school_mobile/features/auth/domain/entities/auth_entities.dart';
 import 'package:school_mobile/features/staff_tasks/data/mappers/staff_tasks_mapper.dart';
 import 'package:school_mobile/features/staff_tasks/domain/entities/principal_task.dart';
 import 'package:school_mobile/features/staff_tasks/presentation/bloc/staff_tasks_bloc.dart';
 import 'package:school_mobile/features/staff_tasks/presentation/pages/staff_tasks_page.dart';
+import 'package:school_mobile/features/staff_tasks/presentation/widgets/staff_task_cards.dart';
 import 'package:school_mobile/l10n/gen/app_localizations.dart';
 
 class _MockStaffTasksBloc extends MockBloc<StaffTasksEvent, StaffTasksState> implements StaffTasksBloc {}
@@ -61,6 +63,93 @@ void main() {
     expect(task.history, hasLength(2));
     expect(task.history.first.actionLabel, 'Tạo nhiệm vụ');
     expect(task.history.last.actorName, 'Cô Bếp');
+  });
+
+  testWidgets('Nhiệm vụ chỉ xuất hiện một lần cho giáo viên và vẫn có bảng tổng hợp khi quản lý', (tester) async {
+    final bloc = _MockStaffTasksBloc();
+    final today = SchoolTime.now();
+    final tasks = [
+      for (final status in PrincipalTaskStatus.filterableValues)
+        PrincipalTask(
+          id: status.name,
+          title: 'Học liệu ${status.name}',
+          description: 'Chuẩn bị giấy màu',
+          department: 'teacher',
+          assignedToName: 'Cô Lan',
+          status: status,
+          priority: PrincipalTaskPriority.normal,
+          dueDate: today,
+        ),
+    ];
+    when(() => bloc.state).thenReturn(StaffTasksState(status: LoadStatus.success, tasks: tasks));
+    Future<void> openView({required bool executive}) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.build(executive ? RoleTheme.neutral : RoleTheme.teacher, Brightness.light),
+          locale: const Locale('vi'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: BlocProvider<StaffTasksBloc>.value(
+            value: bloc,
+            child: StaffTasksView(
+              key: ValueKey(executive),
+              role: executive ? UserRole.principal : UserRole.teacher,
+              isExecutive: executive,
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    await openView(executive: false);
+    expect(find.byType(StaffTasksChecklistCard), findsNothing);
+    for (final task in tasks) {
+      expect(find.text(task.title), findsOneWidget);
+    }
+    final todayFilter = find.text('Hôm nay (${tasks.length})');
+    await tester.ensureVisible(todayFilter);
+    await tester.pumpAndSettle();
+    await tester.tap(todayFilter);
+    await tester.pumpAndSettle();
+    expect(find.byType(StaffTaskDetailCard), findsNWidgets(tasks.length));
+
+    await openView(executive: true);
+    final list = find.byType(StaffTasksChecklistCard);
+    expect(list, findsOneWidget);
+    final first = find.descendant(of: list, matching: find.text(tasks.first.title));
+    await tester.ensureVisible(first);
+    await tester.pumpAndSettle();
+    await tester.tap(first);
+    await tester.pumpAndSettle();
+    expect(find.byType(BottomSheet), findsOneWidget);
+    expect(find.descendant(of: find.byType(BottomSheet), matching: find.text(tasks.first.title)), findsOneWidget);
+  });
+
+  testWidgets('Bộ lọc nhiệm vụ tiếng Anh cuộn được ở 320 × 568 với chữ 200%', (tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(320, 568);
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    final bloc = _MockStaffTasksBloc();
+    when(() => bloc.state).thenReturn(const StaffTasksState(status: LoadStatus.empty));
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.build(RoleTheme.teacher, Brightness.light),
+        locale: const Locale('en'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: BlocProvider<StaffTasksBloc>.value(value: bloc, child: const StaffTasksView(isExecutive: false)),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    final last = find.text(PrincipalTaskStatus.filterableValues.last.label);
+    await tester.ensureVisible(last);
+    await tester.pumpAndSettle();
+    expect(last.hitTestable(), findsOneWidget);
   });
 
   testWidgets('S08/CH09: StaffTasksView có bộ lọc Hôm nay/Quá hạn, hiện Người giao và chạm thẻ mở sheet lịch sử', (
@@ -279,5 +368,38 @@ void main() {
     await tester.tap(find.text('Tải lại trạng thái'));
     await tester.pumpAndSettle();
     verify(() => bloc.add(const StaffTasksRefreshed())).called(1);
+  });
+
+  testWidgets('FR-011: StaffTaskDetailCard ẩn dòng Bộ phận rỗng khi nhiệm vụ không gắn bộ phận', (tester) async {
+    final bloc = _MockStaffTasksBloc();
+    when(() => bloc.state).thenReturn(
+      const StaffTasksState(
+        status: LoadStatus.success,
+        tasks: [
+          PrincipalTask(
+            id: 't-no-dept',
+            title: 'Chuẩn bị góc đọc sách',
+            description: 'Sắp xếp kệ truyện tranh lớp Mầm 1',
+            department: '',
+            status: PrincipalTaskStatus.inProgress,
+            priority: PrincipalTaskPriority.normal,
+          ),
+        ],
+      ),
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.build(RoleTheme.teacher, Brightness.light),
+        locale: const Locale('vi'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: BlocProvider<StaffTasksBloc>.value(value: bloc, child: const StaffTasksView(isExecutive: false)),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Chuẩn bị góc đọc sách'), findsOneWidget);
+    expect(find.textContaining('Bộ phận:'), findsNothing);
   });
 }

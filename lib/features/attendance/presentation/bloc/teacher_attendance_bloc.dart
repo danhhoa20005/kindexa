@@ -7,6 +7,7 @@ import '../../../../core/errors/failure.dart';
 import '../../../../core/formatting/formatters.dart';
 import '../../../../core/result/cancellation.dart';
 import '../../../../core/result/result.dart';
+import '../../../../core/utils/vietnamese_search.dart';
 import '../../../students/domain/entities/student.dart';
 import '../../../students/domain/usecases/student_usecases.dart';
 import '../../domain/entities/attendance_entities.dart';

@@ -16,10 +16,12 @@ import '../../../../core/widgets/app_readable_text.dart';
 import '../../../../core/widgets/app_states.dart';
 import '../../../../core/widgets/app_status_chip.dart';
 import '../../../../core/widgets/async_content.dart';
+import '../../../../core/widgets/hn_management_layout.dart';
 import '../../domain/entities/care_entities.dart';
 import '../bloc/teacher_care_bloc.dart';
 import '../widgets/care_content_card.dart';
 import '../widgets/care_sent_banner.dart';
+import '../widgets/teacher_care_fields_section.dart';
 
 /// Màn lịch sử sổ chăm sóc đã gửi (`/teacher/care/history`).
 class TeacherCareHistoryPage extends StatelessWidget {
@@ -104,31 +106,33 @@ class _TeacherCareHistoryViewState extends State<TeacherCareHistoryView> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   if (state.status.hasContent || _selectedDateKey != null)
-                    Padding(
-                      padding: EdgeInsets.fromLTRB(gutter, AppSpacing.xs, gutter, AppSpacing.xs),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          AppDateSelector(
-                            date: selectedDate,
-                            first: DateTime(today.year - 1),
-                            last: today,
-                            onChanged: (picked) => setState(() => _selectedDateKey = SchoolTime.dateKey(picked)),
-                          ),
-                          if (_selectedDateKey != null) ...[
-                            const SizedBox(height: AppSpacing.xs),
-                            Align(
-                              alignment: Alignment.centerLeft,
-                              child: AppButton(
-                                label: l10n.rdCareHistoryAllDatesBtn,
-                                icon: Icons.calendar_view_month_rounded,
-                                variant: AppButtonVariant.tonal,
-                                expand: false,
-                                onPressed: () => setState(() => _selectedDateKey = null),
-                              ),
+                    AppResponsiveFrame(
+                      child: Padding(
+                        padding: EdgeInsets.fromLTRB(gutter, AppSpacing.xs, gutter, AppSpacing.xs),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            AppDateSelector(
+                              date: selectedDate,
+                              first: DateTime(today.year - 1),
+                              last: today,
+                              onChanged: (picked) => setState(() => _selectedDateKey = SchoolTime.dateKey(picked)),
                             ),
+                            if (_selectedDateKey != null) ...[
+                              const SizedBox(height: AppSpacing.xs),
+                              Align(
+                                alignment: Alignment.centerLeft,
+                                child: AppButton(
+                                  label: l10n.rdCareHistoryAllDatesBtn,
+                                  icon: Icons.calendar_view_month_rounded,
+                                  variant: AppButtonVariant.tonal,
+                                  expand: false,
+                                  onPressed: () => setState(() => _selectedDateKey = null),
+                                ),
+                              ),
+                            ],
                           ],
-                        ],
+                        ),
                       ),
                     ),
                   Expanded(
@@ -144,61 +148,93 @@ class _TeacherCareHistoryViewState extends State<TeacherCareHistoryView> {
                       showLastUpdated: true,
                       builder: (ctx) {
                         if (_selectedDateKey != null && filteredReports.isEmpty) {
-                          return AppFilterEmptyState(
-                            title: l10n.rdCareHistoryEmptyForDate,
-                            clearLabel: l10n.rdCareHistoryAllDatesBtn,
-                            onClearFilter: () => setState(() => _selectedDateKey = null),
+                          return AppResponsiveFrame(
+                            child: AppFilterEmptyState(
+                              title: l10n.rdCareHistoryEmptyForDate,
+                              clearLabel: l10n.rdCareHistoryAllDatesBtn,
+                              onClearFilter: () => setState(() => _selectedDateKey = null),
+                            ),
                           );
                         }
-                        return ListView.separated(
-                          physics: const AlwaysScrollableScrollPhysics(),
-                          padding: AppSpacing.page,
-                          itemCount: filteredReports.length,
-                          separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.sm),
-                          itemBuilder: (ctx, index) {
-                            final report = filteredReports[index];
-                            final date = SchoolTime.parseDateKey(report.dateKey);
-                            final title = date == null
-                                ? report.dateKey
-                                : '${Formatters.weekdayDate(date, locale)} · ${date.year}';
-                            final snippet = [
-                              report.content.activities,
-                              report.content.meals,
-                              report.content.sleep,
-                              report.content.health,
-                            ].firstWhere((v) => v.trim().isNotEmpty, orElse: () => l10n.dailyCareNotRecorded);
-                            return AppCard(
-                              onTap: () => _openReportDetail(report),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Row(
-                                    children: [
-                                      Expanded(child: Text(title, style: Theme.of(ctx).textTheme.titleSmall)),
-                                      if (report.studentNotes.isNotEmpty)
-                                        AppStatusChip(
-                                          label: l10n.dailyCareNotesCount(report.studentNotes.length),
-                                          tone: StatusTone.warning,
-                                          dense: true,
+                        return AppResponsiveFrame(
+                          child: ListView.separated(
+                            physics: const AlwaysScrollableScrollPhysics(),
+                            padding: EdgeInsets.fromLTRB(gutter, AppSpacing.md, gutter, AppSpacing.md),
+                            itemCount: filteredReports.length,
+                            separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.sm),
+                            itemBuilder: (ctx, index) {
+                              final report = filteredReports[index];
+                              final date = SchoolTime.parseDateKey(report.dateKey);
+                              final title = date == null
+                                  ? report.dateKey
+                                  : '${Formatters.weekdayDate(date, locale)} · ${date.year}';
+                              final recordedFields = [
+                                for (final f in CareField.values)
+                                  if (report.content.valueOf(f).trim().isNotEmpty) f,
+                              ];
+                              final snippet = [
+                                report.content.activities,
+                                report.content.meals,
+                                report.content.sleep,
+                                report.content.health,
+                              ].firstWhere((v) => v.trim().isNotEmpty, orElse: () => l10n.dailyCareNotRecorded);
+                              return AppCard(
+                                onTap: () => _openReportDetail(report),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Wrap(
+                                      alignment: WrapAlignment.spaceBetween,
+                                      crossAxisAlignment: WrapCrossAlignment.center,
+                                      spacing: AppSpacing.xs,
+                                      runSpacing: AppSpacing.xxs,
+                                      children: [
+                                        Text(
+                                          title,
+                                          style: Theme.of(ctx).textTheme.titleSmall
+                                              ?.copyWith(fontWeight: FontWeight.w800),
                                         ),
-                                    ],
-                                  ),
-                                  const SizedBox(height: AppSpacing.xs),
-                                  AppReadableText(snippet, preferSingleLine: false),
-                                  const SizedBox(height: AppSpacing.xs),
-                                  Text(
-                                    formatCareSentBanner(
-                                      l10n,
-                                      sentAt: report.sentAt,
-                                      recordedByName: report.recordedByName,
+                                        if (report.studentNotes.isNotEmpty)
+                                          AppStatusChip(
+                                            label: l10n.dailyCareNotesCount(report.studentNotes.length),
+                                            tone: StatusTone.warning,
+                                            dense: true,
+                                          ),
+                                      ],
                                     ),
-                                    style: Theme.of(ctx).textTheme.bodySmall
-                                        ?.copyWith(color: Theme.of(ctx).colorScheme.onSurfaceVariant),
-                                  ),
-                                ],
-                              ),
-                            );
-                          },
+                                    if (recordedFields.isNotEmpty) ...[
+                                      const SizedBox(height: AppSpacing.xs),
+                                      Wrap(
+                                        spacing: 6,
+                                        runSpacing: 6,
+                                        children: [for (final f in recordedFields) _RecordedFieldBadge(field: f)],
+                                      ),
+                                    ],
+                                    const SizedBox(height: AppSpacing.xs),
+                                    AppReadableText(snippet, preferSingleLine: false),
+                                    const SizedBox(height: AppSpacing.xs),
+                                    Row(
+                                      children: [
+                                        Icon(Icons.check_circle_outline_rounded, size: 15, color: ctx.semantic.success),
+                                        const SizedBox(width: AppSpacing.xxs),
+                                        Expanded(
+                                          child: Text(
+                                            formatCareSentBanner(
+                                              l10n,
+                                              sentAt: report.sentAt,
+                                              recordedByName: report.recordedByName,
+                                            ),
+                                            style: Theme.of(ctx).textTheme.bodySmall
+                                                ?.copyWith(color: Theme.of(ctx).colorScheme.onSurfaceVariant),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ],
+                                ),
+                              );
+                            },
+                          ),
                         );
                       },
                     ),
@@ -213,6 +249,35 @@ class _TeacherCareHistoryViewState extends State<TeacherCareHistoryView> {
   }
 }
 
+class _RecordedFieldBadge extends StatelessWidget {
+  const _RecordedFieldBadge({required this.field});
+
+  final CareField field;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    final (icon, label) = careFieldMeta(l10n, field);
+    final tone = careFieldActivityTone(context, field);
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs, vertical: AppSpacing.xxs),
+      decoration: BoxDecoration(color: tone.container, borderRadius: BorderRadius.circular(8)),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 14, color: tone.foreground),
+          const SizedBox(width: AppSpacing.xxs),
+          Text(
+            label,
+            style: theme.textTheme.labelSmall?.copyWith(color: tone.foreground, fontWeight: FontWeight.w700),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class _CareReportDetailSheet extends StatelessWidget {
   const _CareReportDetailSheet({required this.report});
 
@@ -222,6 +287,7 @@ class _CareReportDetailSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
+    final semantic = context.semantic;
     final date = SchoolTime.parseDateKey(report.dateKey);
     return DraggableScrollableSheet(
       expand: false,
@@ -236,7 +302,10 @@ class _CareReportDetailSheet extends StatelessWidget {
               child: Row(
                 children: [
                   Expanded(
-                    child: Text('${report.className} · ${Formatters.date(date)}', style: theme.textTheme.titleMedium),
+                    child: Text(
+                      '${report.className} · ${Formatters.date(date)}',
+                      style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
+                    ),
                   ),
                   IconButton(
                     tooltip: l10n.commonClose,
@@ -262,22 +331,26 @@ class _CareReportDetailSheet extends StatelessWidget {
                   ),
                   if (report.studentNotes.isNotEmpty) ...[
                     const SizedBox(height: AppSpacing.md),
-                    Text(l10n.dailyCareStudentNotesTitle, style: theme.textTheme.titleSmall),
+                    Text(
+                      l10n.dailyCareStudentNotesTitle,
+                      style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800),
+                    ),
                     const SizedBox(height: AppSpacing.xs),
                     for (final item in report.studentNotes)
                       Container(
                         margin: const EdgeInsets.only(bottom: AppSpacing.xs),
                         padding: const EdgeInsets.all(AppSpacing.sm),
                         decoration: BoxDecoration(
-                          color: context.semantic.warningContainer,
+                          color: semantic.warningContainer.withValues(alpha: 0.72),
                           borderRadius: AppRadius.input,
+                          border: Border(left: BorderSide(color: semantic.warning, width: 3)),
                         ),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
                               item.studentName.isEmpty ? item.studentId : item.studentName,
-                              style: theme.textTheme.labelLarge,
+                              style: theme.textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w800),
                             ),
                             const SizedBox(height: AppSpacing.xxs),
                             Text(item.note),
@@ -288,12 +361,18 @@ class _CareReportDetailSheet extends StatelessWidget {
                 ],
               ),
             ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.xs, AppSpacing.md, AppSpacing.md),
-              child: AppButton(
-                label: l10n.dailyCareOpenToEdit,
-                icon: Icons.edit_outlined,
-                onPressed: () => Navigator.of(context).pop(true),
+            DecoratedBox(
+              decoration: BoxDecoration(
+                color: theme.colorScheme.surface,
+                border: Border(top: BorderSide(color: theme.colorScheme.outlineVariant)),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.sm, AppSpacing.md, AppSpacing.md),
+                child: AppButton(
+                  label: l10n.dailyCareOpenToEdit,
+                  icon: Icons.edit_outlined,
+                  onPressed: () => Navigator.of(context).pop(true),
+                ),
               ),
             ),
           ],

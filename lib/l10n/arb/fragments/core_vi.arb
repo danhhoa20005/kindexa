@@ -78,7 +78,7 @@
   "errorUnknown": "Đã xảy ra lỗi không xác định.",
 
   "authLoginTitle": "Đăng nhập",
-  "authLoginSubtitle": "Cổng thông tin dành cho Phụ huynh, Giáo viên và Nhân sự nhà trường",
+  "authLoginSubtitle": "Phụ huynh & Nhân sự nhà trường",
   "authUsername": "Tên đăng nhập",
   "authPassword": "Mật khẩu",
   "authSchoolCode": "Mã trường",
@@ -89,7 +89,7 @@
   "authSubmit": "Đăng nhập",
   "authForgotPassword": "Quên mật khẩu?",
   "authForgotPasswordMessage": "Vui lòng liên hệ văn phòng nhà trường để được cấp lại mật khẩu. Ứng dụng không hỗ trợ tự đặt lại mật khẩu.",
-  "authNoRegistration": "Tài khoản do nhà trường cấp. Ứng dụng không hỗ trợ tự đăng ký.",
+  "authNoRegistration": "Tài khoản trường cấp · không hỗ trợ tự đăng ký",
   "authInvalidCredentials": "Tên đăng nhập hoặc mật khẩu không đúng.",
   "authAccountLocked": "Tài khoản đã bị khóa. Vui lòng liên hệ nhà trường.",
   "authTenantSuspended": "Trường đang tạm ngưng sử dụng hệ thống. Vui lòng liên hệ nhà trường.",

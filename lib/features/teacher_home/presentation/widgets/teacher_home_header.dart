@@ -98,8 +98,8 @@ class TeacherHomeTopBar extends StatelessWidget {
   }
 }
 
-/// Đầu trang Hôm nay giáo viên rút gọn (`T-03`): bỏ lời dẫn dài, hiển thị gọn lời chào
-/// và thẻ ngữ cảnh `[Lớp đang chọn • Sĩ số • Ngày]`.
+/// Đầu trang Hôm nay giáo viên rút gọn (`T-03`): đi thẳng vào thẻ ngữ cảnh
+/// `[Lớp đang chọn • Sĩ số • Ngày]` ngay dưới thanh TopBar, không hiện câu chào buổi.
 class TeacherHomeHeader extends StatelessWidget {
   const TeacherHomeHeader({super.key, required this.unreadCount, this.lastUpdated, this.now, this.showTopBar = true});
 
@@ -110,41 +110,21 @@ class TeacherHomeHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = context.l10n;
     final locale = Localizations.localeOf(context).languageCode;
     final current = now ?? SchoolTime.now();
-    final teacherName = context.select<AuthBloc, String>((b) => b.state.session?.user.displayName ?? '');
-    final greeting = _greetingForHour(context, current.hour);
     final dateText = Formatters.weekdayDate(current, locale);
     final gutter = AppSpacing.screenGutter(MediaQuery.sizeOf(context).width);
-    final headingTitle = teacherName.isEmpty ? l10n.teacherHomeTitle : '$greeting, $teacherName';
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (showTopBar) TeacherHomeTopBar(unreadCount: unreadCount),
         Padding(
-          padding: EdgeInsets.fromLTRB(gutter, 0, gutter, AppSpacing.xxs),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              HnPageHeading(
-                title: headingTitle,
-                padding: const EdgeInsets.only(top: AppSpacing.xs, bottom: AppSpacing.xxs),
-              ),
-              HnStaggerReveal(index: 0, slideY: 10, child: _TeacherClassContextCard(dateText: dateText)),
-            ],
-          ),
+          padding: EdgeInsets.fromLTRB(gutter, AppSpacing.xs + 2, gutter, AppSpacing.xxs),
+          child: HnStaggerReveal(index: 0, slideY: 10, child: _TeacherClassContextCard(dateText: dateText)),
         ),
       ],
     );
-  }
-
-  String _greetingForHour(BuildContext context, int hour) {
-    final l10n = context.l10n;
-    if (hour < 12) return l10n.greetingMorning;
-    if (hour < 18) return l10n.greetingAfternoon;
-    return l10n.greetingEvening;
   }
 }
 

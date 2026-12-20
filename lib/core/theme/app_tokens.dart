@@ -1,5 +1,7 @@
 import 'package:flutter/widgets.dart';
 
+export 'app_motion_tokens.dart';
+
 /// Design tokens dùng chung chuẩn **Duolingo × Kindexa v7.1** (`design-system/tokens.json`).
 /// Lưới cơ sở 4dp; mọi kích thước là logical minimum thích ứng font scaling & bàn phím.
 abstract final class AppSpacing {
@@ -130,6 +132,7 @@ abstract final class AppDurations {
   static const Duration medium = Duration(milliseconds: 240);
   static const Duration dialog = Duration(milliseconds: 250);
   static const Duration navigation = Duration(milliseconds: 260);
+  static const Duration page = navigation;
   static const Duration sheet = Duration(milliseconds: 280);
   static const Duration progress = Duration(milliseconds: 320);
   static const Duration slow = Duration(milliseconds: 320);

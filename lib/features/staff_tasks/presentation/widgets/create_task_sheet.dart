@@ -58,7 +58,8 @@ class _CreateTaskSheetState extends State<_CreateTaskSheet> {
   }
 
   Future<void> _requestClose() async {
-    if (_phase == LucianActionButtonPhase.busy) return;
+    final hasUnknownWrite = context.read<StaffTasksBloc>().state.hasUnknownWrite;
+    if (_phase == LucianActionButtonPhase.busy || hasUnknownWrite) return;
     if (!_isDirty) {
       Navigator.of(context).pop();
       return;
@@ -143,9 +144,9 @@ class _CreateTaskSheetState extends State<_CreateTaskSheet> {
         }
       },
       child: PopScope(
-        canPop: _allowPop || (!_isDirty && _phase != LucianActionButtonPhase.busy),
+        canPop: _allowPop || (!_isDirty && !locked),
         onPopInvokedWithResult: (didPop, _) {
-          if (!didPop) unawaited(_requestClose());
+          if (!didPop && !locked) unawaited(_requestClose());
         },
         child: Padding(
           padding: EdgeInsets.fromLTRB(
@@ -169,7 +170,7 @@ class _CreateTaskSheetState extends State<_CreateTaskSheet> {
                     ),
                     IconButton(
                       tooltip: l10n.commonClose,
-                      onPressed: _phase == LucianActionButtonPhase.busy ? null : _requestClose,
+                      onPressed: locked ? null : _requestClose,
                       icon: const Icon(Icons.close_rounded),
                     ),
                   ],
@@ -195,6 +196,8 @@ class _CreateTaskSheetState extends State<_CreateTaskSheet> {
                   label: l10n.staffTasksCreateTitleLabel,
                   hint: l10n.staffTasksCreateTitleHint,
                   controller: _title,
+                  maxLength: 160,
+                  counterOnFocus: true,
                   enabled: !locked,
                   onChanged: (_) => setState(() {}),
                 ),
@@ -202,6 +205,7 @@ class _CreateTaskSheetState extends State<_CreateTaskSheet> {
                 DropdownButtonFormField<String>(
                   key: ValueKey('dept-$_department'),
                   isExpanded: true,
+                  itemHeight: null,
                   initialValue: _department,
                   decoration: InputDecoration(labelText: l10n.staffTasksCreateDepartmentLabel),
                   items: [
@@ -223,6 +227,7 @@ class _CreateTaskSheetState extends State<_CreateTaskSheet> {
                 DropdownButtonFormField<String?>(
                   key: ValueKey('assignee-$_department-$selectedAssigned'),
                   isExpanded: true,
+                  itemHeight: null,
                   initialValue: selectedAssigned,
                   decoration: InputDecoration(
                     labelText: l10n.staffTasksCreateAssigneeLabel,
@@ -239,6 +244,7 @@ class _CreateTaskSheetState extends State<_CreateTaskSheet> {
                 DropdownButtonFormField<PrincipalTaskPriority>(
                   key: ValueKey('priority-$_priority'),
                   isExpanded: true,
+                  itemHeight: null,
                   initialValue: _priority,
                   decoration: InputDecoration(labelText: l10n.staffTasksCreatePriorityLabel),
                   items: [

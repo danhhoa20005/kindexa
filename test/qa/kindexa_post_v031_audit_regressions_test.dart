@@ -1153,7 +1153,12 @@ void main() {
         ),
       );
       await tester.pumpWidget(
-        _wrap(BlocProvider<ChildSelectorBloc>.value(value: childBloc, child: const LeaveRequestFormPage())),
+        _wrap(
+          BlocProvider<ChildSelectorBloc>.value(
+            value: childBloc,
+            child: LeaveRequestFormPage(clock: () => DateTime.utc(2026, 12, 18)),
+          ),
+        ),
       );
       await tester.pumpAndSettle();
       expect(find.text('Nghỉ hôm nay'), findsOneWidget);

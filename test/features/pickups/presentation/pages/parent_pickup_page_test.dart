@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:school_mobile/app/theme/app_theme.dart';
 import 'package:school_mobile/core/bloc/load_status.dart';
+import 'package:school_mobile/core/formatting/formatters.dart';
 import 'package:school_mobile/features/pickups/domain/entities/pickup_entities.dart';
 import 'package:school_mobile/features/pickups/presentation/bloc/create_pickup_bloc.dart';
 import 'package:school_mobile/features/pickups/presentation/bloc/parent_pickup_bloc.dart';
@@ -52,6 +53,19 @@ void main() {
     ),
   );
 
+  testWidgets('Chọn ngày đón theo giờ trường từ thanh tiêu đề', (tester) async {
+    when(() => pickupBloc.state)
+        .thenReturn(ParentPickupState(studentId: 's1', todayKey: SchoolTime.todayKey(), status: LoadStatus.success));
+    await tester.pumpWidget(buildApp());
+    await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(Icons.calendar_month_outlined).first);
+    await tester.pumpAndSettle();
+    expect(find.byType(DatePickerDialog), findsOneWidget);
+    await tester.tap(find.descendant(of: find.byType(DatePickerDialog), matching: find.byType(TextButton)).last);
+    await tester.pumpAndSettle();
+    verify(() => pickupBloc.add(ParentPickupDateChanged(SchoolTime.todayKey()))).called(1);
+  });
+
   testWidgets('hiển thị người được phép đón, lịch sắp tới/lịch sử, chỉ hủy khi scheduled và KHÔNG có QR/OTP', (
     tester,
   ) async {
@@ -91,6 +105,22 @@ void main() {
     expect(find.text('Lịch đón và bàn giao'), findsOneWidget);
     expect(find.text('Hủy lịch đón'), findsOneWidget);
     expect(find.text('Đăng ký người đón'), findsOneWidget);
+
+    await tester.tap(find.text('Hôm nay'));
+    await tester.pumpAndSettle();
+    verify(() => pickupBloc.add(const ParentPickupDateChanged('2026-11-30'))).called(1);
+    await tester.tap(find.text('Hủy lịch đón'));
+    await tester.pumpAndSettle();
+    final confirm = find.descendant(of: find.byType(AlertDialog), matching: find.byType(FilledButton));
+    expect(tester.widget<FilledButton>(confirm).onPressed, isNull);
+    await tester.enterText(
+      find.descendant(of: find.byType(AlertDialog), matching: find.byType(TextField)),
+      'Thay đổi lịch',
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(confirm);
+    await tester.pumpAndSettle();
+    verify(() => pickupBloc.add(const ParentPickupCancelRequested(pickupId: 'p1', reason: 'Thay đổi lịch'))).called(1);
 
     final scrollable = find.byType(Scrollable).first;
     await tester.scrollUntilVisible(find.text('Cô Mai'), 200, scrollable: scrollable);

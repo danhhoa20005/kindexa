@@ -16,6 +16,7 @@ import '../../../../core/session/tenant_modules.dart';
 import '../../../../core/utils/privacy_mask.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_card.dart';
+import '../../../../core/widgets/app_responsive_frame.dart';
 import '../../../../core/widgets/app_states.dart';
 import '../../../../core/widgets/app_status_chip.dart';
 import '../../../../core/widgets/async_content.dart';
@@ -72,9 +73,16 @@ class StudentProfileView extends StatelessWidget {
         body: SafeArea(
           child: Column(
             children: [
-              const Padding(
-                padding: EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.xs, AppSpacing.md, AppSpacing.xs),
-                child: ChildSwitcher(),
+              AppResponsiveFrame(
+                child: Padding(
+                  padding: EdgeInsets.fromLTRB(
+                    AppSpacing.screenGutter(MediaQuery.sizeOf(context).width),
+                    AppSpacing.xs,
+                    AppSpacing.screenGutter(MediaQuery.sizeOf(context).width),
+                    AppSpacing.xs,
+                  ),
+                  child: const ChildSwitcher(),
+                ),
               ),
               Expanded(
                 child: ChildScope(
@@ -94,14 +102,16 @@ class StudentProfileView extends StatelessWidget {
                             bloc.add(StudentHealthRefreshed(studentId));
                             await awaitBlocIdle(bloc, (s) => s.status.isBusy);
                           },
-                          builder: (context) => _ProfileBody(
-                            detail: state.detail!,
-                            transferHistory: state.transferHistory,
-                            transferHistoryStatus: state.transferHistoryStatus,
-                            transferHistoryFailure: state.transferHistoryFailure,
-                            lastUpdated: state.lastUpdated,
-                            onRetryTransfer: () =>
-                                context.read<StudentHealthBloc>().add(StudentHealthRefreshed(studentId)),
+                          builder: (context) => AppResponsiveFrame(
+                            child: _ProfileBody(
+                              detail: state.detail!,
+                              transferHistory: state.transferHistory,
+                              transferHistoryStatus: state.transferHistoryStatus,
+                              transferHistoryFailure: state.transferHistoryFailure,
+                              lastUpdated: state.lastUpdated,
+                              onRetryTransfer: () =>
+                                  context.read<StudentHealthBloc>().add(StudentHealthRefreshed(studentId)),
+                            ),
                           ),
                         );
                       },
@@ -160,50 +170,21 @@ class _ProfileBody extends StatelessWidget {
         detail.emergencyContactPhone.trim().isNotEmpty ||
         detail.emergencyContactRelationship.trim().isNotEmpty;
 
+    final gutter = AppSpacing.screenGutter(MediaQuery.sizeOf(context).width);
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
-      padding: AppSpacing.page,
+      padding: EdgeInsets.fromLTRB(gutter, AppSpacing.md, gutter, AppSpacing.lg),
       children: [
         if (lastUpdated != null)
           Padding(
             padding: const EdgeInsets.only(bottom: AppSpacing.xs),
             child: LastUpdatedLabel(time: lastUpdated),
           ),
-        AppCard(
-          child: Row(
-            children: [
-              AppAvatar(
-                name: summary.fullName,
-                photoUrl: summary.avatarUrl,
-                size: AppSizes.avatarLg,
-                highlightFrame: true,
-              ),
-              const SizedBox(width: AppSpacing.md),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(summary.fullName, style: theme.textTheme.titleMedium),
-                    if (summary.className.isNotEmpty)
-                      Text(
-                        summary.className,
-                        style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-                      ),
-                    if (summary.studentCode.isNotEmpty)
-                      Text(
-                        '${l10n.healthStudentCode}: ${summary.studentCode}',
-                        style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-                      ),
-                    if (summary.status.trim().isNotEmpty) ...[
-                      const SizedBox(height: AppSpacing.xxs),
-                      AppStatusChip(label: statusLabel, tone: statusTone, dense: true),
-                    ],
-                  ],
-                ),
-              ),
-            ],
+        if (summary.status.trim().isNotEmpty)
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: AppStatusChip(label: statusLabel, tone: statusTone, dense: true),
           ),
-        ),
         AppSectionHeader(title: l10n.healthInfoSection),
         AppCard(
           child: Column(
@@ -253,7 +234,8 @@ class _ProfileBody extends StatelessWidget {
         AppCard(
           child: Column(
             children: [
-              InfoRow(icon: Icons.verified_outlined, label: l10n.prinFieldCurrentStatus, value: statusLabel),
+              if (summary.status.trim().isEmpty)
+                InfoRow(icon: Icons.verified_outlined, label: l10n.prinFieldCurrentStatus, value: statusLabel),
               InfoRow(
                 icon: Icons.event_available_outlined,
                 label: l10n.rdHealthAdmissionDateLabel,

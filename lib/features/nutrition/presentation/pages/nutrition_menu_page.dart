@@ -125,30 +125,34 @@ class NutritionMenuView extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (separateClass)
-          Padding(
-            padding: EdgeInsets.fromLTRB(gutter, AppSpacing.xxs, gutter, 0),
-            child: const Align(
-              alignment: Alignment.centerLeft,
-              child: IntrinsicWidth(child: ClassSwitcher(maxWidth: null)),
+          AppResponsiveFrame(
+            child: Padding(
+              padding: EdgeInsets.fromLTRB(gutter, AppSpacing.xxs, gutter, 0),
+              child: const Align(
+                alignment: Alignment.centerLeft,
+                child: IntrinsicWidth(child: ClassSwitcher(maxWidth: null)),
+              ),
             ),
           ),
         if (!isTeacher)
-          Padding(
-            padding: EdgeInsets.fromLTRB(gutter, AppSpacing.xs, gutter, AppSpacing.xs),
-            child: BlocBuilder<ChildSelectorBloc, ChildSelectorState>(
-              buildWhen: (a, b) =>
-                  a.selectedId != b.selectedId ||
-                  a.selected?.classroomId != b.selected?.classroomId ||
-                  a.children != b.children,
-              builder: (ctx, s) => s.selected == null
-                  ? const SizedBox.shrink()
-                  : HnContextSelectorCard(
-                      leading: AppAvatar(name: s.selected!.fullName, size: 38),
-                      title: s.selected!.fullName,
-                      subtitle: s.selected!.className.isNotEmpty ? s.selected!.className : null,
-                      semanticLabel: s.hasMultiple ? l10n.studentsSwitchChild : s.selected!.fullName,
-                      onTap: s.hasMultiple ? () => showChildPicker(ctx) : null,
-                    ),
+          AppResponsiveFrame(
+            child: Padding(
+              padding: EdgeInsets.fromLTRB(gutter, AppSpacing.xs, gutter, AppSpacing.xs),
+              child: BlocBuilder<ChildSelectorBloc, ChildSelectorState>(
+                buildWhen: (a, b) =>
+                    a.selectedId != b.selectedId ||
+                    a.selected?.classroomId != b.selected?.classroomId ||
+                    a.children != b.children,
+                builder: (ctx, s) => s.selected == null
+                    ? const SizedBox.shrink()
+                    : HnContextSelectorCard(
+                        leading: AppAvatar(name: s.selected!.fullName, size: 38),
+                        title: s.selected!.fullName,
+                        subtitle: s.selected!.className.isNotEmpty ? s.selected!.className : null,
+                        semanticLabel: s.hasMultiple ? l10n.studentsSwitchChild : s.selected!.fullName,
+                        onTap: s.hasMultiple ? () => showChildPicker(ctx) : null,
+                      ),
+              ),
             ),
           ),
         Expanded(
@@ -160,7 +164,7 @@ class NutritionMenuView extends StatelessWidget {
                   state.servingStatus != LoadStatus.initial ||
                   state.mealServing != null;
               if (isTeacher && (state.status == LoadStatus.empty || state.status == LoadStatus.failure) && hasExtras) {
-                return _buildTeacherFallback(context, state);
+                return AppResponsiveFrame(child: _buildTeacherFallback(context, state));
               }
               return AsyncContent(
                 status: state.status,
@@ -171,14 +175,16 @@ class NutritionMenuView extends StatelessWidget {
                 emptyIcon: Icons.restaurant_menu_outlined,
                 onRetry: () => _retry(context, state),
                 onRefresh: () => _refresh(context, state),
-                builder: (_) => isTeacher
-                    ? NutritionMenuContent(
-                        state: state,
-                        isTeacher: true,
-                        onRetryAlerts: () => _retry(context, state),
-                        onRetryServing: () => _retryServing(context, state),
-                      )
-                    : ParentMenuBody(state: state),
+                builder: (_) => AppResponsiveFrame(
+                  child: isTeacher
+                      ? NutritionMenuContent(
+                          state: state,
+                          isTeacher: true,
+                          onRetryAlerts: () => _retry(context, state),
+                          onRetryServing: () => _retryServing(context, state),
+                        )
+                      : ParentMenuBody(state: state),
+                ),
               );
             },
           ),

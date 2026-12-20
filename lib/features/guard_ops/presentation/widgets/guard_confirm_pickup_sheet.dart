@@ -116,40 +116,52 @@ class _ConfirmPickupSheetBodyState extends State<_ConfirmPickupSheetBody> {
             message: l10n.guardConfirmMandatoryAlertMsg,
           ),
           const SizedBox(height: AppSpacing.xs),
-          CheckboxListTile(
-            contentPadding: EdgeInsets.zero,
-            controlAffinity: ListTileControlAffinity.leading,
-            value: _identityVerified,
-            onChanged: (v) => setState(() => _identityVerified = v ?? false),
-            title: Text(l10n.guardConfirmIdentityCheck),
+          ListTileTheme(
+            data: const ListTileThemeData(horizontalTitleGap: AppSpacing.xxs, minLeadingWidth: 20),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                CheckboxListTile(
+                  dense: true,
+                  contentPadding: EdgeInsets.zero,
+                  controlAffinity: ListTileControlAffinity.leading,
+                  value: _identityVerified,
+                  onChanged: (v) => setState(() => _identityVerified = v ?? false),
+                  title: Text(l10n.guardConfirmIdentityCheck, style: theme.textTheme.bodyMedium),
+                ),
+                if (_requiresPhoto) ...[
+                  const SizedBox(height: AppSpacing.xs),
+                  GuardPickerPhotoCard(photoUrl: picker.photoUrl, pickerName: picker.fullName),
+                  CheckboxListTile(
+                    dense: true,
+                    contentPadding: EdgeInsets.zero,
+                    controlAffinity: ListTileControlAffinity.leading,
+                    value: _photoCompared,
+                    onChanged: (v) => setState(() => _photoCompared = v ?? false),
+                    title: Text(l10n.guardPhotoComparedCheckbox, style: theme.textTheme.bodyMedium),
+                  ),
+                ],
+                if (_requiresVehicle)
+                  CheckboxListTile(
+                    dense: true,
+                    contentPadding: EdgeInsets.zero,
+                    controlAffinity: ListTileControlAffinity.leading,
+                    value: _vehicleCompared,
+                    onChanged: (v) => setState(() => _vehicleCompared = v ?? false),
+                    title: Text(l10n.guardConfirmVehicleCheck(picker.vehiclePlate), style: theme.textTheme.bodyMedium),
+                  ),
+                if (widget.isStudentAbsent)
+                  CheckboxListTile(
+                    dense: true,
+                    contentPadding: EdgeInsets.zero,
+                    controlAffinity: ListTileControlAffinity.leading,
+                    value: _forceAbsent,
+                    onChanged: (v) => setState(() => _forceAbsent = v ?? false),
+                    title: Text(l10n.guardConfirmAbsentOverride, style: theme.textTheme.bodyMedium),
+                  ),
+              ],
+            ),
           ),
-          if (_requiresPhoto) ...[
-            const SizedBox(height: AppSpacing.xs),
-            GuardPickerPhotoCard(photoUrl: picker.photoUrl, pickerName: picker.fullName),
-            CheckboxListTile(
-              contentPadding: EdgeInsets.zero,
-              controlAffinity: ListTileControlAffinity.leading,
-              value: _photoCompared,
-              onChanged: (v) => setState(() => _photoCompared = v ?? false),
-              title: Text(l10n.guardPhotoComparedCheckbox),
-            ),
-          ],
-          if (_requiresVehicle)
-            CheckboxListTile(
-              contentPadding: EdgeInsets.zero,
-              controlAffinity: ListTileControlAffinity.leading,
-              value: _vehicleCompared,
-              onChanged: (v) => setState(() => _vehicleCompared = v ?? false),
-              title: Text(l10n.guardConfirmVehicleCheck(picker.vehiclePlate)),
-            ),
-          if (widget.isStudentAbsent)
-            CheckboxListTile(
-              contentPadding: EdgeInsets.zero,
-              controlAffinity: ListTileControlAffinity.leading,
-              value: _forceAbsent,
-              onChanged: (v) => setState(() => _forceAbsent = v ?? false),
-              title: Text(l10n.guardConfirmAbsentOverride),
-            ),
           const SizedBox(height: AppSpacing.xs),
           AppTextField(label: l10n.guardHandoverNoteOptional, controller: _noteCtrl, maxLength: 500, maxLines: 2),
           const SizedBox(height: AppSpacing.md),

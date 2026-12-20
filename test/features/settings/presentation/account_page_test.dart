@@ -106,12 +106,12 @@ void main() {
       expect(find.text('Tất cả lối tắt'), findsNothing);
 
       // 4 nhóm công việc phụ huynh rõ ràng, tối giản 0 mô tả phụ rườm rà.
-      expect(find.text('Sinh hoạt và học tập'), findsOneWidget);
+      expect(find.text('Sinh hoạt lớp'), findsOneWidget);
       expect(find.text('Điểm danh tháng'), findsOneWidget);
       expect(find.text('Ngày đi học & chuyên cần tháng'), findsNothing);
 
-      await tester.scrollUntilVisible(find.text('Thông tin của bé'), 200);
-      expect(find.text('Thông tin của bé'), findsOneWidget);
+      await tester.scrollUntilVisible(find.text('Hồ sơ và sức khỏe'), 200);
+      expect(find.text('Hồ sơ và sức khỏe'), findsOneWidget);
       expect(find.text('Hồ sơ bé'), findsOneWidget);
       expect(find.text('Yêu cầu cập nhật hồ sơ'), findsOneWidget);
 
@@ -225,7 +225,7 @@ void main() {
 
       expect(find.text('Cô Nguyễn Thị Mai'), findsOneWidget);
       // 1. Công việc lớp học luôn nằm ngay đầu trang trên màn hình đầu tiên.
-      expect(find.text('Công việc lớp học'), findsOneWidget);
+      expect(find.text('Lớp học'), findsOneWidget);
       expect(find.text('Điểm danh lớp'), findsOneWidget);
       expect(find.text('Đón trả trẻ'), findsOneWidget);
       expect(find.text('Đơn xin nghỉ học sinh'), findsOneWidget);
@@ -233,7 +233,7 @@ void main() {
 
       // 2. Chăm sóc & bữa ăn.
       await tester.scrollUntilVisible(find.text('Chăm sóc & bữa ăn'), 200);
-      expect(find.text('Thực đơn & Dị ứng lớp'), findsOneWidget);
+      expect(find.text('Thực đơn và dị ứng'), findsOneWidget);
       expect(find.text('Lịch sử chăm sóc'), findsOneWidget);
 
       // 3. Phối hợp nhà trường (tách riêng khỏi chấm công cá nhân).
@@ -290,7 +290,7 @@ void main() {
 
       await tester.tap(find.byTooltip('Đóng tìm kiếm'));
       await tester.pumpAndSettle();
-      expect(find.text('Công việc lớp học'), findsOneWidget);
+      expect(find.text('Lớp học'), findsOneWidget);
 
       // Mặc định đóng gọn, bấm mới trải xuống & bấm lần nữa đóng lại (mục Giao diện tối luôn ẩn).
       final prefsFinder = find.text('Cài đặt ứng dụng');
@@ -349,7 +349,7 @@ void main() {
 
     // Khi finance, students, pickups & feedback tắt -> nhóm "Tài chính" và "Thông tin của bé" rỗng nên bị ẩn hoàn toàn!
     expect(find.text('Tài chính'), findsNothing);
-    expect(find.text('Thông tin của bé'), findsNothing);
+    expect(find.text('Hồ sơ và sức khỏe'), findsNothing);
 
     // Mở tìm kiếm: tìm được Sổ bé (đang bật), nhưng KHÔNG lộ Đón trẻ hay Tin nhắn (đang tắt)!
     await tester.tap(find.byTooltip('Tìm trong Menu'));

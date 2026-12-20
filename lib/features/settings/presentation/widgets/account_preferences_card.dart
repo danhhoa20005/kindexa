@@ -19,6 +19,7 @@ import '../../../../core/widgets/lucian_stretchy_switch.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
 import '../../../notifications/presentation/bloc/push_notification_bloc.dart';
 import '../bloc/settings_bloc.dart';
+import 'home_widget_pin_sheet.dart';
 
 /// Khối cài đặt giao diện, cỡ chữ, ngôn ngữ và rung phản hồi trên màn hình Tài khoản.
 class AccountPreferencesCard extends StatelessWidget {
@@ -161,6 +162,7 @@ class AccountPreferencesCard extends StatelessWidget {
               onTap: () => bloc.add(SettingsHapticsToggled(!settings.hapticsEnabled)),
             ),
           ),
+          const HomeWidgetPreferencesTile(),
           const _AccountPushPreferencesSection(),
         ],
       ),

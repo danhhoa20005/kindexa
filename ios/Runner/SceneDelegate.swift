@@ -78,6 +78,19 @@ final class NativePrivacyShieldManager {
 }
 
 class SceneDelegate: FlutterSceneDelegate {
+  override func scene(
+    _ scene: UIScene,
+    willConnectTo session: UISceneSession,
+    options connectionOptions: UIScene.ConnectionOptions
+  ) {
+    super.scene(scene, willConnectTo: session, options: connectionOptions)
+    handleWidgetURLContexts(connectionOptions.urlContexts)
+  }
+
+  override func scene(_ scene: UIScene, openURLContexts URLContexts: Set<UIOpenURLContext>) {
+    handleWidgetURLContexts(URLContexts)
+  }
+
   override func sceneWillResignActive(_ scene: UIScene) {
     super.sceneWillResignActive(scene)
     NativePrivacyShieldManager.shared.showCover(in: window)
@@ -86,5 +99,18 @@ class SceneDelegate: FlutterSceneDelegate {
   override func sceneDidBecomeActive(_ scene: UIScene) {
     super.sceneDidBecomeActive(scene)
     NativePrivacyShieldManager.shared.hideCover(in: window)
+  }
+
+  private func handleWidgetURLContexts(_ contexts: Set<UIOpenURLContext>) {
+    for ctx in contexts {
+      let url = ctx.url
+      guard url.scheme?.lowercased() == "kindexa",
+            url.host?.lowercased() == "widget",
+            let comps = URLComponents(url: url, resolvingAgainstBaseURL: false),
+            let route = comps.queryItems?.first(where: { $0.name == "route" })?.value else {
+        continue
+      }
+      NativeSystemNotificationManager.shared.dispatchValidatedRoute(route)
+    }
   }
 }

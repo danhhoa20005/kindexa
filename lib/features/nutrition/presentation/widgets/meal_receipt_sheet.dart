@@ -49,6 +49,29 @@ class _MealReceiptSheetState extends State<_MealReceiptSheet> {
   int _previewCount = 0;
   String _previewNote = '';
 
+  bool get _isDirty {
+    final initialCount = '${widget.record.deliveredCount ?? 0}';
+    return _countController.text.trim() != initialCount || _noteController.text.trim().isNotEmpty;
+  }
+
+  Future<void> _handleClose(BuildContext context, bool locked) async {
+    if (locked) return;
+    if (_isDirty) {
+      final l10n = context.l10n;
+      final discard = await showAppConfirmDialog(
+        context,
+        title: l10n.commonDiscardTitle,
+        message: l10n.commonDiscardMessage,
+        confirmLabel: l10n.commonDiscard,
+        destructive: true,
+      );
+      if (!discard || !context.mounted) return;
+    }
+    if (Navigator.of(context).canPop()) {
+      Navigator.of(context).pop();
+    }
+  }
+
   @override
   void dispose() {
     _countController.dispose();
@@ -124,13 +147,15 @@ class _MealReceiptSheetState extends State<_MealReceiptSheet> {
         final dateLabel = Formatters.dateKeyDisplay(widget.record.dateKey);
 
         return PopScope(
-          canPop: !isSubmitting && !isUnknownWrite && !_isPreviewing,
+          canPop: !isSubmitting && !isUnknownWrite && !_isPreviewing && !_isDirty,
           onPopInvokedWithResult: (didPop, _) {
             if (didPop || isSubmitting || isUnknownWrite) return;
             if (_isPreviewing) {
               context.read<NutritionBloc>().add(const NutritionMealReceiptStatusCleared());
               setState(() => _isPreviewing = false);
+              return;
             }
+            _handleClose(context, isSubmitting || isUnknownWrite);
           },
           child: SafeArea(
             child: SingleChildScrollView(
@@ -234,15 +259,15 @@ class _MealReceiptSheetState extends State<_MealReceiptSheet> {
                       label: l10n.nutritionServingCountLabel,
                       controller: _countController,
                       keyboardType: TextInputType.number,
+                      maxLength: 4,
+                      counterOnFocus: true,
                       enabled: !isSubmitting && !isUnknownWrite,
                       errorText: _countError,
                       onChanged: (_) {
-                        if (_countError != null || _noteError != null) {
-                          setState(() {
-                            _countError = null;
-                            _noteError = null;
-                          });
-                        }
+                        setState(() {
+                          _countError = null;
+                          _noteError = null;
+                        });
                       },
                     ),
                     const SizedBox(height: AppSpacing.sm),
@@ -265,7 +290,9 @@ class _MealReceiptSheetState extends State<_MealReceiptSheet> {
                           child: AppButton(
                             label: l10n.commonCancel,
                             variant: AppButtonVariant.outlined,
-                            onPressed: isSubmitting ? null : () => Navigator.of(context).pop(),
+                            onPressed: isSubmitting || isUnknownWrite
+                                ? null
+                                : () => _handleClose(context, isSubmitting || isUnknownWrite),
                           ),
                         ),
                         const SizedBox(width: AppSpacing.sm),

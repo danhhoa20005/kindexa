@@ -9,6 +9,7 @@ abstract final class AppPaths {
   static const login = '/login';
   static const privacy = '/privacy';
   static const terms = '/terms';
+  static const support = '/support';
   static const unsupportedRole = '/unsupported';
   static const moduleUnavailable = '/module-unavailable';
   static const changePassword = '/account/password';

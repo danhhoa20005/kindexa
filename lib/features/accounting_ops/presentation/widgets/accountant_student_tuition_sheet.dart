@@ -9,6 +9,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_dialogs.dart';
+import '../../../../core/widgets/app_skeleton.dart';
 import '../../../../core/widgets/app_states.dart';
 import '../../../../core/widgets/app_status_chip.dart';
 import '../../../../core/widgets/status_presentation.dart';
@@ -103,8 +104,8 @@ class _StudentTuitionBody extends StatelessWidget {
                 const SizedBox(height: AppSpacing.sm),
                 if (state.studentStatus == LoadStatus.loading || state.studentStatus == LoadStatus.initial)
                   const Padding(
-                    padding: EdgeInsets.all(AppSpacing.lg),
-                    child: Center(child: CircularProgressIndicator()),
+                    padding: EdgeInsets.symmetric(vertical: AppSpacing.sm),
+                    child: AppSkeleton(itemCount: 3, showAvatar: false),
                   )
                 else if (state.studentStatus == LoadStatus.failure && state.studentFailure != null)
                   AppErrorState(

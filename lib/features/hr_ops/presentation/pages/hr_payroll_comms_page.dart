@@ -131,12 +131,14 @@ class _PayrollCommsBody extends StatelessWidget {
                 ),
               ],
               const SizedBox(height: AppSpacing.sm),
-              if (state.segment == HrPayrollCommsSegment.payroll)
-                HrPayrollTab(state: state)
-              else if (state.segment == HrPayrollCommsSegment.internal)
-                HrInternalCommsTab(state: state)
-              else
-                HrAuditTab(state: state),
+              LucianSectionSwitcher(
+                sectionKey: ValueKey<HrPayrollCommsSegment>(state.segment),
+                child: switch (state.segment) {
+                  HrPayrollCommsSegment.payroll => HrPayrollTab(state: state),
+                  HrPayrollCommsSegment.internal => HrInternalCommsTab(state: state),
+                  HrPayrollCommsSegment.audit => HrAuditTab(state: state),
+                },
+              ),
             ],
           ),
         ),

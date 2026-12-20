@@ -1,6 +1,6 @@
 {
   "healthTitle": "Sức khỏe của bé",
-  "healthProfileTitle": "Hồ sơ học sinh",
+  "healthProfileTitle": "Hồ sơ bé",
   "healthHeightLabel": "Chiều cao",
   "healthWeightLabel": "Cân nặng",
   "healthCmValue": "{value} cm",
@@ -50,7 +50,7 @@
   "healthEmergencyName": "Người liên hệ",
   "healthEmergencyPhone": "Số điện thoại",
   "healthEmergencyEmpty": "Chưa cập nhật liên hệ khẩn cấp.",
-  "healthRequestUpdateButton": "Gửi yêu cầu cập nhật hồ sơ",
+  "healthRequestUpdateButton": "Đề nghị sửa hồ sơ",
   "healthProfileRequestUpdateButton": "Yêu cầu cập nhật hồ sơ",
   "healthInfoSection": "Thông tin cơ bản",
   "healthStudentCode": "Mã học sinh",
@@ -115,5 +115,5 @@
     }
   },
   "healthGrowthSequenceAxisNote": "Thiếu ngày đo nên biểu đồ xếp theo thứ tự lần đo.",
-  "healthGrowthDataTableHeader": "Bảng số liệu các lần đo"
+  "healthGrowthDataTableHeader": "Các lần đo"
 }

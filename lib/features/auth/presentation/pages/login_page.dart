@@ -15,7 +15,8 @@ import '../widgets/brand_mark.dart';
 import '../widgets/login_form.dart';
 import '../widgets/login_legal_footer.dart';
 
-/// Dùng chung một cây form để bàn phím và xoay màn hình không làm mất dữ liệu đang nhập.
+/// Màn hình đăng nhập tối giản, cân đối tỷ lệ thị giác và giữ chung một cây form
+/// để mở bàn phím hoặc xoay ngang/dọc không làm mất dữ liệu đang nhập.
 class LoginPage extends StatelessWidget {
   const LoginPage({super.key});
 
@@ -45,11 +46,11 @@ class LoginPage extends StatelessWidget {
               child: LayoutBuilder(
                 builder: (context, constraints) {
                   final wide = size.width > size.height && constraints.maxWidth >= AppBreakpoints.mediumMin;
-                  final inset = wide || keyboardOpen ? AppSpacing.xs : AppSpacing.lg;
-                  final bottomInset = wide || keyboardOpen ? inset : AppSpacing.sectionLarge;
-                  final maxWidth = wide ? 880.0 : 440.0;
+                  final inset = wide || keyboardOpen ? AppSpacing.xs : AppSpacing.md;
+                  final bottomInset = wide || keyboardOpen ? inset : AppSpacing.xxl;
+                  final maxWidth = wide ? 860.0 : 420.0;
                   final available = (constraints.maxWidth - gutter * 2).clamp(0.0, maxWidth);
-                  final brandWidth = wide ? (available - AppSpacing.lg) * 0.44 : available;
+                  final brandWidth = wide ? (available - AppSpacing.lg) * 0.42 : available;
                   final formWidth = wide ? available - brandWidth - AppSpacing.lg : available;
                   final cardPadding = formWidth < AppBreakpoints.compactMax ? AppSpacing.md : AppSpacing.lg;
                   return SingleChildScrollView(
@@ -71,15 +72,16 @@ class LoginPage extends StatelessWidget {
                                 children: [
                                   if (!keyboardOpen || wide)
                                     HnStaggerReveal(index: 0, child: _LoginBrand(compact: wide || size.height < 720)),
-                                  if (wide) const _LoginHelp(),
+                                  if (wide) const HnStaggerReveal(index: 2, child: _LoginHelp()),
                                 ],
                               ),
                             ),
-                            SizedBox(width: AppSpacing.lg, height: keyboardOpen ? 0 : AppSpacing.lg),
+                            SizedBox(width: AppSpacing.lg, height: keyboardOpen ? 0 : AppSpacing.md),
                             SizedBox(
                               width: formWidth,
                               child: AppCard(
-                                padding: EdgeInsets.fromLTRB(cardPadding, cardPadding, cardPadding, AppSpacing.xs),
+                                elevated3d: true,
+                                padding: EdgeInsets.fromLTRB(cardPadding, cardPadding, cardPadding, AppSpacing.sm),
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.stretch,
                                   children: [
@@ -93,7 +95,11 @@ class LoginPage extends StatelessWidget {
                                 ),
                               ),
                             ),
-                            if (!wide) SizedBox(width: available, child: const _LoginHelp()),
+                            if (!wide)
+                              SizedBox(
+                                width: available,
+                                child: const HnStaggerReveal(index: 2, child: _LoginHelp()),
+                              ),
                           ],
                         ),
                       ),
@@ -117,7 +123,8 @@ class _LoginBrand extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final diameter = compact ? AppSizes.avatarLg : AppSizes.mascotAuth - AppSpacing.xl;
+    final isDark = theme.brightness == Brightness.dark;
+    final diameter = compact ? AppSizes.avatarLg : AppSizes.avatarLg + AppSpacing.lg;
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -126,7 +133,11 @@ class _LoginBrand extends StatelessWidget {
             shape: BoxShape.circle,
             color: theme.colorScheme.surface,
             boxShadow: [
-              BoxShadow(color: theme.colorScheme.primaryContainer, offset: const Offset(0, AppSizes.buttonDepth)),
+              BoxShadow(
+                color: AppPalette.ink.withValues(alpha: isDark ? 0.30 : 0.10),
+                blurRadius: AppSpacing.md,
+                offset: const Offset(0, AppSpacing.xxs),
+              ),
             ],
           ),
           child: Padding(
@@ -134,17 +145,8 @@ class _LoginBrand extends StatelessWidget {
             child: BrandMark(size: diameter, interactive: true),
           ),
         ),
-        const SizedBox(height: AppSpacing.sm),
-        const HoaNangLogoLockup(),
         const SizedBox(height: AppSpacing.xs),
-        Text(
-          context.l10n.authLoginSubtitle,
-          textAlign: TextAlign.center,
-          style: theme.textTheme.bodyMedium?.copyWith(
-            color: theme.colorScheme.onSurfaceVariant,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
+        HoaNangLogoLockup(titleSize: compact ? 22 : 26),
       ],
     );
   }
@@ -156,17 +158,29 @@ class _LoginHelp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final muted = theme.colorScheme.onSurfaceVariant;
     return Padding(
-      padding: const EdgeInsets.only(top: AppSpacing.md),
+      padding: const EdgeInsets.only(top: AppSpacing.sm),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(
-            context.l10n.authNoRegistration,
-            textAlign: TextAlign.center,
-            style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              ExcludeSemantics(
+                child: Icon(Icons.lock_outline_rounded, size: AppSizes.iconMetadata, color: muted),
+              ),
+              const SizedBox(width: AppSpacing.xxs),
+              Flexible(
+                child: Text(
+                  context.l10n.authNoRegistration,
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.bodySmall?.copyWith(color: muted, fontWeight: FontWeight.w600),
+                ),
+              ),
+            ],
           ),
-          const SizedBox(height: AppSpacing.xxs),
           const LoginLegalFooter(),
         ],
       ),
@@ -198,39 +212,49 @@ class _SignedOutBanner extends StatelessWidget {
           SignedOutReason.loggedOut => _logoutBanner(l10n, logoutOutcome),
           SignedOutReason.none => (null, false, false),
         };
-        if (text == null) return const SizedBox.shrink();
-        final bgColor = isError
-            ? semantic.dangerContainer
-            : (isWarning ? semantic.warningContainer : semantic.infoContainer);
-        final fgColor = isError ? semantic.danger : (isWarning ? semantic.warning : semantic.info);
-        final icon = isError ? Icons.error_outline : (isWarning ? Icons.warning_amber_rounded : Icons.info_outline);
-        return Padding(
-          padding: const EdgeInsets.only(bottom: AppSpacing.md),
-          child: Semantics(
-            liveRegion: true,
-            child: Container(
-              padding: const EdgeInsets.all(AppSpacing.sm + 2),
-              decoration: BoxDecoration(
-                color: bgColor,
-                borderRadius: AppRadius.input,
-                border: Border.all(color: fgColor.withValues(alpha: 0.35), width: 1.2),
-              ),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Icon(icon, color: fgColor, size: 20),
-                  const SizedBox(width: AppSpacing.sm),
-                  Expanded(
-                    child: Text(
-                      text,
-                      style: Theme.of(context).textTheme.bodyMedium
-                          ?.copyWith(color: fgColor, fontWeight: FontWeight.w600),
+        final Widget content;
+        if (text == null) {
+          content = const SizedBox.shrink();
+        } else {
+          final bgColor = isError
+              ? semantic.dangerContainer
+              : (isWarning ? semantic.warningContainer : semantic.infoContainer);
+          final fgColor = isError ? semantic.danger : (isWarning ? semantic.warning : semantic.info);
+          final icon = isError ? Icons.error_outline : (isWarning ? Icons.warning_amber_rounded : Icons.info_outline);
+          content = Padding(
+            padding: const EdgeInsets.only(bottom: AppSpacing.md),
+            child: Semantics(
+              liveRegion: true,
+              child: Container(
+                padding: const EdgeInsets.all(AppSpacing.sm),
+                decoration: BoxDecoration(
+                  color: bgColor,
+                  borderRadius: AppRadius.input,
+                  border: Border.all(color: fgColor.withValues(alpha: 0.35), width: 1.2),
+                ),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Icon(icon, color: fgColor, size: 20),
+                    const SizedBox(width: AppSpacing.sm),
+                    Expanded(
+                      child: Text(
+                        text,
+                        style: Theme.of(context).textTheme.bodyMedium
+                            ?.copyWith(color: fgColor, fontWeight: FontWeight.w600),
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
-          ),
+          );
+        }
+        return AnimatedSize(
+          duration: context.motionDuration(AppDurations.emphasis),
+          curve: AppCurves.spatialStandard,
+          alignment: Alignment.topCenter,
+          child: content,
         );
       },
     );

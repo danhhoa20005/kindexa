@@ -194,5 +194,14 @@
     }
   },
   "rdCareHistoryEmptyForDate": "Chưa có báo cáo chăm sóc nào được lưu cho ngày đã chọn.",
-  "rdCareHistoryAllDatesBtn": "Xem tất cả ngày"
+  "rdCareHistoryAllDatesBtn": "Xem tất cả ngày",
+  "dailyCareActivitiesHint": "Hoạt động học, vui chơi và tâm trạng chung của lớp...",
+  "dailyCareMealsHint": "Tình hình ăn uống, khẩu phần và món các con thích...",
+  "dailyCareSleepHint": "Khung giờ ngủ trưa và chất lượng giấc ngủ của lớp...",
+  "dailyCareHealthHint": "Sức khỏe, vệ sinh và sinh hoạt chung trong ngày...",
+  "dailyCareSearchStudentHint": "Tìm tên hoặc mã học sinh...",
+  "dailyCareNoMatchingStudent": "Không tìm thấy học sinh phù hợp.",
+  "dailyCareSleepQuickRangesLabel": "Chọn nhanh khung giờ ngủ trưa",
+  "dailyCareFooterEmptyHint": "Nhập ít nhất 1 mục nhận xét chung hoặc 1 lưu ý riêng để gửi sổ",
+  "dailyCareRecordedBadge": "Đã ghi"
 }

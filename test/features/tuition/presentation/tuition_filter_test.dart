@@ -122,7 +122,7 @@ void main() {
     expect(find.text('11/2026'), findsOneWidget);
     expect(find.text('Tổng phải đóng'), findsOneWidget);
     expect(find.text('Đã đóng'), findsOneWidget);
-    expect(find.text('Tổng số tiền còn phải đóng'), findsOneWidget);
+    expect(find.text('Còn phải đóng'), findsOneWidget);
     // Mặc định chọn kỳ còn nợ (12/2026 -> còn lại 3.000.000).
     expect(find.textContaining('3.000.000'), findsWidgets);
 
@@ -151,7 +151,7 @@ void main() {
     expect(find.textContaining('4.000.000'), findsWidgets);
     expect(find.textContaining('3.000.000'), findsNothing);
     await tester.scrollUntilVisible(find.text('Còn lại theo bộ lọc'), -160, scrollable: listScrollable);
-    expect(find.text('Đã hoàn tất các khoản học phí'), findsNothing);
+    expect(find.text('Đã đóng đủ'), findsNothing);
     expect(find.text('1 hóa đơn chưa đóng đủ'), findsOneWidget);
   });
 }

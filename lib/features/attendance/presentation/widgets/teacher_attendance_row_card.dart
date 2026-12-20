@@ -183,7 +183,7 @@ class _Header extends StatelessWidget {
         ),
         IconButton(
           tooltip: hasNote ? l10n.attendanceEditNote : l10n.attendanceAddNote,
-          onPressed: enabled ? onEditNote : null,
+          onPressed: (enabled && row.draftStatus != null) ? onEditNote : null,
           icon: Icon(
             hasNote ? Icons.sticky_note_2_rounded : Icons.note_add_outlined,
             color: hasNote ? theme.colorScheme.primary : theme.colorScheme.onSurfaceVariant,

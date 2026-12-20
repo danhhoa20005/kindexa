@@ -11,6 +11,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/hn_mascot.dart';
+import '../../../../core/widgets/lucian_section_switcher.dart';
 import '../bloc/auth_bloc.dart';
 import '../widgets/brand_mark.dart';
 import '../widgets/onboarding_typography.dart';
@@ -124,110 +125,118 @@ class _SplashPageState extends State<SplashPage> with SingleTickerProviderStateM
                 buildWhen: (a, b) => a.restoreFailure != b.restoreFailure || a.status != b.status,
                 builder: (context, state) {
                   final offline = state.restoreFailure != null;
-                  if (offline) {
-                    return ColoredBox(
-                      color: (isDark ? AppPalette.darkBackground : AppPalette.ink).withValues(alpha: 0.56),
-                      child: Center(
-                        child: SingleChildScrollView(
-                          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.xl),
-                          child: ConstrainedBox(
-                            constraints: const BoxConstraints(maxWidth: 400),
-                            child: AppCard(
-                              padding: const EdgeInsets.all(AppSpacing.lg),
-                              child: Column(
-                                mainAxisSize: MainAxisSize.min,
-                                crossAxisAlignment: CrossAxisAlignment.stretch,
-                                children: [
-                                  const Center(
-                                    child: HnMascot(
-                                      pose: HnMascotPose.patient,
-                                      size: 112,
-                                      animateEntrance: false,
-                                      interactive: true,
+                  return LucianSectionSwitcher(
+                    sectionKey: ValueKey<bool>(offline),
+                    child: offline
+                        ? ColoredBox(
+                            color: (isDark ? AppPalette.darkBackground : AppPalette.ink).withValues(alpha: 0.56),
+                            child: Center(
+                              child: SingleChildScrollView(
+                                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.xl),
+                                child: ConstrainedBox(
+                                  constraints: const BoxConstraints(maxWidth: 400),
+                                  child: AppCard(
+                                    elevated3d: true,
+                                    padding: const EdgeInsets.all(AppSpacing.lg),
+                                    child: Column(
+                                      mainAxisSize: MainAxisSize.min,
+                                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                                      children: [
+                                        const Center(
+                                          child: HnMascot(
+                                            pose: HnMascotPose.patient,
+                                            size: 112,
+                                            animateEntrance: false,
+                                            interactive: true,
+                                          ),
+                                        ),
+                                        const SizedBox(height: AppSpacing.md),
+                                        Text(
+                                          state.restoreFailure is NetworkFailure
+                                              ? l10n.authSplashOffline
+                                              : failureMessage(l10n, state.restoreFailure!),
+                                          style: theme.textTheme.bodyLarge,
+                                          textAlign: TextAlign.center,
+                                        ),
+                                        const SizedBox(height: AppSpacing.lg),
+                                        AppButton(
+                                          label: l10n.commonRetry,
+                                          icon: Icons.refresh_rounded,
+                                          onPressed: () => context.read<AuthBloc>().add(const AuthStarted()),
+                                        ),
+                                        const SizedBox(height: AppSpacing.sm),
+                                        AppButton(
+                                          label: l10n.authSwitchAccount,
+                                          variant: AppButtonVariant.outlined,
+                                          onPressed: () =>
+                                              context.read<AuthBloc>().add(const AuthSwitchAccountRequested()),
+                                        ),
+                                      ],
                                     ),
                                   ),
-                                  const SizedBox(height: AppSpacing.md),
-                                  Text(
-                                    state.restoreFailure is NetworkFailure
-                                        ? l10n.authSplashOffline
-                                        : failureMessage(l10n, state.restoreFailure!),
-                                    style: theme.textTheme.bodyLarge,
-                                    textAlign: TextAlign.center,
+                                ),
+                              ),
+                            ),
+                          )
+                        : SingleChildScrollView(
+                            padding: EdgeInsets.fromLTRB(AppSpacing.lg, headerTopGap, AppSpacing.lg, AppSpacing.xl),
+                            child: Align(
+                              alignment: Alignment.topCenter,
+                              child: ConstrainedBox(
+                                constraints: const BoxConstraints(maxWidth: 460),
+                                child: AnimatedBuilder(
+                                  animation: _controller,
+                                  builder: (context, child) {
+                                    if (reducedMotion || _controller.isCompleted) return child!;
+                                    return FadeTransition(
+                                      opacity: _titleFade,
+                                      child: Transform.translate(offset: Offset(0, _titleSlide.value), child: child),
+                                    );
+                                  },
+                                  child: Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      const StickerSparkleRays(width: 58, height: 22),
+                                      const SizedBox(height: 2),
+                                      StickerText(
+                                        l10n.authSplashWelcomePrefix,
+                                        color: AppPalette.splashStickerGreen,
+                                        topColor: AppPalette.splashStickerGreenTop,
+                                        fontSize: compact ? 27 : 30,
+                                        strokeWidth: 9.5,
+                                      ),
+                                      StickerText(
+                                        l10n.authBrandShort,
+                                        color: AppPalette.splashStickerAmber,
+                                        topColor: AppPalette.splashStickerAmberTop,
+                                        fontSize: compact ? 44 : 50,
+                                        strokeWidth: 11.8,
+                                        lineHeight: 1.04,
+                                      ),
+                                      const SizedBox(height: 2),
+                                      const StickerSmileArc(width: 118, height: 11),
+                                      const SizedBox(height: AppSpacing.xs),
+                                      Text(
+                                        l10n.authSplashTagline,
+                                        textAlign: TextAlign.center,
+                                        style: theme.textTheme.bodyLarge?.copyWith(
+                                          fontSize: compact ? 14.5 : 15.5,
+                                          height: 1.32,
+                                          fontWeight: FontWeight.w700,
+                                          color: isDark ? Colors.white : AppPalette.splashTaglineInk,
+                                          shadows: isDark
+                                              ? const [Shadow(color: AppPalette.splashTaglineShadowDark, blurRadius: 8)]
+                                              : const [
+                                                  Shadow(color: AppPalette.splashTaglineShadowLight, blurRadius: 8),
+                                                ],
+                                        ),
+                                      ),
+                                    ],
                                   ),
-                                  const SizedBox(height: AppSpacing.lg),
-                                  AppButton(
-                                    label: l10n.commonRetry,
-                                    icon: Icons.refresh_rounded,
-                                    onPressed: () => context.read<AuthBloc>().add(const AuthStarted()),
-                                  ),
-                                  const SizedBox(height: AppSpacing.sm),
-                                  AppButton(
-                                    label: l10n.authSwitchAccount,
-                                    variant: AppButtonVariant.outlined,
-                                    onPressed: () => context.read<AuthBloc>().add(const AuthSwitchAccountRequested()),
-                                  ),
-                                ],
+                                ),
                               ),
                             ),
                           ),
-                        ),
-                      ),
-                    );
-                  }
-
-                  return SingleChildScrollView(
-                    padding: EdgeInsets.fromLTRB(AppSpacing.lg, headerTopGap, AppSpacing.lg, AppSpacing.xl),
-                    child: Align(
-                      alignment: Alignment.topCenter,
-                      child: AnimatedBuilder(
-                        animation: _controller,
-                        builder: (context, child) {
-                          if (reducedMotion || _controller.isCompleted) return child!;
-                          return FadeTransition(
-                            opacity: _titleFade,
-                            child: Transform.translate(offset: Offset(0, _titleSlide.value), child: child),
-                          );
-                        },
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            const StickerSparkleRays(width: 58, height: 22),
-                            const SizedBox(height: 2),
-                            StickerText(
-                              l10n.authSplashWelcomePrefix,
-                              color: AppPalette.splashStickerGreen,
-                              topColor: AppPalette.splashStickerGreenTop,
-                              fontSize: compact ? 27 : 30,
-                              strokeWidth: 9.5,
-                            ),
-                            StickerText(
-                              l10n.authBrandShort,
-                              color: AppPalette.splashStickerAmber,
-                              topColor: AppPalette.splashStickerAmberTop,
-                              fontSize: compact ? 44 : 50,
-                              strokeWidth: 11.8,
-                              lineHeight: 1.04,
-                            ),
-                            const SizedBox(height: 2),
-                            const StickerSmileArc(width: 118, height: 11),
-                            const SizedBox(height: AppSpacing.xs),
-                            Text(
-                              l10n.authSplashTagline,
-                              textAlign: TextAlign.center,
-                              style: theme.textTheme.bodyLarge?.copyWith(
-                                fontSize: compact ? 14.5 : 15.5,
-                                height: 1.32,
-                                fontWeight: FontWeight.w700,
-                                color: isDark ? Colors.white : AppPalette.splashTaglineInk,
-                                shadows: isDark
-                                    ? const [Shadow(color: AppPalette.splashTaglineShadowDark, blurRadius: 8)]
-                                    : const [Shadow(color: AppPalette.splashTaglineShadowLight, blurRadius: 8)],
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
                   );
                 },
               ),

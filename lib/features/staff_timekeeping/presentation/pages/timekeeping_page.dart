@@ -10,6 +10,7 @@ import '../../../../core/widgets/app_dialogs.dart';
 import '../../../../core/widgets/app_inputs.dart';
 import '../../../../core/widgets/app_states.dart';
 import '../../../../core/widgets/async_content.dart';
+import '../../../../core/widgets/hn_management_layout.dart';
 import '../../../../core/widgets/hn_segmented_tabs.dart';
 import '../../../auth/domain/entities/auth_entities.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
@@ -136,30 +137,33 @@ class _TimekeepingViewState extends State<TimekeepingView> {
             builder: (context, state) {
               final isUnknownWrite = state.hasUnknownWrite;
               final busy = state.submitStatus == SubmitStatus.submitting || isUnknownWrite;
-              final controls = Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.xs, AppSpacing.md, AppSpacing.xs),
-                    child: HnSegmentedTabs<int>(
-                      options: [
-                        HnSegmentOption<int>(value: 0, label: l10n.timekeepingRecordsTab),
-                        HnSegmentOption<int>(value: 1, label: l10n.timekeepingCorrectionsTab),
-                      ],
-                      selected: _tab,
-                      onChanged: (next) => setState(() => _tab = next),
-                    ),
-                  ),
-                  if (_tab == 0)
+              final gutter = AppSpacing.screenGutter(MediaQuery.sizeOf(context).width);
+              final controls = AppResponsiveFrame(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
                     Padding(
-                      padding: const EdgeInsets.fromLTRB(AppSpacing.md, 0, AppSpacing.md, AppSpacing.xs),
-                      child: AppDateSelector(
-                        date: _inspectedDate,
-                        last: SchoolTime.now(),
-                        onChanged: (d) => _openDayDetail(context, d, state.data.records),
+                      padding: EdgeInsets.fromLTRB(gutter, AppSpacing.xs, gutter, AppSpacing.xs),
+                      child: HnSegmentedTabs<int>(
+                        options: [
+                          HnSegmentOption<int>(value: 0, label: l10n.timekeepingRecordsTab),
+                          HnSegmentOption<int>(value: 1, label: l10n.timekeepingCorrectionsTab),
+                        ],
+                        selected: _tab,
+                        onChanged: (next) => setState(() => _tab = next),
                       ),
                     ),
-                ],
+                    if (_tab == 0)
+                      Padding(
+                        padding: EdgeInsets.fromLTRB(gutter, 0, gutter, AppSpacing.xs),
+                        child: AppDateSelector(
+                          date: _inspectedDate,
+                          last: SchoolTime.now(),
+                          onChanged: (d) => _openDayDetail(context, d, state.data.records),
+                        ),
+                      ),
+                  ],
+                ),
               );
               final content = AsyncContent(
                 status: state.status,
@@ -172,37 +176,39 @@ class _TimekeepingViewState extends State<TimekeepingView> {
                   final bloc = context.read<MyTimekeepingBloc>()..add(const MyTimekeepingRefreshed());
                   await awaitBlocIdle(bloc, (s) => s.status.isBusy);
                 },
-                builder: (context) => LucianSectionSwitcher(
-                  child: _tab == 0
-                      ? TimekeepingRecordsList(
-                          key: const ValueKey('tk-records'),
-                          records: state.data.records,
-                          lastUpdated: state.lastUpdated,
-                          onRecordTap: (rec) {
-                            final date = rec.workDate == null
-                                ? _inspectedDate
-                                : (rec.workDate!.isUtc ? SchoolTime.toSchool(rec.workDate!) : rec.workDate!);
-                            _openDayDetail(context, date, state.data.records);
-                          },
-                        )
-                      : TimekeepingCorrectionsList(
-                          key: const ValueKey('tk-corrections'),
-                          corrections: state.data.corrections,
-                          adjustments: state.adjustments,
-                          records: state.data.records,
-                          lastUpdated: state.lastUpdated,
-                          canSubmitCorrection: widget.canSubmitCorrection,
-                          busy: busy,
-                          onEdit: (item) => showCorrectionRequestSheet(
-                            context,
-                            bloc: context.read<MyTimekeepingBloc>(),
-                            editingItem: item,
+                builder: (context) => AppResponsiveFrame(
+                  child: LucianSectionSwitcher(
+                    child: _tab == 0
+                        ? TimekeepingRecordsList(
+                            key: const ValueKey('tk-records'),
+                            records: state.data.records,
+                            lastUpdated: state.lastUpdated,
+                            onRecordTap: (rec) {
+                              final date = rec.workDate == null
+                                  ? _inspectedDate
+                                  : (rec.workDate!.isUtc ? SchoolTime.toSchool(rec.workDate!) : rec.workDate!);
+                              _openDayDetail(context, date, state.data.records);
+                            },
+                          )
+                        : TimekeepingCorrectionsList(
+                            key: const ValueKey('tk-corrections'),
+                            corrections: state.data.corrections,
+                            adjustments: state.adjustments,
+                            records: state.data.records,
+                            lastUpdated: state.lastUpdated,
+                            canSubmitCorrection: widget.canSubmitCorrection,
+                            busy: busy,
+                            onEdit: (item) => showCorrectionRequestSheet(
+                              context,
+                              bloc: context.read<MyTimekeepingBloc>(),
+                              editingItem: item,
+                            ),
+                            onSubmitDraft: (item) => context.read<MyTimekeepingBloc>().add(
+                              TimekeepingAdjustmentSubmitted(id: item.id, version: item.version),
+                            ),
+                            onCancel: (item) => _openCancelDialog(context, item),
                           ),
-                          onSubmitDraft: (item) => context.read<MyTimekeepingBloc>().add(
-                            TimekeepingAdjustmentSubmitted(id: item.id, version: item.version),
-                          ),
-                          onCancel: (item) => _openCancelDialog(context, item),
-                        ),
+                  ),
                 ),
               );
               if (!isUnknownWrite) {
@@ -216,11 +222,13 @@ class _TimekeepingViewState extends State<TimekeepingView> {
               return NestedScrollView(
                 headerSliverBuilder: (context, _) => [
                   SliverToBoxAdapter(
-                    child: AppUnknownWriteState(
-                      title: l10n.acctUnknownWriteTitle,
-                      message: l10n.acctUnknownWriteFallback,
-                      reconcileLabel: l10n.attendanceReloadStatus,
-                      onReconcile: () => context.read<MyTimekeepingBloc>().add(const MyTimekeepingRefreshed()),
+                    child: AppResponsiveFrame(
+                      child: AppUnknownWriteState(
+                        title: l10n.acctUnknownWriteTitle,
+                        message: l10n.acctUnknownWriteFallback,
+                        reconcileLabel: l10n.attendanceReloadStatus,
+                        onReconcile: () => context.read<MyTimekeepingBloc>().add(const MyTimekeepingRefreshed()),
+                      ),
                     ),
                   ),
                   SliverToBoxAdapter(child: controls),

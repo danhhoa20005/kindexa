@@ -12,6 +12,7 @@ import '../../../../core/localization/l10n.dart';
 import '../../../../core/widgets/app_dialogs.dart';
 import '../../../../core/widgets/app_inputs.dart';
 import '../../../../core/widgets/app_readable_text.dart';
+import '../../../../core/widgets/app_responsive_frame.dart';
 import '../../../../core/widgets/app_skeleton.dart';
 import '../../../../core/widgets/app_states.dart';
 import '../../../../core/widgets/async_content.dart';
@@ -181,48 +182,68 @@ class _ParentPickupViewState extends State<ParentPickupView> {
         body: BlocBuilder<ChildSelectorBloc, ChildSelectorState>(
           builder: (context, childState) {
             final child = childState.selected;
+            final gutter = AppSpacing.screenGutter(MediaQuery.sizeOf(context).width);
+            final String phaseKey;
+            final Widget phaseChild;
             if (childState.status == LoadStatus.loading && child == null) {
-              return const Padding(padding: AppSpacing.page, child: AppSkeleton());
-            }
-            if (childState.status == LoadStatus.failure && child == null && childState.failure != null) {
-              return AppErrorState(
-                failure: childState.failure!,
-                onRetry: () => context.read<ChildSelectorBloc>().add(const ChildSelectorRefreshed()),
-              );
-            }
-            if (child == null) {
-              return AppEmptyState(title: l10n.pickupsNoChildSelected, icon: Icons.directions_walk_outlined);
-            }
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                const Padding(
-                  padding: EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.xs, AppSpacing.md, AppSpacing.xs),
-                  child: ChildSwitcher(),
+              phaseKey = 'loading';
+              phaseChild = AppResponsiveFrame(
+                child: Padding(
+                  padding: EdgeInsets.fromLTRB(gutter, AppSpacing.md, gutter, AppSpacing.lg),
+                  child: const AppSkeleton(),
                 ),
-                const Divider(height: 1),
-                Expanded(
-                  child: BlocBuilder<ParentPickupBloc, ParentPickupState>(
-                    builder: (context, state) => AsyncContent(
-                      status: state.status,
-                      failure: state.failure,
-                      onRetry: () => context.read<ParentPickupBloc>().add(const ParentPickupRefreshed()),
-                      onRefresh: _refresh,
-                      lastUpdated: state.lastUpdated,
-                      builder: (ctx) => ParentPickupSections(
-                        state: state,
-                        onRequestChangePickers: () => ctx.push(_profileRequestNewPath),
-                        onSchedulePickup: _openCreatePickup,
-                        onDateChanged: (date) => ctx.read<ParentPickupBloc>().add(ParentPickupDateChanged(date)),
-                        onPickDate: () => _pickScheduleDate(state.selectedDate),
-                        onCancelPickup: _cancelPickup,
-                        onRetry: () => ctx.read<ParentPickupBloc>().add(const ParentPickupRefreshed()),
+              );
+            } else if (childState.status == LoadStatus.failure && child == null && childState.failure != null) {
+              phaseKey = 'error';
+              phaseChild = AppResponsiveFrame(
+                child: AppErrorState(
+                  failure: childState.failure!,
+                  onRetry: () => context.read<ChildSelectorBloc>().add(const ChildSelectorRefreshed()),
+                ),
+              );
+            } else if (child == null) {
+              phaseKey = 'empty';
+              phaseChild = AppResponsiveFrame(
+                child: AppEmptyState(title: l10n.pickupsNoChildSelected, icon: Icons.directions_walk_outlined),
+              );
+            } else {
+              phaseKey = 'child:${child.id}';
+              phaseChild = Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  AppResponsiveFrame(
+                    child: Padding(
+                      padding: EdgeInsets.fromLTRB(gutter, AppSpacing.xs, gutter, AppSpacing.xs),
+                      child: const ChildSwitcher(),
+                    ),
+                  ),
+                  const Divider(height: 1),
+                  Expanded(
+                    child: BlocBuilder<ParentPickupBloc, ParentPickupState>(
+                      builder: (context, state) => AsyncContent(
+                        status: state.status,
+                        failure: state.failure,
+                        onRetry: () => context.read<ParentPickupBloc>().add(const ParentPickupRefreshed()),
+                        onRefresh: _refresh,
+                        lastUpdated: state.lastUpdated,
+                        builder: (ctx) => AppResponsiveFrame(
+                          child: ParentPickupSections(
+                            state: state,
+                            onRequestChangePickers: () => ctx.push(_profileRequestNewPath),
+                            onSchedulePickup: _openCreatePickup,
+                            onDateChanged: (date) => ctx.read<ParentPickupBloc>().add(ParentPickupDateChanged(date)),
+                            onPickDate: () => _pickScheduleDate(state.selectedDate),
+                            onCancelPickup: _cancelPickup,
+                            onRetry: () => ctx.read<ParentPickupBloc>().add(const ParentPickupRefreshed()),
+                          ),
+                        ),
                       ),
                     ),
                   ),
-                ),
-              ],
-            );
+                ],
+              );
+            }
+            return LucianSectionSwitcher(sectionKey: ValueKey<String>(phaseKey), child: phaseChild);
           },
         ),
       ),

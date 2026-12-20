@@ -7,6 +7,7 @@ import '../../../../core/localization/l10n.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/utils/idempotency.dart';
 import '../../../../core/widgets/app_button.dart';
+import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_dialogs.dart';
 import '../../../../core/widgets/app_states.dart';
 import '../../../../core/widgets/app_status_chip.dart';
@@ -96,68 +97,65 @@ class PendingExpenseWriteCard extends StatelessWidget {
     final submitting = state.submitStatus == SubmitStatus.submitting;
     final loading = state.status.isBusy;
 
-    return Card(
+    return AppCard(
       key: const ValueKey<String>('accounting.pendingExpenseWrite'),
-      margin: EdgeInsets.zero,
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.md),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            if (pending != null) ...[
-              Text(l10n.acctPendingExpenseFixedIntent, style: theme.textTheme.bodyMedium),
-              const SizedBox(height: AppSpacing.xs),
-              ..._buildPendingSummary(context, pending, theme),
-            ] else if (restored != null) ...[
-              Text(
-                l10n.acctRestoredPendingWriteNotice(
-                  restored.targetId.isNotEmpty ? restored.targetId : restored.operationKind,
-                ),
-                style: theme.textTheme.bodyMedium,
+      padding: const EdgeInsets.all(AppSpacing.md),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (pending != null) ...[
+            Text(l10n.acctPendingExpenseFixedIntent, style: theme.textTheme.bodyMedium),
+            const SizedBox(height: AppSpacing.xs),
+            ..._buildPendingSummary(context, pending, theme),
+          ] else if (restored != null) ...[
+            Text(
+              l10n.acctRestoredPendingWriteNotice(
+                restored.targetId.isNotEmpty ? restored.targetId : restored.operationKind,
               ),
-            ],
-            const SizedBox(height: AppSpacing.sm),
-            AppButton(
-              key: const ValueKey<String>('accounting.reloadPendingExpense'),
-              label: l10n.acctReloadStatus,
-              loading: loading,
-              variant: AppButtonVariant.outlined,
-              onPressed: submitting || loading ? null : () => bloc.add(const AccountantExpensesRefreshed()),
+              style: theme.textTheme.bodyMedium,
             ),
-            if (pending != null && pending.supportsSafeReplay) ...[
-              const SizedBox(height: AppSpacing.xs),
-              AppButton(
-                key: const ValueKey<String>('accounting.retryPendingExpense'),
-                label: l10n.acctRetryPendingExpense,
-                loading: submitting,
-                onPressed: state.canReplayPendingWrite
-                    ? () => bloc.add(const AccountantExpensesPendingWriteRetried())
-                    : null,
-              ),
-            ] else if ((pending != null && !pending.supportsSafeReplay) ||
-                (pending == null && restored != null && !restored.storageCorrupted)) ...[
-              const SizedBox(height: AppSpacing.xs),
-              AppButton(
-                key: const ValueKey<String>('accounting.ackRestoredExpense'),
-                label: l10n.acctConfirmLedgerReconciled,
-                onPressed:
-                    ((pending != null ? state.pendingWriteReadSucceeded : state.restoredMarkerReadSucceeded) &&
-                        !submitting &&
-                        !loading)
-                    ? () => bloc.add(const AccountantExpensesRestoredMarkerReconciled())
-                    : null,
-              ),
-            ],
-            if (!detailed) ...[
-              const SizedBox(height: AppSpacing.xs),
-              AppButton(
-                label: l10n.commonDetails,
-                variant: AppButtonVariant.outlined,
-                onPressed: submitting ? null : () => showPendingExpenseWriteSheet<void>(context, bloc: bloc),
-              ),
-            ],
           ],
-        ),
+          const SizedBox(height: AppSpacing.sm),
+          AppButton(
+            key: const ValueKey<String>('accounting.reloadPendingExpense'),
+            label: l10n.acctReloadStatus,
+            loading: loading,
+            variant: AppButtonVariant.outlined,
+            onPressed: submitting || loading ? null : () => bloc.add(const AccountantExpensesRefreshed()),
+          ),
+          if (pending != null && pending.supportsSafeReplay) ...[
+            const SizedBox(height: AppSpacing.xs),
+            AppButton(
+              key: const ValueKey<String>('accounting.retryPendingExpense'),
+              label: l10n.acctRetryPendingExpense,
+              loading: submitting,
+              onPressed: state.canReplayPendingWrite
+                  ? () => bloc.add(const AccountantExpensesPendingWriteRetried())
+                  : null,
+            ),
+          ] else if ((pending != null && !pending.supportsSafeReplay) ||
+              (pending == null && restored != null && !restored.storageCorrupted)) ...[
+            const SizedBox(height: AppSpacing.xs),
+            AppButton(
+              key: const ValueKey<String>('accounting.ackRestoredExpense'),
+              label: l10n.acctConfirmLedgerReconciled,
+              onPressed:
+                  ((pending != null ? state.pendingWriteReadSucceeded : state.restoredMarkerReadSucceeded) &&
+                      !submitting &&
+                      !loading)
+                  ? () => bloc.add(const AccountantExpensesRestoredMarkerReconciled())
+                  : null,
+            ),
+          ],
+          if (!detailed) ...[
+            const SizedBox(height: AppSpacing.xs),
+            AppButton(
+              label: l10n.commonDetails,
+              variant: AppButtonVariant.outlined,
+              onPressed: submitting ? null : () => showPendingExpenseWriteSheet<void>(context, bloc: bloc),
+            ),
+          ],
+        ],
       ),
     );
   }

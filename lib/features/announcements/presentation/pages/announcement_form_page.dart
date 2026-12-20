@@ -10,6 +10,7 @@ import '../../../../core/localization/l10n.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_dialogs.dart';
+import '../../../../core/widgets/app_responsive_frame.dart';
 import '../../../../core/widgets/app_states.dart';
 import '../../../../core/widgets/app_text_field.dart';
 import '../../../classrooms/presentation/bloc/class_selector_bloc.dart';
@@ -135,120 +136,136 @@ class _AnnouncementFormViewState extends State<AnnouncementFormView> {
             final isUnknownWrite =
                 state.status == SubmitStatus.failure && (state.failure?.isUnknownWriteOutcome ?? false);
             final hasClass = selectedClass.id != null && selectedClass.id!.isNotEmpty;
+            final gutter = AppSpacing.screenGutter(MediaQuery.sizeOf(context).width);
             return SafeArea(
-              child: ListView(
-                padding: AppSpacing.page,
-                children: [
-                  if (isUnknownWrite) ...[
-                    AppUnknownWriteState(
-                      title: l10n.acctUnknownWriteTitle,
-                      message: l10n.acctUnknownWriteFallback,
-                      reconcileLabel: l10n.attendanceReloadStatus,
-                      onReconcile: () {
-                        context.read<AnnouncementFormBloc>().add(const AnnouncementFormUnknownCleared());
-                        final router = GoRouter.maybeOf(context);
-                        if (router != null && router.canPop()) {
-                          router.pop(true);
-                        } else if (Navigator.of(context).canPop()) {
-                          Navigator.of(context).pop(true);
-                        }
-                      },
-                    ),
-                    const SizedBox(height: AppSpacing.md),
-                  ],
-                  AppCard(
-                    padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                l10n.announcementsTargetClass,
-                                style: Theme.of(context).textTheme.labelMedium
-                                    ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
-                              ),
-                              const SizedBox(height: AppSpacing.xxs),
-                              if (hasClass) ...[
-                                Align(
-                                  alignment: Alignment.centerLeft,
-                                  child: IgnorePointer(
-                                    ignoring: submitting || isUnknownWrite,
-                                    child: Opacity(
-                                      opacity: (submitting || isUnknownWrite) ? 0.6 : 1.0,
-                                      child: const ClassSwitcher(),
-                                    ),
-                                  ),
+              child: AppResponsiveFrame.form(
+                child: ListView(
+                  padding: EdgeInsets.fromLTRB(gutter, AppSpacing.md, gutter, AppSpacing.lg),
+                  children: [
+                    if (isUnknownWrite) ...[
+                      AppUnknownWriteState(
+                        title: l10n.acctUnknownWriteTitle,
+                        message: l10n.acctUnknownWriteFallback,
+                        reconcileLabel: l10n.attendanceReloadStatus,
+                        onReconcile: () {
+                          context.read<AnnouncementFormBloc>().add(const AnnouncementFormUnknownCleared());
+                          final router = GoRouter.maybeOf(context);
+                          if (router != null && router.canPop()) {
+                            router.pop(true);
+                          } else if (Navigator.of(context).canPop()) {
+                            Navigator.of(context).pop(true);
+                          }
+                        },
+                      ),
+                      const SizedBox(height: AppSpacing.md),
+                    ],
+                    AppCard(
+                      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  l10n.announcementsTargetClass,
+                                  style: Theme.of(context).textTheme.labelMedium
+                                      ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
                                 ),
-                                const SizedBox(height: AppSpacing.xs),
-                                Row(
-                                  children: [
-                                    Icon(
-                                      Icons.people_outline_rounded,
-                                      size: AppSizes.iconSm,
-                                      color: Theme.of(context).colorScheme.primary,
-                                    ),
-                                    const SizedBox(width: AppSpacing.xs),
-                                    Expanded(
-                                      child: Text(
-                                        l10n.ptUpAnnouncementAudienceNote(selectedClass.name ?? ''),
-                                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                                          color: Theme.of(context).colorScheme.onSurfaceVariant,
-                                          fontWeight: FontWeight.w600,
+                                const SizedBox(height: AppSpacing.xxs),
+                                if (hasClass) ...[
+                                  Align(
+                                    alignment: Alignment.centerLeft,
+                                    child: IgnorePointer(
+                                      ignoring: submitting || isUnknownWrite,
+                                      child: Opacity(
+                                        opacity: (submitting || isUnknownWrite) ? 0.6 : 1.0,
+                                        child: ClassSwitcher(
+                                          onBeforeSwitch: (ctx) async {
+                                            if (!_isDirty) return true;
+                                            return showAppConfirmDialog(
+                                              ctx,
+                                              title: l10n.commonDiscardTitle,
+                                              message: l10n.commonDiscardMessage,
+                                              confirmLabel: l10n.commonConfirm,
+                                            );
+                                          },
                                         ),
                                       ),
                                     ),
-                                  ],
-                                ),
-                              ] else
-                                Text(
-                                  l10n.classroomsNoClasses,
-                                  style: Theme.of(context).textTheme.bodyMedium
-                                      ?.copyWith(color: Theme.of(context).colorScheme.error),
-                                ),
-                            ],
+                                  ),
+                                  const SizedBox(height: AppSpacing.xs),
+                                  Row(
+                                    children: [
+                                      Icon(
+                                        Icons.people_outline_rounded,
+                                        size: AppSizes.iconSm,
+                                        color: Theme.of(context).colorScheme.primary,
+                                      ),
+                                      const SizedBox(width: AppSpacing.xs),
+                                      Expanded(
+                                        child: Text(
+                                          l10n.ptUpAnnouncementAudienceNote(selectedClass.name ?? ''),
+                                          style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                                            color: Theme.of(context).colorScheme.onSurfaceVariant,
+                                            fontWeight: FontWeight.w600,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ] else
+                                  Text(
+                                    l10n.classroomsNoClasses,
+                                    style: Theme.of(context).textTheme.bodyMedium
+                                        ?.copyWith(color: Theme.of(context).colorScheme.error),
+                                  ),
+                              ],
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: AppSpacing.md),
-                  AppTextField(
-                    label: l10n.announcementsTitleLabel,
-                    controller: _titleController,
-                    errorText: _titleError,
-                    maxLength: AnnouncementRules.maxTitle,
-                    enabled: !submitting && !isUnknownWrite,
-                    textCapitalization: TextCapitalization.sentences,
-                    textInputAction: TextInputAction.next,
-                    onChanged: (_) {
-                      if (_titleError != null) setState(() => _titleError = null);
-                    },
-                  ),
-                  const SizedBox(height: AppSpacing.sm),
-                  AppTextField(
-                    label: l10n.announcementsContentLabel,
-                    controller: _contentController,
-                    errorText: _contentError,
-                    maxLines: 6,
-                    maxLength: AnnouncementRules.maxContent,
-                    enabled: !submitting && !isUnknownWrite,
-                    textCapitalization: TextCapitalization.sentences,
-                    onChanged: (_) {
-                      if (_contentError != null) setState(() => _contentError = null);
-                    },
-                  ),
-                  const SizedBox(height: AppSpacing.lg),
-                  AppButton(
-                    label: l10n.announcementsSubmit,
-                    icon: Icons.send_rounded,
-                    loading: submitting,
-                    onPressed: hasClass && !isUnknownWrite
-                        ? () => _onSubmit(context, classroomId: selectedClass.id!, className: selectedClass.name ?? '')
-                        : null,
-                  ),
-                ],
+                    const SizedBox(height: AppSpacing.md),
+                    AppTextField(
+                      label: l10n.announcementsTitleLabel,
+                      controller: _titleController,
+                      errorText: _titleError,
+                      counterOnFocus: true,
+                      maxLength: AnnouncementRules.maxTitle,
+                      enabled: !submitting && !isUnknownWrite,
+                      textCapitalization: TextCapitalization.sentences,
+                      textInputAction: TextInputAction.next,
+                      onChanged: (_) {
+                        if (_titleError != null) setState(() => _titleError = null);
+                      },
+                    ),
+                    const SizedBox(height: AppSpacing.sm),
+                    AppTextField(
+                      label: l10n.announcementsContentLabel,
+                      controller: _contentController,
+                      errorText: _contentError,
+                      maxLines: 6,
+                      counterOnFocus: true,
+                      maxLength: AnnouncementRules.maxContent,
+                      enabled: !submitting && !isUnknownWrite,
+                      textCapitalization: TextCapitalization.sentences,
+                      onChanged: (_) {
+                        if (_contentError != null) setState(() => _contentError = null);
+                      },
+                    ),
+                    const SizedBox(height: AppSpacing.lg),
+                    AppButton(
+                      label: l10n.announcementsSubmit,
+                      icon: Icons.send_rounded,
+                      loading: submitting,
+                      onPressed: hasClass && !isUnknownWrite
+                          ? () =>
+                                _onSubmit(context, classroomId: selectedClass.id!, className: selectedClass.name ?? '')
+                          : null,
+                    ),
+                  ],
+                ),
               ),
             );
           },

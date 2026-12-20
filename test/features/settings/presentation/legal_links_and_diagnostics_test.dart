@@ -8,6 +8,7 @@ import 'package:school_mobile/core/errors/failure.dart';
 import 'package:school_mobile/core/platform/external_link_launcher.dart';
 import 'package:school_mobile/core/widgets/safe_diagnostics_sheet.dart';
 import 'package:school_mobile/features/settings/presentation/pages/privacy_page.dart';
+import 'package:school_mobile/features/settings/presentation/pages/support_page.dart';
 import 'package:school_mobile/features/settings/presentation/pages/terms_page.dart';
 import 'package:school_mobile/l10n/gen/app_localizations.dart';
 
@@ -111,6 +112,32 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(launchedUrls, ['https://kindexa.vn/terms']);
+  });
+
+  testWidgets('SupportPage opens configured HTTPS support link and launches SafeDiagnosticsSheet', (tester) async {
+    await tester.pumpWidget(
+      wrap(
+        SupportPage(
+          configOverride: storeConfig,
+          linkLauncher: const ExternalLinkLauncher(channel: testChannel),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final openSupportBtn = find.byKey(const ValueKey<String>('support.openLink.0'));
+    await tester.ensureVisible(openSupportBtn);
+    await tester.pumpAndSettle();
+    await tester.tap(openSupportBtn);
+    await tester.pumpAndSettle();
+    expect(launchedUrls, ['https://kindexa.vn/support']);
+
+    final diagBtn = find.byKey(const ValueKey<String>('support.openDiagnostics'));
+    await tester.ensureVisible(diagBtn);
+    await tester.pumpAndSettle();
+    await tester.tap(diagBtn);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Kindexa'), findsWidgets);
   });
 
   testWidgets('SafeDiagnosticsSheet displays latest RedactedErrorReporter fault when opened without explicit failure', (

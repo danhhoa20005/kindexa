@@ -91,6 +91,36 @@ class _CorrectionRequestFormState extends State<_CorrectionRequestForm> {
     return TimeOfDay(hour: h, minute: m);
   }
 
+  bool get _isDirty {
+    final editing = widget.editingItem;
+    if (editing == null) {
+      return _reason.text.trim().isNotEmpty;
+    }
+    final ew = editing.workDate;
+    final ewLocal = ew == null ? null : (ew.isUtc ? SchoolTime.toSchool(ew) : ew);
+    return _reason.text.trim() != editing.reason.trim() ||
+        _adjustmentType != editing.adjustmentType ||
+        (ewLocal != null && SchoolTime.dateKey(_workDate) != SchoolTime.dateKey(ewLocal));
+  }
+
+  Future<void> _handleClose(BuildContext context, bool locked) async {
+    if (locked) return;
+    if (_isDirty) {
+      final l10n = context.l10n;
+      final discard = await showAppConfirmDialog(
+        context,
+        title: l10n.commonDiscardTitle,
+        message: l10n.commonDiscardMessage,
+        confirmLabel: l10n.commonDiscard,
+        destructive: true,
+      );
+      if (!discard || !context.mounted) return;
+    }
+    if (Navigator.of(context).canPop()) {
+      Navigator.of(context).pop(false);
+    }
+  }
+
   @override
   void dispose() {
     _reason.dispose();
@@ -205,122 +235,136 @@ class _CorrectionRequestFormState extends State<_CorrectionRequestForm> {
             inlineError is NetworkFailure ||
             inlineError is MalformedResponseFailure;
         final locked = submitting || isUnknownWrite;
-        return SafeArea(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.xs, AppSpacing.md, AppSpacing.lg),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text(
-                  isEditing ? l10n.rdTkAdjEditBtn : l10n.timekeepingCorrectionTitle,
-                  style: theme.textTheme.titleMedium,
-                ),
-                const SizedBox(height: AppSpacing.md),
-                HnSegmentedTabs<String>(
-                  options: [
-                    HnSegmentOption<String>(value: 'MISSING_CHECK_IN', label: l10n.timekeepingMissingCheckIn),
-                    HnSegmentOption<String>(value: 'MISSING_CHECK_OUT', label: l10n.timekeepingMissingCheckOut),
-                  ],
-                  selected: _adjustmentType,
-                  onChanged: locked
-                      ? null
-                      : (next) {
-                          setState(() {
-                            _adjustmentType = next;
-                            if (next == 'MISSING_CHECK_IN') _requestedDayOffset = 0;
-                            _requestedTime = _defaultTimeFor(_adjustmentType, _workDate);
-                          });
-                        },
-                ),
-                const SizedBox(height: AppSpacing.sm),
-                Row(
-                  children: [
-                    Expanded(
-                      child: OutlinedButton.icon(
-                        onPressed: locked ? null : _pickDate,
-                        icon: const Icon(Icons.calendar_today_outlined, size: AppSizes.iconSm),
-                        label: Text('${l10n.timekeepingCorrectionDate}: ${Formatters.date(_workDate, locale)}'),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: AppSpacing.xs),
-                Row(
-                  children: [
-                    Expanded(
-                      child: OutlinedButton.icon(
-                        onPressed: locked ? null : _pickTime,
-                        icon: const Icon(Icons.access_time_rounded, size: AppSizes.iconSm),
-                        label: Text('${l10n.timekeepingRequestedTime}: ${_formatTime(_requestedTime)}'),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: AppSpacing.sm),
-                AppTextField(
-                  label: l10n.timekeepingCorrectionReason,
-                  controller: _reason,
-                  enabled: !locked,
-                  maxLines: 3,
-                  maxLength: 500,
-                  errorText: _showReasonError ? l10n.commonRequiredField : null,
-                  onChanged: (_) {
-                    if (_showReasonError) setState(() => _showReasonError = false);
-                  },
-                ),
-                if (isUnknownWrite) ...[
-                  const SizedBox(height: AppSpacing.sm),
-                  AppUnknownWriteState(
-                    title: l10n.acctUnknownWriteTitle,
-                    message: l10n.acctUnknownWriteFallback,
-                    reconcileLabel: l10n.attendanceReloadStatus,
-                    onReconcile: () => context.read<MyTimekeepingBloc>().add(const MyTimekeepingRefreshed()),
+        return PopScope(
+          canPop: !locked && !_isDirty,
+          onPopInvokedWithResult: (didPop, _) {
+            if (!didPop && !locked) {
+              _handleClose(context, locked);
+            }
+          },
+          child: SafeArea(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.xs, AppSpacing.md, AppSpacing.lg),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(
+                    isEditing ? l10n.rdTkAdjEditBtn : l10n.timekeepingCorrectionTitle,
+                    style: theme.textTheme.titleMedium,
                   ),
-                ] else if (inlineError != null) ...[
-                  const SizedBox(height: AppSpacing.sm),
-                  Semantics(
-                    liveRegion: true,
-                    child: Container(
-                      padding: const EdgeInsets.all(AppSpacing.sm),
-                      decoration: BoxDecoration(color: theme.colorScheme.errorContainer, borderRadius: AppRadius.input),
-                      child: Text(
-                        failureMessage(l10n, inlineError),
-                        style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onErrorContainer),
-                      ),
-                    ),
+                  const SizedBox(height: AppSpacing.md),
+                  HnSegmentedTabs<String>(
+                    options: [
+                      HnSegmentOption<String>(value: 'MISSING_CHECK_IN', label: l10n.timekeepingMissingCheckIn),
+                      HnSegmentOption<String>(value: 'MISSING_CHECK_OUT', label: l10n.timekeepingMissingCheckOut),
+                    ],
+                    selected: _adjustmentType,
+                    onChanged: locked
+                        ? null
+                        : (next) {
+                            setState(() {
+                              _adjustmentType = next;
+                              if (next == 'MISSING_CHECK_IN') _requestedDayOffset = 0;
+                              _requestedTime = _defaultTimeFor(_adjustmentType, _workDate);
+                            });
+                          },
                   ),
-                ],
-                const SizedBox(height: AppSpacing.md),
-                if (isEditing)
-                  AppButton(
-                    label: l10n.commonSave,
-                    icon: Icons.save_outlined,
-                    loading: submitting,
-                    onPressed: (submitting || isUnknownWrite) ? null : _submitOrUpdate,
-                  )
-                else
+                  const SizedBox(height: AppSpacing.sm),
                   Row(
                     children: [
                       Expanded(
-                        child: AppButton(
-                          label: l10n.rdTkAdjSaveDraftBtn,
-                          variant: AppButtonVariant.outlined,
-                          onPressed: (submitting || isUnknownWrite) ? null : _saveDraft,
-                        ),
-                      ),
-                      const SizedBox(width: AppSpacing.sm),
-                      Expanded(
-                        child: AppButton(
-                          label: l10n.commonSend,
-                          icon: Icons.send_outlined,
-                          loading: submitting,
-                          onPressed: (submitting || isUnknownWrite) ? null : _submitOrUpdate,
+                        child: OutlinedButton.icon(
+                          onPressed: locked ? null : _pickDate,
+                          icon: const Icon(Icons.calendar_today_outlined, size: AppSizes.iconSm),
+                          label: Text('${l10n.timekeepingCorrectionDate}: ${Formatters.date(_workDate, locale)}'),
                         ),
                       ),
                     ],
                   ),
-              ],
+                  const SizedBox(height: AppSpacing.xs),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: OutlinedButton.icon(
+                          onPressed: locked ? null : _pickTime,
+                          icon: const Icon(Icons.access_time_rounded, size: AppSizes.iconSm),
+                          label: Text('${l10n.timekeepingRequestedTime}: ${_formatTime(_requestedTime)}'),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
+                  AppTextField(
+                    label: l10n.timekeepingCorrectionReason,
+                    controller: _reason,
+                    enabled: !locked,
+                    maxLines: 3,
+                    counterOnFocus: true,
+                    maxLength: 500,
+                    errorText: _showReasonError ? l10n.commonRequiredField : null,
+                    onChanged: (_) {
+                      setState(() {
+                        if (_showReasonError) _showReasonError = false;
+                      });
+                    },
+                  ),
+                  if (isUnknownWrite) ...[
+                    const SizedBox(height: AppSpacing.sm),
+                    AppUnknownWriteState(
+                      title: l10n.acctUnknownWriteTitle,
+                      message: l10n.acctUnknownWriteFallback,
+                      reconcileLabel: l10n.attendanceReloadStatus,
+                      onReconcile: () => context.read<MyTimekeepingBloc>().add(const MyTimekeepingRefreshed()),
+                    ),
+                  ] else if (inlineError != null) ...[
+                    const SizedBox(height: AppSpacing.sm),
+                    Semantics(
+                      liveRegion: true,
+                      child: Container(
+                        padding: const EdgeInsets.all(AppSpacing.sm),
+                        decoration: BoxDecoration(
+                          color: theme.colorScheme.errorContainer,
+                          borderRadius: AppRadius.input,
+                        ),
+                        child: Text(
+                          failureMessage(l10n, inlineError),
+                          style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onErrorContainer),
+                        ),
+                      ),
+                    ),
+                  ],
+                  const SizedBox(height: AppSpacing.md),
+                  if (isEditing)
+                    AppButton(
+                      label: l10n.commonSave,
+                      icon: Icons.save_outlined,
+                      loading: submitting,
+                      onPressed: (submitting || isUnknownWrite) ? null : _submitOrUpdate,
+                    )
+                  else
+                    Row(
+                      children: [
+                        Expanded(
+                          child: AppButton(
+                            label: l10n.rdTkAdjSaveDraftBtn,
+                            variant: AppButtonVariant.outlined,
+                            onPressed: (submitting || isUnknownWrite) ? null : _saveDraft,
+                          ),
+                        ),
+                        const SizedBox(width: AppSpacing.sm),
+                        Expanded(
+                          child: AppButton(
+                            label: l10n.commonSend,
+                            icon: Icons.send_outlined,
+                            loading: submitting,
+                            onPressed: (submitting || isUnknownWrite) ? null : _submitOrUpdate,
+                          ),
+                        ),
+                      ],
+                    ),
+                ],
+              ),
             ),
           ),
         );

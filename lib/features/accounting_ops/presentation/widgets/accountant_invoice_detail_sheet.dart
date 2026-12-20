@@ -11,6 +11,7 @@ import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_dialogs.dart';
 import '../../../../core/widgets/app_feedback_states.dart';
+import '../../../../core/widgets/app_skeleton.dart';
 import '../../../../core/widgets/app_status_chip.dart';
 import '../../../../core/widgets/status_presentation.dart';
 import '../../domain/entities/tuition_ops_entities.dart';
@@ -214,8 +215,8 @@ class _InvoiceServerHistorySection extends StatelessWidget {
       builder: (context, state) {
         if (state.detailStatus == LoadStatus.loading || state.detailStatus == LoadStatus.initial) {
           return const Padding(
-            padding: EdgeInsets.all(AppSpacing.md),
-            child: Center(child: CircularProgressIndicator()),
+            padding: EdgeInsets.symmetric(vertical: AppSpacing.xs),
+            child: AppSkeleton(itemCount: 2, showAvatar: false),
           );
         }
         return Column(

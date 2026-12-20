@@ -7,6 +7,7 @@ import '../../../../core/localization/l10n.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/utils/idempotency.dart';
 import '../../../../core/widgets/app_button.dart';
+import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_dialogs.dart';
 import '../../../../core/widgets/app_states.dart';
 import '../../../../core/widgets/app_status_chip.dart';
@@ -184,79 +185,76 @@ class PendingTuitionPaymentCard extends StatelessWidget {
         restored != null && restored.operationKind == 'record_payment' && restored.targetId.isNotEmpty
         ? restored.targetId
         : null;
-    return Card(
+    return AppCard(
       key: const ValueKey<String>('accounting.pendingPayment'),
-      margin: EdgeInsets.zero,
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.md),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            if (pending != null) ...[
-              Text(l10n.acctPendingPaymentFixedIntent, style: theme.textTheme.bodyMedium),
-              const SizedBox(height: AppSpacing.sm),
-              Text(l10n.acctInvoiceNumberHash(pending.invoiceId), style: theme.textTheme.bodySmall),
-              Text(l10n.acctAmountInflow, style: theme.textTheme.bodySmall),
-              Text(Formatters.money(pending.amount), style: theme.textTheme.titleMedium),
-              if (detailed) ...[
-                const SizedBox(height: AppSpacing.xs),
-                Text('${l10n.acctMethodLabel}: ${AccountingStatusHelpers.paymentMethodLabel(pending.method)}'),
-                if (pending.txnRef.isNotEmpty) Text('${l10n.acctTransactionRefLabel}: ${pending.txnRef}'),
-                if (pending.note.isNotEmpty) Text(l10n.acctNoteWithText(pending.note)),
-              ],
-            ] else if (restored != null) ...[
-              Text(
-                l10n.acctRestoredPendingWriteNotice(
-                  restored.targetId.isNotEmpty ? restored.targetId : restored.operationKind,
-                ),
-                style: theme.textTheme.bodyMedium,
-              ),
-            ],
+      padding: const EdgeInsets.all(AppSpacing.md),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (pending != null) ...[
+            Text(l10n.acctPendingPaymentFixedIntent, style: theme.textTheme.bodyMedium),
             const SizedBox(height: AppSpacing.sm),
-            AppButton(
-              key: const ValueKey<String>('accounting.reloadPendingPayment'),
-              label: l10n.acctReloadStatus,
-              loading: loading,
-              variant: AppButtonVariant.outlined,
-              onPressed: submitting || loading
-                  ? null
-                  : () {
-                      final targetInv = pending?.invoiceId ?? restoredInvoiceId;
-                      if (targetInv != null) {
-                        bloc.add(AccountantTuitionPaymentsLoaded(targetInv));
-                      } else {
-                        bloc.add(const AccountantTuitionRefreshed());
-                      }
-                    },
+            Text(l10n.acctInvoiceNumberHash(pending.invoiceId), style: theme.textTheme.bodySmall),
+            Text(l10n.acctAmountInflow, style: theme.textTheme.bodySmall),
+            Text(Formatters.money(pending.amount), style: theme.textTheme.titleMedium),
+            if (detailed) ...[
+              const SizedBox(height: AppSpacing.xs),
+              Text('${l10n.acctMethodLabel}: ${AccountingStatusHelpers.paymentMethodLabel(pending.method)}'),
+              if (pending.txnRef.isNotEmpty) Text('${l10n.acctTransactionRefLabel}: ${pending.txnRef}'),
+              if (pending.note.isNotEmpty) Text(l10n.acctNoteWithText(pending.note)),
+            ],
+          ] else if (restored != null) ...[
+            Text(
+              l10n.acctRestoredPendingWriteNotice(
+                restored.targetId.isNotEmpty ? restored.targetId : restored.operationKind,
+              ),
+              style: theme.textTheme.bodyMedium,
             ),
-            if (pending != null) ...[
-              const SizedBox(height: AppSpacing.xs),
-              AppButton(
-                key: const ValueKey<String>('accounting.retryPendingPayment'),
-                label: l10n.acctRetryPendingPayment,
-                loading: submitting,
-                onPressed: canRetry ? () => bloc.add(const AccountantTuitionPendingPaymentRetried()) : null,
-              ),
-            ] else if (restored != null && !restored.storageCorrupted) ...[
-              const SizedBox(height: AppSpacing.xs),
-              AppButton(
-                key: const ValueKey<String>('accounting.ackRestoredTuition'),
-                label: l10n.acctConfirmLedgerReconciled,
-                onPressed: state.restoredMarkerReadSucceeded && !submitting && !loading
-                    ? () => bloc.add(const AccountantTuitionRestoredMarkerReconciled())
-                    : null,
-              ),
-            ],
-            if (!detailed) ...[
-              const SizedBox(height: AppSpacing.xs),
-              AppButton(
-                label: l10n.commonDetails,
-                variant: AppButtonVariant.outlined,
-                onPressed: submitting ? null : () => showPendingTuitionPaymentSheet(context, bloc: bloc),
-              ),
-            ],
           ],
-        ),
+          const SizedBox(height: AppSpacing.sm),
+          AppButton(
+            key: const ValueKey<String>('accounting.reloadPendingPayment'),
+            label: l10n.acctReloadStatus,
+            loading: loading,
+            variant: AppButtonVariant.outlined,
+            onPressed: submitting || loading
+                ? null
+                : () {
+                    final targetInv = pending?.invoiceId ?? restoredInvoiceId;
+                    if (targetInv != null) {
+                      bloc.add(AccountantTuitionPaymentsLoaded(targetInv));
+                    } else {
+                      bloc.add(const AccountantTuitionRefreshed());
+                    }
+                  },
+          ),
+          if (pending != null) ...[
+            const SizedBox(height: AppSpacing.xs),
+            AppButton(
+              key: const ValueKey<String>('accounting.retryPendingPayment'),
+              label: l10n.acctRetryPendingPayment,
+              loading: submitting,
+              onPressed: canRetry ? () => bloc.add(const AccountantTuitionPendingPaymentRetried()) : null,
+            ),
+          ] else if (restored != null && !restored.storageCorrupted) ...[
+            const SizedBox(height: AppSpacing.xs),
+            AppButton(
+              key: const ValueKey<String>('accounting.ackRestoredTuition'),
+              label: l10n.acctConfirmLedgerReconciled,
+              onPressed: state.restoredMarkerReadSucceeded && !submitting && !loading
+                  ? () => bloc.add(const AccountantTuitionRestoredMarkerReconciled())
+                  : null,
+            ),
+          ],
+          if (!detailed) ...[
+            const SizedBox(height: AppSpacing.xs),
+            AppButton(
+              label: l10n.commonDetails,
+              variant: AppButtonVariant.outlined,
+              onPressed: submitting ? null : () => showPendingTuitionPaymentSheet(context, bloc: bloc),
+            ),
+          ],
+        ],
       ),
     );
   }
