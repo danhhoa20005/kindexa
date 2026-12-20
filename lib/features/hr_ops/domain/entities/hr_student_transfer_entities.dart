@@ -11,6 +11,7 @@ class HrStudentItem extends Equatable {
     this.className = '',
     this.schoolYear = '',
     this.gender = '',
+    this.attendanceCardId = '',
   });
 
   final String id;
@@ -21,9 +22,20 @@ class HrStudentItem extends Equatable {
   final String className;
   final String schoolYear;
   final String gender;
+  final String attendanceCardId;
 
   @override
-  List<Object?> get props => [id, studentCode, fullName, status, classroomId, className, schoolYear, gender];
+  List<Object?> get props => [
+    id,
+    studentCode,
+    fullName,
+    status,
+    classroomId,
+    className,
+    schoolYear,
+    gender,
+    attendanceCardId,
+  ];
 }
 
 /// Bản ghi lịch sử chuyển lớp học sinh (`GET /students/:id/transfer-history`).

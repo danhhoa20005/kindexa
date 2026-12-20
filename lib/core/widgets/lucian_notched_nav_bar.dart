@@ -47,11 +47,11 @@ class LucianNotchedNavBar extends StatefulWidget {
 }
 
 class _LucianNotchedNavBarState extends State<LucianNotchedNavBar> with SingleTickerProviderStateMixin {
-  static const double _kDropLift = 18.0;
-  static const double _kBarHeight = 62.0;
+  static const double _kDropLift = 10.0;
+  static const double _kBarHeight = 48.0;
   static const double _kTotalSlotHeight = _kDropLift + _kBarHeight;
-  static const double _kDropCenterY = 21.5;
-  static const double _kIdleIconCenterY = 38.0;
+  static const double _kDropCenterY = 16.0;
+  static const double _kIdleIconCenterY = 25.5;
 
   late final AnimationController _controller;
   double _fromIndex = 0;
@@ -172,9 +172,14 @@ class _LucianNotchedNavBarState extends State<LucianNotchedNavBar> with SingleTi
       },
       child: SafeArea(
         top: false,
+        bottom: false,
         child: LayoutBuilder(
           builder: (context, constraints) {
             final width = constraints.maxWidth;
+            final rawBottom = MediaQuery.paddingOf(context).bottom;
+            final compactBottomPad = rawBottom <= 0
+                ? 3.0
+                : (rawBottom > 20 ? math.max(14.0, rawBottom - 16.0) : math.max(6.0, rawBottom - 4.0));
             final wrapHPad = width < 340 ? 2.0 : 6.0;
             final wrapColumns = _columnsFor(context, width - wrapHPad * 2);
 
@@ -187,7 +192,7 @@ class _LucianNotchedNavBarState extends State<LucianNotchedNavBar> with SingleTi
                   border: Border(top: BorderSide(color: barBorder, width: 1)),
                 ),
                 child: Padding(
-                  padding: EdgeInsets.symmetric(horizontal: wrapHPad, vertical: 2),
+                  padding: EdgeInsets.fromLTRB(wrapHPad, 2, wrapHPad, math.max(2.0, rawBottom)),
                   child: Wrap(
                     alignment: WrapAlignment.center,
                     children: [
@@ -228,11 +233,15 @@ class _LucianNotchedNavBarState extends State<LucianNotchedNavBar> with SingleTi
             final hPad = outerMarginH + innerPadH;
             final availableWidth = width - hPad * 2;
             final slotWidth = availableWidth / count;
+            final textScale = MediaQuery.textScalerOf(context).scale(12.0) / 12.0;
+            final extraScaleHeight = textScale > 1.15 ? (textScale - 1.15) * 28.0 : 0.0;
+            final effectiveBarHeight = _kBarHeight + extraScaleHeight;
+            final effectiveSlotHeight = _kTotalSlotHeight + extraScaleHeight;
 
             return Padding(
-              padding: const EdgeInsets.only(bottom: 6),
+              padding: EdgeInsets.only(bottom: compactBottomPad),
               child: SizedBox(
-                height: _kTotalSlotHeight,
+                height: effectiveSlotHeight,
                 width: width,
                 child: AnimatedBuilder(
                   animation: _controller,
@@ -252,7 +261,7 @@ class _LucianNotchedNavBarState extends State<LucianNotchedNavBar> with SingleTi
                               centerX: centerX,
                               outerMarginH: outerMarginH,
                               barTop: _kDropLift,
-                              barHeight: _kBarHeight,
+                              barHeight: effectiveBarHeight,
                               dropCenterY: _kDropCenterY,
                               progress: isAnimating ? rawT : 1.0,
                               direction: direction,
@@ -273,7 +282,7 @@ class _LucianNotchedNavBarState extends State<LucianNotchedNavBar> with SingleTi
                               for (var i = 0; i < count; i++)
                                 SizedBox(
                                   width: slotWidth,
-                                  height: _kTotalSlotHeight,
+                                  height: effectiveSlotHeight,
                                   child: _WaterDropTabSlot(
                                     item: widget.items[i],
                                     selected: i == safeSelectedIndex,
@@ -369,30 +378,30 @@ class _WaterDropNotchedBarPainter extends CustomPainter {
   Path _buildBarCutoutPath(Offset dropCenter, {required double scaleX, required double scaleY}) {
     final teardropCut = _buildInvertedTeardrop(
       center: dropCenter,
-      radius: 23.2,
-      tipOffset: 29.2,
+      radius: 17.5,
+      tipOffset: 21.8,
       scaleX: scaleX,
       scaleY: scaleY,
     );
     // Vai nước mềm (meniscus) nối tiếp tuyến giữa mép ngang `barTop` và sườn giọt nước.
-    final shoulderHalfW = 30.5 * scaleX;
+    final shoulderHalfW = 23.5 * scaleX;
     final meniscus = Path()
       ..moveTo(dropCenter.dx - shoulderHalfW, barTop - 2)
       ..lineTo(dropCenter.dx + shoulderHalfW, barTop - 2)
       ..cubicTo(
-        dropCenter.dx + shoulderHalfW - 6.5,
-        barTop - 0.5,
-        dropCenter.dx + 22.0 * scaleX,
-        barTop + 5.5,
-        dropCenter.dx + 19.5 * scaleX,
-        barTop + 12.0,
+        dropCenter.dx + shoulderHalfW - 5.2,
+        barTop - 0.4,
+        dropCenter.dx + 17.2 * scaleX,
+        barTop + 4.2,
+        dropCenter.dx + 15.0 * scaleX,
+        barTop + 9.2,
       )
-      ..lineTo(dropCenter.dx - 19.5 * scaleX, barTop + 12.0)
+      ..lineTo(dropCenter.dx - 15.0 * scaleX, barTop + 9.2)
       ..cubicTo(
-        dropCenter.dx - 22.0 * scaleX,
-        barTop + 5.5,
-        dropCenter.dx - shoulderHalfW + 6.5,
-        barTop - 0.5,
+        dropCenter.dx - 17.2 * scaleX,
+        barTop + 4.2,
+        dropCenter.dx - shoulderHalfW + 5.2,
+        barTop - 0.4,
         dropCenter.dx - shoulderHalfW,
         barTop - 2,
       )
@@ -403,7 +412,7 @@ class _WaterDropNotchedBarPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final barRect = Rect.fromLTWH(outerMarginH, barTop, size.width - outerMarginH * 2, barHeight);
-    final barRRect = RRect.fromRectAndRadius(barRect, const Radius.circular(21));
+    final barRRect = RRect.fromRectAndRadius(barRect, const Radius.circular(18));
     final barBasePath = Path()..addRRect(barRRect);
 
     // Pha biến dạng đàn hồi của giọt nước khi đang bay ngang giữa 2 tab.
@@ -434,16 +443,16 @@ class _WaterDropNotchedBarPainter extends CustomPainter {
 
     // 3. Giọt nước vệ tinh kéo đuôi (trailing micro-droplet) khi lướt nhanh qua các tab.
     if (travelSin > 0.12 && direction.abs() > 0.1) {
-      final trailOffset = Offset(centerX - direction * (20.0 + 9.0 * travelSin), dropCenterY + 2.0);
-      final trailRadius = 4.2 * travelSin;
+      final trailOffset = Offset(centerX - direction * (16.5 + 7.5 * travelSin), dropCenterY + 1.5);
+      final trailRadius = 3.4 * travelSin;
       canvas.drawCircle(trailOffset, trailRadius, Paint()..color = dropCoreEnd.withValues(alpha: 0.28 * travelSin));
     }
 
     // 4. Vỏ giọt nước ngược (outer teardrop shell) nhô lên trên thanh và thuôn xuống hốc lõm.
     final shellPath = _buildInvertedTeardrop(
       center: dropCenter,
-      radius: 20.5,
-      tipOffset: 26.2,
+      radius: 15.2,
+      tipOffset: 19.2,
       scaleX: scaleX,
       scaleY: scaleY,
       tiltRadians: tilt,
@@ -451,7 +460,7 @@ class _WaterDropNotchedBarPainter extends CustomPainter {
     canvas.drawShadow(
       shellPath,
       (isDark ? Colors.black : AppPalette.brandGreen).withValues(alpha: isDark ? 0.40 : 0.16),
-      6,
+      5,
       false,
     );
     canvas.drawPath(shellPath, Paint()..color = dropShellFill);
@@ -466,19 +475,19 @@ class _WaterDropNotchedBarPainter extends CustomPainter {
     // 5. Vòng gợn sóng nước (water ripple) lan nhẹ khi giọt nước đáp xuống tab đích.
     if (progress > 0.50 && progress < 0.995) {
       final rippleT = ((progress - 0.50) / 0.50).clamp(0.0, 1.0);
-      final rippleRadius = lerpDouble(15.0, 23.0, rippleT)!;
+      final rippleRadius = lerpDouble(12.0, 18.2, rippleT)!;
       canvas.drawCircle(
         dropCenter,
         rippleRadius,
         Paint()
           ..color = dropCoreStart.withValues(alpha: (1.0 - rippleT) * 0.34)
           ..style = PaintingStyle.stroke
-          ..strokeWidth = 1.8 * (1.0 - rippleT * 0.5),
+          ..strokeWidth = 1.6 * (1.0 - rippleT * 0.5),
       );
     }
 
     // 6. Nhân giọt nước tròn Kindexa Emerald bóng 3D bên trong đầu giọt nước.
-    const coreRadius = 16.5;
+    const coreRadius = 12.8;
     final coreRect = Rect.fromCircle(center: dropCenter, radius: coreRadius);
     canvas.save();
     canvas.translate(dropCenter.dx, dropCenter.dy);
@@ -495,18 +504,18 @@ class _WaterDropNotchedBarPainter extends CustomPainter {
     canvas.drawCircle(dropCenter, coreRadius, corePaint);
 
     // Ánh phản quang giọt sương (specular water-drop sheen) góc trên trái + phản xạ đáy phải.
-    final highlightCenter = dropCenter + const Offset(-5.2, -6.4);
+    final highlightCenter = dropCenter + const Offset(-4.0, -5.0);
     canvas.save();
     canvas.translate(highlightCenter.dx, highlightCenter.dy);
     canvas.rotate(-0.55);
     canvas.drawOval(
-      Rect.fromCenter(center: Offset.zero, width: 7.5, height: 3.6),
+      Rect.fromCenter(center: Offset.zero, width: 5.8, height: 2.8),
       Paint()..color = Colors.white.withValues(alpha: 0.34),
     );
     canvas.restore();
     canvas.drawCircle(
-      dropCenter + const Offset(5.5, 6.8),
-      1.6,
+      dropCenter + const Offset(4.3, 5.3),
+      1.3,
       Paint()..color = AppPalette.sproutLime.withValues(alpha: 0.28),
     );
 
@@ -524,7 +533,7 @@ class _WaterDropNotchedBarPainter extends CustomPainter {
 }
 
 TextStyle _navLabelStyle(ThemeData theme, {required bool selected}) => (theme.textTheme.labelSmall ?? const TextStyle())
-    .copyWith(fontSize: 12, height: 1.15, fontWeight: selected ? FontWeight.w800 : FontWeight.w600);
+    .copyWith(fontSize: 12, height: 1.08, fontWeight: selected ? FontWeight.w800 : FontWeight.w600);
 
 /// Một ô tab trong thanh 1 hàng giọt nước: icon nâng mượt lên tâm giọt nước khi được chọn, nhãn giữ thẳng hàng dưới đáy.
 class _WaterDropTabSlot extends StatefulWidget {
@@ -603,23 +612,23 @@ class _WaterDropTabSlotState extends State<_WaterDropTabSlot> {
                 alignment: Alignment.topCenter,
                 children: [
                   Positioned(
-                    top: iconCenterY - 11,
+                    top: iconCenterY - 10,
                     child: Stack(
                       clipBehavior: Clip.none,
                       children: [
                         SizedBox(
                           width: AppSizes.avatarCompact,
-                          height: 22,
+                          height: 20,
                           child: Icon(
                             useSelectedGlyph ? widget.item.selectedIcon : widget.item.icon,
-                            size: widget.selected ? 21 : 22,
+                            size: widget.selected ? 18 : 20,
                             color: iconColor,
                           ),
                         ),
                         if (widget.item.badgeCount > 0)
                           PositionedDirectional(
-                            start: 18,
-                            top: -5,
+                            start: 17,
+                            top: -4,
                             child: _NavBadgePill(badgeText: badgeText, borderColor: widget.badgeBorderColor),
                           ),
                       ],
@@ -628,7 +637,7 @@ class _WaterDropTabSlotState extends State<_WaterDropTabSlot> {
                   Positioned(
                     left: 2,
                     right: 2,
-                    bottom: 7,
+                    bottom: 4.5,
                     child: AnimatedDefaultTextStyle(
                       duration: duration,
                       style: _navLabelStyle(

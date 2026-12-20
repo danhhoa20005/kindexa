@@ -731,11 +731,12 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        // 1) D-02 SAFETY: Chọn mức độ "Nặng" trên AllergiesEditorSection, gõ "Đậu phộng" nhưng KHÔNG bấm nút "+"
+        // 1) D-02 SAFETY: Chọn mức độ "Nặng" ('severe' = index 2 trong [mild, moderate, severe, anaphylaxis]),
+        // gõ "Đậu phộng" nhưng KHÔNG bấm nút "+"
         final allergySection = find.byType(AllergiesEditorSection);
         await tester.ensureVisible(allergySection);
         await tester.pumpAndSettle();
-        final severeChip = find.descendant(of: allergySection, matching: find.byType(ChoiceChip)).last;
+        final severeChip = find.descendant(of: allergySection, matching: find.byType(ChoiceChip)).at(2);
         await tester.tap(severeChip);
         await tester.pumpAndSettle();
 

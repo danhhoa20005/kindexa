@@ -8,6 +8,7 @@ import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_dialogs.dart';
 import '../../../../core/widgets/app_status_chip.dart';
 import '../../../../core/widgets/app_text_field.dart';
+import '../../../../core/widgets/lucian_inline_alert.dart';
 import '../../domain/entities/guard_gate_entities.dart';
 import '../../domain/entities/guard_params.dart';
 import '../bloc/guard_gate_pickup_bloc.dart';
@@ -76,11 +77,17 @@ class _GuardQrOtpTabState extends State<GuardQrOtpTab> {
       physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.xs, AppSpacing.md, AppSpacing.xl),
       children: [
+        LucianInlineAlert(
+          tone: LucianAlertTone.info,
+          title: l10n.guardOtpSectionTitle,
+          message: l10n.guardOtpFirstGuideNote,
+        ),
+        const SizedBox(height: AppSpacing.sm),
         AppCard(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(l10n.guardQrCardTitle, style: theme.textTheme.titleMedium),
+              Text(l10n.ptUpGuardLegacyCodeLookupTitle, style: theme.textTheme.titleMedium),
               const SizedBox(height: AppSpacing.xxs),
               Text(
                 l10n.guardQrCardSubtitle,

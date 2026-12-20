@@ -139,7 +139,15 @@ class GuardIncidentsHandoverView extends StatelessWidget {
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
                               if (state.activeEmergency != null && state.activeEmergency!.isActive)
-                                GuardEmergencyBanner(emergency: state.activeEmergency!)
+                                GuardEmergencyBanner(
+                                  emergency: state.activeEmergency!,
+                                  busy: state.isSubmitting || state.unknownOutcome,
+                                  onResolve: () => showGuardEmergencyResolveSheet(
+                                    context,
+                                    bloc: context.read<GuardSafetyBloc>(),
+                                    emergency: state.activeEmergency!,
+                                  ),
+                                )
                               else
                                 _EmergencyPanicCard(
                                   busy: state.isSubmitting || state.unknownOutcome,

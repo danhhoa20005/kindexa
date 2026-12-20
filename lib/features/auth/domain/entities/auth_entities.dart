@@ -38,8 +38,8 @@ enum UserRole {
   /// Các vai trò được gọi `GET /classrooms` mà không bị 403 (`chef`/`accountant`/`guard` có endpoint riêng).
   bool get canReadAllClassrooms => this == UserRole.teacher || this == UserRole.principal || this == UserRole.hr;
 
-  /// Backend `schoolTimekeepingRoutes.js` loại trừ `guard` khỏi tạo đơn bổ sung chấm công.
-  bool get canSubmitTimekeepingCorrection => isInternalStaff && this != UserRole.guard;
+  /// Backend `schoolTimekeepingRoutes.js` cho phép toàn bộ nhân sự nội bộ (kể cả `guard`) gửi đơn bổ sung công.
+  bool get canSubmitTimekeepingCorrection => isInternalStaff;
 
   /// Backend `hrController.js` chặn `principal` tự tạo đơn xin nghỉ nhân sự (`POST /hr/leave-requests`).
   bool get canSubmitStaffLeave => isInternalStaff && this != UserRole.principal;
@@ -69,9 +69,12 @@ class AuthUser extends Equatable {
     this.email = '',
     List<String>? linkedStudentIds,
     this.campus = '',
+    this.campusCode = '',
+    this.campusScope = '',
     this.employeeCode = '',
     this.position = '',
     this.departmentName = '',
+    this.mustChangePassword = false,
   }) : linkedStudentIds = linkedStudentIds ?? const [],
        linkedStudentIdsProvided = linkedStudentIds != null;
 
@@ -92,16 +95,23 @@ class AuthUser extends Equatable {
   /// Khi chưa có metadata hợp lệ, phải xác minh scope qua danh sách học sinh.
   final bool linkedStudentIdsProvided;
   final String campus;
+  final String campusCode;
+  final String campusScope;
   final String employeeCode;
   final String position;
   final String departmentName;
+  final bool mustChangePassword;
 
   String get displayName => fullName.isNotEmpty ? fullName : username;
 
   static const Set<String> _nonSecuritySupportPositions = {'nurse', 'cleaner', 'maintenance', 'driver'};
+  static const Set<String> _generalSupervisorPositions = {'head_teacher', 'general_supervisor', 'youth_leader'};
 
-  /// Phó Hiệu trưởng: backend giới hạn chế độ `vice_principal` (không duyệt tài chính/lương/chi vận hành).
+  /// Phó Hiệu trưởng: backend giới hạn chế độ `vice_principal` (không duyệt tài chính/lương/chi vận hành, duyệt mua sắm cấp 1).
   bool get isVicePrincipal => role == UserRole.principal && position == 'vice_principal';
+
+  /// Tổ trưởng chuyên môn / Tổng phụ trách (`isGeneralSupervisor` trên nhánh Khoa).
+  bool get isGeneralSupervisor => role == UserRole.teacher && _generalSupervisorPositions.contains(position);
 
   /// Phụ bếp: tập trung suất ăn và theo dõi thực đơn/dị ứng trong ngày.
   bool get isKitchenHelper => role == UserRole.chef && position == 'kitchen_helper';
@@ -109,7 +119,7 @@ class AuthUser extends Equatable {
   /// Nhân viên hỗ trợ không trực cổng (`nurse`, `cleaner`, `maintenance`, `driver`) dùng role `guard`.
   bool get isNonSecuritySupportStaff => role == UserRole.guard && _nonSecuritySupportPositions.contains(position);
 
-  AuthUser copyWith({String? fullName, String? phone, String? email}) => AuthUser(
+  AuthUser copyWith({String? fullName, String? phone, String? email, bool? mustChangePassword}) => AuthUser(
     id: id,
     username: username,
     role: role,
@@ -119,9 +129,12 @@ class AuthUser extends Equatable {
     email: email ?? this.email,
     linkedStudentIds: linkedStudentIdsProvided ? linkedStudentIds : null,
     campus: campus,
+    campusCode: campusCode,
+    campusScope: campusScope,
     employeeCode: employeeCode,
     position: position,
     departmentName: departmentName,
+    mustChangePassword: mustChangePassword ?? this.mustChangePassword,
   );
 
   @override
@@ -136,9 +149,12 @@ class AuthUser extends Equatable {
     linkedStudentIds,
     linkedStudentIdsProvided,
     campus,
+    campusCode,
+    campusScope,
     employeeCode,
     position,
     departmentName,
+    mustChangePassword,
   ];
 }
 

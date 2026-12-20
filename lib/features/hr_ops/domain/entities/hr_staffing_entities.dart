@@ -267,3 +267,38 @@ class StaffingOverview extends Equatable {
     replacements,
   ];
 }
+
+/// Tổng hợp cảnh báo liên tục giáo viên lớp học (`GET /teacher-continuity/overview`).
+class HrTeacherContinuityReport extends Equatable {
+  const HrTeacherContinuityReport({
+    required this.date,
+    this.totalClassrooms = 0,
+    this.criticalUnassignedCount = 0,
+    this.missingHomeroomCoveredCount = 0,
+    this.absentTeacherClassCount = 0,
+    this.orphanReferenceClassCount = 0,
+    this.alertCount = 0,
+  });
+
+  final String date;
+  final int totalClassrooms;
+  final int criticalUnassignedCount;
+  final int missingHomeroomCoveredCount;
+  final int absentTeacherClassCount;
+  final int orphanReferenceClassCount;
+  final int alertCount;
+
+  bool get hasActionableAlert =>
+      alertCount > 0 || criticalUnassignedCount > 0 || absentTeacherClassCount > 0 || orphanReferenceClassCount > 0;
+
+  @override
+  List<Object?> get props => [
+    date,
+    totalClassrooms,
+    criticalUnassignedCount,
+    missingHomeroomCoveredCount,
+    absentTeacherClassCount,
+    orphanReferenceClassCount,
+    alertCount,
+  ];
+}

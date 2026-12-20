@@ -14,6 +14,9 @@ final class ParentPickupState extends Equatable {
     this.cancellingId,
     this.cancelFailure,
     this.cancelMessage,
+    this.pickerSaveStatus = SubmitStatus.idle,
+    this.pickerSaveFailure,
+    this.pickerSaveMessage,
     this.lastUpdated,
     this.hasLoadedOnce = false,
   });
@@ -32,6 +35,9 @@ final class ParentPickupState extends Equatable {
   final String? cancellingId;
   final Failure? cancelFailure;
   final String? cancelMessage;
+  final SubmitStatus pickerSaveStatus;
+  final Failure? pickerSaveFailure;
+  final String? pickerSaveMessage;
   final DateTime? lastUpdated;
   final bool hasLoadedOnce;
 
@@ -44,9 +50,13 @@ final class ParentPickupState extends Equatable {
 
   bool get isCancelling => cancelStatus == SubmitStatus.submitting;
 
+  bool get isSavingPicker => pickerSaveStatus == SubmitStatus.submitting;
+
   bool get hasUnknownCancel => cancelStatus == SubmitStatus.failure && isUnknownWriteFailure(cancelFailure);
 
-  bool get isCancelLocked => isCancelling || hasUnknownCancel;
+  bool get hasUnknownPickerSave => pickerSaveStatus == SubmitStatus.failure && isUnknownWriteFailure(pickerSaveFailure);
+
+  bool get isCancelLocked => isCancelling || hasUnknownCancel || isSavingPicker || hasUnknownPickerSave;
 
   /// Lịch "Hôm nay / Sắp tới": lịch đang hiệu lực (`scheduled`) từ hôm nay trở đi.
   List<PickupRecord> get upcomingRecords => records
@@ -78,6 +88,9 @@ final class ParentPickupState extends Equatable {
     String? Function()? cancellingId,
     Failure? Function()? cancelFailure,
     String? Function()? cancelMessage,
+    SubmitStatus? pickerSaveStatus,
+    Failure? Function()? pickerSaveFailure,
+    String? Function()? pickerSaveMessage,
     DateTime? lastUpdated,
     bool? hasLoadedOnce,
   }) {
@@ -94,6 +107,9 @@ final class ParentPickupState extends Equatable {
       cancellingId: cancellingId == null ? this.cancellingId : cancellingId(),
       cancelFailure: cancelFailure == null ? this.cancelFailure : cancelFailure(),
       cancelMessage: cancelMessage == null ? this.cancelMessage : cancelMessage(),
+      pickerSaveStatus: pickerSaveStatus ?? this.pickerSaveStatus,
+      pickerSaveFailure: pickerSaveFailure == null ? this.pickerSaveFailure : pickerSaveFailure(),
+      pickerSaveMessage: pickerSaveMessage == null ? this.pickerSaveMessage : pickerSaveMessage(),
       lastUpdated: lastUpdated ?? this.lastUpdated,
       hasLoadedOnce: hasLoadedOnce ?? this.hasLoadedOnce,
     );
@@ -113,6 +129,9 @@ final class ParentPickupState extends Equatable {
     cancellingId,
     cancelFailure,
     cancelMessage,
+    pickerSaveStatus,
+    pickerSaveFailure,
+    pickerSaveMessage,
     lastUpdated,
     hasLoadedOnce,
   ];

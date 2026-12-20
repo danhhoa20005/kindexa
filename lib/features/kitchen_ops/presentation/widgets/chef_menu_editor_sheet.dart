@@ -118,6 +118,7 @@ class _MenuEditorBodyState extends State<_MenuEditorBody> {
         'lunchSoup': found?.lunch.soupDishes.firstOrNull,
         'lunchDessert': found?.lunch.desserts.firstOrNull,
         'afternoonSnack': found?.afternoonSnack.items.firstOrNull,
+        'dinner': found?.dinner.items.firstOrNull,
       };
     }
     return map;
@@ -168,6 +169,10 @@ class _MenuEditorBodyState extends State<_MenuEditorBody> {
               items: _mergeSlot(slots['afternoonSnack'], existing?.afternoonSnack.items),
               notes: existing?.afternoonSnack.notes ?? '',
             ),
+            dinner: KitchenMenuMeal(
+              items: _mergeSlot(slots['dinner'], existing?.dinner.items),
+              notes: existing?.dinner.notes ?? '',
+            ),
           );
         }(),
       // Bảo toàn Thứ Bảy và mọi ngày bổ sung đã có trên thực đơn gốc (không âm thầm cắt bỏ khi sửa).
@@ -188,7 +193,8 @@ class _MenuEditorBodyState extends State<_MenuEditorBody> {
           d.lunch.stirFryDishes.isNotEmpty ||
           d.lunch.soupDishes.isNotEmpty ||
           d.lunch.desserts.isNotEmpty ||
-          !d.afternoonSnack.isEmpty,
+          !d.afternoonSnack.isEmpty ||
+          !d.dinner.isEmpty,
     );
     if (!hasAnyDish) {
       setState(() => _error = context.l10n.kitchErrMenuNoDish);
@@ -394,6 +400,17 @@ class _MenuEditorBodyState extends State<_MenuEditorBody> {
                 dishes: widget.dishes,
                 onChanged: (v) => setState(() {
                   daySlots['afternoonSnack'] = v;
+                  _dirty = true;
+                }),
+              ),
+              const SizedBox(height: AppSpacing.xs),
+              _DishDropdown(
+                dayKey: _activeDay,
+                label: l10n.nutritionMealDinner,
+                value: daySlots['dinner'],
+                dishes: widget.dishes,
+                onChanged: (v) => setState(() {
+                  daySlots['dinner'] = v;
                   _dirty = true;
                 }),
               ),

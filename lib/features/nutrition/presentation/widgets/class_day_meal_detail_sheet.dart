@@ -368,6 +368,14 @@ class _DayMealsDetailSection extends StatelessWidget {
               notes: day.afternoonSnack.notes,
               resolveAffectedStudents: resolveAffectedStudents,
             ),
+          if (!day.dinner.isEmpty)
+            _MealDetailTile(
+              title: l10n.nutritionMealDinner,
+              dishes: day.dinner.dishes,
+              calories: day.dinner.calories,
+              notes: day.dinner.notes,
+              resolveAffectedStudents: resolveAffectedStudents,
+            ),
         ],
       ),
     );

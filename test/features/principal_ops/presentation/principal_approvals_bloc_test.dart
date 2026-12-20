@@ -110,16 +110,22 @@ void main() {
     );
 
     blocTest<PrincipalApprovalsBloc, PrincipalApprovalsState>(
-      'strictly gates vice_principal away from finance/payroll endpoints and mutations',
+      'strictly gates vice_principal away from finance/payroll endpoints and allows Level-1 procurement review',
       build: () {
         when(() => repo.getPendingMenus(cancellation: any(named: 'cancellation')))
             .thenAnswer((_) async => const Result.success([_sampleMenu]));
+        when(() => repo.getProcurementRequests(cancellation: any(named: 'cancellation')))
+            .thenAnswer((_) async => const Result.success([]));
+        when(() => repo.reviewProcurementRequest(id: 'proc-1', status: 'approved', rejectionReason: '', level: 1))
+            .thenAnswer((_) async => const Result.success('Đã duyệt đề xuất mua sắm cấp 1'));
         return PrincipalApprovalsBloc(repo);
       },
       act: (bloc) async {
         bloc.add(const ApprovalsStarted(isVicePrincipal: true, month: '2026-12'));
         await Future<void>.delayed(Duration.zero);
         bloc.add(const PayrollConfirmed('pay-1'));
+        await Future<void>.delayed(Duration.zero);
+        bloc.add(const ProcurementRequestReviewed(id: 'proc-1', status: 'approved'));
       },
       expect: () => [
         isA<PrincipalApprovalsState>()
@@ -131,9 +137,17 @@ void main() {
         isA<PrincipalApprovalsState>()
             .having((s) => s.submitStatus, 'blocked', SubmitStatus.failure)
             .having((s) => s.submitFailure, 'forbidden', isA<ForbiddenFailure>()),
+        isA<PrincipalApprovalsState>().having((s) => s.submitStatus, 'submitting l1', SubmitStatus.submitting),
+        isA<PrincipalApprovalsState>()
+            .having((s) => s.submitStatus, 'l1 approved', SubmitStatus.success)
+            .having((s) => s.feedbackMessage, 'msg', 'Đã duyệt đề xuất mua sắm cấp 1'),
+        isA<PrincipalApprovalsState>().having((s) => s.status, 'reloaded', LoadStatus.success),
       ],
       verify: (_) {
-        verify(() => repo.getPendingMenus(cancellation: any(named: 'cancellation'))).called(1);
+        verify(() => repo.getPendingMenus(cancellation: any(named: 'cancellation'))).called(2);
+        verify(() => repo.getProcurementRequests(cancellation: any(named: 'cancellation'))).called(2);
+        verify(() => repo.reviewProcurementRequest(id: 'proc-1', status: 'approved', rejectionReason: '', level: 1))
+            .called(1);
         verifyNever(
           () => repo.getPayrolls(
             month: any(named: 'month'),

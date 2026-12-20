@@ -1892,5 +1892,38 @@
   "kitchFieldTechnician": "Technician / Vendor",
   "kitchFieldConditionAfter": "Condition after maintenance",
   "kitchFieldExtraNote": "Additional notes",
-  "kitchBtnSaveMaintenance": "Save Maintenance Log"
+  "kitchBtnSaveMaintenance": "Save Maintenance Log",
+  "kitchRecNoteMin5Error": "Please enter an explanation note of at least 5 characters when variances or warnings exist.",
+  "kitchRecWarningsTitle": "Reconciliation warnings ({count})",
+  "@kitchRecWarningsTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "kitchRecSkippedClassesHint": "Skipped {count} classes without a published menu today",
+  "@kitchRecSkippedClassesHint": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "kitchAllergyTraysBadge": "{count} allergy substitute trays",
+  "@kitchAllergyTraysBadge": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "kitchExcludedServingsBadge": "{count} home-meal exemptions",
+  "@kitchExcludedServingsBadge": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

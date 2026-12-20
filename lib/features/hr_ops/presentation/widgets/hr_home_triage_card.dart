@@ -141,13 +141,15 @@ class HrTodayTriageCard extends StatelessWidget {
           if (canHr && snap != null) ...[
             const Divider(height: AppSpacing.sm),
             HnGroupedRow(
-              title: l10n.hrOpsTriagePayrollExceptionsTitle(snap.payrollMonth.displayLabel),
+              title: snap.timesheetLoaded
+                  ? '${l10n.hrOpsTimesheetTab} ${snap.payrollMonth.displayLabel}'
+                  : l10n.hrOpsTriagePayrollExceptionsTitle(snap.payrollMonth.displayLabel),
               subtitle: _payrollSubtitle(snap, l10n),
-              icon: Icons.payments_outlined,
+              icon: snap.timesheetLoaded ? Icons.calendar_view_month_rounded : Icons.payments_outlined,
               imageAsset: HoaNangKitAssets.modulePayroll,
               tintContainer: snap.payrollExceptionCount > 0 ? wBg : sBg,
               tintForeground: snap.payrollExceptionCount > 0 ? wFg : sFg,
-              trailing: snap.payrollLoaded
+              trailing: (snap.timesheetLoaded || snap.payrollLoaded)
                   ? AppStatusChip(
                       dense: true,
                       label: snap.payrollExceptionCount > 0
@@ -224,6 +226,12 @@ class HrTodayTriageCard extends StatelessWidget {
   }
 
   String _payrollSubtitle(HrTodayOpsSnapshot snap, AppLocalizations l10n) {
+    if (snap.timesheetLoaded) {
+      final ts = snap.monthlyTimesheetReport;
+      if (ts == null || ts.totalEmployees == 0) return l10n.hrOpsTimesheetEmptyMsg;
+      if (ts.totalAlerts > 0) return l10n.hrOpsTriagePayrollSubExceptions(ts.totalAlerts);
+      return l10n.hrOpsTriagePayrollSubOk(ts.totalEmployees);
+    }
     if (!snap.payrollLoaded) return l10n.hrOpsTriagePayrollSubNotLoaded;
     if (snap.payrollExceptionCount > 0) {
       return l10n.hrOpsTriagePayrollSubExceptions(snap.payrollExceptionCount);

@@ -176,7 +176,31 @@ class ParentTodayStatusHero extends StatelessWidget {
           MediaQuery.textScalerOf(context).scale(16) <= 18 &&
           scheduledPicker.length <= 20;
       final scheduledLabel = l10n.ptUpScheduledPickupSub(scheduledPicker, scheduledTime);
+      final methodChips = <Widget>[
+        if (data != null && data.isRfidCheckIn)
+          AppStatusChip(
+            label: l10n.ptUpRfidCheckInBadge,
+            tone: StatusTone.info,
+            icon: Icons.contactless_rounded,
+            dense: true,
+          )
+        else if (data != null && data.isDeviceCheckIn)
+          AppStatusChip(
+            label: l10n.ptUpDeviceCheckInBadge,
+            tone: StatusTone.info,
+            icon: Icons.sensors_rounded,
+            dense: true,
+          ),
+        if (data != null && data.skipAfternoonSnack)
+          AppStatusChip(
+            label: l10n.ptUpSkipAfternoonSnackBadge,
+            tone: StatusTone.warning,
+            icon: Icons.no_meals_outlined,
+            dense: true,
+          ),
+      ];
       final footerItems = <Widget>[
+        if (methodChips.isNotEmpty) Wrap(spacing: AppSpacing.xs, runSpacing: AppSpacing.xxs, children: methodChips),
         if (showScheduledLine && !sideBySide)
           Row(
             children: [

@@ -55,6 +55,13 @@ class HrBiometricsTab extends StatelessWidget {
                 icon: Icons.link_off_rounded,
                 tone: overview.unmatchedOnDevicesCount > 0 ? StatusTone.warning : StatusTone.success,
               ),
+              if (overview.withStudentCardCount > 0 || overview.activeStudentCount > 0)
+                HrKpiItem(
+                  label: l10n.hrOpsBioStudentCardsStat,
+                  value: '${overview.withStudentCardCount}/${overview.activeStudentCount}',
+                  icon: Icons.credit_card_rounded,
+                  tone: StatusTone.info,
+                ),
             ],
           ),
         ],

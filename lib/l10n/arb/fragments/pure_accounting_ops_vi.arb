@@ -138,5 +138,7 @@
   "pAcctRoleTeacher": "Giáo viên",
   "pAcctRoleChef": "Bếp / Dinh dưỡng",
   "pAcctRoleGuard": "Bảo vệ / Hỗ trợ",
-  "pAcctRoleSystem": "Hệ thống"
+  "pAcctRoleSystem": "Hệ thống",
+  "pAcctPayrollGeneratedSuccess": "Đã tính và cập nhật bảng lương nháp tháng.",
+  "pAcctSalaryConfigUpdatedSuccess": "Đã cập nhật định mức lương hợp đồng."
 }

@@ -63,11 +63,17 @@ abstract final class NutritionMapper {
   /// Đọc một bản ghi vận hành suất ăn của lớp kèm lịch sử `history[]`.
   static MealServingRecord mealServing(JsonMap json) {
     final history = json.objList('history').map(_servingHistoryEntry).toList(growable: false);
+    final morningObj = json.obj('morningReport');
+    final morningStatus = morningObj?.strOr('status').trim() ?? '';
     return MealServingRecord(
       id: json.id('_id') ?? '',
       dateKey: json.strOr('dateKey'),
       classroomId: json.id('classroomId') ?? '',
       plannedAtCook: _nonNegativeIntOrNull(json, 'plannedAtCook'),
+      standardServingsCount: _nonNegativeIntOrNull(json, 'standardServingsCount'),
+      allergyTraysCount: _nonNegativeIntOrNull(json, 'allergyTraysCount'),
+      morningReported:
+          json.boolOr('morningReported') || morningStatus == 'teacher_confirmed' || json['reportedMorningAt'] != null,
       cookedCount: _nonNegativeIntOrNull(json, 'cookedCount'),
       deliveredCount: _nonNegativeIntOrNull(json, 'deliveredCount'),
       deliveredAt: json.dateTime('deliveredAt'),
@@ -75,6 +81,26 @@ abstract final class NutritionMapper {
       receivedAt: json.dateTime('receivedAt'),
       history: history,
     );
+  }
+
+  /// Đọc danh sách phiếu báo cắt suất ăn của lớp (`GET /nutrition/meal-cancellations`).
+  static List<ClassMealCancellationNotice> mealCancellations(Object? body) {
+    return requireDataList(body)
+        .map(
+          (json) => ClassMealCancellationNotice(
+            id: json.id('_id') ?? '',
+            classroomId: json.id('classroomId') ?? '',
+            targetDateKey: json.strOr('targetDateKey').trim(),
+            title: json.strOr('title').trim(),
+            eventType: json.strOr('eventType', 'class_party').trim(),
+            cancelledMeals: json.strList('cancelledMeals'),
+            billingPolicy: json.strOr('billingPolicy', 'convert_to_party_fund').trim(),
+            status: json.strOr('status', 'pending').trim(),
+            reason: json.strOr('reason').trim(),
+          ),
+        )
+        .where((item) => item.id.isNotEmpty && item.status != 'cancelled')
+        .toList(growable: false);
   }
 
   /// Trích `recommendedServings` của [classroomId] từ `GET /nutrition/servings/daily`.
@@ -122,6 +148,11 @@ abstract final class NutritionMapper {
       dayOfWeek: json.strOr('dayOfWeek').trim().toLowerCase(),
       mealType: json.strOr('mealType').trim(),
       resolved: json.boolOr('resolved'),
+      replacementDishId: json.id('replacementDishId'),
+      replacementDishName:
+          AllergySafetyParser.strictOptionalString(json, 'replacementDishName', context: 'menu allergy warning') ?? '',
+      warningType: json.strOr('warningType').trim(),
+      replacementSafetyIssue: json.strOr('replacementSafetyIssue').trim(),
     );
   }
 
@@ -133,6 +164,7 @@ abstract final class NutritionMapper {
       morningSnack: _mealEntry(json['morningSnack']),
       lunch: _lunchMeal(json['lunch']),
       afternoonSnack: _mealEntry(json['afternoonSnack']),
+      dinner: _mealEntry(json['dinner']),
       totalCalories: json.intOr('totalCalories'),
     );
   }

@@ -34,6 +34,7 @@
   "nutritionMealMorningSnack": "Morning snack",
   "nutritionMealLunch": "Lunch",
   "nutritionMealAfternoonSnack": "Afternoon snack",
+  "nutritionMealDinner": "Dinner",
   "nutritionLunchMain": "Main dish",
   "nutritionLunchStirFry": "Side / stir-fry",
   "nutritionLunchSoup": "Soup",
@@ -63,6 +64,7 @@
   "nutritionSeverityMild": "Mild",
   "nutritionSeverityModerate": "Moderate",
   "nutritionSeveritySevere": "Severe",
+  "nutritionSeverityAnaphylaxis": "Anaphylaxis",
   "nutritionStatusPublished": "Published",
   "nutritionStatusDraft": "Draft",
   "nutritionStatusPendingApproval": "Pending approval",
@@ -221,5 +223,14 @@
         "type": "String"
       }
     }
-  }
+  },
+  "nutritionKitchenReplacement": "Kitchen substitute: {dish}",
+  "@nutritionKitchenReplacement": {
+    "placeholders": {
+      "dish": {
+        "type": "String"
+      }
+    }
+  },
+  "nutritionBringOwnMealNotice": "Child brings meals from home (excluded from standard school kitchen portions)."
 }

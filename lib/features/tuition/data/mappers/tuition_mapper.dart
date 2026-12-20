@@ -35,6 +35,7 @@ abstract final class TuitionMapper {
   static TuitionInvoice invoiceFromJson(JsonMap json) => TuitionInvoice(
     id: _requireId(json, '_id'),
     studentId: _requireId(json, 'studentId'),
+    studentCode: (json.str('studentCode') ?? json.obj('studentId')?.str('studentCode') ?? '').trim(),
     studentName: json.strOr('studentName').trim(),
     className: json.strOr('className').trim(),
     period: json.strOr('period').trim(),

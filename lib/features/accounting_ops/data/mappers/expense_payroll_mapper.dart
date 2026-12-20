@@ -21,6 +21,25 @@ abstract final class ExpensePayrollMapper {
     return fallback;
   }
 
+  static AccountantSalaryConfigEntry salaryConfigFromJson(JsonMap json) {
+    final cfg = json.obj('salaryConfig');
+    return AccountantSalaryConfigEntry(
+      employeeId: json.id('_id') ?? json.strOr('id'),
+      employeeCode: json.strOr('employeeCode'),
+      fullName: json.strOr('fullName'),
+      position: json.strOr('position'),
+      departmentName: json.strOr('departmentName'),
+      campus: json.strOr('campus'),
+      baseSalary: cfg?.optionalNonNegativeMoney('baseSalary', 0) ?? json.optionalNonNegativeMoney('baseSalary', 0),
+      positionAllowance:
+          cfg?.optionalNonNegativeMoney('positionAllowance', 0) ??
+          json.optionalNonNegativeMoney('positionAllowance', 0),
+      lunchAllowance:
+          cfg?.optionalNonNegativeMoney('lunchAllowance', 0) ?? json.optionalNonNegativeMoney('lunchAllowance', 0),
+      standardWorkDays: cfg?.intOr('standardWorkDays', 26) ?? json.intOr('standardWorkDays', 26),
+    );
+  }
+
   static ExpenseOrderItem expenseOrderFromJson(JsonMap json) => ExpenseOrderItem(
     id: json.str('_id') ?? json.strOr('id'),
     orderCode: json.strOr('orderCode'),

@@ -191,9 +191,13 @@ class PrincipalApprovalsBloc extends Bloc<PrincipalApprovalsEvent, PrincipalAppr
         emit,
       ),
       ProcurementRequestReviewed(:final id, :final status, :final rejectionReason) => _run(
-        () => _repo.reviewProcurementRequest(id: id, status: status, rejectionReason: rejectionReason),
+        () => _repo.reviewProcurementRequest(
+          id: id,
+          status: status,
+          rejectionReason: rejectionReason,
+          level: state.isVicePrincipal ? 1 : 2,
+        ),
         emit,
-        principalOnly: true,
       ),
     };
   }
@@ -273,8 +277,9 @@ class PrincipalApprovalsBloc extends Bloc<PrincipalApprovalsEvent, PrincipalAppr
         final p = m.split('-');
         final hrOn = state.isModuleEnabled(TenantModules.hr);
         final finOn = state.isModuleEnabled(TenantModules.finance);
+        final payOn = hrOn || finOn;
         final (r0, r1, r2, r3) = await (
-          hrOn
+          payOn
               ? _repo.getPayrolls(
                   month: int.tryParse(p.last) ?? SchoolTime.now().month,
                   year: int.tryParse(p.first) ?? SchoolTime.now().year,
@@ -303,7 +308,7 @@ class PrincipalApprovalsBloc extends Bloc<PrincipalApprovalsEvent, PrincipalAppr
           emit,
           [?r0, ?r1, ?r2, ?r3],
           () => state.copyWith(
-            payrolls: hrOn ? (r0?.valueOrNull ?? state.payrolls) : const [],
+            payrolls: payOn ? (r0?.valueOrNull ?? state.payrolls) : const [],
             operatingExpenses: finOn ? (r1?.valueOrNull ?? state.operatingExpenses) : const [],
             refunds: finOn ? (r2?.valueOrNull ?? state.refunds) : const [],
             accountingPeriod: finOn ? (r3?.valueOrNull ?? state.accountingPeriod) : null,
@@ -383,16 +388,29 @@ class PrincipalApprovalsBloc extends Bloc<PrincipalApprovalsEvent, PrincipalAppr
   }) async {
     switch (state.vpSegment) {
       case VicePrincipalApprovalSegment.menus:
-        if (!state.isModuleEnabled(TenantModules.nutrition)) return;
-        final r = await _repo.getPendingMenus(cancellation: c);
+        final nutriOn = state.isModuleEnabled(TenantModules.nutrition);
+        final procOn = state.isModuleEnabled(TenantModules.procurement);
+        if (!nutriOn && !procOn) return;
+        final (r0, r1) = await (
+          nutriOn ? _repo.getPendingMenus(cancellation: c) : Future<Result<List<WeeklyMenuApprovalItem>>?>.value(),
+          procOn
+              ? _repo.getProcurementRequests(cancellation: c)
+              : Future<Result<List<ProcurementRequestApprovalItem>>?>.value(),
+        ).wait;
         if (emit.isDone ||
             _isStale(c, gen, isVp: true, gate: gate, modules: modules, vpSeg: VicePrincipalApprovalSegment.menus)) {
           return;
         }
+        final vpProcurements = (r1?.valueOrNull ?? state.procurementRequests)
+            .where((e) => e.status == 'pending')
+            .toList(growable: false);
         _emitBatch(
           emit,
-          [r],
-          () => state.copyWith(menus: r.valueOrNull ?? state.menus),
+          [?r0, ?r1],
+          () => state.copyWith(
+            menus: nutriOn ? (r0?.valueOrNull ?? state.menus) : const [],
+            procurementRequests: procOn ? vpProcurements : const [],
+          ),
           restoreRecoveryOnFailure: restoreRecovery,
           clearRecoveryOnFullSuccess: clearRecoveryOnFullSuccess,
         );
@@ -421,7 +439,8 @@ class PrincipalApprovalsBloc extends Bloc<PrincipalApprovalsEvent, PrincipalAppr
         );
       case VicePrincipalApprovalSegment.parents:
         final fbOn = state.isModuleEnabled(TenantModules.feedback);
-        final profileOn = fbOn || state.isModuleEnabled(TenantModules.pickups);
+        final profileOn =
+            state.isModuleEnabled(TenantModules.students) || fbOn || state.isModuleEnabled(TenantModules.pickups);
         final (r0, r1) = await (
           fbOn
               ? _repo.getParentFeedback(status: 'pending', cancellation: c)
@@ -574,14 +593,15 @@ PrincipalApprovalsState _resolveScopedState(PrincipalApprovalsState current, App
   final procOn = hasMod(TenantModules.procurement);
   final attOn = hasMod(TenantModules.attendance);
   final fbOn = hasMod(TenantModules.feedback);
-  final profileOn = fbOn || hasMod(TenantModules.pickups);
+  final profileOn = hasMod(TenantModules.students) || fbOn || hasMod(TenantModules.pickups);
+  final payOn = hrOn || finOn;
 
   final base = current.copyWith(
     isVicePrincipal: isVp,
     month: month,
     enabledModules: modules,
     moduleGateConfigured: gate,
-    payrolls: (monthChanged || !hrOn) ? const [] : null,
+    payrolls: (monthChanged || !payOn) ? const [] : null,
     operatingExpenses: !finOn ? const [] : null,
     refunds: !finOn ? const [] : null,
     clearAccountingPeriod: monthChanged || !finOn,

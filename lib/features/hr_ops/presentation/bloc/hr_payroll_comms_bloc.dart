@@ -65,17 +65,22 @@ class HrPayrollCommsBloc extends Bloc<HrPayrollCommsEvent, HrPayrollCommsState> 
       state.copyWith(
         month: e.month,
         status: LoadStatus.refreshing,
+        clearMonthlyTimesheetReport: monthChanged,
         clearPayrollReport: monthChanged,
         clearPartialFailure: true,
         clearFailure: true,
       ),
     );
-    final payrollRes = await _repo.getPayroll(month: e.month.month, year: e.month.year, cancellation: c);
+    final timesheetRes = await _repo.getMonthlyTimesheetReport(
+      month: e.month.month,
+      year: e.month.year,
+      cancellation: c,
+    );
     if (emit.isDone || c.isCancelled || gen != _loadGen) return;
-    payrollRes.fold(
+    timesheetRes.fold(
       (f) {
         if (f is CancelledFailure) return;
-        if (state.payrollReport == null) {
+        if (state.monthlyTimesheetReport == null) {
           emit(state.copyWith(status: LoadStatus.failure, failure: f, partialFailure: f, actionFailure: f));
           return;
         }
@@ -84,7 +89,7 @@ class HrPayrollCommsBloc extends Bloc<HrPayrollCommsEvent, HrPayrollCommsState> 
       (report) => emit(
         state.copyWith(
           status: LoadStatus.success,
-          payrollReport: report,
+          monthlyTimesheetReport: report,
           clearPartialFailure: true,
           clearFailure: true,
           lastUpdated: DateTime.now(),
@@ -107,27 +112,30 @@ class HrPayrollCommsBloc extends Bloc<HrPayrollCommsEvent, HrPayrollCommsState> 
       state.copyWith(
         month: month,
         status: refreshing ? LoadStatus.refreshing : LoadStatus.loading,
+        clearMonthlyTimesheetReport: monthChanged,
         clearPayrollReport: monthChanged,
         clearPartialFailure: true,
         clearFailure: true,
       ),
     );
-    final (payrollRes, internalRes, optionsRes, auditRes) = await (
-      _repo.getPayroll(month: month.month, year: month.year, cancellation: c),
+    final (timesheetRes, internalRes, optionsRes, auditRes) = await (
+      _repo.getMonthlyTimesheetReport(month: month.month, year: month.year, cancellation: c),
       _repo.getInternalOverview(cancellation: c),
       _repo.getAuditOptions(cancellation: c),
       _repo.getAuditLogs(category: state.selectedAuditCategory, page: 1, cancellation: c),
     ).wait;
     if (emit.isDone || c.isCancelled || gen != _loadGen) return;
 
-    if (payrollRes is Err<HrPayrollReport> && internalRes is Err<HrInternalOverview> && auditRes is Err<HrAuditPage>) {
-      if (payrollRes.failure is CancelledFailure) return;
-      emit(state.copyWith(status: LoadStatus.failure, failure: payrollRes.failure));
+    if (timesheetRes is Err<HrMonthlyTimesheetSummaryReport> &&
+        internalRes is Err<HrInternalOverview> &&
+        auditRes is Err<HrAuditPage>) {
+      if (timesheetRes.failure is CancelledFailure) return;
+      emit(state.copyWith(status: LoadStatus.failure, failure: timesheetRes.failure));
       return;
     }
 
     final partial = [
-      payrollRes.failureOrNull,
+      timesheetRes.failureOrNull,
       internalRes.failureOrNull,
       optionsRes.failureOrNull,
       auditRes.failureOrNull,
@@ -137,8 +145,8 @@ class HrPayrollCommsBloc extends Bloc<HrPayrollCommsEvent, HrPayrollCommsState> 
     emit(
       state.copyWith(
         status: LoadStatus.success,
-        payrollReport: payrollRes.valueOrNull ?? (monthChanged ? null : state.payrollReport),
-        clearPayrollReport: payrollRes.valueOrNull == null && monthChanged,
+        monthlyTimesheetReport: timesheetRes.valueOrNull ?? (monthChanged ? null : state.monthlyTimesheetReport),
+        clearMonthlyTimesheetReport: timesheetRes.valueOrNull == null && monthChanged,
         internalOverview: internalRes.valueOrNull ?? state.internalOverview,
         auditOptions: optionsRes.valueOrNull ?? state.auditOptions,
         auditPage: page ?? state.auditPage,

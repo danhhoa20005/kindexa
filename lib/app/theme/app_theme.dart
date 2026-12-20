@@ -67,21 +67,24 @@ abstract final class AppTheme {
         fillColor: isDark ? AppPalette.darkSurfaceSubtle : AppPalette.surfaceSubtle,
         constraints: const BoxConstraints(minHeight: AppSizes.inputMinHeight),
         contentPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm + 3),
-        floatingLabelStyle: text.labelLarge?.copyWith(
-          color: isDark ? focusRing : AppPalette.actionStrong,
-          fontWeight: FontWeight.w800,
-        ),
+        floatingLabelStyle: text.labelLarge?.copyWith(color: focusRing, fontWeight: FontWeight.w800),
         hintStyle: text.bodyLarge?.copyWith(color: scheme.onSurfaceVariant),
         prefixIconColor: scheme.onSurfaceVariant,
         suffixIconColor: scheme.onSurfaceVariant,
-        // Viền 2dp phong cách Duolingo: sắc nét trên nền Polar/Night và bật sáng Macaw/Bee khi focus.
+        // Viền 2dp cát vàng ấm Kindexa (#CEBB8E) và bật sáng xanh rừng (#1E7238) khi focus.
         border: OutlineInputBorder(
           borderRadius: AppRadius.buttonRadius,
-          borderSide: BorderSide(color: tactile.outlineSubtle, width: duoBorderWidth),
+          borderSide: BorderSide(
+            color: isDark ? tactile.outlineSubtle : AppPalette.outlineInput,
+            width: duoBorderWidth,
+          ),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: AppRadius.buttonRadius,
-          borderSide: BorderSide(color: tactile.outlineSubtle, width: duoBorderWidth),
+          borderSide: BorderSide(
+            color: isDark ? tactile.outlineSubtle : AppPalette.outlineInput,
+            width: duoBorderWidth,
+          ),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: AppRadius.buttonRadius,

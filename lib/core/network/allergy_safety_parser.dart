@@ -32,7 +32,13 @@ class ParsedDiseaseEntry {
 ///   tên dị ứng rỗng/sai kiểu, trường bệnh lý sai kiểu hoặc `severity` không hợp lệ thành danh sách rỗng/"an toàn".
 /// - Mọi sai lệch cấu trúc trên trường an toàn sức khỏe trẻ em đều ném [AppException] với [MalformedResponseFailure].
 abstract final class AllergySafetyParser {
-  static const Set<String> validSeverities = {'mild', 'moderate', 'severe'};
+  static const Set<String> validSeverities = {'mild', 'moderate', 'severe', 'anaphylaxis'};
+
+  /// Kiểm tra mức độ nguy hiểm cao (`severe` hoặc `anaphylaxis` - sốc phản vệ) để tô cảnh báo đỏ ưu tiên cao nhất.
+  static bool isHighDangerSeverity(String? raw) {
+    final normalized = raw?.trim().toLowerCase() ?? '';
+    return normalized == 'severe' || normalized == 'anaphylaxis';
+  }
 
   /// Bắt buộc bản ghi cảnh báo sức khỏe/khẩu phần của học sinh phải có `studentId` không rỗng.
   static String requireStudentId(
@@ -49,7 +55,7 @@ abstract final class AllergySafetyParser {
     throw AppException(MalformedResponseFailure(message: 'Missing required studentId in $context'));
   }
 
-  /// Kiểm tra và chuẩn hóa `severity` theo đúng enum `mild | moderate | severe` (rỗng/null -> `moderate`).
+  /// Kiểm tra và chuẩn hóa `severity` theo đúng enum `mild | moderate | severe | anaphylaxis` (rỗng/null -> `moderate`).
   static String parseStrictSeverity(Object? raw, {String context = 'allergy severity'}) {
     if (raw == null) return 'moderate';
     if (raw is! String) {

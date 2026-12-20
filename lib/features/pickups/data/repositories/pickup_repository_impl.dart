@@ -57,6 +57,18 @@ class PickupRepositoryImpl implements PickupRepository {
   }
 
   @override
+  Future<Result<String?>> saveParentAuthorizedPickers(SaveAuthorizedPickersParams params) {
+    return guardResult(() async {
+      final body = await _client.post(ApiEndpoints.pickups, body: PickupMapper.saveAuthorizedPickersBody(params));
+      final map = requireMap(body);
+      if (map['success'] == false) {
+        throw const AppException(MalformedResponseFailure(message: 'save_authorized_pickers reported success=false'));
+      }
+      return map.str('message');
+    });
+  }
+
+  @override
   Future<Result<String?>> cancelPickup({required String pickupId, required String reason}) {
     return guardResult(() async {
       final body = await _client.patch(ApiEndpoints.pickupCancel(pickupId), body: {'reason': reason});

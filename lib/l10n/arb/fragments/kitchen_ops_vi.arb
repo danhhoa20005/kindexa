@@ -1892,5 +1892,38 @@
   "kitchFieldTechnician": "Kỹ thuật viên / Đơn vị",
   "kitchFieldConditionAfter": "Tình trạng sau bảo dưỡng",
   "kitchFieldExtraNote": "Ghi chú thêm",
-  "kitchBtnSaveMaintenance": "Lưu nhật ký bảo dưỡng"
+  "kitchBtnSaveMaintenance": "Lưu nhật ký bảo dưỡng",
+  "kitchRecNoteMin5Error": "Vui lòng nhập ghi chú giải trình tối thiểu 5 ký tự khi có chênh lệch hoặc cảnh báo.",
+  "kitchRecWarningsTitle": "Cảnh báo đối soát ({count})",
+  "@kitchRecWarningsTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "kitchRecSkippedClassesHint": "Bỏ qua {count} lớp chưa có thực đơn công bố hôm nay",
+  "@kitchRecSkippedClassesHint": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "kitchAllergyTraysBadge": "{count} khay thay thế dị ứng",
+  "@kitchAllergyTraysBadge": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "kitchExcludedServingsBadge": "{count} suất mang cơm riêng",
+  "@kitchExcludedServingsBadge": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

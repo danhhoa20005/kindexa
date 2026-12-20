@@ -33,3 +33,13 @@ final class TimesheetResponded extends MyTimesheetsEvent {
   @override
   List<Object?> get props => [id, status, note, version];
 }
+
+final class MyTimesheetCalendarLoaded extends MyTimesheetsEvent {
+  const MyTimesheetCalendarLoaded({this.month, this.year});
+
+  final int? month;
+  final int? year;
+
+  @override
+  List<Object?> get props => [month, year];
+}

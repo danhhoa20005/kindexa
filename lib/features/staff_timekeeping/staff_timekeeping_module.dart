@@ -27,6 +27,9 @@ void registerStaffTimekeepingModule(GetIt sl) {
       ),
     )
     ..registerFactory(() => MyStaffingBloc(sl(), getInternalNotices: sl()))
-    ..registerFactory(() => MyTimesheetsBloc(getMyTimesheets: sl(), respondTimesheet: sl()))
+    ..registerFactory(
+      () =>
+          MyTimesheetsBloc(getMyTimesheets: sl(), respondTimesheet: sl(), repository: sl<StaffTimekeepingRepository>()),
+    )
     ..registerFactory(() => InternalNoticesBloc(sl()));
 }

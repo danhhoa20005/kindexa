@@ -316,3 +316,23 @@ class DailyReconciliationInput extends Equatable {
   @override
   List<Object?> get props => [workDate, actual, evidenceReference, note, expectedRevision, changeReason];
 }
+
+/// Đầu vào cập nhật định mức lương hợp đồng nhân sự bởi Kế toán (`PATCH /timekeeping/payroll-salary-configs/:employeeId`).
+class UpdateSalaryConfigInput extends Equatable {
+  const UpdateSalaryConfigInput({
+    required this.employeeId,
+    required this.baseSalary,
+    required this.positionAllowance,
+    required this.lunchAllowance,
+    this.standardWorkDays = 26,
+  });
+
+  final String employeeId;
+  final int baseSalary;
+  final int positionAllowance;
+  final int lunchAllowance;
+  final int standardWorkDays;
+
+  @override
+  List<Object?> get props => [employeeId, baseSalary, positionAllowance, lunchAllowance, standardWorkDays];
+}

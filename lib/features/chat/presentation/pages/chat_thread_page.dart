@@ -412,6 +412,25 @@ class _ChatThreadViewState extends State<ChatThreadView> {
                           ? null
                           : () => bloc.add(ChatUserBlockToggled(blockedUserId: conv.otherUserId, blocked: false)),
                     ),
+                  if (conv != null && conv.studentAllergies.isNotEmpty)
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.xxs),
+                      color: context.semantic.dangerContainer,
+                      child: Row(
+                        children: [
+                          Icon(Icons.warning_amber_rounded, size: AppSizes.iconSm, color: context.semantic.danger),
+                          const SizedBox(width: AppSpacing.xs),
+                          Expanded(
+                            child: Text(
+                              l10n.chatStudentAllergyContext(conv.studentAllergies.join(', ')),
+                              style: Theme.of(context).textTheme.labelMedium
+                                  ?.copyWith(color: context.semantic.danger, fontWeight: FontWeight.w700),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
                   Expanded(
                     child: Center(
                       child: ConstrainedBox(

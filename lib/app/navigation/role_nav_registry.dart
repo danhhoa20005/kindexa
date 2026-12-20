@@ -73,9 +73,10 @@ abstract final class RoleNavRegistry {
     _TM.procurement,
   ];
 
-  /// Các phân hệ mở phân mục Phê duyệt của Phó Hiệu trưởng (`menus`, `leaves`, `parents` — `HN9-010`).
+  /// Các phân hệ mở phân mục Phê duyệt của Phó Hiệu trưởng (`menus`, `procurement_l1`, `leaves`, `parents` — `HN9-010`).
   static const List<String> vicePrincipalApprovalsModules = [
     _TM.nutrition,
+    _TM.procurement,
     _TM.hr,
     _TM.attendance,
     _TM.feedback,
@@ -107,8 +108,8 @@ abstract final class RoleNavRegistry {
   static const List<String> hrStaffingModules = [_TM.hr, _TM.classrooms, _TM.students];
   static const List<String> hrAttendanceModules = [_TM.timekeeping, _TM.hr];
 
-  /// HN-027-M3: `/hr/internal` và tab Lương/Nội bộ HR yêu cầu module `hr` (không mở khi chỉ bật `notifications`).
-  static const List<String> hrPayrollModules = [_TM.hr];
+  /// HN-027-M3: Tab Bảng công & Nội bộ của HR mở khi trường bật `hr` hoặc `timekeeping` (không mở khi chỉ bật `notifications`).
+  static const List<String> hrPayrollModules = [_TM.hr, _TM.timekeeping];
   static const List<String> accountantExpensesModules = [_TM.finance, _TM.hr];
   static const List<String> chefInventoryModules = [_TM.nutrition, _TM.procurement];
   static const List<String> guardGateModules = [_TM.guard, _TM.pickups];
@@ -341,7 +342,13 @@ abstract final class RoleNavRegistry {
       ic: (Icons.fingerprint_outlined, Icons.fingerprint_rounded),
       m: hrAttendanceModules,
     ),
-    _d(3, _P.hrPayroll, (l) => l.navPayroll, ic: _icPay, m: hrPayrollModules),
+    _d(
+      3,
+      _P.hrPayroll,
+      (l) => l.navTimesheet,
+      ic: (Icons.calendar_month_outlined, Icons.calendar_month_rounded),
+      m: hrPayrollModules,
+    ),
     _menu(4, _P.hrAccount),
   ];
 

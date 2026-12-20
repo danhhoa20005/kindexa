@@ -676,5 +676,60 @@
   "hrOpsAuditBefore": "Before",
   "hrOpsAuditAfter": "After",
   "hrOpsAuditApprovalSheetTitle": "Leave & Attendance approval history",
-  "hrOpsAuditApprovalEmpty": "No approval history in this category"
+  "hrOpsAuditApprovalEmpty": "No approval history in this category",
+  "hrOpsTimesheetTopTitle": "Timesheet & Internal",
+  "hrOpsTimesheetTitle": "Monthly Timesheet & Internal Comms",
+  "hrOpsTimesheetTab": "Monthly Timesheet",
+  "hrOpsTimesheetRoleSepTitle": "Timesheet & Payroll Segregation",
+  "hrOpsTimesheetRoleSepMsg": "HR monitors monthly workdays, hours, and attendance alerts. Contract salary rates and payroll calculation are managed exclusively by Accounting.",
+  "hrOpsTimesheetStatStaff": "Staff",
+  "hrOpsTimesheetStatActive": "Active",
+  "hrOpsTimesheetStatTotalCong": "Total days",
+  "hrOpsTimesheetStatAlerts": "Alerts",
+  "hrOpsTimesheetEmptyTitle": "No timesheet data for {month}",
+  "@hrOpsTimesheetEmptyTitle": {"placeholders": {"month": {"type": "String"}}},
+  "hrOpsTimesheetEmptyMsg": "Staff workdays and attendance hours for the selected month will appear here.",
+  "hrOpsTimesheetCongLine": "Workdays: {totalCong}/{standardDays} · Present {presentDays}d · Paid leave {paidLeave}d",
+  "@hrOpsTimesheetCongLine": {
+    "placeholders": {
+      "totalCong": {"type": "String"},
+      "standardDays": {"type": "int"},
+      "presentDays": {"type": "int"},
+      "paidLeave": {"type": "String"}
+    }
+  },
+  "hrOpsTimesheetHoursLine": "Regular hours: {normalHours}h · Overtime: {overtimeHours}h",
+  "@hrOpsTimesheetHoursLine": {
+    "placeholders": {
+      "normalHours": {"type": "String"},
+      "overtimeHours": {"type": "String"}
+    }
+  },
+  "hrOpsTimesheetLateChip": "Late {count}x ({mins}m)",
+  "@hrOpsTimesheetLateChip": {
+    "placeholders": {
+      "count": {"type": "int"},
+      "mins": {"type": "int"}
+    }
+  },
+  "hrOpsTimesheetMissingOutChip": "Missing check-out: {count}",
+  "@hrOpsTimesheetMissingOutChip": {"placeholders": {"count": {"type": "int"}}},
+  "hrOpsContinuityAlertTitle": "Classroom teacher continuity alerts ({count} classes)",
+  "@hrOpsContinuityAlertTitle": {"placeholders": {"count": {"type": "int"}}},
+  "hrOpsContinuityAlertMsg": "{critical} unassigned · {absent} with absent teacher · {orphan} out-of-sync references",
+  "@hrOpsContinuityAlertMsg": {
+    "placeholders": {
+      "critical": {"type": "int"},
+      "absent": {"type": "int"},
+      "orphan": {"type": "int"}
+    }
+  },
+  "hrOpsContinuityReconcileBtn": "Reconcile teacher assignments",
+  "hrOpsRfidAssignBtn": "RFID card",
+  "hrOpsRfidSheetTitle": "Assign RFID card — {studentName}",
+  "@hrOpsRfidSheetTitle": {"placeholders": {"studentName": {"type": "String"}}},
+  "hrOpsRfidInputLabel": "RFID card code",
+  "hrOpsRfidInputHint": "Enter card code (leave blank to clear)",
+  "hrOpsRfidSaveBtn": "Save RFID card",
+  "hrOpsBioStudentCardsStat": "Student RFID"
 }

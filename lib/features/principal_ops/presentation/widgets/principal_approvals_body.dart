@@ -63,14 +63,18 @@ class PrincipalApprovalsBody extends StatelessWidget {
 
   Widget _buildVpMenus(BuildContext context, bool hasQuery) {
     final menus = PrincipalApprovalsFilter.menus(state.menus, query);
-    if (hasQuery && menus.isEmpty) return _emptySearch(context);
+    final pendingVpProc = state.procurementRequests.where((e) => e.status == 'pending').toList(growable: false);
+    final procurements = PrincipalApprovalsFilter.procurements(pendingVpProc, query);
+    if (hasQuery && menus.isEmpty && procurements.isEmpty) return _emptySearch(context);
     return ApprovalKitchenProcurementSection(
       currentUserId: currentUserId,
       busy: busy,
       menus: menus,
-      showRequests: false,
+      procurementRequests: procurements,
+      showRequests: procurements.isNotEmpty || state.procurementRequests.isNotEmpty,
       categoryFilter: subFilter,
       onReviewMenu: (item, ok) => ApprovalActionDialogs.reviewMenu(context, item, ok),
+      onReviewProcurementRequest: (item, ok) => ApprovalActionDialogs.reviewProcurementReq(context, item, ok),
     );
   }
 

@@ -168,7 +168,6 @@
   "guardBoardTasksTitle": "Board tasks",
   "guardHandoverNoteField": "Handover note",
   "guardPickerRelationField": "Relationship to student",
-
   "guardGatePickupTitle": "Gate Pickup & QR",
   "guardGatePickupLockedDesc": "gate pickup, QR, and OTP",
   "guardGateRosterTab": "Class pickup",
@@ -178,7 +177,6 @@
   "guardUnknownOutcomeFallback": "The submitted action lost connection or timed out. Please reload status from the server to verify before retrying.",
   "guardUnknownOtpOutcomeHint": "The OTP request or verification result is unconfirmed. Reloading the list cannot verify this action. Check with the responsible staff member before continuing; write actions remain locked to prevent duplicate requests.",
   "guardReloadStatusBtn": "Reload status",
-
   "guardHomeEyebrow": "GATE SECURITY",
   "guardHomeTitle": "Gate duty · {date}",
   "@guardHomeTitle": {
@@ -211,7 +209,6 @@
     }
   },
   "guardConfirmGateOutBtn": "Confirm check-out",
-
   "guardSafetyTitle": "Incidents & Shift Handover",
   "guardSafetyLockedDesc": "security incidents, shift handover, and emergency activation",
   "guardSafetyIncidentsTab": "Security incidents",
@@ -219,12 +216,10 @@
   "guardEmergencyCardTitle": "Emergency response mode",
   "guardEmergencyCardDesc": "Broadcast an immediate emergency alert to the Board of Directors, teachers, and security team for security, fire, or medical threats.",
   "guardEmergencyActivateBtn": "Activate emergency mode",
-
   "guardLogsTitle": "Visitors & Deliveries",
   "guardLogsLockedDesc": "visitor log and supplier deliveries",
   "guardLogsVisitorsTab": "Visitor log",
   "guardLogsDeliveriesTab": "Supplier deliveries",
-
   "guardArrivalSearchHint": "Search student name, code, or card ID...",
   "guardArrivalRuleTitle": "Gate entry rule",
   "guardArrivalRuleMsg": "Security only logs student ARRIVALS here. Departures and handovers must be processed under Class pickup.",
@@ -240,7 +235,6 @@
     }
   },
   "guardGateLogEmptyToday": "No gate entries recorded today.",
-
   "guardConfirmPickupTitle": "Verify & confirm handover",
   "guardConfirmMandatoryAlertTitle": "Verification required before handover",
   "guardConfirmMandatoryAlertMsg": "Confirmation unlocks only after verifying ID documents, photo, and license plate (if applicable).",
@@ -257,7 +251,6 @@
   "guardHandoverNoteOptional": "Handover note (optional)",
   "guardConfirmPickupSubmitBtn": "Confirm handover",
   "guardPickerHasPhotoHint": "Picker photo on file — in-person visual comparison required.",
-
   "guardDeliveryCheckoutTitle": "Confirm delivery departure",
   "guardDeliveryCheckoutMsg": "Check out delivery vehicle from {supplier} at the school gate?",
   "@guardDeliveryCheckoutMsg": {
@@ -327,7 +320,6 @@
       }
     }
   },
-
   "guardDeliveryValidationError": "Please enter supplier, driver, items, and recipient.",
   "guardDeliveryLinkPoLabel": "Link Purchase Order (PO)",
   "guardDeliveryNoPoOption": "No linked purchase order",
@@ -336,7 +328,6 @@
   "guardDeliveryItemsField": "Delivered items *",
   "guardDeliveryRecipientField": "Recipient / Department *",
   "guardDeliverySubmitBtn": "Check in delivery vehicle",
-
   "guardDirectHandoverTitle": "Direct student handover",
   "guardSelectRegisteredPicker": "Select authorized picker",
   "guardEnterOtherPicker": "Enter another picker",
@@ -356,7 +347,6 @@
   },
   "guardDirectAbsentOverride": "Student attended school today (exception handover)",
   "guardDirectHandoverSubmitBtn": "Confirm direct handover",
-
   "guardSchoolStaffFallback": "School staff",
   "guardAtTimeSuffix": " at {time}",
   "@guardAtTimeSuffix": {
@@ -387,7 +377,6 @@
   },
   "guardEmergencyActiveBannerTitle": "EMERGENCY MODE ACTIVE",
   "guardEmergencyContactBoardNote": "Contact the Board of Directors to end emergency mode.",
-
   "guardMethodQr": "QR scan",
   "guardMethodOtp": "OTP code",
   "guardMethodGateDevice": "Gate terminal",
@@ -407,7 +396,6 @@
       }
     }
   },
-
   "guardCreateHandoverTitle": "Create shift handover log",
   "guardShiftField": "Duty shift *",
   "guardNoReceiversMsg": "No eligible handover recipients available.",
@@ -444,7 +432,6 @@
   "guardEmergencyInstructionsField": "Immediate instructions *",
   "guardSlideActivateEmergencyLabel": "Slide to activate emergency",
   "guardSlideActivateEmergencyConfirmed": "Broadcasting emergency alert...",
-
   "guardHandoverStatTotal": "Logs",
   "guardHandoverStatPending": "Pending",
   "guardHandoverStatAccepted": "Accepted",
@@ -514,7 +501,6 @@
     }
   },
   "guardAcceptHandoverBtn": "Accept shift",
-
   "guardShiftPendingBadge": "{shift} · Pending handover",
   "@guardShiftPendingBadge": {
     "placeholders": {
@@ -594,7 +580,6 @@
   },
   "guardChecklistHandoverClearSub": "No pending shift handovers",
   "guardChecklistHandoverTag": "Handover",
-
   "guardTileGatePickup": "Pickup & QR",
   "guardTileVisitorsDeliveries": "Visitors & Goods",
   "guardTileSafetyShift": "Safety & Shift",
@@ -620,7 +605,6 @@
   },
   "guardCheckoutVisitorBtn": "Check out visitor",
   "guardNoLiveScans": "No recent face scans recorded from the gate terminal.",
-
   "guardRolePrincipal": "Board of Directors",
   "guardRoleVicePrincipal": "Vice Principal",
   "guardRoleAdmin": "School Admin",
@@ -661,7 +645,6 @@
     }
   },
   "guardIncidentResolutionNoteLabel": "Handling note (optional)",
-
   "guardReportIncidentSheetTitle": "Report security incident",
   "guardOnSiteEmergencyAlertTitle": "On-site emergency protocol notice",
   "guardIncidentCategoryField": "Incident type *",
@@ -672,7 +655,6 @@
   "guardIncidentLocationField": "Location *",
   "guardIncidentDescField": "Incident description *",
   "guardIncidentSubmitBtn": "Submit incident report",
-
   "guardIncidentStatTotal": "Total incidents",
   "guardIncidentCreateNewBtn": "Report new incident",
   "guardIncidentEmpty": "No security incidents recorded.",
@@ -706,7 +688,6 @@
     }
   },
   "guardBoardDirectivesHeading": "Directives from the Board:",
-
   "guardOtpStep1Title": "Step 1: Send OTP to parent",
   "guardOtpNoStudentsHint": "Search for a student under \"Gate arrival\" before sending an OTP.",
   "guardSelectStudentField": "Select student *",
@@ -755,7 +736,6 @@
   "guardOtpVerifiedChip": "OTP verified",
   "guardOtpConfirmNowBtn": "Verify & confirm handover now",
   "guardOtpResetBtn": "Done / Start another OTP session",
-
   "guardPickerPhotoDefaultLabel": "Registered picker portrait photo",
   "guardPickerPhotoNamedLabel": "Picker portrait · {name}",
   "@guardPickerPhotoNamedLabel": {
@@ -766,7 +746,6 @@
     }
   },
   "guardPickerPhotoErrorMsg": "Unable to load picker photo — please inspect ID documents in person before confirming.",
-
   "guardPickupSafetyAlertTitle": "Student handover safety notice",
   "guardPickupSafetyAlertMsg": "Pre-registration does not equal verification — always verify ID, photo, and license plate at the gate before handover.",
   "guardScheduledPickupSection": "Scheduled pickup details",
@@ -821,7 +800,6 @@
       }
     }
   },
-
   "guardScheduledPickupSemantic": "Pickup schedule details for {studentName}",
   "@guardScheduledPickupSemantic": {
     "placeholders": {
@@ -864,7 +842,6 @@
   },
   "guardViewDetailConfirmBtn": "View details & confirm handover",
   "guardViewDetailHandoverBtn": "View details & hand over",
-
   "guardNoActiveClassrooms": "No active classrooms available for pickup tracking.",
   "guardRosterSearchHint": "Search student name, code, or picker...",
   "guardScheduledPickupsHeader": "Pre-scheduled pickups",
@@ -879,7 +856,6 @@
   "guardClassroomNoStudents": "No enrolled students in this classroom.",
   "guardRosterFilterEmptyMsg": "Try another keyword or clear filters to view the full classroom roster.",
   "guardSelectClassroomPrompt": "Select a classroom to view today's pickup roster.",
-
   "guardQrCardTitle": "Verify gate QR code",
   "guardQrCardSubtitle": "Enter or paste a pickup QR code (PICKUP:...) or student card code (STUDENT:...).",
   "guardQrInputLabel": "QR code / Card ID",
@@ -898,7 +874,6 @@
   "guardVerifyConfirmHandoverBtn": "Verify & confirm handover",
   "guardGateStatusArrived": "On campus",
   "guardGateStatusNotRecorded": "Not at gate",
-
   "guardQuickSearchTitle": "Quick student & picker lookup",
   "guardQuickSearchSubtitle": "Search across all classrooms — only last 4 digits of phone/ID are shown to protect student privacy.",
   "guardQuickSearchHint": "Enter student name, code, or card ID...",
@@ -907,7 +882,6 @@
   "guardQuickSearchEmptyMsg": "Enter a student name or code for quick lookup.",
   "guardRecordArrivalShortBtn": "Log arrival",
   "guardOpenGatePickupBtn": "Open gate pickup",
-
   "guardSecurityOnlyBannerTitle": "Gate security personnel only",
   "guardSecurityOnlyBannerMsg": "Support staff accounts do not have access to {feature}. Please return to your workspace for timekeeping, schedules, and notices.",
   "@guardSecurityOnlyBannerMsg": {
@@ -918,7 +892,6 @@
     }
   },
   "guardBackToSupportWorkspaceBtn": "Back to support workspace",
-
   "guardSupportEyebrow": "SUPPORT STAFF",
   "guardSupportHomeTitle": "Support staff workspace",
   "guardSupportHeroEyebrow": "STAFF PROFILE",
@@ -942,7 +915,6 @@
   "guardSupportDailyChecklistSection": "Daily reminders",
   "guardSupportChecklistSubtitle": "Tap each item to mark today's checks complete",
   "guardSupportChecklistAllDone": "All daily reminders completed",
-
   "guardVerifyReasonOtp": "Proxy pickup via OTP",
   "guardVerifyReasonPhoto": "Portrait photo check required",
   "guardVerifyReasonVehicle": "Verify license plate {plate}",
@@ -989,7 +961,6 @@
   "guardAlertChip": "Alert",
   "guardHoldChildSafeWarning": "Keep the child safe at the gate area and contact the Board of Directors immediately to verify.",
   "guardViewIncidentDetailBtn": "View incident details",
-
   "guardVisitorDetailSubtitle": "Visitor · {date}",
   "@guardVisitorDetailSubtitle": {
     "placeholders": {
@@ -1022,7 +993,6 @@
   "guardDeliveryCheckInTimeField": "Vehicle arrival time",
   "guardDeliveryCheckOutTimeField": "Vehicle departure time",
   "guardDeliveryCheckoutConfirmBtn": "Confirm vehicle departure",
-
   "guardVisitorValidationRequired": "Please enter visitor name, purpose, and host.",
   "guardVisitorValidationId4": "Enter only the last 4 digits of the National ID.",
   "guardCreateVisitorTitle": "Log visitor check-in",
@@ -1031,7 +1001,6 @@
   "guardVisitorHostField": "Host / Department *",
   "guardIdLast4ShortField": "Last 4 digits of National ID",
   "guardSaveVisitorBtn": "Check in visitor",
-
   "guardVisitorCheckoutCampusConfirmMsg": "Check out visitor {name} from campus?",
   "@guardVisitorCheckoutCampusConfirmMsg": {
     "placeholders": {
@@ -1064,5 +1033,11 @@
         "type": "Object"
       }
     }
-  }
+  },
+  "guardResolveEmergencyBtn": "Resolve emergency mode",
+  "guardResolveEmergencyTitle": "Resolve emergency mode",
+  "guardResolveEmergencyNoteLabel": "Resolution & safety confirmation note *",
+  "guardResolveEmergencyNoteHint": "Enter safety verification summary (at least 5 characters)",
+  "guardResolveEmergencyNoteMinError": "Please enter at least 5 characters for the resolution note.",
+  "guardOtpFirstGuideNote": "Prioritize 6-digit parent OTP verification and authorized picker ID check."
 }

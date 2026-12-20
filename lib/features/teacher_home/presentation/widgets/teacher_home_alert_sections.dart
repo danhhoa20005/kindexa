@@ -4,6 +4,7 @@ import '../../../../app/shell/tenant_module_gate.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/assets/hoa_nang_kit_assets.dart';
+import '../../../../core/constants/preschool_enums.dart';
 import '../../../../core/localization/l10n.dart';
 import '../../../../core/session/tenant_modules.dart';
 import '../../../../core/widgets/app_button.dart';
@@ -88,12 +89,14 @@ class DietaryAlertsSection extends StatelessWidget {
 
   Widget _buildAllergyDangerAlert(BuildContext context, DietaryAlertsOverview data) {
     final l10n = context.l10n;
-    final allergensText = data.blockedAllergens.isEmpty
+    final locale = Localizations.localeOf(context).languageCode;
+    final blockedLocalized = data.blockedAllergens.map((a) => PreschoolEnums.allergenLabel(a, locale)).toList();
+    final allergensText = blockedLocalized.isEmpty
         ? l10n.teacherHomeDietaryCheckPortions
-        : l10n.teacherHomeDietaryAvoid(data.blockedAllergens.join(', '));
+        : l10n.teacherHomeDietaryAvoid(blockedLocalized.join(', '));
     final detailsLines = [
       for (final student in data.alerts)
-        '• ${student.studentName}: ${[...student.allergens, if (student.medicalNote.isNotEmpty) student.medicalNote].join(', ')}',
+        '• ${student.studentName}: ${[...student.allergens.map((a) => PreschoolEnums.allergenLabel(a, locale)), if (student.medicalNote.isNotEmpty) student.medicalNote].join(', ')}',
     ];
 
     return LucianInlineAlert(
@@ -168,11 +171,19 @@ class _OperationalAlertBanner extends StatelessWidget {
       _ => null,
     };
 
+    final isLeaveCrossCheck = alert.type == 'leave_request';
+    final effectiveMessage = isLeaveCrossCheck
+        ? l10n.ptUpTeacherLeaveAlertCrossCheckMsg
+        : (alert.message.isNotEmpty ? alert.message : l10n.teacherHomeOperationalFallbackBody);
+    final actionLabel = isLeaveCrossCheck
+        ? l10n.ptUpTeacherLeaveAlertCrossCheckBtn
+        : l10n.teacherHomeOperationalOpenAction;
+
     return LucianInlineAlert(
-      tone: tone,
-      icon: icon,
+      tone: isLeaveCrossCheck ? LucianAlertTone.info : tone,
+      icon: isLeaveCrossCheck ? Icons.fact_check_outlined : icon,
       title: alert.title.isNotEmpty ? alert.title : l10n.teacherHomeOperationalFallbackTitle,
-      message: alert.message.isNotEmpty ? alert.message : l10n.teacherHomeOperationalFallbackBody,
+      message: effectiveMessage,
       action: destination == null
           ? null
           : Align(
@@ -184,7 +195,7 @@ class _OperationalAlertBanner extends StatelessWidget {
                 ),
                 onPressed: () => pushFromTeacherHome(context, destination),
                 icon: const Icon(Icons.arrow_forward_rounded, size: 16),
-                label: Text(l10n.teacherHomeOperationalOpenAction),
+                label: Text(actionLabel),
               ),
             ),
     );

@@ -251,6 +251,36 @@ mixin _PrincipalParentSecurityRemoteMixin {
       return PrincipalCoreRemoteSource.extractMsg(body, PureL10n.pPrinMsgIncidentClosed());
     });
   }
+
+  Future<Result<PrincipalTeacherContinuitySummary>> getTeacherContinuity({String? date, Cancellation? cancellation}) {
+    return guardResult(() async {
+      final body = await _client.get(
+        ApiEndpoints.teacherContinuityOverview,
+        query: {if (date != null && date.isNotEmpty) 'date': date},
+        cancellation: cancellation,
+      );
+      final data = requireDataMap(body);
+      final summary = data.obj('summary');
+      final alerts = data.objList('alerts');
+      return PrincipalTeacherContinuitySummary(
+        date: data.strOr('date'),
+        criticalUnassignedCount: summary?.intOr('criticalUnassignedCount', 0) ?? 0,
+        absentTeacherClassCount: summary?.intOr('absentTeacherClassCount', 0) ?? 0,
+        orphanReferenceClassCount: summary?.intOr('orphanReferenceClassCount', 0) ?? 0,
+        alertCount: alerts.length,
+      );
+    });
+  }
+
+  Future<Result<String>> reconcileTeacherContinuity({bool autoPromoteSupport = true}) {
+    return guardResult(() async {
+      final body = await _client.post(
+        ApiEndpoints.teacherContinuityReconcile,
+        body: {'autoPromoteSupport': autoPromoteSupport},
+      );
+      return PrincipalCoreRemoteSource.extractMsg(body, PureL10n.pHrContinuityReconciledFallback());
+    });
+  }
 }
 
 /// Các endpoint báo cáo tổng hợp trường học (Tab 4).

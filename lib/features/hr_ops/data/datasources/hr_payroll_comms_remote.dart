@@ -14,6 +14,19 @@ import '../repositories/hr_ops_base.dart';
 
 /// Nguồn dữ liệu API cho bảng lương nháp, bảng công tháng, thông báo nội bộ & kiểm toán HR.
 mixin HrPayrollCommsRemote on HrOpsBaseRepository {
+  Future<Result<HrMonthlyTimesheetSummaryReport>> getMonthlyTimesheetReport({
+    required int month,
+    required int year,
+    Cancellation? cancellation,
+  }) => guardResult(() async {
+    final body = await client.get(
+      ApiEndpoints.monthlyTimesheet,
+      query: {'month': month, 'year': year},
+      cancellation: cancellation,
+    );
+    return HrPayrollCommsMapper.monthlyTimesheetReportFromJson(requireDataMap(body));
+  });
+
   Future<Result<HrPayrollReport>> getPayroll({required int month, required int year, Cancellation? cancellation}) =>
       guardResult(() async {
         final body = await client.get(

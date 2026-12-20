@@ -122,6 +122,8 @@ abstract final class ParentHomeMapper {
       checkOutTime: _parseAttendanceClock(match, 'checkOutTime', todayKey),
       note: match.strOr('note').trim(),
       recordedByName: match.strOr('recordedByName').trim(),
+      attendanceMethod: match.strOr('attendanceMethod', 'manual').trim().toLowerCase(),
+      skipAfternoonSnack: match.boolOr('skipAfternoonSnack'),
     );
   }
 
@@ -301,10 +303,12 @@ abstract final class ParentHomeMapper {
     final lunch = _lunchDishes(day.obj('lunch'));
     final afternoon = _simpleMealDishes(day.obj('afternoonSnack'));
     final snack = afternoon.isNotEmpty ? afternoon : _simpleMealDishes(day.obj('morningSnack'));
+    final dinner = _simpleMealDishes(day.obj('dinner'));
     return TodayMenuSummary(
       breakfast: breakfast,
       lunch: lunch,
       afternoonSnack: snack,
+      dinner: dinner,
       totalCalories: day.intOr('totalCalories'),
       className: menu.strOr('className'),
       isWeekPublished: true,

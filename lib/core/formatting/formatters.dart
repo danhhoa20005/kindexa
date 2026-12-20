@@ -2,6 +2,8 @@ import 'package:intl/intl.dart';
 
 import '../localization/app_locale.dart';
 
+export 'vnd_input_formatter.dart';
+
 /// Định dạng ngày giờ theo múi giờ trường (mặc định Asia/Ho_Chi_Minh, UTC+7).
 ///
 /// NOTE: Việt Nam không có giờ mùa hè nên dùng offset cố định +7 là chính xác.

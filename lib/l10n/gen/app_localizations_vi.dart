@@ -1949,6 +1949,42 @@ class AppLocalizationsVi extends AppLocalizations {
   String get acctConfirmLedgerReconciled => 'Đã kiểm tra sổ thực tế — mở khóa thao tác';
 
   @override
+  String get acctGeneratePayrollBtn => 'Tính bảng lương tháng';
+
+  @override
+  String acctGeneratePayrollConfirmTitle(String month) {
+    return 'Tính bảng lương nháp $month';
+  }
+
+  @override
+  String get acctGeneratePayrollConfirmMsg =>
+      'Hệ thống sẽ tổng hợp bảng chấm công tháng và định mức lương hợp đồng để sinh hoặc cập nhật các phiếu lương nháp trong kỳ.';
+
+  @override
+  String get acctSalaryConfigBtn => 'Định mức lương HĐ';
+
+  @override
+  String get acctSalaryConfigSheetTitle => 'Định mức lương hợp đồng';
+
+  @override
+  String get acctSalaryConfigEmpty => 'Chưa có hồ sơ nhân sự để cấu hình định mức lương.';
+
+  @override
+  String get acctBaseSalaryField => 'Lương cơ bản tháng (₫)';
+
+  @override
+  String get acctPositionAllowanceField => 'Phụ cấp chức vụ (₫)';
+
+  @override
+  String get acctLunchAllowanceField => 'Phụ cấp ăn trưa (₫)';
+
+  @override
+  String get acctStandardWorkDaysField => 'Ngày công chuẩn / tháng';
+
+  @override
+  String get acctSaveSalaryConfigBtn => 'Lưu định mức lương';
+
+  @override
   String get announcementsTitle => 'Thông báo lớp';
 
   @override
@@ -2470,6 +2506,16 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get chatBlockUpdatedToast => 'Đã cập nhật trạng thái chặn hội thoại 1:1.';
+
+  @override
+  String chatYouPrefix(String message) {
+    return 'Bạn: $message';
+  }
+
+  @override
+  String chatStudentAllergyContext(String allergies) {
+    return 'Lưu ý dị ứng: $allergies';
+  }
 
   @override
   String get classroomsSwitchClass => 'Chọn lớp';
@@ -2996,6 +3042,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get authAccountLocked => 'Tài khoản đã bị khóa. Vui lòng liên hệ nhà trường.';
 
   @override
+  String get authCampusLocked => 'Cơ sở của bạn hiện đang tạm khóa sử dụng hệ thống. Vui lòng liên hệ nhà trường.';
+
+  @override
   String get authTenantSuspended => 'Trường đang tạm ngưng sử dụng hệ thống. Vui lòng liên hệ nhà trường.';
 
   @override
@@ -3156,6 +3205,9 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get navTimekeeping => 'Chấm công';
+
+  @override
+  String get navTimesheet => 'Bảng công';
 
   @override
   String get navPayroll => 'Lương';
@@ -3445,6 +3497,22 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get ptCalmTeacherCareCollapseStudents => 'Thu gọn';
+
+  @override
+  String studentRfidBadgeAssigned(String cardId) {
+    return 'Thẻ từ: $cardId';
+  }
+
+  @override
+  String get studentRfidBadgeUnassigned => 'Chưa gán thẻ từ';
+
+  @override
+  String get studentMealBringOwnBadge => 'Mang cơm riêng';
+
+  @override
+  String studentFoodTextureBadge(String texture) {
+    return 'Kết cấu ăn: $texture';
+  }
 
   @override
   String get dailyCareParentTitle => 'Sổ bé';
@@ -5310,6 +5378,25 @@ class AppLocalizationsVi extends AppLocalizations {
   String guardBadgeShortPrefix(Object badge) {
     return 'Thẻ $badge';
   }
+
+  @override
+  String get guardResolveEmergencyBtn => 'Kết thúc chế độ khẩn cấp';
+
+  @override
+  String get guardResolveEmergencyTitle => 'Kết thúc chế độ khẩn cấp';
+
+  @override
+  String get guardResolveEmergencyNoteLabel => 'Biên bản xử lý & xác nhận an toàn *';
+
+  @override
+  String get guardResolveEmergencyNoteHint => 'Nhập kết quả kiểm tra an toàn (tối thiểu 5 ký tự)';
+
+  @override
+  String get guardResolveEmergencyNoteMinError => 'Vui lòng nhập tối thiểu 5 ký tự biên bản kết thúc.';
+
+  @override
+  String get guardOtpFirstGuideNote =>
+      'Ưu tiên xác thực bằng mã OTP 6 số từ phụ huynh và đối chiếu CCCD người đón ủy quyền.';
 
   @override
   String get healthTitle => 'Sức khỏe của bé';
@@ -7349,6 +7436,96 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get hrOpsAuditApprovalEmpty => 'Chưa có lịch sử duyệt trong nhóm này';
+
+  @override
+  String get hrOpsTimesheetTopTitle => 'Bảng công & Nội bộ';
+
+  @override
+  String get hrOpsTimesheetTitle => 'Bảng chấm công tháng & Truyền thông nội bộ';
+
+  @override
+  String get hrOpsTimesheetTab => 'Bảng công tháng';
+
+  @override
+  String get hrOpsTimesheetRoleSepTitle => 'Tách quyền Bảng công & Lương';
+
+  @override
+  String get hrOpsTimesheetRoleSepMsg =>
+      'Nhân sự (HR) theo dõi ngày công, giờ làm và cảnh báo chấm công tháng. Định mức lương hợp đồng và tính bảng lương do Kế toán phụ trách.';
+
+  @override
+  String get hrOpsTimesheetStatStaff => 'Nhân sự';
+
+  @override
+  String get hrOpsTimesheetStatActive => 'Có công';
+
+  @override
+  String get hrOpsTimesheetStatTotalCong => 'Tổng công';
+
+  @override
+  String get hrOpsTimesheetStatAlerts => 'Cảnh báo';
+
+  @override
+  String hrOpsTimesheetEmptyTitle(String month) {
+    return 'Chưa có bảng chấm công $month';
+  }
+
+  @override
+  String get hrOpsTimesheetEmptyMsg =>
+      'Dữ liệu ngày công và giờ làm thực tế của nhân sự trong tháng sẽ hiển thị tại đây.';
+
+  @override
+  String hrOpsTimesheetCongLine(String totalCong, int standardDays, int presentDays, String paidLeave) {
+    return 'Công: $totalCong/$standardDays · Có mặt $presentDays ngày · Nghỉ phép $paidLeave ngày';
+  }
+
+  @override
+  String hrOpsTimesheetHoursLine(String normalHours, String overtimeHours) {
+    return 'Giờ chuẩn: ${normalHours}g · Tăng ca: ${overtimeHours}g';
+  }
+
+  @override
+  String hrOpsTimesheetLateChip(int count, int mins) {
+    return 'Muộn $count lần (${mins}p)';
+  }
+
+  @override
+  String hrOpsTimesheetMissingOutChip(int count) {
+    return 'Thiếu giờ ra: $count';
+  }
+
+  @override
+  String hrOpsContinuityAlertTitle(int count) {
+    return 'Cảnh báo liên tục giáo viên lớp ($count lớp)';
+  }
+
+  @override
+  String hrOpsContinuityAlertMsg(int critical, int absent, int orphan) {
+    return '$critical lớp trống GV · $absent lớp có GV vắng · $orphan lớp lệch dữ liệu tham chiếu';
+  }
+
+  @override
+  String get hrOpsContinuityReconcileBtn => 'Đồng bộ & xử lý thiếu GV';
+
+  @override
+  String get hrOpsRfidAssignBtn => 'Thẻ từ RFID';
+
+  @override
+  String hrOpsRfidSheetTitle(String studentName) {
+    return 'Gán thẻ từ điểm danh — $studentName';
+  }
+
+  @override
+  String get hrOpsRfidInputLabel => 'Mã thẻ từ RFID';
+
+  @override
+  String get hrOpsRfidInputHint => 'Nhập mã thẻ từ (để trống nếu gỡ thẻ)';
+
+  @override
+  String get hrOpsRfidSaveBtn => 'Lưu thẻ từ';
+
+  @override
+  String get hrOpsBioStudentCardsStat => 'Thẻ từ HS';
 
   @override
   String get kitchFilterAll => 'Tất cả';
@@ -9427,6 +9604,30 @@ class AppLocalizationsVi extends AppLocalizations {
   String get kitchBtnSaveMaintenance => 'Lưu nhật ký bảo dưỡng';
 
   @override
+  String get kitchRecNoteMin5Error =>
+      'Vui lòng nhập ghi chú giải trình tối thiểu 5 ký tự khi có chênh lệch hoặc cảnh báo.';
+
+  @override
+  String kitchRecWarningsTitle(int count) {
+    return 'Cảnh báo đối soát ($count)';
+  }
+
+  @override
+  String kitchRecSkippedClassesHint(int count) {
+    return 'Bỏ qua $count lớp chưa có thực đơn công bố hôm nay';
+  }
+
+  @override
+  String kitchAllergyTraysBadge(int count) {
+    return '$count khay thay thế dị ứng';
+  }
+
+  @override
+  String kitchExcludedServingsBadge(int count) {
+    return '$count suất mang cơm riêng';
+  }
+
+  @override
   String get leaveRequestsTitle => 'Đơn xin nghỉ';
 
   @override
@@ -9659,6 +9860,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get nutritionMealAfternoonSnack => 'Bữa xế chiều';
 
   @override
+  String get nutritionMealDinner => 'Bữa tối';
+
+  @override
   String get nutritionLunchMain => 'Món mặn';
 
   @override
@@ -9725,6 +9929,9 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get nutritionSeveritySevere => 'Nặng';
+
+  @override
+  String get nutritionSeverityAnaphylaxis => 'Sốc phản vệ';
 
   @override
   String get nutritionStatusPublished => 'Đã công bố';
@@ -9890,6 +10097,14 @@ class AppLocalizationsVi extends AppLocalizations {
   String rdNutrHistoryReceived(String count) {
     return 'Lớp đã nhận: $count suất';
   }
+
+  @override
+  String nutritionKitchenReplacement(String dish) {
+    return 'Phương án Bếp: $dish';
+  }
+
+  @override
+  String get nutritionBringOwnMealNotice => 'Bé mang suất ăn riêng từ gia đình (đã loại trừ khỏi suất bếp tiêu chuẩn).';
 
   @override
   String get parentHomeNotificationsTooltip => 'Thông báo';
@@ -10064,6 +10279,9 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get rdParentQuickMessages => 'Tin nhắn';
+
+  @override
+  String get parentHomeMenuDinner => 'Tối';
 
   @override
   String get personalProfileTitle => 'Hồ sơ cá nhân';
@@ -13186,6 +13404,19 @@ class AppLocalizationsVi extends AppLocalizations {
       'Các lớp trong kỳ chưa có tỷ lệ chuyên cần được ghi nhận. Xem chi tiết từng lớp bên dưới.';
 
   @override
+  String prinContinuityBannerTitle(int count) {
+    return 'Cảnh báo liên tục giáo viên ($count lớp)';
+  }
+
+  @override
+  String prinContinuityBannerSub(int critical, int absent) {
+    return '$critical lớp khuyết GV · $absent lớp có GV nghỉ hôm nay';
+  }
+
+  @override
+  String get prinContinuityReconcileAction => 'Đồng bộ & xử lý thiếu GV';
+
+  @override
   String get profileReqTitle => 'Yêu cầu cập nhật hồ sơ';
 
   @override
@@ -13636,6 +13867,163 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get ptUpSectionRefreshFailed => 'Chưa làm mới được mục này — đang hiển thị dữ liệu trước đó.';
+
+  @override
+  String get ptUpRfidCheckInBadge => 'Quẹt thẻ RFID';
+
+  @override
+  String get ptUpDeviceCheckInBadge => 'Thiết bị chấm';
+
+  @override
+  String get ptUpSkipAfternoonSnackBadge => 'Đón sớm · Cắt bữa xế';
+
+  @override
+  String get ptUpIdCardOnFileBadge => 'Đã lưu CCCD';
+
+  @override
+  String get ptUpQuickAddPickerBtn => 'Thêm người đón ủy quyền';
+
+  @override
+  String get ptUpQuickAddPickerTitle => 'Đăng ký người đón ủy quyền';
+
+  @override
+  String get ptUpQuickAddPickerSubtitle =>
+      'Gửi nhà trường duyệt danh sách người thân được phép đón bé (đối chiếu CCCD tại cổng/lớp).';
+
+  @override
+  String get ptUpPickerFullNameField => 'Họ và tên người đón';
+
+  @override
+  String get ptUpPickerRelationField => 'Mối quan hệ với bé';
+
+  @override
+  String get ptUpPickerPhoneField => 'Số điện thoại';
+
+  @override
+  String get ptUpPickerIdCardField => 'Số CCCD (9/12 số hoặc 4 số cuối)';
+
+  @override
+  String get ptUpPickerVehiclePlateField => 'Biển số xe (tùy chọn)';
+
+  @override
+  String get ptUpPickerSubmitBtn => 'Lưu & Gửi duyệt người đón';
+
+  @override
+  String get ptUpPickerSavedSuccess => 'Đã gửi đăng ký người đón ủy quyền tới nhà trường.';
+
+  @override
+  String get ptUpPickerErrNameRequired => 'Vui lòng nhập họ tên người đón (tối đa 120 ký tự).';
+
+  @override
+  String get ptUpPickerErrPhoneInvalid => 'Số điện thoại cần từ 8 đến 15 chữ số.';
+
+  @override
+  String get ptUpPickerErrIdCardInvalid => 'Số CCCD chỉ gồm 9 số, 12 số hoặc 4 số cuối.';
+
+  @override
+  String get ptUpHandoverSkipSnackTitle => 'Đón về sớm — cắt bữa xế chiều';
+
+  @override
+  String get ptUpHandoverSkipSnackSubtitle => 'Tự động báo Nhà bếp giảm suất ăn xế chiều hôm nay của bé.';
+
+  @override
+  String get ptUpStudentAttHistoryTooltip => 'Lịch sử chuyên cần 30 ngày';
+
+  @override
+  String ptUpStudentAttHistoryTitle(String name) {
+    return 'Chuyên cần 30 ngày · $name';
+  }
+
+  @override
+  String ptUpStudentAttHistorySummary(int present, int absent, int rfid) {
+    return 'Có mặt: $present · Vắng: $absent · Quẹt thẻ: $rfid';
+  }
+
+  @override
+  String ptUpMealStandardAndAllergy(int standard, int allergy) {
+    return 'Suất thường: $standard · Khay dị ứng: $allergy';
+  }
+
+  @override
+  String get ptUpMealReportMorningBtn => 'Chốt báo sĩ số ăn sáng cho Bếp';
+
+  @override
+  String get ptUpMealReportedMorningChip => 'Đã chốt sĩ số với Bếp';
+
+  @override
+  String get ptUpMealReportMorningSuccess => 'Đã chốt báo sĩ số suất ăn sáng cho Nhà bếp.';
+
+  @override
+  String get ptUpMealCancelSectionTitle => 'Phiếu báo cắt suất ăn lớp';
+
+  @override
+  String get ptUpMealCancelOpenBtn => 'Báo cắt suất (Liên hoan / Dã ngoại)';
+
+  @override
+  String get ptUpMealCancelSheetTitle => 'Báo cắt suất ăn lớp học';
+
+  @override
+  String get ptUpMealCancelDateLabel => 'Ngày áp dụng';
+
+  @override
+  String get ptUpMealCancelEventLabel => 'Sự kiện lớp';
+
+  @override
+  String get ptUpMealCancelEventParty => 'Liên hoan lớp';
+
+  @override
+  String get ptUpMealCancelEventBirthday => 'Sinh nhật tháng';
+
+  @override
+  String get ptUpMealCancelEventTrip => 'Dã ngoại / Ngoại khóa';
+
+  @override
+  String get ptUpMealCancelEventSchool => 'Sự kiện toàn trường';
+
+  @override
+  String get ptUpMealCancelMealsLabel => 'Bữa ăn cần cắt';
+
+  @override
+  String get ptUpMealCancelBillingLabel => 'Đối soát với Kế toán';
+
+  @override
+  String get ptUpMealCancelBillingPartyFund => 'Quỹ liên hoan lớp';
+
+  @override
+  String get ptUpMealCancelBillingRefund => 'Hoàn / trừ tiền ăn';
+
+  @override
+  String get ptUpMealCancelReasonLabel => 'Ghi chú cho Bếp & BGH';
+
+  @override
+  String get ptUpMealCancelSubmitBtn => 'Gửi phiếu báo cắt suất';
+
+  @override
+  String get ptUpMealCancelCreatedSuccess => 'Đã gửi phiếu báo cắt suất ăn lớp.';
+
+  @override
+  String get ptUpMealCancelRevokeBtn => 'Hủy phiếu';
+
+  @override
+  String get ptUpMealCancelRevokedSuccess => 'Đã hủy phiếu báo cắt suất.';
+
+  @override
+  String get ptUpMealCancelErrSelectMeal => 'Vui lòng chọn ít nhất 1 bữa ăn cần cắt.';
+
+  @override
+  String get ptUpGuardLegacyCodeLookupTitle => 'Tra cứu mã phiếu đón dự phòng';
+
+  @override
+  String ptUpTkLiveDaysSection(int count) {
+    return 'Nhật ký quẹt công trong tháng ($count ngày)';
+  }
+
+  @override
+  String get ptUpTeacherLeaveAlertCrossCheckMsg =>
+      'Ban Giám hiệu phê duyệt đơn nghỉ — giáo viên xem danh sách để đối chiếu điểm danh & suất ăn lớp.';
+
+  @override
+  String get ptUpTeacherLeaveAlertCrossCheckBtn => 'Xem & đối chiếu';
 
   @override
   String get settingsRoleParent => 'Phụ huynh';
@@ -15586,6 +15974,21 @@ class AppLocalizationsVi extends AppLocalizations {
   String get rdTkScheduleSchoolNotices => 'Tin nội bộ';
 
   @override
+  String tkLiveCalendarTitle(int month, int year) {
+    return 'Tổng hợp chấm công tháng $month/$year';
+  }
+
+  @override
+  String tkLiveCalendarSummary(String totalCong, int standardDays, int presentDays, String hours) {
+    return 'Tổng công: $totalCong/$standardDays · Có mặt $presentDays ngày · Giờ làm ${hours}g';
+  }
+
+  @override
+  String tkLiveCalendarLeaves(String paidLeave, String unpaidLeave) {
+    return 'Nghỉ hưởng lương: $paidLeave ngày · Không lương: $unpaidLeave ngày';
+  }
+
+  @override
   String get studentsSwitchChild => 'Chọn bé';
 
   @override
@@ -16044,4 +16447,15 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get rdTuitionPaidAmount => 'Đã đóng';
+
+  @override
+  String get tuitionTransferMemoLabel => 'Nội dung chuyển khoản gợi ý';
+
+  @override
+  String get tuitionCopyTransferMemo => 'Sao chép nội dung CK';
+
+  @override
+  String tuitionCopiedTransferMemo(String memo) {
+    return 'Đã sao chép nội dung chuyển khoản: $memo';
+  }
 }

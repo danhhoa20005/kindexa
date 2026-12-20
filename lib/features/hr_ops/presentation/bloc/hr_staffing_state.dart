@@ -22,6 +22,7 @@ class HrStaffingState extends Equatable {
     this.studentsLoading = false,
     this.transferHistoryStatus = LoadStatus.initial,
     this.transferHistory = const [],
+    this.continuityReport,
     this.failure,
     this.partialFailure,
     this.actionFailure,
@@ -42,6 +43,7 @@ class HrStaffingState extends Equatable {
   final bool studentsLoading;
   final LoadStatus transferHistoryStatus;
   final List<StudentTransferRecord> transferHistory;
+  final HrTeacherContinuityReport? continuityReport;
   final Failure? failure;
   final Failure? partialFailure;
   final Failure? actionFailure;
@@ -63,6 +65,8 @@ class HrStaffingState extends Equatable {
     bool? studentsLoading,
     LoadStatus? transferHistoryStatus,
     List<StudentTransferRecord>? transferHistory,
+    HrTeacherContinuityReport? continuityReport,
+    bool clearContinuityReport = false,
     Failure? failure,
     bool clearFailure = false,
     Failure? partialFailure,
@@ -86,6 +90,7 @@ class HrStaffingState extends Equatable {
     studentsLoading: studentsLoading ?? this.studentsLoading,
     transferHistoryStatus: transferHistoryStatus ?? this.transferHistoryStatus,
     transferHistory: transferHistory ?? this.transferHistory,
+    continuityReport: clearContinuityReport ? null : (continuityReport ?? this.continuityReport),
     failure: clearFailure ? null : (failure ?? this.failure),
     partialFailure: clearPartialFailure ? null : (partialFailure ?? this.partialFailure),
     actionFailure: clearActionFailure ? null : (actionFailure ?? this.actionFailure),
@@ -108,6 +113,7 @@ class HrStaffingState extends Equatable {
     studentsLoading,
     transferHistoryStatus,
     transferHistory,
+    continuityReport,
     failure,
     partialFailure,
     actionFailure,

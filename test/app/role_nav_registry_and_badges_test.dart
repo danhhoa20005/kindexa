@@ -98,26 +98,35 @@ void main() {
       final principal = _user(UserRole.principal, position: 'principal');
       final vicePrincipal = _user(UserRole.principal, position: 'vice_principal');
 
-      // Trường chỉ bật finance + procurement: Hiệu trưởng thấy Phê duyệt, Phó Hiệu trưởng ẩn Phê duyệt.
-      final financeProcTenant = _tenant(enabledModules: const [TenantModules.finance, TenantModules.procurement]);
+      // Trường chỉ bật finance: Hiệu trưởng thấy Phê duyệt, Phó Hiệu trưởng ẩn Phê duyệt.
+      final financeOnlyTenant = _tenant(enabledModules: const [TenantModules.finance]);
       final prinVisible = RoleNavRegistry.visibleDestinations(
         role: UserRole.principal,
         user: principal,
-        tenant: financeProcTenant,
+        tenant: financeOnlyTenant,
       );
       final vpVisible = RoleNavRegistry.visibleDestinations(
         role: UserRole.principal,
         user: vicePrincipal,
-        tenant: financeProcTenant,
+        tenant: financeOnlyTenant,
       );
       expect(prinVisible.any((d) => d.path == AppPaths.principalApprovals), isTrue);
       expect(vpVisible.any((d) => d.path == AppPaths.principalApprovals), isFalse);
 
       final vpAuth = AuthState(
         status: AuthStatus.authenticated,
-        session: AuthSession(user: vicePrincipal, tenant: financeProcTenant),
+        session: AuthSession(user: vicePrincipal, tenant: financeOnlyTenant),
       );
       expect(resolveRedirect(vpAuth, AppPaths.principalApprovals), AppPaths.principalHome);
+
+      // Khi trường bật procurement: Phó Hiệu trưởng thấy Phê duyệt để duyệt mua sắm cấp 1.
+      final procOnlyTenant = _tenant(enabledModules: const [TenantModules.procurement]);
+      final vpOnProc = RoleNavRegistry.visibleDestinations(
+        role: UserRole.principal,
+        user: vicePrincipal,
+        tenant: procOnlyTenant,
+      );
+      expect(vpOnProc.any((d) => d.path == AppPaths.principalApprovals), isTrue);
 
       // Trường chỉ bật attendance + feedback: Phó Hiệu trưởng thấy Phê duyệt, Hiệu trưởng ẩn Phê duyệt.
       final vpOnlyTenant = _tenant(enabledModules: const [TenantModules.attendance, TenantModules.feedback]);

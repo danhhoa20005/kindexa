@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../app/di/injector.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/formatting/formatters.dart';
@@ -12,7 +13,9 @@ import '../../../../core/widgets/status_presentation.dart';
 import '../../../students/domain/entities/student.dart';
 import '../../domain/entities/attendance_entities.dart';
 import '../bloc/attendance_row.dart';
+import '../bloc/parent_attendance_bloc.dart';
 import '../bloc/teacher_attendance_bloc.dart';
+import 'student_attendance_history_sheet.dart';
 
 /// Thẻ điểm danh cho một học sinh: chân dung khuôn mặt + ngày sinh dễ nhận diện,
 /// 2 nút trạng thái tối giản (Có mặt / Vắng), ghi chú và phản hồi lỗi riêng từng dòng.
@@ -81,18 +84,41 @@ class TeacherAttendanceRowCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           _Header(row: row, metaText: metaParts.join(' · '), enabled: enabled, onEditNote: onEditNote),
-          if (row.leaveNotice != null) ...[
+          if ((row.record != null &&
+                  (row.record!.attendanceMethod == 'card' ||
+                      row.record!.attendanceMethod == 'rfid' ||
+                      row.record!.skipAfternoonSnack)) ||
+              row.leaveNotice != null) ...[
             const SizedBox(height: AppSpacing.xxs),
-            Align(
-              alignment: Alignment.centerLeft,
-              child: AppStatusChip(
-                label: row.leaveNotice!.isApproved
-                    ? context.l10n.ptFastAttLeaveApproved(row.leaveNotice!.reason)
-                    : context.l10n.ptFastAttLeavePending(row.leaveNotice!.reason),
-                tone: row.leaveNotice!.isApproved ? StatusTone.info : StatusTone.warning,
-                icon: row.leaveNotice!.isApproved ? Icons.event_available_rounded : Icons.pending_actions_rounded,
-                dense: true,
-              ),
+            Wrap(
+              spacing: AppSpacing.xxs,
+              runSpacing: AppSpacing.xxs,
+              children: [
+                if (row.record != null &&
+                    (row.record!.attendanceMethod == 'card' || row.record!.attendanceMethod == 'rfid'))
+                  AppStatusChip(
+                    label: context.l10n.ptUpRfidCheckInBadge,
+                    tone: StatusTone.info,
+                    icon: Icons.contactless_rounded,
+                    dense: true,
+                  ),
+                if (row.record != null && row.record!.skipAfternoonSnack)
+                  AppStatusChip(
+                    label: context.l10n.ptUpSkipAfternoonSnackBadge,
+                    tone: StatusTone.warning,
+                    icon: Icons.no_meals_outlined,
+                    dense: true,
+                  ),
+                if (row.leaveNotice != null)
+                  AppStatusChip(
+                    label: row.leaveNotice!.isApproved
+                        ? context.l10n.ptFastAttLeaveApproved(row.leaveNotice!.reason)
+                        : context.l10n.ptFastAttLeavePending(row.leaveNotice!.reason),
+                    tone: row.leaveNotice!.isApproved ? StatusTone.info : StatusTone.warning,
+                    icon: row.leaveNotice!.isApproved ? Icons.event_available_rounded : Icons.pending_actions_rounded,
+                    dense: true,
+                  ),
+              ],
             ),
           ],
           const SizedBox(height: AppSpacing.xxs),
@@ -181,6 +207,12 @@ class _Header extends StatelessWidget {
             ],
           ),
         ),
+        if (sl.isRegistered<ParentAttendanceBloc>() && student.id.isNotEmpty)
+          IconButton(
+            tooltip: l10n.ptUpStudentAttHistoryTooltip,
+            onPressed: () => showStudentAttendanceHistorySheet(context, student: student),
+            icon: Icon(Icons.history_rounded, color: theme.colorScheme.onSurfaceVariant),
+          ),
         IconButton(
           tooltip: hasNote ? l10n.attendanceEditNote : l10n.attendanceAddNote,
           onPressed: (enabled && row.draftStatus != null) ? onEditNote : null,

@@ -676,5 +676,60 @@
   "hrOpsAuditBefore": "Trước",
   "hrOpsAuditAfter": "Sau",
   "hrOpsAuditApprovalSheetTitle": "Lịch sử duyệt Nghỉ phép & Chấm công",
-  "hrOpsAuditApprovalEmpty": "Chưa có lịch sử duyệt trong nhóm này"
+  "hrOpsAuditApprovalEmpty": "Chưa có lịch sử duyệt trong nhóm này",
+  "hrOpsTimesheetTopTitle": "Bảng công & Nội bộ",
+  "hrOpsTimesheetTitle": "Bảng chấm công tháng & Truyền thông nội bộ",
+  "hrOpsTimesheetTab": "Bảng công tháng",
+  "hrOpsTimesheetRoleSepTitle": "Tách quyền Bảng công & Lương",
+  "hrOpsTimesheetRoleSepMsg": "Nhân sự (HR) theo dõi ngày công, giờ làm và cảnh báo chấm công tháng. Định mức lương hợp đồng và tính bảng lương do Kế toán phụ trách.",
+  "hrOpsTimesheetStatStaff": "Nhân sự",
+  "hrOpsTimesheetStatActive": "Có công",
+  "hrOpsTimesheetStatTotalCong": "Tổng công",
+  "hrOpsTimesheetStatAlerts": "Cảnh báo",
+  "hrOpsTimesheetEmptyTitle": "Chưa có bảng chấm công {month}",
+  "@hrOpsTimesheetEmptyTitle": {"placeholders": {"month": {"type": "String"}}},
+  "hrOpsTimesheetEmptyMsg": "Dữ liệu ngày công và giờ làm thực tế của nhân sự trong tháng sẽ hiển thị tại đây.",
+  "hrOpsTimesheetCongLine": "Công: {totalCong}/{standardDays} · Có mặt {presentDays} ngày · Nghỉ phép {paidLeave} ngày",
+  "@hrOpsTimesheetCongLine": {
+    "placeholders": {
+      "totalCong": {"type": "String"},
+      "standardDays": {"type": "int"},
+      "presentDays": {"type": "int"},
+      "paidLeave": {"type": "String"}
+    }
+  },
+  "hrOpsTimesheetHoursLine": "Giờ chuẩn: {normalHours}g · Tăng ca: {overtimeHours}g",
+  "@hrOpsTimesheetHoursLine": {
+    "placeholders": {
+      "normalHours": {"type": "String"},
+      "overtimeHours": {"type": "String"}
+    }
+  },
+  "hrOpsTimesheetLateChip": "Muộn {count} lần ({mins}p)",
+  "@hrOpsTimesheetLateChip": {
+    "placeholders": {
+      "count": {"type": "int"},
+      "mins": {"type": "int"}
+    }
+  },
+  "hrOpsTimesheetMissingOutChip": "Thiếu giờ ra: {count}",
+  "@hrOpsTimesheetMissingOutChip": {"placeholders": {"count": {"type": "int"}}},
+  "hrOpsContinuityAlertTitle": "Cảnh báo liên tục giáo viên lớp ({count} lớp)",
+  "@hrOpsContinuityAlertTitle": {"placeholders": {"count": {"type": "int"}}},
+  "hrOpsContinuityAlertMsg": "{critical} lớp trống GV · {absent} lớp có GV vắng · {orphan} lớp lệch dữ liệu tham chiếu",
+  "@hrOpsContinuityAlertMsg": {
+    "placeholders": {
+      "critical": {"type": "int"},
+      "absent": {"type": "int"},
+      "orphan": {"type": "int"}
+    }
+  },
+  "hrOpsContinuityReconcileBtn": "Đồng bộ & xử lý thiếu GV",
+  "hrOpsRfidAssignBtn": "Thẻ từ RFID",
+  "hrOpsRfidSheetTitle": "Gán thẻ từ điểm danh — {studentName}",
+  "@hrOpsRfidSheetTitle": {"placeholders": {"studentName": {"type": "String"}}},
+  "hrOpsRfidInputLabel": "Mã thẻ từ RFID",
+  "hrOpsRfidInputHint": "Nhập mã thẻ từ (để trống nếu gỡ thẻ)",
+  "hrOpsRfidSaveBtn": "Lưu thẻ từ",
+  "hrOpsBioStudentCardsStat": "Thẻ từ HS"
 }

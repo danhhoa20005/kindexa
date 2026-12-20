@@ -47,6 +47,12 @@ abstract interface class StaffTimekeepingRepository {
 
   Future<Result<TimesheetPage>> getMyTimesheets({int page = 1, Cancellation? cancellation});
 
+  Future<Result<PersonalMonthlyTimesheetSummary?>> getMyTimesheetCalendar({
+    int? month,
+    int? year,
+    Cancellation? cancellation,
+  });
+
   Future<Result<MonthlyTimesheet>> respondTimesheet({
     required String id,
     required String status,

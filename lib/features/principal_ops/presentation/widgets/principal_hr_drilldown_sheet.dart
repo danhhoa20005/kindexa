@@ -21,25 +21,27 @@ import 'principal_kpi_widgets.dart';
 Future<void> showPrincipalHrDrilldownSheet(
   BuildContext context, {
   String? date,
+  bool isVicePrincipal = false,
   PrincipalModuleDrilldownBloc? bloc,
 }) async {
   final owned = bloc == null;
   final activeBloc = bloc ?? sl<PrincipalModuleDrilldownBloc>();
-  activeBloc.add(HrDrilldownLoaded(date: date));
+  activeBloc.add(HrDrilldownLoaded(date: date, isVicePrincipal: isVicePrincipal));
   await showAppBottomSheet<void>(
     context,
     builder: (_) => BlocProvider<PrincipalModuleDrilldownBloc>.value(
       value: activeBloc,
-      child: _HrDrilldownBody(date: date),
+      child: _HrDrilldownBody(date: date, isVicePrincipal: isVicePrincipal),
     ),
   );
   if (owned) await activeBloc.close();
 }
 
 class _HrDrilldownBody extends StatelessWidget {
-  const _HrDrilldownBody({this.date});
+  const _HrDrilldownBody({this.date, this.isVicePrincipal = false});
 
   final String? date;
+  final bool isVicePrincipal;
 
   @override
   Widget build(BuildContext context) {
@@ -96,7 +98,7 @@ class _HrDrilldownBody extends StatelessWidget {
                 child: AsyncContent(
                   status: state.status,
                   failure: state.failure,
-                  onRetry: () => bloc.add(HrDrilldownLoaded(date: date)),
+                  onRetry: () => bloc.add(HrDrilldownLoaded(date: date, isVicePrincipal: isVicePrincipal)),
                   builder: (context) => SingleChildScrollView(
                     padding: const EdgeInsets.fromLTRB(AppSpacing.md, 0, AppSpacing.md, AppSpacing.xl),
                     child: Column(
@@ -108,7 +110,7 @@ class _HrDrilldownBody extends StatelessWidget {
                             title: l10n.prinHrPartialError,
                             message: failureMessage(l10n, state.partialFailure!),
                             actionLabel: l10n.commonRetry,
-                            onAction: () => bloc.add(HrDrilldownLoaded(date: date)),
+                            onAction: () => bloc.add(HrDrilldownLoaded(date: date, isVicePrincipal: isVicePrincipal)),
                           ),
                           const SizedBox(height: AppSpacing.sm),
                         ],

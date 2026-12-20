@@ -207,8 +207,8 @@ class _HnTactileButtonState extends State<HnTactileButton> {
                               ? null
                               : Border.all(color: borderColor, width: AppSizes.borderWidth),
                         ),
-                        alignment: Alignment.center,
-                        child: content,
+                        alignment: widget.expand ? Alignment.center : null,
+                        child: widget.expand ? content : Align(widthFactor: 1.0, heightFactor: 1.0, child: content),
                       ),
                     ),
                   ],

@@ -1,8 +1,10 @@
+import '../../../../core/localization/app_locale.dart';
 import '../../../../core/network/api_client.dart';
 import '../../../../core/network/api_endpoints.dart';
 import '../../../../core/network/api_response.dart';
 import '../../../../core/result/cancellation.dart';
 import '../../../../core/utils/idempotency.dart';
+import '../../../../l10n/gen/pure_l10n.dart';
 import '../../domain/entities/accounting_inputs.dart';
 import '../../domain/entities/expense_payroll_entities.dart';
 import '../mappers/expense_payroll_mapper.dart';
@@ -31,6 +33,31 @@ class AccountingExpensesDatasource {
       cancellation: cancellation,
     );
     return ExpensePayrollMapper.payrollMonthSummaryFromJson(requireDataMap(body));
+  }
+
+  /// Kế toán tính/cập nhật bảng lương nháp tháng (`POST /hr/payroll/generate` — `7bdc44cd`).
+  Future<String> generateMonthlyPayroll({required int month, required int year}) async {
+    final body = await _client.post(ApiEndpoints.hrPayrollGenerate, body: {'month': month, 'year': year});
+    return AppLocale.serverMessageOr(requireMap(body).str('message'), PureL10n.pAcctPayrollGeneratedSuccess());
+  }
+
+  /// Kế toán tra cứu định mức lương hợp đồng toàn trường (`GET /timekeeping/payroll-salary-configs`).
+  Future<List<AccountantSalaryConfigEntry>> getSalaryConfigs({Cancellation? cancellation}) async {
+    final body = await _client.get(ApiEndpoints.payrollSalaryConfigs, cancellation: cancellation);
+    return requireDataList(body).map(ExpensePayrollMapper.salaryConfigFromJson).toList(growable: false);
+  }
+
+  /// Kế toán cập nhật định mức lương hợp đồng một nhân sự (`PATCH /timekeeping/payroll-salary-configs/:employeeId`).
+  Future<void> updateSalaryConfig(UpdateSalaryConfigInput input) async {
+    await _client.patch(
+      ApiEndpoints.payrollSalaryConfigByEmployee(input.employeeId),
+      body: {
+        'baseSalary': input.baseSalary,
+        'positionAllowance': input.positionAllowance,
+        'lunchAllowance': input.lunchAllowance,
+        'standardWorkDays': input.standardWorkDays,
+      },
+    );
   }
 
   Future<PayrollRecord> updatePayrollAdjustments(PayrollAdjustmentInput input) async {

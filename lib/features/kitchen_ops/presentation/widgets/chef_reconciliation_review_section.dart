@@ -28,6 +28,26 @@ class ChefReconciliationReviewSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        if (report.skippedUnpublishedClasses > 0) ...[
+          Text(
+            l10n.kitchRecSkippedClassesHint(report.skippedUnpublishedClasses),
+            style: theme.textTheme.bodySmall?.copyWith(color: sem.warning, fontWeight: FontWeight.w600),
+          ),
+          const SizedBox(height: AppSpacing.xs),
+        ],
+        if (report.warnings.isNotEmpty) ...[
+          Text(
+            l10n.kitchRecWarningsTitle(report.warnings.length),
+            style: theme.textTheme.titleSmall?.copyWith(color: sem.warning, fontWeight: FontWeight.w700),
+          ),
+          const SizedBox(height: AppSpacing.xxs),
+          for (final w in report.warnings)
+            Padding(
+              padding: const EdgeInsets.only(bottom: AppSpacing.xxs),
+              child: Text('• $w', style: theme.textTheme.bodySmall?.copyWith(color: sem.warning)),
+            ),
+          const SizedBox(height: AppSpacing.xs),
+        ],
         if (report.rows.isNotEmpty) ...[
           Text(
             l10n.kitchRecTableTitle(report.rows.length),

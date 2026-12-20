@@ -122,7 +122,10 @@ abstract final class AccountingStatusHelpers {
 
   /// Parse chuỗi tiền VND (bỏ dấu chấm/phẩy/khoảng trắng) thành số nguyên không âm.
   static int? parseVnd(String raw) {
-    final digits = raw.replaceAll(RegExp('[\\s.,\u20ab\u0111]'), '').trim();
+    final trimmed = raw.trim();
+    if (trimmed.isEmpty) return 0;
+    if (RegExp(r'[^0-9\s.,\u20ab\u0111]').hasMatch(trimmed)) return null;
+    final digits = trimmed.replaceAll(RegExp('[\\s.,\u20ab\u0111]'), '');
     if (digits.isEmpty) return 0;
     final value = int.tryParse(digits);
     if (value == null || value < 0) return null;

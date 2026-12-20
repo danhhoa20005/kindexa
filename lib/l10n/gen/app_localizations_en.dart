@@ -1953,6 +1953,42 @@ class AppLocalizationsEn extends AppLocalizations {
   String get acctConfirmLedgerReconciled => 'Verified actual ledger — unlock operations';
 
   @override
+  String get acctGeneratePayrollBtn => 'Calculate monthly payroll';
+
+  @override
+  String acctGeneratePayrollConfirmTitle(String month) {
+    return 'Calculate draft payroll for $month';
+  }
+
+  @override
+  String get acctGeneratePayrollConfirmMsg =>
+      'The system will aggregate monthly timesheets and contract salary configs to generate or refresh draft payslips for this period.';
+
+  @override
+  String get acctSalaryConfigBtn => 'Salary configs';
+
+  @override
+  String get acctSalaryConfigSheetTitle => 'Contract Salary Configurations';
+
+  @override
+  String get acctSalaryConfigEmpty => 'No active staff profiles found for salary configuration.';
+
+  @override
+  String get acctBaseSalaryField => 'Monthly base salary (VND)';
+
+  @override
+  String get acctPositionAllowanceField => 'Position allowance (VND)';
+
+  @override
+  String get acctLunchAllowanceField => 'Lunch allowance (VND)';
+
+  @override
+  String get acctStandardWorkDaysField => 'Standard workdays / month';
+
+  @override
+  String get acctSaveSalaryConfigBtn => 'Save salary config';
+
+  @override
   String get announcementsTitle => 'Class announcements';
 
   @override
@@ -2503,6 +2539,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get chatBlockUpdatedToast => 'Updated 1:1 conversation block status.';
 
   @override
+  String chatYouPrefix(String message) {
+    return 'You: $message';
+  }
+
+  @override
+  String chatStudentAllergyContext(String allergies) {
+    return 'Allergy alert: $allergies';
+  }
+
+  @override
   String get classroomsSwitchClass => 'Choose class';
 
   @override
@@ -3029,6 +3075,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get authAccountLocked => 'This account is locked. Please contact the school.';
 
   @override
+  String get authCampusLocked => 'Your campus is currently suspended. Please contact the school.';
+
+  @override
   String get authTenantSuspended => 'This school is suspended. Please contact the school.';
 
   @override
@@ -3188,6 +3237,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get navTimekeeping => 'Attendance';
+
+  @override
+  String get navTimesheet => 'Timesheet';
 
   @override
   String get navPayroll => 'Payroll';
@@ -3479,6 +3531,22 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get ptCalmTeacherCareCollapseStudents => 'Collapse student list';
+
+  @override
+  String studentRfidBadgeAssigned(String cardId) {
+    return 'RFID: $cardId';
+  }
+
+  @override
+  String get studentRfidBadgeUnassigned => 'No RFID card';
+
+  @override
+  String get studentMealBringOwnBadge => 'Brings own meal';
+
+  @override
+  String studentFoodTextureBadge(String texture) {
+    return 'Texture: $texture';
+  }
 
   @override
   String get dailyCareParentTitle => 'Care book';
@@ -5355,6 +5423,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String guardBadgeShortPrefix(Object badge) {
     return 'Badge $badge';
   }
+
+  @override
+  String get guardResolveEmergencyBtn => 'Resolve emergency mode';
+
+  @override
+  String get guardResolveEmergencyTitle => 'Resolve emergency mode';
+
+  @override
+  String get guardResolveEmergencyNoteLabel => 'Resolution & safety confirmation note *';
+
+  @override
+  String get guardResolveEmergencyNoteHint => 'Enter safety verification summary (at least 5 characters)';
+
+  @override
+  String get guardResolveEmergencyNoteMinError => 'Please enter at least 5 characters for the resolution note.';
+
+  @override
+  String get guardOtpFirstGuideNote => 'Prioritize 6-digit parent OTP verification and authorized picker ID check.';
 
   @override
   String get healthTitle => 'Child Health';
@@ -7400,6 +7486,95 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get hrOpsAuditApprovalEmpty => 'No approval history in this category';
+
+  @override
+  String get hrOpsTimesheetTopTitle => 'Timesheet & Internal';
+
+  @override
+  String get hrOpsTimesheetTitle => 'Monthly Timesheet & Internal Comms';
+
+  @override
+  String get hrOpsTimesheetTab => 'Monthly Timesheet';
+
+  @override
+  String get hrOpsTimesheetRoleSepTitle => 'Timesheet & Payroll Segregation';
+
+  @override
+  String get hrOpsTimesheetRoleSepMsg =>
+      'HR monitors monthly workdays, hours, and attendance alerts. Contract salary rates and payroll calculation are managed exclusively by Accounting.';
+
+  @override
+  String get hrOpsTimesheetStatStaff => 'Staff';
+
+  @override
+  String get hrOpsTimesheetStatActive => 'Active';
+
+  @override
+  String get hrOpsTimesheetStatTotalCong => 'Total days';
+
+  @override
+  String get hrOpsTimesheetStatAlerts => 'Alerts';
+
+  @override
+  String hrOpsTimesheetEmptyTitle(String month) {
+    return 'No timesheet data for $month';
+  }
+
+  @override
+  String get hrOpsTimesheetEmptyMsg => 'Staff workdays and attendance hours for the selected month will appear here.';
+
+  @override
+  String hrOpsTimesheetCongLine(String totalCong, int standardDays, int presentDays, String paidLeave) {
+    return 'Workdays: $totalCong/$standardDays · Present ${presentDays}d · Paid leave ${paidLeave}d';
+  }
+
+  @override
+  String hrOpsTimesheetHoursLine(String normalHours, String overtimeHours) {
+    return 'Regular hours: ${normalHours}h · Overtime: ${overtimeHours}h';
+  }
+
+  @override
+  String hrOpsTimesheetLateChip(int count, int mins) {
+    return 'Late ${count}x (${mins}m)';
+  }
+
+  @override
+  String hrOpsTimesheetMissingOutChip(int count) {
+    return 'Missing check-out: $count';
+  }
+
+  @override
+  String hrOpsContinuityAlertTitle(int count) {
+    return 'Classroom teacher continuity alerts ($count classes)';
+  }
+
+  @override
+  String hrOpsContinuityAlertMsg(int critical, int absent, int orphan) {
+    return '$critical unassigned · $absent with absent teacher · $orphan out-of-sync references';
+  }
+
+  @override
+  String get hrOpsContinuityReconcileBtn => 'Reconcile teacher assignments';
+
+  @override
+  String get hrOpsRfidAssignBtn => 'RFID card';
+
+  @override
+  String hrOpsRfidSheetTitle(String studentName) {
+    return 'Assign RFID card — $studentName';
+  }
+
+  @override
+  String get hrOpsRfidInputLabel => 'RFID card code';
+
+  @override
+  String get hrOpsRfidInputHint => 'Enter card code (leave blank to clear)';
+
+  @override
+  String get hrOpsRfidSaveBtn => 'Save RFID card';
+
+  @override
+  String get hrOpsBioStudentCardsStat => 'Student RFID';
 
   @override
   String get kitchFilterAll => 'All';
@@ -9480,6 +9655,30 @@ class AppLocalizationsEn extends AppLocalizations {
   String get kitchBtnSaveMaintenance => 'Save Maintenance Log';
 
   @override
+  String get kitchRecNoteMin5Error =>
+      'Please enter an explanation note of at least 5 characters when variances or warnings exist.';
+
+  @override
+  String kitchRecWarningsTitle(int count) {
+    return 'Reconciliation warnings ($count)';
+  }
+
+  @override
+  String kitchRecSkippedClassesHint(int count) {
+    return 'Skipped $count classes without a published menu today';
+  }
+
+  @override
+  String kitchAllergyTraysBadge(int count) {
+    return '$count allergy substitute trays';
+  }
+
+  @override
+  String kitchExcludedServingsBadge(int count) {
+    return '$count home-meal exemptions';
+  }
+
+  @override
   String get leaveRequestsTitle => 'Leave requests';
 
   @override
@@ -9717,6 +9916,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get nutritionMealAfternoonSnack => 'Afternoon snack';
 
   @override
+  String get nutritionMealDinner => 'Dinner';
+
+  @override
   String get nutritionLunchMain => 'Main dish';
 
   @override
@@ -9783,6 +9985,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get nutritionSeveritySevere => 'Severe';
+
+  @override
+  String get nutritionSeverityAnaphylaxis => 'Anaphylaxis';
 
   @override
   String get nutritionStatusPublished => 'Published';
@@ -9949,6 +10154,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String rdNutrHistoryReceived(String count) {
     return 'Class received: $count servings';
   }
+
+  @override
+  String nutritionKitchenReplacement(String dish) {
+    return 'Kitchen substitute: $dish';
+  }
+
+  @override
+  String get nutritionBringOwnMealNotice =>
+      'Child brings meals from home (excluded from standard school kitchen portions).';
 
   @override
   String get parentHomeNotificationsTooltip => 'Notifications';
@@ -10123,6 +10337,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get rdParentQuickMessages => 'Messages';
+
+  @override
+  String get parentHomeMenuDinner => 'Dinner';
 
   @override
   String get personalProfileTitle => 'Personal profile';
@@ -13256,6 +13473,19 @@ class AppLocalizationsEn extends AppLocalizations {
       'No classes have recorded attendance rates for this period yet. Review per-class details below.';
 
   @override
+  String prinContinuityBannerTitle(int count) {
+    return 'Teacher continuity alerts ($count classes)';
+  }
+
+  @override
+  String prinContinuityBannerSub(int critical, int absent) {
+    return '$critical unassigned · $absent with absent teacher today';
+  }
+
+  @override
+  String get prinContinuityReconcileAction => 'Reconcile teacher assignments';
+
+  @override
   String get profileReqTitle => 'Profile Update Requests';
 
   @override
@@ -13710,6 +13940,163 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get ptUpSectionRefreshFailed => 'Could not refresh this section — showing previous data.';
+
+  @override
+  String get ptUpRfidCheckInBadge => 'RFID card';
+
+  @override
+  String get ptUpDeviceCheckInBadge => 'Check-in device';
+
+  @override
+  String get ptUpSkipAfternoonSnackBadge => 'Early pickup · Skip afternoon snack';
+
+  @override
+  String get ptUpIdCardOnFileBadge => 'ID card on file';
+
+  @override
+  String get ptUpQuickAddPickerBtn => 'Add authorized picker';
+
+  @override
+  String get ptUpQuickAddPickerTitle => 'Register authorized picker';
+
+  @override
+  String get ptUpQuickAddPickerSubtitle =>
+      'Submit an authorized relative for school approval (verified by ID card at pickup).';
+
+  @override
+  String get ptUpPickerFullNameField => 'Picker full name';
+
+  @override
+  String get ptUpPickerRelationField => 'Relationship';
+
+  @override
+  String get ptUpPickerPhoneField => 'Phone number';
+
+  @override
+  String get ptUpPickerIdCardField => 'ID card number (9/12 digits or last 4)';
+
+  @override
+  String get ptUpPickerVehiclePlateField => 'License plate (optional)';
+
+  @override
+  String get ptUpPickerSubmitBtn => 'Save & Submit picker';
+
+  @override
+  String get ptUpPickerSavedSuccess => 'Submitted authorized picker for school approval.';
+
+  @override
+  String get ptUpPickerErrNameRequired => 'Please enter a valid picker full name (up to 120 characters).';
+
+  @override
+  String get ptUpPickerErrPhoneInvalid => 'Phone number must contain 8 to 15 digits.';
+
+  @override
+  String get ptUpPickerErrIdCardInvalid => 'ID card must be 9 digits, 12 digits, or the last 4 digits.';
+
+  @override
+  String get ptUpHandoverSkipSnackTitle => 'Early pickup — skip afternoon snack';
+
+  @override
+  String get ptUpHandoverSkipSnackSubtitle => 'Automatically notifies the kitchen to reduce today\'s afternoon snack.';
+
+  @override
+  String get ptUpStudentAttHistoryTooltip => '30-day attendance history';
+
+  @override
+  String ptUpStudentAttHistoryTitle(String name) {
+    return '30-day attendance · $name';
+  }
+
+  @override
+  String ptUpStudentAttHistorySummary(int present, int absent, int rfid) {
+    return 'Present: $present · Absent: $absent · RFID: $rfid';
+  }
+
+  @override
+  String ptUpMealStandardAndAllergy(int standard, int allergy) {
+    return 'Standard: $standard · Allergy trays: $allergy';
+  }
+
+  @override
+  String get ptUpMealReportMorningBtn => 'Confirm morning meal headcount';
+
+  @override
+  String get ptUpMealReportedMorningChip => 'Morning headcount confirmed';
+
+  @override
+  String get ptUpMealReportMorningSuccess => 'Confirmed morning meal headcount with kitchen.';
+
+  @override
+  String get ptUpMealCancelSectionTitle => 'Class meal cancellation notices';
+
+  @override
+  String get ptUpMealCancelOpenBtn => 'Cancel class meals (Party / Trip)';
+
+  @override
+  String get ptUpMealCancelSheetTitle => 'Register class meal cancellation';
+
+  @override
+  String get ptUpMealCancelDateLabel => 'Target date';
+
+  @override
+  String get ptUpMealCancelEventLabel => 'Class event';
+
+  @override
+  String get ptUpMealCancelEventParty => 'Class party';
+
+  @override
+  String get ptUpMealCancelEventBirthday => 'Monthly birthday';
+
+  @override
+  String get ptUpMealCancelEventTrip => 'Field trip';
+
+  @override
+  String get ptUpMealCancelEventSchool => 'School event';
+
+  @override
+  String get ptUpMealCancelMealsLabel => 'Meals to cancel';
+
+  @override
+  String get ptUpMealCancelBillingLabel => 'Accounting settlement';
+
+  @override
+  String get ptUpMealCancelBillingPartyFund => 'Class party fund';
+
+  @override
+  String get ptUpMealCancelBillingRefund => 'Deduct / refund meal fee';
+
+  @override
+  String get ptUpMealCancelReasonLabel => 'Note for Kitchen & Principal';
+
+  @override
+  String get ptUpMealCancelSubmitBtn => 'Submit meal cancellation';
+
+  @override
+  String get ptUpMealCancelCreatedSuccess => 'Submitted class meal cancellation.';
+
+  @override
+  String get ptUpMealCancelRevokeBtn => 'Revoke';
+
+  @override
+  String get ptUpMealCancelRevokedSuccess => 'Revoked meal cancellation.';
+
+  @override
+  String get ptUpMealCancelErrSelectMeal => 'Please select at least one meal to cancel.';
+
+  @override
+  String get ptUpGuardLegacyCodeLookupTitle => 'Backup pickup code lookup';
+
+  @override
+  String ptUpTkLiveDaysSection(int count) {
+    return 'Live monthly check-in log ($count days)';
+  }
+
+  @override
+  String get ptUpTeacherLeaveAlertCrossCheckMsg =>
+      'Principal reviews leave requests — open the list to cross-check class attendance and meal counts.';
+
+  @override
+  String get ptUpTeacherLeaveAlertCrossCheckBtn => 'View & cross-check';
 
   @override
   String get settingsRoleParent => 'Parent';
@@ -15664,6 +16051,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rdTkScheduleSchoolNotices => 'Staff notices';
 
   @override
+  String tkLiveCalendarTitle(int month, int year) {
+    return 'Live attendance summary $month/$year';
+  }
+
+  @override
+  String tkLiveCalendarSummary(String totalCong, int standardDays, int presentDays, String hours) {
+    return 'Workdays: $totalCong/$standardDays · Present ${presentDays}d · Hours ${hours}h';
+  }
+
+  @override
+  String tkLiveCalendarLeaves(String paidLeave, String unpaidLeave) {
+    return 'Paid leave: ${paidLeave}d · Unpaid leave: ${unpaidLeave}d';
+  }
+
+  @override
   String get studentsSwitchChild => 'Choose child';
 
   @override
@@ -16137,4 +16539,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get rdTuitionPaidAmount => 'Paid';
+
+  @override
+  String get tuitionTransferMemoLabel => 'Suggested transfer memo';
+
+  @override
+  String get tuitionCopyTransferMemo => 'Copy transfer memo';
+
+  @override
+  String tuitionCopiedTransferMemo(String memo) {
+    return 'Copied transfer memo: $memo';
+  }
 }

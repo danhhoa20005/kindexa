@@ -162,8 +162,8 @@ void main() {
       ]);
       expect(vpOnVpModules.hasNoEnabledSegments, isFalse);
 
-      // Trường chỉ bật tài chính/chấm công/mua sắm: Hiệu trưởng có đủ 3 phân mục, VP không có phân mục nào.
-      const prinOnlyModules = {TenantModules.finance, TenantModules.timekeeping, TenantModules.procurement};
+      // Trường chỉ bật tài chính/chấm công: VP không có phân mục nào; bật thêm mua sắm thì VP có phân mục menus (duyệt cấp 1).
+      const prinOnlyModules = {TenantModules.finance, TenantModules.timekeeping};
       const vpOnPrinModules = PrincipalApprovalsState(
         isVicePrincipal: true,
         moduleGateConfigured: true,
@@ -172,13 +172,20 @@ void main() {
       expect(vpOnPrinModules.allowedVpSegments, isEmpty);
       expect(vpOnPrinModules.hasNoEnabledSegments, isTrue);
 
-      const prinOnPrinModules = PrincipalApprovalsState(
+      const vpWithProcurement = PrincipalApprovalsState(
+        isVicePrincipal: true,
+        moduleGateConfigured: true,
+        enabledModules: {TenantModules.procurement},
+      );
+      expect(vpWithProcurement.allowedVpSegments, [VicePrincipalApprovalSegment.menus]);
+
+      const prinOnAllThreeModules = PrincipalApprovalsState(
         isVicePrincipal: false,
         moduleGateConfigured: true,
-        enabledModules: prinOnlyModules,
+        enabledModules: {TenantModules.finance, TenantModules.timekeeping, TenantModules.procurement},
       );
-      expect(prinOnPrinModules.allowedPrincipalSegments, PrincipalApprovalSegment.values);
-      expect(prinOnPrinModules.hasNoEnabledSegments, isFalse);
+      expect(prinOnAllThreeModules.allowedPrincipalSegments, PrincipalApprovalSegment.values);
+      expect(prinOnAllThreeModules.hasNoEnabledSegments, isFalse);
     });
   });
 
@@ -317,6 +324,13 @@ void main() {
         capturedFinanceCancel = inv.namedArguments[#cancellation] as Cancellation?;
         return financeCompleter.future;
       });
+      when(
+        () => repo.getPayrolls(
+          month: any(named: 'month'),
+          year: any(named: 'year'),
+          cancellation: any(named: 'cancellation'),
+        ),
+      ).thenAnswer((_) async => const Result.success([]));
       when(() => repo.getRefundRequests(cancellation: any(named: 'cancellation')))
           .thenAnswer((_) async => const Result.success([]));
       when(() => repo.getAccountingPeriod('2026-12', cancellation: any(named: 'cancellation')))
@@ -371,13 +385,13 @@ void main() {
     });
 
     blocTest<PrincipalApprovalsBloc, PrincipalApprovalsState>(
-      'Phó Hiệu trưởng mở trang khi trường chỉ bật finance/procurement phát trạng thái rỗng an toàn với 0 API call',
+      'Phó Hiệu trưởng mở trang khi trường chỉ bật finance/timekeeping phát trạng thái rỗng an toàn với 0 API call',
       build: () => PrincipalApprovalsBloc(repo),
       act: (bloc) => bloc.add(
         const ApprovalsStarted(
           isVicePrincipal: true,
           month: '2026-12',
-          enabledModules: {TenantModules.finance, TenantModules.procurement},
+          enabledModules: {TenantModules.finance, TenantModules.timekeeping},
           moduleGateConfigured: true,
         ),
       ),
@@ -395,6 +409,13 @@ void main() {
     testWidgets(
       'US3/AC2: khi phân mục hiện tại tải lỗi (LoadStatus.failure), tiêu đề, thống kê và HnSegmentedTabs vẫn hiển thị ngoài vùng lỗi để chuyển sang phân mục khác',
       (tester) async {
+        when(
+          () => repo.getPayrolls(
+            month: any(named: 'month'),
+            year: any(named: 'year'),
+            cancellation: any(named: 'cancellation'),
+          ),
+        ).thenAnswer((_) async => const Result.failure(NetworkFailure(message: 'Mất kết nối máy chủ')));
         when(() => repo.getOperatingExpenseRequests(cancellation: any(named: 'cancellation')))
             .thenAnswer((_) async => const Result.failure(NetworkFailure(message: 'Mất kết nối máy chủ')));
         when(() => repo.getRefundRequests(cancellation: any(named: 'cancellation')))

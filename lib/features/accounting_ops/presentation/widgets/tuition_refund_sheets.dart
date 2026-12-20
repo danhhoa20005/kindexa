@@ -107,6 +107,7 @@ class _CreateRefundFormState extends State<_CreateRefundForm> {
               label: l10n.acctProposedRefundVndField,
               controller: _amountCtrl,
               keyboardType: TextInputType.number,
+              inputFormatters: const [VndThousandsInputFormatter()],
             ),
             const SizedBox(height: AppSpacing.sm),
             AppTextField(label: l10n.acctRefundReasonField, controller: _reasonCtrl, maxLines: 2),

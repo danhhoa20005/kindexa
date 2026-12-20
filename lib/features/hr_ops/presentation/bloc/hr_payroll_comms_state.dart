@@ -13,6 +13,7 @@ class HrPayrollCommsState extends Equatable {
     this.status = LoadStatus.initial,
     this.submitStatus = SubmitStatus.idle,
     this.salaryRevealed = false,
+    this.monthlyTimesheetReport,
     this.payrollReport,
     this.internalOverview,
     this.auditOptions = const [],
@@ -32,6 +33,7 @@ class HrPayrollCommsState extends Equatable {
   final LoadStatus status;
   final SubmitStatus submitStatus;
   final bool salaryRevealed;
+  final HrMonthlyTimesheetSummaryReport? monthlyTimesheetReport;
   final HrPayrollReport? payrollReport;
   final HrInternalOverview? internalOverview;
   final List<HrAuditCategoryOption> auditOptions;
@@ -53,6 +55,8 @@ class HrPayrollCommsState extends Equatable {
     LoadStatus? status,
     SubmitStatus? submitStatus,
     bool? salaryRevealed,
+    HrMonthlyTimesheetSummaryReport? monthlyTimesheetReport,
+    bool clearMonthlyTimesheetReport = false,
     HrPayrollReport? payrollReport,
     bool clearPayrollReport = false,
     HrInternalOverview? internalOverview,
@@ -78,6 +82,9 @@ class HrPayrollCommsState extends Equatable {
     status: status ?? this.status,
     submitStatus: submitStatus ?? this.submitStatus,
     salaryRevealed: salaryRevealed ?? this.salaryRevealed,
+    monthlyTimesheetReport: clearMonthlyTimesheetReport
+        ? null
+        : (monthlyTimesheetReport ?? this.monthlyTimesheetReport),
     payrollReport: clearPayrollReport ? null : (payrollReport ?? this.payrollReport),
     internalOverview: internalOverview ?? this.internalOverview,
     auditOptions: auditOptions ?? this.auditOptions,
@@ -99,6 +106,7 @@ class HrPayrollCommsState extends Equatable {
     status,
     submitStatus,
     salaryRevealed,
+    monthlyTimesheetReport,
     payrollReport,
     internalOverview,
     auditOptions,

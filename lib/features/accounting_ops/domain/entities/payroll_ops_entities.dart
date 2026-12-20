@@ -133,3 +133,44 @@ class PayrollMonthSummary extends Equatable {
   @override
   List<Object?> get props => [payrolls, totalEmployees, totalNet, salaryReviewCount];
 }
+
+/// Định mức lương hợp đồng của một nhân sự dành riêng cho Kế toán (`GET /timekeeping/payroll-salary-configs`).
+class AccountantSalaryConfigEntry extends Equatable {
+  const AccountantSalaryConfigEntry({
+    required this.employeeId,
+    required this.employeeCode,
+    required this.fullName,
+    this.position = '',
+    this.departmentName = '',
+    this.campus = '',
+    this.baseSalary = 0,
+    this.positionAllowance = 0,
+    this.lunchAllowance = 0,
+    this.standardWorkDays = 26,
+  });
+
+  final String employeeId;
+  final String employeeCode;
+  final String fullName;
+  final String position;
+  final String departmentName;
+  final String campus;
+  final int baseSalary;
+  final int positionAllowance;
+  final int lunchAllowance;
+  final int standardWorkDays;
+
+  @override
+  List<Object?> get props => [
+    employeeId,
+    employeeCode,
+    fullName,
+    position,
+    departmentName,
+    campus,
+    baseSalary,
+    positionAllowance,
+    lunchAllowance,
+    standardWorkDays,
+  ];
+}

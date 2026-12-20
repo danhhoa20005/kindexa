@@ -6,12 +6,14 @@ import '../../../../core/bloc/load_status.dart';
 import '../../../../core/localization/l10n.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_tokens.dart';
+import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_dialogs.dart';
 import '../../../../core/widgets/app_feedback_states.dart';
 import '../../../../core/widgets/app_status_chip.dart';
 import '../../../../core/widgets/async_content.dart';
 import '../../../../core/widgets/hn_management_layout.dart';
 import '../../../../core/widgets/hn_segmented_tabs.dart';
+import '../../../../core/widgets/lucian_inline_alert.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
 import '../bloc/principal_operations_bloc.dart';
 import '../widgets/approval_vice_principal_section.dart';
@@ -30,7 +32,9 @@ class PrincipalOperationsPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (_) => sl<PrincipalOperationsBloc>()..add(const OperationsStarted()),
+      create: (_) => sl<PrincipalOperationsBloc>()
+        ..add(const OperationsStarted())
+        ..add(const OpsTeacherContinuityLoaded()),
       child: const PrincipalOperationsView(),
     );
   }
@@ -151,6 +155,28 @@ class _PrincipalOperationsViewState extends State<PrincipalOperationsView> {
                               message: failureMessage(l10n, state.partialFailure!),
                               actionLabel: l10n.commonRetry,
                               onAction: () => bloc.add(const OperationsRefreshed()),
+                            ),
+                          ],
+                          if (state.segment == PrincipalOpsSegment.classes &&
+                              state.continuitySummary != null &&
+                              state.continuitySummary!.hasAlerts) ...[
+                            const SizedBox(height: AppSpacing.sm),
+                            LucianInlineAlert(
+                              tone: state.continuitySummary!.criticalUnassignedCount > 0
+                                  ? LucianAlertTone.danger
+                                  : LucianAlertTone.warning,
+                              title: l10n.prinContinuityBannerTitle(state.continuitySummary!.alertCount),
+                              message: l10n.prinContinuityBannerSub(
+                                state.continuitySummary!.criticalUnassignedCount,
+                                state.continuitySummary!.absentTeacherClassCount,
+                              ),
+                              action: AppButton(
+                                label: l10n.prinContinuityReconcileAction,
+                                icon: Icons.sync_rounded,
+                                variant: AppButtonVariant.outlined,
+                                expand: false,
+                                onPressed: busy ? null : () => bloc.add(const OpsTeacherContinuityReconciled()),
+                              ),
                             ),
                           ],
                           const SizedBox(height: AppSpacing.sm),

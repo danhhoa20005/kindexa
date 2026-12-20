@@ -61,6 +61,7 @@ class DayMenu extends Equatable {
     this.morningSnack = const MealEntry(),
     this.lunch = const LunchMeal(),
     this.afternoonSnack = const MealEntry(),
+    this.dinner = const MealEntry(),
     this.totalCalories = 0,
   });
 
@@ -70,12 +71,14 @@ class DayMenu extends Equatable {
   final MealEntry morningSnack;
   final LunchMeal lunch;
   final MealEntry afternoonSnack;
+  final MealEntry dinner;
   final int totalCalories;
 
-  bool get hasAnyMeal => !breakfast.isEmpty || !morningSnack.isEmpty || !lunch.isEmpty || !afternoonSnack.isEmpty;
+  bool get hasAnyMeal =>
+      !breakfast.isEmpty || !morningSnack.isEmpty || !lunch.isEmpty || !afternoonSnack.isEmpty || !dinner.isEmpty;
 
   @override
-  List<Object?> get props => [dayOfWeek, date, breakfast, morningSnack, lunch, afternoonSnack, totalCalories];
+  List<Object?> get props => [dayOfWeek, date, breakfast, morningSnack, lunch, afternoonSnack, dinner, totalCalories];
 }
 
 /// Cảnh báo xung đột dị ứng cụ thể trên thực đơn tuần trả về cho giáo viên.
@@ -89,6 +92,10 @@ class MenuAllergyWarning extends Equatable {
     this.dayOfWeek = '',
     this.mealType = '',
     this.resolved = false,
+    this.replacementDishId,
+    this.replacementDishName = '',
+    this.warningType = '',
+    this.replacementSafetyIssue = '',
   });
 
   final String studentId;
@@ -99,6 +106,12 @@ class MenuAllergyWarning extends Equatable {
   final String dayOfWeek;
   final String mealType;
   final bool resolved;
+  final String? replacementDishId;
+  final String replacementDishName;
+  final String warningType;
+  final String replacementSafetyIssue;
+
+  bool get hasReplacement => replacementDishName.trim().isNotEmpty && replacementSafetyIssue.trim().isEmpty;
 
   @override
   List<Object?> get props => [
@@ -110,6 +123,10 @@ class MenuAllergyWarning extends Equatable {
     dayOfWeek,
     mealType,
     resolved,
+    replacementDishId,
+    replacementDishName,
+    warningType,
+    replacementSafetyIssue,
   ];
 }
 
@@ -229,6 +246,9 @@ class MealServingRecord extends Equatable {
     required this.dateKey,
     required this.classroomId,
     this.plannedAtCook,
+    this.standardServingsCount,
+    this.allergyTraysCount,
+    this.morningReported = false,
     this.cookedCount,
     this.deliveredCount,
     this.deliveredAt,
@@ -243,6 +263,9 @@ class MealServingRecord extends Equatable {
   final String dateKey;
   final String classroomId;
   final int? plannedAtCook;
+  final int? standardServingsCount;
+  final int? allergyTraysCount;
+  final bool morningReported;
   final int? cookedCount;
   final int? deliveredCount;
   final DateTime? deliveredAt;
@@ -262,6 +285,9 @@ class MealServingRecord extends Equatable {
     dateKey,
     classroomId,
     plannedAtCook,
+    standardServingsCount,
+    allergyTraysCount,
+    morningReported,
     cookedCount,
     deliveredCount,
     deliveredAt,
@@ -269,6 +295,68 @@ class MealServingRecord extends Equatable {
     receivedAt,
     history,
   ];
+}
+
+/// Phiếu báo cắt suất ăn của lớp (`GET /nutrition/meal-cancellations`).
+class ClassMealCancellationNotice extends Equatable {
+  const ClassMealCancellationNotice({
+    required this.id,
+    required this.classroomId,
+    required this.targetDateKey,
+    required this.title,
+    this.eventType = 'class_party',
+    this.cancelledMeals = const [],
+    this.billingPolicy = 'convert_to_party_fund',
+    this.status = 'pending',
+    this.reason = '',
+  });
+
+  final String id;
+  final String classroomId;
+  final String targetDateKey;
+  final String title;
+  final String eventType;
+  final List<String> cancelledMeals;
+  final String billingPolicy;
+  final String status;
+  final String reason;
+
+  @override
+  List<Object?> get props => [
+    id,
+    classroomId,
+    targetDateKey,
+    title,
+    eventType,
+    cancelledMeals,
+    billingPolicy,
+    status,
+    reason,
+  ];
+}
+
+/// Đầu vào giáo viên đăng ký phiếu báo cắt suất ăn lớp (`POST /nutrition/meal-cancellations`).
+class CreateClassMealCancellationParams extends Equatable {
+  const CreateClassMealCancellationParams({
+    required this.classroomId,
+    required this.targetDateKey,
+    required this.cancelledMeals,
+    required this.title,
+    this.eventType = 'class_party',
+    this.billingPolicy = 'convert_to_party_fund',
+    this.reason = '',
+  });
+
+  final String classroomId;
+  final String targetDateKey;
+  final List<String> cancelledMeals;
+  final String title;
+  final String eventType;
+  final String billingPolicy;
+  final String reason;
+
+  @override
+  List<Object?> get props => [classroomId, targetDateKey, cancelledMeals, title, eventType, billingPolicy, reason];
 }
 
 /// Bí danh chuẩn theo data-model cho bản ghi giao nhận suất ăn lớp (`MealDeliverySummary`).

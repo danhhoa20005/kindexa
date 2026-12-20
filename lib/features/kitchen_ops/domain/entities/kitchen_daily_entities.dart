@@ -35,6 +35,9 @@ class ClassroomServingPlan extends Equatable {
     this.absentCount = 0,
     this.unmarkedCount = 0,
     this.recommendedServings = 0,
+    this.standardServingsCount = 0,
+    this.allergyTraysCount = 0,
+    this.excludedServingsCount = 0,
     this.attendanceComplete = true,
     this.presentStudentIds = const [],
   });
@@ -47,6 +50,9 @@ class ClassroomServingPlan extends Equatable {
   final int absentCount;
   final int unmarkedCount;
   final int recommendedServings;
+  final int standardServingsCount;
+  final int allergyTraysCount;
+  final int excludedServingsCount;
   final bool attendanceComplete;
   final List<String> presentStudentIds;
 
@@ -74,6 +80,9 @@ class ClassroomServingPlan extends Equatable {
     absentCount,
     unmarkedCount,
     recommendedServings,
+    standardServingsCount,
+    allergyTraysCount,
+    excludedServingsCount,
     attendanceComplete,
     presentStudentIds,
   ];
@@ -88,6 +97,8 @@ class DailyServingPlan extends Equatable {
     this.totalAbsentStudents = 0,
     this.totalUnmarkedStudents = 0,
     this.totalRecommendedServings = 0,
+    this.totalAllergyTraysCount = 0,
+    this.totalExcludedServingsCount = 0,
     this.classBreakdown = const [],
   });
 
@@ -97,6 +108,8 @@ class DailyServingPlan extends Equatable {
   final int totalAbsentStudents;
   final int totalUnmarkedStudents;
   final int totalRecommendedServings;
+  final int totalAllergyTraysCount;
+  final int totalExcludedServingsCount;
   final List<ClassroomServingPlan> classBreakdown;
 
   List<ClassroomServingPlan> get missingAttendanceClasses =>
@@ -123,6 +136,8 @@ class DailyServingPlan extends Equatable {
     totalAbsentStudents,
     totalUnmarkedStudents,
     totalRecommendedServings,
+    totalAllergyTraysCount,
+    totalExcludedServingsCount,
     classBreakdown,
   ];
 }
@@ -204,9 +219,15 @@ class KitchenAllergyItem extends Equatable {
     'mild' || 'low' => PureL10n.pKitchSeverityMild(),
     'moderate' || 'medium' => PureL10n.pKitchSeverityModerate(),
     'severe' || 'high' => PureL10n.pKitchSeveritySevere(),
+    'anaphylaxis' => PureL10n.pKitchSeverityAnaphylaxis(),
     '' => PureL10n.pKitchSeverityModerate(),
     _ => raw,
   };
+
+  bool get isHighDanger {
+    final normalized = severity.toLowerCase().trim();
+    return normalized == 'severe' || normalized == 'high' || normalized == 'anaphylaxis';
+  }
 
   String get severityLabel => labelForSeverity(severity);
 

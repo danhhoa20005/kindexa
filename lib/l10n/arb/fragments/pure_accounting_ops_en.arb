@@ -138,5 +138,7 @@
   "pAcctRoleTeacher": "Teacher",
   "pAcctRoleChef": "Kitchen / Nutrition",
   "pAcctRoleGuard": "Security / Support",
-  "pAcctRoleSystem": "System"
+  "pAcctRoleSystem": "System",
+  "pAcctPayrollGeneratedSuccess": "Calculated and updated monthly draft payroll.",
+  "pAcctSalaryConfigUpdatedSuccess": "Updated contract salary configuration."
 }

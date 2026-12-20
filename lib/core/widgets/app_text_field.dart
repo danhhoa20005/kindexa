@@ -2,8 +2,10 @@
 // Lucian UX/UI Prompt #434 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#434
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../localization/l10n.dart';
+import '../theme/app_colors.dart';
 import '../theme/app_tokens.dart';
 import 'lucian_auth_motion.dart';
 
@@ -35,6 +37,7 @@ class AppTextField extends StatefulWidget {
     this.autofocus = false,
     this.hasErrorOverride = false,
     this.suffixOverride,
+    this.inputFormatters,
   });
 
   final String label;
@@ -61,6 +64,7 @@ class AppTextField extends StatefulWidget {
   /// Cho phép tô viền lỗi & hào quang đỏ mà không chèn dòng `errorText` bên dưới ô (`L-02`).
   final bool hasErrorOverride;
   final Widget? suffixOverride;
+  final List<TextInputFormatter>? inputFormatters;
 
   @override
   State<AppTextField> createState() => _AppTextFieldState();
@@ -141,6 +145,7 @@ class _AppTextFieldState extends State<AppTextField> {
           enableSuggestions: !widget.obscure,
           autocorrect: !widget.obscure,
           keyboardType: widget.keyboardType,
+          inputFormatters: widget.inputFormatters,
           textInputAction: widget.textInputAction,
           onSubmitted: widget.onSubmitted,
           onChanged: widget.onChanged,
@@ -164,6 +169,10 @@ class _AppTextFieldState extends State<AppTextField> {
               ? TextAlignVertical.center
               : TextAlignVertical.top,
           decoration: InputDecoration(
+            filled: true,
+            fillColor: _focused && theme.brightness == Brightness.light
+                ? AppPalette.inputFocusedFill
+                : theme.inputDecorationTheme.fillColor,
             labelText: largeText ? null : widget.label,
             hintText: widget.hint,
             errorText: widget.errorText,

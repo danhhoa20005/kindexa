@@ -13,9 +13,13 @@ class Conversation extends Equatable {
     this.className = '',
     this.lastMessageText = '',
     this.lastMessageAt,
+    this.lastMessageByMe = false,
     this.unreadCount = 0,
     this.archived = false,
     this.isHomeroom = true,
+    this.otherRelationLabel = '',
+    this.studentCode = '',
+    this.studentAllergies = const [],
   });
 
   final String id;
@@ -26,11 +30,15 @@ class Conversation extends Equatable {
   final String className;
   final String lastMessageText;
   final DateTime? lastMessageAt;
+  final bool lastMessageByMe;
   final int unreadCount;
   final bool archived;
 
   /// `true` khi giáo viên đối diện là giáo viên chủ nhiệm của lớp học sinh (`S-17`).
   final bool isHomeroom;
+  final String otherRelationLabel;
+  final String studentCode;
+  final List<String> studentAllergies;
 
   /// Tìm kiếm phía client theo tên người nhận, tên bé, lớp hoặc đoạn xem trước tin nhắn.
   bool matches(String query) {
@@ -52,9 +60,13 @@ class Conversation extends Equatable {
     className,
     lastMessageText,
     lastMessageAt,
+    lastMessageByMe,
     unreadCount,
     archived,
     isHomeroom,
+    otherRelationLabel,
+    studentCode,
+    studentAllergies,
   ];
 }
 
@@ -113,6 +125,8 @@ class ChatContact extends Equatable {
     required this.studentName,
     this.className = '',
     this.isHomeroom = true,
+    this.relationLabel = '',
+    this.phone = '',
   });
 
   final String userId;
@@ -121,11 +135,13 @@ class ChatContact extends Equatable {
   final String studentName;
   final String className;
   final bool isHomeroom;
+  final String relationLabel;
+  final String phone;
 
   String get key => '$userId:$studentId';
 
   @override
-  List<Object?> get props => [userId, fullName, studentId, studentName, className, isHomeroom];
+  List<Object?> get props => [userId, fullName, studentId, studentName, className, isHomeroom, relationLabel, phone];
 }
 
 /// Tin nhắn đã lưu trên server.
@@ -138,6 +154,7 @@ class ChatMessage extends Equatable {
     this.readAt,
     this.edited = false,
     this.deleted = false,
+    this.isMineHint,
   });
 
   final String id;
@@ -147,9 +164,10 @@ class ChatMessage extends Equatable {
   final DateTime? readAt;
   final bool edited;
   final bool deleted;
+  final bool? isMineHint;
 
   @override
-  List<Object?> get props => [id, senderId, body, createdAt, readAt, edited, deleted];
+  List<Object?> get props => [id, senderId, body, createdAt, readAt, edited, deleted, isMineHint];
 }
 
 /// Một lô tin nhắn (cũ → mới) và cờ còn tin cũ hơn.

@@ -13,6 +13,7 @@ class TeacherHandoverRequest extends Equatable {
     this.photoCompared = false,
     this.vehicleCompared = false,
     this.forceAbsentHandover = false,
+    this.skipAfternoonSnack = false,
   });
 
   final String studentId;
@@ -32,7 +33,10 @@ class TeacherHandoverRequest extends Equatable {
   /// Chỉ đặt `true` sau khi server trả 409 vắng mặt và giáo viên xác nhận tường minh.
   final bool forceAbsentHandover;
 
-  TeacherHandoverRequest copyWith({bool? forceAbsentHandover}) => TeacherHandoverRequest(
+  /// Đón về sớm trước bữa xế chiều — tự động báo Nhà bếp giảm suất ăn xế (`b10ccab4`).
+  final bool skipAfternoonSnack;
+
+  TeacherHandoverRequest copyWith({bool? forceAbsentHandover, bool? skipAfternoonSnack}) => TeacherHandoverRequest(
     studentId: studentId,
     studentName: studentName,
     identityVerified: identityVerified,
@@ -43,6 +47,7 @@ class TeacherHandoverRequest extends Equatable {
     photoCompared: photoCompared,
     vehicleCompared: vehicleCompared,
     forceAbsentHandover: forceAbsentHandover ?? this.forceAbsentHandover,
+    skipAfternoonSnack: skipAfternoonSnack ?? this.skipAfternoonSnack,
   );
 
   @override
@@ -57,6 +62,7 @@ class TeacherHandoverRequest extends Equatable {
     photoCompared,
     vehicleCompared,
     forceAbsentHandover,
+    skipAfternoonSnack,
   ];
 }
 

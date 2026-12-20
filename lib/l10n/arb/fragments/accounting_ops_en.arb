@@ -1505,5 +1505,17 @@
       }
     }
   },
-  "acctConfirmLedgerReconciled": "Verified actual ledger — unlock operations"
+  "acctConfirmLedgerReconciled": "Verified actual ledger — unlock operations",
+  "acctGeneratePayrollBtn": "Calculate monthly payroll",
+  "acctGeneratePayrollConfirmTitle": "Calculate draft payroll for {month}",
+  "@acctGeneratePayrollConfirmTitle": {"placeholders": {"month": {"type": "String"}}},
+  "acctGeneratePayrollConfirmMsg": "The system will aggregate monthly timesheets and contract salary configs to generate or refresh draft payslips for this period.",
+  "acctSalaryConfigBtn": "Salary configs",
+  "acctSalaryConfigSheetTitle": "Contract Salary Configurations",
+  "acctSalaryConfigEmpty": "No active staff profiles found for salary configuration.",
+  "acctBaseSalaryField": "Monthly base salary (VND)",
+  "acctPositionAllowanceField": "Position allowance (VND)",
+  "acctLunchAllowanceField": "Lunch allowance (VND)",
+  "acctStandardWorkDaysField": "Standard workdays / month",
+  "acctSaveSalaryConfigBtn": "Save salary config"
 }

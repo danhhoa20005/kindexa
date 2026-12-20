@@ -52,7 +52,7 @@ class _TeacherLeaveRequestsView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final separateClass = MediaQuery.sizeOf(context).width < 380 || MediaQuery.textScalerOf(context).scale(16) > 18;
+    final separateClass = MediaQuery.sizeOf(context).width < 430 || MediaQuery.textScalerOf(context).scale(16) > 18;
     return Scaffold(
       appBar: AppBar(
         toolbarHeight: MediaQuery.textScalerOf(context).scale(16) > 20

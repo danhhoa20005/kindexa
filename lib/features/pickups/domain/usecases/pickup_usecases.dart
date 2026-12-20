@@ -134,8 +134,41 @@ class DirectHandover {
         pickerKey: params.pickerKey.trim(),
         note: note,
         forceAbsentHandover: params.forceAbsentHandover,
+        skipAfternoonSnack: params.skipAfternoonSnack,
       ),
     );
+  }
+}
+
+/// Lưu và gửi duyệt danh sách người đón ủy quyền từ màn Đón trẻ của phụ huynh.
+class SaveParentAuthorizedPickers {
+  const SaveParentAuthorizedPickers(this._repository);
+
+  final PickupRepository _repository;
+  static final _idCardPattern = RegExp(r'^(\d{4}|\d{9}|\d{12})$');
+
+  Future<Result<String?>> call(SaveAuthorizedPickersParams params) async {
+    if (params.studentId.trim().isEmpty) {
+      return const Result.failure(ValidationFailure(code: 'PICKUP_STUDENT_REQUIRED'));
+    }
+    if (params.authorizedPickers.isEmpty) {
+      return const Result.failure(ValidationFailure(code: 'PICKUP_PICKER_REQUIRED'));
+    }
+    for (final p in params.authorizedPickers) {
+      final name = p.fullName.trim();
+      if (name.isEmpty || name.length > 120) {
+        return const Result.failure(ValidationFailure(code: 'PICKUP_PICKER_NAME_INVALID'));
+      }
+      final digits = p.phone.replaceAll(RegExp(r'\D'), '');
+      if (p.phone.trim().isNotEmpty && (digits.length < 8 || digits.length > 15)) {
+        return const Result.failure(ValidationFailure(code: 'PICKUP_PICKER_PHONE_INVALID'));
+      }
+      final idCard = p.identityCard?.replaceAll(RegExp(r'\s+'), '') ?? '';
+      if (idCard.isNotEmpty && !_idCardPattern.hasMatch(idCard)) {
+        return const Result.failure(ValidationFailure(code: 'PICKUP_PICKER_ID_INVALID'));
+      }
+    }
+    return _repository.saveParentAuthorizedPickers(params);
   }
 }
 

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/bloc/load_status.dart';
+import '../../../../core/formatting/formatters.dart';
 import '../../../../core/localization/l10n.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/utils/idempotency.dart';
@@ -146,6 +147,7 @@ class _CreateOperatingRequestFormState extends State<_CreateOperatingRequestForm
               label: l10n.acctProposedAmountVndField,
               controller: _amountCtrl,
               keyboardType: TextInputType.number,
+              inputFormatters: const [VndThousandsInputFormatter()],
             ),
             if (_error != null) ...[const SizedBox(height: AppSpacing.xs), AppInlineErrorText(message: _error!)],
             const SizedBox(height: AppSpacing.md),

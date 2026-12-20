@@ -8,59 +8,61 @@ export 'tactile_theme.dart';
 /// Bảng màu Kindexa. Nền pastel đi cùng màu mực đậm trong cùng nhóm
 /// để giữ độ tương phản của nhãn và trạng thái trên cả hai giao diện.
 abstract final class AppPalette {
-  // Màu gốc đồng bộ với design-system/tokens.json.
-  static const sproutLime = Color(0xFF9DE7A8);
-  static const sproutGreen = Color(0xFF52C78B);
-  static const sproutVivid = Color(0xFF52C78B);
-  static const green = Color(0xFF13744F);
-  static const greenHighlight = Color(0xFF9DE7A8);
-  static const greenDepth = Color(0xFF095339);
-  static const sun = Color(0xFFFFBF42);
-  static const sunFace = Color(0xFFFFE28B);
-  static const sunGlow = Color(0xFFFFF6D9);
-  static const blush = Color(0xFFFFABBB);
+  // Màu gốc đồng bộ với design-system/tokens.json (Concept Kem Nắng Ấm Kindexa).
+  static const sproutLime = Color(0xFFC8F28A);
+  static const sproutGreen = Color(0xFF36A853);
+  static const sproutVivid = Color(0xFF80D629);
+  static const green = Color(0xFF1E7238);
+  static const greenHighlight = Color(0xFFC8F28A);
+  static const greenDepth = Color(0xFF124D24);
+  static const sun = Color(0xFFFFCE42);
+  static const sunFace = Color(0xFFFFE680);
+  static const sunGlow = Color(0xFFFFF5CC);
+  static const blush = Color(0xFFFFB0A7);
   static const orange = Color(0xFFFF9963);
   static const sky = Color(0xFF65B9EF);
   static const red = Color(0xFFF6727C);
   static const purple = Color(0xFFB59AF4);
-  static const ink = Color(0xFF26394A);
+  static const ink = Color(0xFF162A22);
 
-  // Tông viền & đáy nổi 3D chuẩn Duolingo (Feather, Macaw, Bee, Cardinal)
-  static const featherGreen = Color(0xFF52C78B);
-  static const featherDepth = Color(0xFF2B9968);
+  // Tông viền & đáy nổi 3D chuẩn Kindexa (Feather, Macaw, Bee, Cardinal)
+  static const featherGreen = Color(0xFF36A853);
+  static const featherDepth = Color(0xFF1E7238);
   static const macawBlue = Color(0xFF65B9EF);
   static const macawDepth = Color(0xFF4099CC);
-  static const beeGold = Color(0xFFFFBF42);
+  static const beeGold = Color(0xFFFFCE42);
   static const beeDepth = Color(0xFFE5A800);
   static const cardinalRed = Color(0xFFF6727C);
   static const cardinalDepth = Color(0xFFD14959);
 
-  // Tách nền trang bạc hà khỏi bề mặt thẻ trắng.
-  static const background = Color(0xFFF7FBFA);
-  static const surface = Color(0xFFFFFFFF);
-  static const surfaceSubtle = Color(0xFFF0F6F6);
-  static const textPrimary = Color(0xFF26394A);
-  static const textSecondary = Color(0xFF526375);
-  static const brandGreen = Color(0xFF13744F);
+  // Nền trang kem nắng ấm (#FAF4E4), thẻ kem ngà (#FFFDF7) và ô nhập kem mật (#FAF3E0) chuẩn Web Kindexa.
+  static const background = Color(0xFFFAF4E4);
+  static const surface = Color(0xFFFFFDF7);
+  static const surfaceSubtle = Color(0xFFFAF3E0);
+  static const inputFocusedFill = Color(0xFFFFFBF0);
+  static const textPrimary = Color(0xFF162A22);
+  static const textSecondary = Color(0xFF3D5147);
+  static const brandGreen = Color(0xFF1E7238);
   static const onBrand = Color(0xFFFFFFFF);
-  static const brandContainer = Color(0xFFD5F7E5);
-  static const onBrandContainer = Color(0xFF10543F);
-  static const buttonDepth = Color(0xFF095339);
+  static const brandContainer = Color(0xFFDCF6D8);
+  static const onBrandContainer = Color(0xFF0F4D25);
+  static const buttonDepth = Color(0xFF124D24);
   static const actionStrong = Color(0xFF196598);
   static const onActionStrong = Color(0xFFFFFFFF);
   static const actionContainer = Color(0xFFDEEFFF);
   static const onActionContainer = Color(0xFF204F80);
-  static const outlineSubtle = Color(0xFFDBE6E7);
-  static const outlineInteractive = Color(0xFF73878C);
-  static const focusRing = Color(0xFF1474A8);
-  static const linkText = Color(0xFF196598);
-  static const danger = Color(0xFFB32843);
-  static const dangerAction = Color(0xFFB92745);
-  static const dangerDepth = Color(0xFF901F37);
+  static const outlineSubtle = Color(0xFFDFD2B5);
+  static const outlineInput = Color(0xFFCEBB8E);
+  static const outlineInteractive = Color(0xFF786B52);
+  static const focusRing = Color(0xFF1E7238);
+  static const linkText = Color(0xFF185E31);
+  static const danger = Color(0xFFB32338);
+  static const dangerAction = Color(0xFFB9253C);
+  static const dangerDepth = Color(0xFF8F1A2C);
   static const onDangerAction = Color(0xFFFFFFFF);
-  static const disabledContainer = Color(0xFFDBE6E7);
-  static const disabledText = Color(0xFF526375);
-  static const scrimLight = Color(0x66131F24);
+  static const disabledContainer = Color(0xFFEBE0C2);
+  static const disabledText = Color(0xFF5E5443);
+  static const scrimLight = Color(0x66162A22);
 
   // Tông tối dành cho thành phần hỗ trợ chế độ tối.
   static const darkBackground = Color(0xFF131F24);
@@ -92,16 +94,16 @@ abstract final class AppPalette {
   static const badgeRed = dangerAction;
 
   // Tông chuyển sắc nền đầu trang minh họa bầu trời tán lá (`HnSunlitBackdrop`)
-  static const backdropDawnStart = Color(0xFFE7F9C8);
-  static const backdropDawnEnd = Color(0xFFFFF7D9);
+  static const backdropDawnStart = Color(0xFFEAF8C8);
+  static const backdropDawnEnd = Color(0xFFFFF5D4);
   static const darkBackdropDawnStart = Color(0xFF193048);
   static const darkBackdropDawnEnd = Color(0xFF183635);
-  static const backdropParentStart = Color(0xFFEAFAD0);
-  static const backdropParentEnd = Color(0xFFFFF8DC);
+  static const backdropParentStart = Color(0xFFECFAD4);
+  static const backdropParentEnd = Color(0xFFFFF6D6);
   static const darkBackdropParentStart = Color(0xFF182E45);
   static const darkBackdropParentEnd = Color(0xFF183534);
-  static const backdropTeacherStart = Color(0xFFE4F4FF);
-  static const backdropTeacherEnd = Color(0xFFEBFAD2);
+  static const backdropTeacherStart = Color(0xFFEAF8CF);
+  static const backdropTeacherEnd = Color(0xFFFFF4CC);
   static const darkBackdropTeacherStart = Color(0xFF172D46);
   static const darkBackdropTeacherEnd = Color(0xFF19353B);
 
@@ -154,16 +156,16 @@ class SemanticColors extends ThemeExtension<SemanticColors> {
   });
 
   static const light = SemanticColors(
-    success: Color(0xFF10543F),
-    successContainer: Color(0xFFD5F7E5),
-    warning: Color(0xFF754C0D),
-    warningContainer: Color(0xFFFFF1C5),
-    danger: Color(0xFF9D233A),
+    success: Color(0xFF0F4D25),
+    successContainer: Color(0xFFDCF6D8),
+    warning: Color(0xFF73480A),
+    warningContainer: Color(0xFFFFF0BE),
+    danger: Color(0xFF9D2033),
     dangerContainer: Color(0xFFFFE4E7),
     info: Color(0xFF204F80),
     infoContainer: Color(0xFFDEEFFF),
-    neutral: Color(0xFF26394A),
-    neutralContainer: Color(0xFFF0F6F6),
+    neutral: Color(0xFF162A22),
+    neutralContainer: Color(0xFFF4EBCE),
     muted: AppPalette.textSecondary,
     border: AppPalette.outlineSubtle,
   );

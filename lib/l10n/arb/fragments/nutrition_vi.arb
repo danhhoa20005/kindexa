@@ -34,6 +34,7 @@
   "nutritionMealMorningSnack": "Bữa phụ sáng",
   "nutritionMealLunch": "Bữa trưa",
   "nutritionMealAfternoonSnack": "Bữa xế chiều",
+  "nutritionMealDinner": "Bữa tối",
   "nutritionLunchMain": "Món mặn",
   "nutritionLunchStirFry": "Món xào",
   "nutritionLunchSoup": "Canh",
@@ -63,6 +64,7 @@
   "nutritionSeverityMild": "Nhẹ",
   "nutritionSeverityModerate": "Trung bình",
   "nutritionSeveritySevere": "Nặng",
+  "nutritionSeverityAnaphylaxis": "Sốc phản vệ",
   "nutritionStatusPublished": "Đã công bố",
   "nutritionStatusDraft": "Bản nháp",
   "nutritionStatusPendingApproval": "Chờ duyệt",
@@ -221,5 +223,14 @@
         "type": "String"
       }
     }
-  }
+  },
+  "nutritionKitchenReplacement": "Phương án Bếp: {dish}",
+  "@nutritionKitchenReplacement": {
+    "placeholders": {
+      "dish": {
+        "type": "String"
+      }
+    }
+  },
+  "nutritionBringOwnMealNotice": "Bé mang suất ăn riêng từ gia đình (đã loại trừ khỏi suất bếp tiêu chuẩn)."
 }

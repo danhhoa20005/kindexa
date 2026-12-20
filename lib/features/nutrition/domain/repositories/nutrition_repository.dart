@@ -22,4 +22,20 @@ abstract interface class NutritionRepository {
     required int count,
     String note = '',
   });
+
+  /// Giáo viên chốt báo sĩ số suất ăn sáng cho Bếp (`POST /nutrition/servings/operations/:classroomId/report-morning`).
+  Future<Result<String?>> confirmMorningMealReport({required String classroomId, required String dateKey});
+
+  /// Danh sách phiếu báo cắt suất ăn của lớp (`GET /nutrition/meal-cancellations`).
+  Future<Result<List<ClassMealCancellationNotice>>> getMealCancellations({
+    required String classroomId,
+    String? startDateKey,
+    Cancellation? cancellation,
+  });
+
+  /// Giáo viên đăng ký phiếu báo cắt suất ăn lớp (`POST /nutrition/meal-cancellations`).
+  Future<Result<String?>> createMealCancellation(CreateClassMealCancellationParams params);
+
+  /// Giáo viên hủy phiếu báo cắt suất ăn lớp (`DELETE /nutrition/meal-cancellations/:id`).
+  Future<Result<String?>> revokeMealCancellation(String cancellationId);
 }

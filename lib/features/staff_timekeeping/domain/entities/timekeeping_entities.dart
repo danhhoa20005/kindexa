@@ -285,3 +285,47 @@ class TimesheetPage extends Equatable {
   @override
   List<Object?> get props => [items, page, hasMore, total];
 }
+
+/// Bảng tổng hợp chấm công tháng cá nhân trực tiếp (`GET /timekeeping/timesheet/me`).
+class PersonalMonthlyTimesheetSummary extends Equatable {
+  const PersonalMonthlyTimesheetSummary({
+    required this.month,
+    required this.year,
+    this.standardWorkDays = 26,
+    this.actualPresentDays = 0,
+    this.totalCong = 0,
+    this.normalHours = 0,
+    this.paidLeaveDays = 0,
+    this.unpaidLeaveDays = 0,
+    this.lateCount = 0,
+    this.missingCheckoutCount = 0,
+    this.days = const [],
+  });
+
+  final int month;
+  final int year;
+  final int standardWorkDays;
+  final int actualPresentDays;
+  final double totalCong;
+  final double normalHours;
+  final double paidLeaveDays;
+  final double unpaidLeaveDays;
+  final int lateCount;
+  final int missingCheckoutCount;
+  final List<TimesheetDay> days;
+
+  @override
+  List<Object?> get props => [
+    month,
+    year,
+    standardWorkDays,
+    actualPresentDays,
+    totalCong,
+    normalHours,
+    paidLeaveDays,
+    unpaidLeaveDays,
+    lateCount,
+    missingCheckoutCount,
+    days,
+  ];
+}

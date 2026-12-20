@@ -45,3 +45,13 @@ final class ParentPickupCancelRequested extends ParentPickupEvent {
   @override
   List<Object?> get props => [pickupId, reason];
 }
+
+/// Phụ huynh thêm nhanh người đón ủy quyền gửi nhà trường phê duyệt (`POST /pickups` `save_authorized_pickers`).
+final class ParentPickupAuthorizedPickerAdded extends ParentPickupEvent {
+  const ParentPickupAuthorizedPickerAdded(this.picker);
+
+  final AuthorizedPickerDraftItem picker;
+
+  @override
+  List<Object?> get props => [picker];
+}

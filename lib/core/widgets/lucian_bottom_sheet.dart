@@ -17,6 +17,7 @@ Future<T?> showLucianBottomSheet<T>(
   bool scrollControlled = true,
   bool expandable = true,
   bool useRootNavigator = true,
+  bool showCloseButton = false,
 }) {
   return showModalBottomSheet<T>(
     context: context,
@@ -26,14 +27,16 @@ Future<T?> showLucianBottomSheet<T>(
     showDragHandle: false,
     backgroundColor: Colors.transparent,
     barrierColor: Theme.of(context).colorScheme.scrim,
-    builder: (ctx) => _LucianDetentSheetShell(expandable: expandable, child: builder(ctx)),
+    builder: (ctx) =>
+        _LucianDetentSheetShell(expandable: expandable, showCloseButton: showCloseButton, child: builder(ctx)),
   );
 }
 
 class _LucianDetentSheetShell extends StatefulWidget {
-  const _LucianDetentSheetShell({required this.expandable, required this.child});
+  const _LucianDetentSheetShell({required this.expandable, required this.showCloseButton, required this.child});
 
   final bool expandable;
+  final bool showCloseButton;
   final Widget child;
 
   @override
@@ -84,58 +87,82 @@ class _LucianDetentSheetShellState extends State<_LucianDetentSheetShell> {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  // Tay cầm Lucian #336: chỉ gắn Semantics(button: true) khi expandable == true.
-                  if (!widget.expandable)
-                    ExcludeSemantics(
-                      child: SizedBox(
-                        height: AppSpacing.lg,
-                        child: Center(
-                          child: Container(
-                            width: 38,
-                            height: 5,
-                            decoration: BoxDecoration(
-                              color: tactile.outlineInteractive.withValues(alpha: 0.55),
-                              borderRadius: AppRadius.chip,
-                            ),
-                          ),
-                        ),
-                      ),
-                    )
-                  else
-                    Builder(
-                      builder: (ctx) {
-                        final l10n = Localizations.of<AppLocalizations>(ctx, AppLocalizations);
-                        final handleLabel = _expanded
-                            ? (l10n?.commonSheetCollapse ?? PureL10n.pCoreSheetCollapse())
-                            : (l10n?.commonSheetExpand ?? PureL10n.pCoreSheetExpand());
-                        return Semantics(
-                          button: true,
-                          toggled: _expanded,
-                          label: handleLabel,
-                          child: Tooltip(
-                            message: handleLabel,
-                            child: GestureDetector(
-                              behavior: HitTestBehavior.opaque,
-                              onTap: _toggleDetent,
-                              child: SizedBox(
-                                height: AppSizes.minTouch,
-                                child: Center(
-                                  child: AnimatedContainer(
-                                    duration: reducedMotion ? AppDurations.reducedMotion : AppDurations.fast,
-                                    width: _expanded ? 46 : 38,
-                                    height: 5,
-                                    decoration: BoxDecoration(
-                                      color: tactile.outlineInteractive.withValues(alpha: 0.55),
-                                      borderRadius: AppRadius.chip,
-                                    ),
-                                  ),
+                  Stack(
+                    alignment: Alignment.center,
+                    children: [
+                      // Tay cầm Lucian #336: chỉ gắn Semantics(button: true) khi expandable == true.
+                      if (!widget.expandable)
+                        ExcludeSemantics(
+                          child: SizedBox(
+                            height: widget.showCloseButton ? AppSizes.minTouch : AppSpacing.lg,
+                            child: Center(
+                              child: Container(
+                                width: 38,
+                                height: 5,
+                                decoration: BoxDecoration(
+                                  color: tactile.outlineInteractive.withValues(alpha: 0.55),
+                                  borderRadius: AppRadius.chip,
                                 ),
                               ),
                             ),
                           ),
-                        );
-                      },
-                    ),
+                        )
+                      else
+                        Builder(
+                          builder: (ctx) {
+                            final l10n = Localizations.of<AppLocalizations>(ctx, AppLocalizations);
+                            final handleLabel = _expanded
+                                ? (l10n?.commonSheetCollapse ?? PureL10n.pCoreSheetCollapse())
+                                : (l10n?.commonSheetExpand ?? PureL10n.pCoreSheetExpand());
+                            return Semantics(
+                              button: true,
+                              toggled: _expanded,
+                              label: handleLabel,
+                              child: Tooltip(
+                                message: handleLabel,
+                                child: GestureDetector(
+                                  behavior: HitTestBehavior.opaque,
+                                  onTap: _toggleDetent,
+                                  child: SizedBox(
+                                    height: AppSizes.minTouch,
+                                    child: Center(
+                                      child: AnimatedContainer(
+                                        duration: reducedMotion ? AppDurations.reducedMotion : AppDurations.fast,
+                                        width: _expanded ? 46 : 38,
+                                        height: 5,
+                                        decoration: BoxDecoration(
+                                          color: tactile.outlineInteractive.withValues(alpha: 0.55),
+                                          borderRadius: AppRadius.chip,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            );
+                          },
+                        ),
+                      if (widget.showCloseButton)
+                        Positioned(
+                          right: AppSpacing.xs,
+                          child: Builder(
+                            builder: (ctx) {
+                              final l10n = Localizations.of<AppLocalizations>(ctx, AppLocalizations);
+                              final closeLabel = l10n?.commonClose ?? 'Close';
+                              return IconButton(
+                                tooltip: closeLabel,
+                                constraints: const BoxConstraints(
+                                  minWidth: AppSizes.minTouch,
+                                  minHeight: AppSizes.minTouch,
+                                ),
+                                onPressed: () => Navigator.of(ctx).maybePop(),
+                                icon: Icon(Icons.close_rounded, color: theme.colorScheme.onSurfaceVariant),
+                              );
+                            },
+                          ),
+                        ),
+                    ],
+                  ),
                   Flexible(child: widget.child),
                 ],
               ),

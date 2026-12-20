@@ -84,6 +84,7 @@ abstract interface class PrincipalOpsRepository {
     required String id,
     required String status,
     String rejectionReason = '',
+    int level = 2,
   });
 
   // ── Tab 3: School Operations ────────────────────────────────────────────────
@@ -98,6 +99,8 @@ abstract interface class PrincipalOpsRepository {
   });
   Future<Result<List<TeacherCandidate>>> getTeacherCandidates({Cancellation? cancellation});
   Future<Result<String>> assignHomeroomTeacher({required String classroomId, String? teacherId});
+  Future<Result<PrincipalTeacherContinuitySummary>> getTeacherContinuity({String? date, Cancellation? cancellation});
+  Future<Result<String>> reconcileTeacherContinuity({bool autoPromoteSupport = true});
 
   Future<Result<List<PrincipalStudent>>> getStudents({String? classroomId, String? search, Cancellation? cancellation});
   Future<Result<String>> changeStudentStatus({required String studentId, required String status, String reason = ''});

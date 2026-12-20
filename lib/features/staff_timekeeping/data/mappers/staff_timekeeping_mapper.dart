@@ -100,6 +100,38 @@ abstract final class StaffTimekeepingMapper {
     );
   }
 
+  static PersonalMonthlyTimesheetSummary? personalTimesheetCalendar(JsonMap data) {
+    final period = data.obj('period');
+    final ts = data.obj('timesheet');
+    if (period == null && ts == null) return null;
+    final rawDays = ts?.objList('days') ?? data.objList('days');
+    final recordedDays = <TimesheetDay>[
+      for (final d in rawDays)
+        if (!d.boolOr('isFuture') &&
+            (d['checkInTime'] != null || d['checkOutTime'] != null || _toDouble(d['dailyCong'] ?? d['workday'], 0) > 0))
+          TimesheetDay(
+            workDate: d.str('dateKey') ?? d.strOr('workDate'),
+            checkInTime: d.dateTime('checkInTime'),
+            checkOutTime: d.dateTime('checkOutTime'),
+            workday: _toDouble(d['dailyCong'] ?? d['workday'], 0),
+            status: d.str('statusCode') ?? d.strOr('status'),
+          ),
+    ];
+    return PersonalMonthlyTimesheetSummary(
+      month: period?.intOr('month', 1) ?? 1,
+      year: period?.intOr('year', 2026) ?? 2026,
+      standardWorkDays: period?.intOr('standardWorkDays', 26) ?? 26,
+      actualPresentDays: ts?.intOr('actualPresentDays', 0) ?? 0,
+      totalCong: _toDouble(ts?['totalCong'], 0),
+      normalHours: _toDouble(ts?['normalHours'], 0),
+      paidLeaveDays: _toDouble(ts?['paidLeaveDays'], 0),
+      unpaidLeaveDays: _toDouble(ts?['unpaidLeaveDays'], 0),
+      lateCount: ts?.intOr('lateCount', 0) ?? 0,
+      missingCheckoutCount: ts?.intOr('missingCheckoutCount', 0) ?? 0,
+      days: List<TimesheetDay>.unmodifiable(recordedDays),
+    );
+  }
+
   static InternalNotice notice(JsonMap json) {
     final rawRoles = json['targetRoles'];
     final targetRoles = rawRoles is List<Object?>

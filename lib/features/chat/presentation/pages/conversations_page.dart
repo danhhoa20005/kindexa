@@ -553,7 +553,7 @@ class _ConversationList extends StatelessWidget {
       child: ListView.separated(
         key: PageStorageKey<String>('conversations-list-${state.showArchived ? 'archived' : 'inbox'}'),
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: EdgeInsets.fromLTRB(gutter, AppSpacing.xs, gutter, 88),
+        padding: EdgeInsets.fromLTRB(gutter, AppSpacing.xs, gutter, 104),
         itemCount: entries.length + 1 + (state.loadingMore ? 1 : 0),
         separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.xs),
         itemBuilder: (context, index) {

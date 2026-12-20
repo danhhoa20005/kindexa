@@ -2,7 +2,15 @@ import 'package:equatable/equatable.dart';
 
 /// Tóm tắt điểm danh hôm nay của bé cho trang chủ phụ huynh.
 class TodayAttendance extends Equatable {
-  const TodayAttendance({this.status, this.checkInTime, this.checkOutTime, this.note = '', this.recordedByName = ''});
+  const TodayAttendance({
+    this.status,
+    this.checkInTime,
+    this.checkOutTime,
+    this.note = '',
+    this.recordedByName = '',
+    this.attendanceMethod = 'manual',
+    this.skipAfternoonSnack = false,
+  });
 
   /// present | late | absent | absent_permission | null.
   final String? status;
@@ -10,9 +18,22 @@ class TodayAttendance extends Equatable {
   final DateTime? checkOutTime;
   final String note;
   final String recordedByName;
+  final String attendanceMethod;
+  final bool skipAfternoonSnack;
+
+  bool get isRfidCheckIn => attendanceMethod == 'card' || attendanceMethod == 'rfid';
+  bool get isDeviceCheckIn => attendanceMethod == 'biometric' || attendanceMethod == 'device';
 
   @override
-  List<Object?> get props => [status, checkInTime, checkOutTime, note, recordedByName];
+  List<Object?> get props => [
+    status,
+    checkInTime,
+    checkOutTime,
+    note,
+    recordedByName,
+    attendanceMethod,
+    skipAfternoonSnack,
+  ];
 }
 
 /// Nhật ký chăm sóc riêng của bé trong ngày (`GET /students/:id/daily-reports`).
@@ -148,6 +169,7 @@ class TodayMenuSummary extends Equatable {
     this.breakfast = '',
     this.lunch = '',
     this.afternoonSnack = '',
+    this.dinner = '',
     this.totalCalories = 0,
     this.className = '',
     this.isWeekPublished = true,
@@ -156,14 +178,15 @@ class TodayMenuSummary extends Equatable {
   final String breakfast;
   final String lunch;
   final String afternoonSnack;
+  final String dinner;
   final int totalCalories;
   final String className;
   final bool isWeekPublished;
 
-  bool get hasDishes => breakfast.isNotEmpty || lunch.isNotEmpty || afternoonSnack.isNotEmpty;
+  bool get hasDishes => breakfast.isNotEmpty || lunch.isNotEmpty || afternoonSnack.isNotEmpty || dinner.isNotEmpty;
 
   @override
-  List<Object?> get props => [breakfast, lunch, afternoonSnack, totalCalories, className, isWeekPublished];
+  List<Object?> get props => [breakfast, lunch, afternoonSnack, dinner, totalCalories, className, isWeekPublished];
 }
 
 /// Tổng hợp học phí còn phải đóng của bé (chỉ đọc).

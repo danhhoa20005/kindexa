@@ -57,6 +57,34 @@ final class PendingPayrollPaidWrite extends PendingExpenseWrite {
   List<Object?> get props => [month, input];
 }
 
+final class PendingPayrollGeneratedWrite extends PendingExpenseWrite {
+  const PendingPayrollGeneratedWrite({required super.month});
+
+  @override
+  String get operationKind => 'payroll_generated';
+
+  @override
+  String get targetId => month.monthKey;
+
+  @override
+  List<Object?> get props => [month];
+}
+
+final class PendingSalaryConfigWrite extends PendingExpenseWrite {
+  const PendingSalaryConfigWrite({required super.month, required this.input});
+
+  final UpdateSalaryConfigInput input;
+
+  @override
+  String get operationKind => 'salary_config_updated';
+
+  @override
+  String get targetId => input.employeeId;
+
+  @override
+  List<Object?> get props => [month, input];
+}
+
 final class PendingPurchaseExpenseWrite extends PendingExpenseWrite {
   const PendingPurchaseExpenseWrite({required super.month, required this.input});
 
@@ -120,6 +148,8 @@ class AccountantExpensesState extends Equatable {
     this.periodInfo,
     this.salaryRevealed = false,
     this.payrollSummary,
+    this.salaryConfigs = const [],
+    this.salaryConfigsLoading = false,
     this.expenseOrders = const [],
     this.purchaseExpenses,
     this.operatingRequests = const [],
@@ -143,6 +173,8 @@ class AccountantExpensesState extends Equatable {
   final AccountingPeriodInfo? periodInfo;
   final bool salaryRevealed;
   final PayrollMonthSummary? payrollSummary;
+  final List<AccountantSalaryConfigEntry> salaryConfigs;
+  final bool salaryConfigsLoading;
   final List<ExpenseOrderItem> expenseOrders;
   final PurchaseExpensePageData? purchaseExpenses;
   final List<OperatingExpenseRequestItem> operatingRequests;
@@ -193,6 +225,8 @@ class AccountantExpensesState extends Equatable {
     bool? salaryRevealed,
     PayrollMonthSummary? payrollSummary,
     bool clearPayrollSummary = false,
+    List<AccountantSalaryConfigEntry>? salaryConfigs,
+    bool? salaryConfigsLoading,
     List<ExpenseOrderItem>? expenseOrders,
     PurchaseExpensePageData? purchaseExpenses,
     bool clearPurchaseExpenses = false,
@@ -225,6 +259,8 @@ class AccountantExpensesState extends Equatable {
       periodInfo: clearPeriodInfo ? null : (periodInfo ?? this.periodInfo),
       salaryRevealed: salaryRevealed ?? this.salaryRevealed,
       payrollSummary: clearPayrollSummary ? null : (payrollSummary ?? this.payrollSummary),
+      salaryConfigs: salaryConfigs ?? this.salaryConfigs,
+      salaryConfigsLoading: salaryConfigsLoading ?? this.salaryConfigsLoading,
       expenseOrders: expenseOrders ?? this.expenseOrders,
       purchaseExpenses: clearPurchaseExpenses ? null : (purchaseExpenses ?? this.purchaseExpenses),
       operatingRequests: operatingRequests ?? this.operatingRequests,
@@ -251,6 +287,8 @@ class AccountantExpensesState extends Equatable {
     periodInfo,
     salaryRevealed,
     payrollSummary,
+    salaryConfigs,
+    salaryConfigsLoading,
     expenseOrders,
     purchaseExpenses,
     operatingRequests,

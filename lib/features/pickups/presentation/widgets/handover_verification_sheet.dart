@@ -6,6 +6,7 @@ import '../../../../core/localization/l10n.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_dialogs.dart';
+import '../../../../core/widgets/app_status_chip.dart';
 import '../../../../core/widgets/app_text_field.dart';
 import '../../domain/entities/pickup_entities.dart';
 import '../bloc/teacher_pickup_bloc.dart';
@@ -54,6 +55,7 @@ class _HandoverVerificationSheetState extends State<HandoverVerificationSheet> {
   bool _identityVerified = false;
   bool _photoCompared = false;
   bool _vehicleCompared = false;
+  bool _skipAfternoonSnack = false;
   bool _showNoteField = false;
   bool _noteOverLimit = false;
   final _noteController = TextEditingController();
@@ -128,6 +130,7 @@ class _HandoverVerificationSheetState extends State<HandoverVerificationSheet> {
             confirmationNote: _noteController.text.trim(),
             photoCompared: _activeHasPhoto && _photoCompared,
             vehicleCompared: _vehicleRequired && _vehicleCompared,
+            skipAfternoonSnack: _skipAfternoonSnack,
           )
         : TeacherHandoverRequest(
             studentId: widget.item.studentId,
@@ -138,6 +141,7 @@ class _HandoverVerificationSheetState extends State<HandoverVerificationSheet> {
             confirmationNote: _noteController.text.trim(),
             photoCompared: false,
             vehicleCompared: false,
+            skipAfternoonSnack: _skipAfternoonSnack,
           );
     Navigator.of(context).pop(request);
   }
@@ -382,7 +386,16 @@ class _HandoverVerificationSheetState extends State<HandoverVerificationSheet> {
                     Wrap(
                       spacing: AppSpacing.xxs,
                       runSpacing: AppSpacing.xxs,
+                      crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
+                        if (!_usingScheduled)
+                          AppFilterChip(
+                            key: const ValueKey('handover_skip_afternoon_snack_chip'),
+                            compact: true,
+                            label: l10n.ptUpHandoverSkipSnackTitle,
+                            selected: _skipAfternoonSnack,
+                            onSelected: (v) => setState(() => _skipAfternoonSnack = v),
+                          ),
                         if (!_showNoteField && _noteController.text.isEmpty)
                           TextButton.icon(
                             style: TextButton.styleFrom(

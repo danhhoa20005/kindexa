@@ -95,6 +95,7 @@ class BiometricOverview extends Equatable {
     required this.withBiometricFaceCount,
     required this.storedOnDevicesCount,
     required this.unmatchedOnDevicesCount,
+    this.withStudentCardCount = 0,
     this.devices = const [],
     this.quickLinkCandidates = const [],
   });
@@ -106,6 +107,7 @@ class BiometricOverview extends Equatable {
   final int activeStaffCount;
   final int activeStudentCount;
   final int withBiometricFaceCount;
+  final int withStudentCardCount;
   final int storedOnDevicesCount;
   final int unmatchedOnDevicesCount;
   final List<BiometricDevice> devices;
@@ -120,6 +122,7 @@ class BiometricOverview extends Equatable {
     activeStaffCount,
     activeStudentCount,
     withBiometricFaceCount,
+    withStudentCardCount,
     storedOnDevicesCount,
     unmatchedOnDevicesCount,
     devices,

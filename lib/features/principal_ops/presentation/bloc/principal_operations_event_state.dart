@@ -182,6 +182,19 @@ final class OpsEmergencyResolved extends OpsReviewAndSecurityWriteEvent {
   List<Object?> get props => [id, resolutionNote];
 }
 
+final class OpsTeacherContinuityLoaded extends PrincipalOperationsEvent {
+  const OpsTeacherContinuityLoaded();
+}
+
+final class OpsTeacherContinuityReconciled extends OpsReviewAndSecurityWriteEvent {
+  const OpsTeacherContinuityReconciled({this.autoPromoteSupport = true});
+
+  final bool autoPromoteSupport;
+
+  @override
+  List<Object?> get props => [autoPromoteSupport];
+}
+
 /// Trạng thái tab Điều hành trường.
 class PrincipalOperationsState extends Equatable {
   const PrincipalOperationsState({
@@ -198,6 +211,7 @@ class PrincipalOperationsState extends Equatable {
     this.guardDashboard,
     this.incidents = const [],
     this.activeEmergency,
+    this.continuitySummary,
     this.failure,
     this.partialFailure,
     this.lastUpdated,
@@ -220,6 +234,7 @@ class PrincipalOperationsState extends Equatable {
   final GuardLiveDashboard? guardDashboard;
   final List<SecurityIncidentItem> incidents;
   final EmergencyModeInfo? activeEmergency;
+  final PrincipalTeacherContinuitySummary? continuitySummary;
   final Failure? failure;
   final Failure? partialFailure;
   final DateTime? lastUpdated;
@@ -244,6 +259,7 @@ class PrincipalOperationsState extends Equatable {
     List<SecurityIncidentItem>? incidents,
     EmergencyModeInfo? activeEmergency,
     bool clearEmergency = false,
+    PrincipalTeacherContinuitySummary? continuitySummary,
     Failure? failure,
     bool clearFailure = false,
     Failure? partialFailure,
@@ -268,6 +284,7 @@ class PrincipalOperationsState extends Equatable {
     guardDashboard: guardDashboard ?? this.guardDashboard,
     incidents: incidents ?? this.incidents,
     activeEmergency: clearEmergency ? null : (activeEmergency ?? this.activeEmergency),
+    continuitySummary: continuitySummary ?? this.continuitySummary,
     failure: clearFailure ? null : (failure ?? this.failure),
     partialFailure: clearPartialFailure ? null : (partialFailure ?? this.partialFailure),
     lastUpdated: lastUpdated ?? this.lastUpdated,
@@ -292,6 +309,7 @@ class PrincipalOperationsState extends Equatable {
     guardDashboard,
     incidents,
     activeEmergency,
+    continuitySummary,
     failure,
     partialFailure,
     lastUpdated,

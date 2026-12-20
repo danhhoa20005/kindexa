@@ -34,6 +34,7 @@ class ChefTodayMenuCard extends StatelessWidget {
       if (day.morningSnack.summaryText.isNotEmpty) (l10n.kitchMealMorningSnack, day.morningSnack.summaryText),
       if (lunchDishes.isNotEmpty) (l10n.kitchMealShortLunch, lunchDishes),
       if (day.afternoonSnack.summaryText.isNotEmpty) (l10n.kitchMealShortAfternoon, day.afternoonSnack.summaryText),
+      if (day.dinner.summaryText.isNotEmpty) (l10n.nutritionMealDinner, day.dinner.summaryText),
     ];
 
     final subtitleParts = <String>[

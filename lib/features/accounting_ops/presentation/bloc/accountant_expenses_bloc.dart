@@ -38,12 +38,14 @@ class AccountantExpensesBloc extends Bloc<AccountantExpensesEvent, AccountantExp
     on<AccountantExpensesRefreshed>(_onRefreshed, transformer: droppable());
     on<AccountantPayrollWriteEvent>(_onPayrollWrite, transformer: droppable());
     on<AccountantExpenseDisburseWriteEvent>(_onExpenseWrite, transformer: droppable());
+    on<AccountantSalaryConfigsRequested>(_onSalaryConfigsRequested, transformer: restartable());
   }
 
   final AccountingOpsRepository _repo;
   final ScopedPendingWriteTracker? _pendingTracker;
   final String Function() _nextIdempotencyKey;
   Cancellation? _loadCancel;
+  Cancellation? _salaryConfigsCancel;
   bool _writeInFlight = false;
   bool _hydratedMarker = false;
   AccountingMonth? _conflictRecoveryMonth;
@@ -51,6 +53,7 @@ class AccountantExpensesBloc extends Bloc<AccountantExpensesEvent, AccountantExp
   @override
   Future<void> close() {
     _loadCancel?.cancel();
+    _salaryConfigsCancel?.cancel();
     return super.close();
   }
 
@@ -124,7 +127,39 @@ class AccountantExpensesBloc extends Bloc<AccountantExpensesEvent, AccountantExp
         pending: PendingPayrollPaidWrite(month: month, input: input),
         action: () async => (await _repo.markPayrollPaid(input)).map((_) => PureL10n.pAcctPayrollPaidSuccess()),
       ),
+      AccountantPayrollGenerated() => _runMutation(
+        emit,
+        pending: PendingPayrollGeneratedWrite(month: month),
+        action: () => _repo.generateMonthlyPayroll(month: month.month, year: month.year),
+      ),
+      AccountantSalaryConfigUpdated(:final input) => _runMutation(
+        emit,
+        pending: PendingSalaryConfigWrite(month: month, input: input),
+        action: () async {
+          final res = await _repo.updateSalaryConfig(input);
+          if (res.isSuccess) {
+            final reloaded = await _repo.getSalaryConfigs();
+            reloaded.fold((_) {}, (list) => emit(state.copyWith(salaryConfigs: list)));
+          }
+          return res.map((_) => PureL10n.pAcctSalaryConfigUpdatedSuccess());
+        },
+      ),
     };
+  }
+
+  Future<void> _onSalaryConfigsRequested(
+    AccountantSalaryConfigsRequested event,
+    Emitter<AccountantExpensesState> emit,
+  ) async {
+    _salaryConfigsCancel?.cancel();
+    final c = _salaryConfigsCancel = Cancellation();
+    emit(state.copyWith(salaryConfigsLoading: true));
+    final res = await _repo.getSalaryConfigs(cancellation: c);
+    if (emit.isDone || c.isCancelled) return;
+    res.fold((f) {
+      if (f is CancelledFailure) return;
+      emit(state.copyWith(salaryConfigsLoading: false, submitFailure: f));
+    }, (items) => emit(state.copyWith(salaryConfigsLoading: false, salaryConfigs: items)));
   }
 
   Future<void> _onExpenseWrite(AccountantExpenseDisburseWriteEvent event, Emitter<AccountantExpensesState> emit) {

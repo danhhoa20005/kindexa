@@ -23,12 +23,17 @@ class MealServingCard extends StatelessWidget {
     required this.servingStatus,
     this.record,
     this.plannedServings,
+    this.mealCancellations = const [],
+    this.kitchenActionBusy = false,
     this.failure,
     this.todayKey,
     this.selectedDateKey,
     this.className = '',
     this.onDateChanged,
     this.onOpenDayDetail,
+    this.onReportMorning,
+    this.onOpenMealCancellation,
+    this.onRevokeMealCancellation,
     this.onRetry,
     this.onConfirmPressed,
   });
@@ -36,12 +41,17 @@ class MealServingCard extends StatelessWidget {
   final LoadStatus servingStatus;
   final MealServingRecord? record;
   final int? plannedServings;
+  final List<ClassMealCancellationNotice> mealCancellations;
+  final bool kitchenActionBusy;
   final Failure? failure;
   final String? todayKey;
   final String? selectedDateKey;
   final String className;
   final ValueChanged<String>? onDateChanged;
   final VoidCallback? onOpenDayDetail;
+  final VoidCallback? onReportMorning;
+  final VoidCallback? onOpenMealCancellation;
+  final ValueChanged<String>? onRevokeMealCancellation;
   final VoidCallback? onRetry;
   final ValueChanged<MealServingRecord>? onConfirmPressed;
 
@@ -150,6 +160,23 @@ class MealServingCard extends StatelessWidget {
                   dense: true,
                 ),
                 if (data != null) ...[
+                  if (data.standardServingsCount != null || data.allergyTraysCount != null)
+                    AppStatusChip(
+                      label: l10n.ptUpMealStandardAndAllergy(
+                        data.standardServingsCount ?? 0,
+                        data.allergyTraysCount ?? 0,
+                      ),
+                      tone: (data.allergyTraysCount ?? 0) > 0 ? StatusTone.warning : StatusTone.neutral,
+                      icon: Icons.bento_outlined,
+                      dense: true,
+                    ),
+                  if (data.morningReported)
+                    AppStatusChip(
+                      label: l10n.ptUpMealReportedMorningChip,
+                      tone: StatusTone.success,
+                      icon: Icons.task_alt_rounded,
+                      dense: true,
+                    ),
                   AppStatusChip(
                     label: data.cookedCount != null
                         ? l10n.nutritionServingCooked(data.cookedCount!)
@@ -212,6 +239,54 @@ class MealServingCard extends StatelessWidget {
             ),
           const Divider(height: AppSpacing.md),
           MealServingHistorySection(entries: data?.history ?? const [], locale: locale),
+          if (isTodaySelected &&
+              onReportMorning != null &&
+              !(data?.morningReported ?? false) &&
+              !(data?.isReceived ?? false)) ...[
+            const SizedBox(height: AppSpacing.sm),
+            AppButton(
+              label: l10n.ptUpMealReportMorningBtn,
+              icon: Icons.fact_check_outlined,
+              variant: AppButtonVariant.tonal,
+              loading: kitchenActionBusy,
+              onPressed: (kitchenActionBusy || ((effectivePlanned ?? 0) <= 0 && (data?.cookedCount ?? 0) <= 0))
+                  ? null
+                  : onReportMorning,
+            ),
+          ],
+          if (mealCancellations.isNotEmpty) ...[
+            const Divider(height: AppSpacing.md),
+            Text(l10n.ptUpMealCancelSectionTitle, style: theme.textTheme.labelLarge),
+            const SizedBox(height: AppSpacing.xxs),
+            for (final item in mealCancellations)
+              Padding(
+                padding: const EdgeInsets.only(top: AppSpacing.xxs),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        '${Formatters.dateKeyDisplay(item.targetDateKey, locale)} · ${item.title}',
+                        style: theme.textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w700),
+                      ),
+                    ),
+                    if (onRevokeMealCancellation != null)
+                      TextButton(
+                        onPressed: kitchenActionBusy ? null : () => onRevokeMealCancellation!(item.id),
+                        child: Text(l10n.ptUpMealCancelRevokeBtn),
+                      ),
+                  ],
+                ),
+              ),
+          ],
+          if (onOpenMealCancellation != null) ...[
+            const SizedBox(height: AppSpacing.sm),
+            AppButton(
+              label: l10n.ptUpMealCancelOpenBtn,
+              icon: Icons.event_busy_outlined,
+              variant: AppButtonVariant.outlined,
+              onPressed: kitchenActionBusy ? null : onOpenMealCancellation,
+            ),
+          ],
           if (onOpenDayDetail != null) ...[
             const SizedBox(height: AppSpacing.sm),
             AppButton(

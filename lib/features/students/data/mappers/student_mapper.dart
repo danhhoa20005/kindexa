@@ -57,6 +57,7 @@ abstract final class StudentMapper {
       gender: _normalizeGender(json.strOr('gender')),
       status: json.strOr('status'),
       avatarUrl: resolveAvatarUrl(rawAvatar, baseOrigin: baseOrigin),
+      attendanceCardId: json.strOr('attendanceCardId').trim(),
     );
   }
 
@@ -91,8 +92,14 @@ abstract final class StudentMapper {
       emergencyContactName: emergency.strOr('name'),
       emergencyContactPhone: emergency.strOr('phone'),
       emergencyContactRelationship: emergency.strOr('relationship'),
+      mealProvisionMode: _normalizeMealProvisionMode(json.strOr('mealProvisionMode')),
+      dietaryRestrictions: json.strOr('dietaryRestrictions').trim(),
+      foodTexture: json.strOr('foodTexture').trim(),
     );
   }
+
+  static String _normalizeMealProvisionMode(String raw) =>
+      raw.trim().toLowerCase() == 'bring_own_meal' ? 'bring_own_meal' : 'school_meal';
 
   static StudentParentContact _parentContact(JsonMap json) => StudentParentContact(
     fullName: json.strOr('fullName').trim(),

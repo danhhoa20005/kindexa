@@ -78,8 +78,18 @@ Future<String?> showAppReasonDialog(
 }
 
 /// Bottom sheet chuẩn Lucian #336 (bo góc 26dp, tay cầm chạm đổi nấc gọn/mở rộng, an toàn bàn phím & 200% font).
-Future<T?> showAppBottomSheet<T>(BuildContext context, {required WidgetBuilder builder, bool scrollControlled = true}) {
-  return showLucianBottomSheet<T>(context, builder: builder, scrollControlled: scrollControlled);
+Future<T?> showAppBottomSheet<T>(
+  BuildContext context, {
+  required WidgetBuilder builder,
+  bool scrollControlled = true,
+  bool showCloseButton = false,
+}) {
+  return showLucianBottomSheet<T>(
+    context,
+    builder: builder,
+    scrollControlled: scrollControlled,
+    showCloseButton: showCloseButton,
+  );
 }
 
 /// Bảo vệ biểu mẫu khi người dùng quay lại lúc có thay đổi chưa lưu;

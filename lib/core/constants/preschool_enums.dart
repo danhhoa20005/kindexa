@@ -7,7 +7,9 @@ abstract final class PreschoolEnums {
   static Map<String, String> staffPositionLabelsFor([String? locale]) => {
     'principal': PureL10n.pEnumPosPrincipal(locale),
     'vice_principal': PureL10n.pEnumPosVicePrincipal(locale),
+    'general_supervisor': PureL10n.pEnumPosGeneralSupervisor(locale),
     'youth_leader': PureL10n.pEnumPosYouthLeader(locale),
+    'campus_admin': PureL10n.pEnumPosCampusAdmin(locale),
     'head_teacher': PureL10n.pEnumPosHeadTeacher(locale),
     'teacher': PureL10n.pEnumPosTeacher(locale),
     'assistant_teacher': PureL10n.pEnumPosAssistantTeacher(locale),
@@ -74,7 +76,6 @@ abstract final class PreschoolEnums {
     PureL10n.pEnumPickerAuntUncle('vi'),
     PureL10n.pEnumPickerGuardian('vi'),
     PureL10n.pEnumPickerRelative('vi'),
-    PureL10n.pEnumPickerParent('vi'),
     PureL10n.pEnumOther('vi'),
   ];
 
@@ -224,5 +225,62 @@ abstract final class PreschoolEnums {
       PureL10n.pEnumOther('vi'): PureL10n.pEnumOther(locale),
     };
     return map[raw] ?? raw;
+  }
+
+  /// Dịch mã dị nguyên chuẩn hóa từ backend (`ALLERGEN_CODES` trong `nutritionService.js`:
+  /// `crustacean`, `milk`, `egg`, `peanut`, `soy`, `gluten`, `fish`, `sesame`, `tree_nut`, `mollusc`...)
+  /// sang nhãn dễ đọc theo [locale], giữ nguyên văn bản tiếng Việt tự do nếu đã có sẵn.
+  static String allergenLabel(String raw, [String? locale]) {
+    final trimmed = raw.trim();
+    if (trimmed.isEmpty) return '';
+    return switch (trimmed.toLowerCase()) {
+      'crustacean' || 'crustaceans' || 'shellfish' => PureL10n.pEnumAllergenCrustacean(locale),
+      'mollusc' || 'molluscs' => PureL10n.pKitchAllergenMollusc(locale),
+      'seafood' => PureL10n.pEnumAllergenSeafood(locale),
+      'fish' => PureL10n.pEnumAllergenFish(locale),
+      'milk' || 'dairy' || 'lactose' => PureL10n.pEnumAllergenMilk(locale),
+      'egg' || 'eggs' => PureL10n.pEnumAllergenEgg(locale),
+      'peanut' || 'peanuts' => PureL10n.pEnumAllergenPeanut(locale),
+      'tree_nut' || 'tree_nuts' || 'treenut' || 'nuts' => PureL10n.pEnumAllergenTreeNut(locale),
+      'soy' || 'soybean' => PureL10n.pEnumAllergenSoy(locale),
+      'wheat' || 'gluten' => PureL10n.pEnumAllergenWheatGluten(locale),
+      'sesame' => PureL10n.pEnumAllergenSesame(locale),
+      'beef' => PureL10n.pEnumAllergenBeef(locale),
+      'chicken' => PureL10n.pEnumAllergenChicken(locale),
+      'pork' => PureL10n.pEnumAllergenPork(locale),
+      _ => trimmed,
+    };
+  }
+
+  /// Dịch chuỗi danh sách mã dị nguyên ngăn cách bằng dấu phẩy (ví dụ `'crustacean, peanut'`).
+  static String allergenCsvLabel(String rawCsv, [String? locale]) {
+    final parts = rawCsv
+        .split(',')
+        .map((e) => allergenLabel(e, locale))
+        .where((e) => e.isNotEmpty)
+        .toList(growable: false);
+    return parts.join(', ');
+  }
+
+  /// Dịch mã độ thô / kết cấu khẩu phần ăn của bé (`porridge`, `minced`, `pureed`, `soft`).
+  static String foodTextureLabel(String raw, [String? locale]) {
+    final trimmed = raw.trim();
+    if (trimmed.isEmpty) return '';
+    return switch (trimmed.toLowerCase()) {
+      'porridge' => PureL10n.pEnumTexturePorridge(locale),
+      'minced' || 'chopped' => PureL10n.pEnumTextureMinced(locale),
+      'pureed' || 'blended' => PureL10n.pEnumTexturePureed(locale),
+      'soft' || 'soft_rice' => PureL10n.pEnumTextureSoft(locale),
+      _ => trimmed,
+    };
+  }
+
+  /// Ghép tên người đón kèm quan hệ mà không bị lặp hai lần như `"Nguyễn Thị Lan (Bà nội) (Bà nội)"`.
+  static String pickerNameWithRelation(String fullName, String relationLabel) {
+    final name = fullName.trim();
+    final rel = relationLabel.trim();
+    if (name.isEmpty || rel.isEmpty) return name;
+    if (name.toLowerCase().endsWith('(${rel.toLowerCase()})')) return name;
+    return '$name ($rel)';
   }
 }

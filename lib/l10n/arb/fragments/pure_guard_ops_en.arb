@@ -2,20 +2,16 @@
   "pGuardLiveScanDefaultTitle": "Gate event",
   "pGuardDefaultDeliveryArea": "Delivery zone",
   "pGuardDefaultIncidentLocation": "Main gate",
-
   "pGuardEmergencyLevelSecurity": "Security",
   "pGuardEmergencyLevelFire": "Fire / Smoke",
   "pGuardEmergencyLevelMedical": "Medical",
   "pGuardEmergencyLevelEvacuation": "Evacuation",
   "pGuardEmergencyLevelLockdown": "Gate lockdown",
-
   "pGuardShiftMorning": "Morning shift",
   "pGuardShiftAfternoon": "Afternoon shift",
   "pGuardShiftEvening": "Evening shift",
-
   "pGuardIncidentStatusInProgress": "In progress",
   "pGuardIncidentStatusHandedOver": "Handed over to management",
-
   "pGuardIncidentCatUnauthorized": "Unauthorized intruder",
   "pGuardIncidentCatInvalidPicker": "Unauthorized picker",
   "pGuardIncidentCatChildSafety": "Child safety",
@@ -26,13 +22,11 @@
   "pGuardIncidentCatTraffic": "School gate traffic",
   "pGuardIncidentCatOther": "Other incident",
   "pGuardOnSiteEmergencyNotice": "In an emergency, immediately follow on-site safety protocols (contact the Principal / emergency services) — this app is not the sole emergency response channel.",
-
   "pGuardErrLoadDashboard": "Unable to load gate duty overview",
   "pGuardErrLoadClassrooms": "Unable to load classroom list",
   "pGuardErrLoadLogs": "Unable to load visitor and delivery logs",
   "pGuardErrLoadSafety": "Unable to load incidents and shift handovers",
   "pGuardErrIncidentLocked": "This incident has already been handed over or closed and cannot be edited.",
-
   "pGuardFeedbackVisitorCheckedOutShort": "Checked out {name} from campus.",
   "@pGuardFeedbackVisitorCheckedOutShort": {
     "placeholders": {
@@ -85,7 +79,6 @@
   "pGuardFeedbackHandoverCreated": "Shift handover log saved.",
   "pGuardFeedbackHandoverAccepted": "Shift handover accepted.",
   "pGuardFeedbackEmergencyActivated": "School-wide emergency mode activated.",
-
   "pGuardActionRecordArrival": "recording gate arrival for {studentName}",
   "@pGuardActionRecordArrival": {
     "placeholders": {
@@ -183,7 +176,6 @@
       }
     }
   },
-
   "pGuardSupportShortcutTimekeepingTitle": "Personal timekeeping",
   "pGuardSupportShortcutTimekeepingSub": "Log daily shift check-in and check-out",
   "pGuardSupportShortcutScheduleTitle": "Duty schedule",
@@ -200,32 +192,29 @@
   "pGuardSupportShortcutTasksSub": "Track and update assigned tasks",
   "pGuardSupportShortcutNotifsTitle": "Notifications",
   "pGuardSupportShortcutNotifsSub": "View all alerts and account updates",
-
   "pGuardSupportNurseBadge": "School Nurse",
   "pGuardSupportNurseSub": "Track infirmary shifts, health alerts, attendance, and payroll.",
   "pGuardSupportNurseChecklistTitle": "Daily infirmary checklist",
   "pGuardSupportNurseCheck1": "Check first-aid kit, thermometers, and medical supplies at morning shift start.",
   "pGuardSupportNurseCheck2": "Coordinate with teachers if a child shows fever or food allergy symptoms.",
   "pGuardSupportNurseCheck3": "Clock in and out on time for accurate automated attendance tracking.",
-
   "pGuardSupportMaintBadge": "Technical / Maintenance",
   "pGuardSupportMaintSub": "Track utilities & equipment shifts, repair requests, attendance, and payroll.",
   "pGuardSupportMaintChecklistTitle": "Daily safety & maintenance checklist",
   "pGuardSupportMaintCheck1": "Inspect power, lighting, AC, and water supply at the start of the day.",
   "pGuardSupportMaintCheck2": "Check internal notices from the Board to handle classroom repair requests.",
   "pGuardSupportMaintCheck3": "Clock your shift and hand over tools/equipment at end of day.",
-
   "pGuardSupportDriverBadge": "Driver",
   "pGuardSupportDriverSub": "View daily route schedules, dispatch updates, attendance, and payslips.",
   "pGuardSupportDriverChecklistTitle": "Pre- & post-trip vehicle safety rules",
   "pGuardSupportDriverCheck1": "Inspect vehicle condition, seats, and seatbelts before departure.",
   "pGuardSupportDriverCheck2": "Inspect every row to the back of the vehicle to ensure no child is left behind.",
   "pGuardSupportDriverCheck3": "Clock your shift completely and review new Board announcements.",
-
   "pGuardSupportCleanerBadge": "Housekeeping",
   "pGuardSupportCleanerSub": "Log shifts, view area assignments, request leave, and check payslips.",
   "pGuardSupportCleanerChecklistTitle": "Daily cleaning & sanitation checklist",
   "pGuardSupportCleanerCheck1": "Clean and sanitize hallways, play areas, and restrooms before drop-off.",
   "pGuardSupportCleanerCheck2": "Collect waste and clean up thoroughly after classroom lunches.",
-  "pGuardSupportCleanerCheck3": "Verify shift check-in/out or scan face at the gate terminal."
+  "pGuardSupportCleanerCheck3": "Verify shift check-in/out or scan face at the gate terminal.",
+  "pGuardFeedbackEmergencyResolved": "Emergency mode resolved."
 }

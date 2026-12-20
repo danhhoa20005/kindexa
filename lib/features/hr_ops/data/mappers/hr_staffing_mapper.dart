@@ -182,7 +182,22 @@ abstract final class HrStaffingMapper {
     className: json.strOr('className'),
     schoolYear: json.strOr('schoolYear'),
     gender: json.strOr('gender'),
+    attendanceCardId: json.strOr('attendanceCardId').trim(),
   );
+
+  static HrTeacherContinuityReport teacherContinuityFromJson(JsonMap data) {
+    final summary = data.obj('summary');
+    final alerts = data.objList('alerts');
+    return HrTeacherContinuityReport(
+      date: data.strOr('date'),
+      totalClassrooms: summary?.intOr('totalClassrooms', 0) ?? 0,
+      criticalUnassignedCount: summary?.intOr('criticalUnassignedCount', 0) ?? 0,
+      missingHomeroomCoveredCount: summary?.intOr('missingHomeroomCoveredCount', 0) ?? 0,
+      absentTeacherClassCount: summary?.intOr('absentTeacherClassCount', 0) ?? 0,
+      orphanReferenceClassCount: summary?.intOr('orphanReferenceClassCount', 0) ?? 0,
+      alertCount: alerts.length,
+    );
+  }
 
   static StudentTransferRecord transferRecordFromJson(JsonMap json) => StudentTransferRecord(
     id: json.strOr('_id'),

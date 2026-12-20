@@ -4,11 +4,12 @@ import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/formatting/formatters.dart';
 import '../../../../core/localization/l10n.dart';
 import '../../../../core/widgets/app_card.dart';
+import '../../../../core/widgets/app_status_chip.dart';
 import '../../../../core/widgets/status_presentation.dart';
 import '../../domain/entities/attendance_entities.dart';
 
 /// Thẻ chi tiết một ngày điểm danh: ngày, trạng thái (chip icon + chữ), giờ
-/// đến/về, người đón, ghi chú, người ghi.
+/// đến/về, phương thức quẹt thẻ RFID / cắt bữa xế, người đón, ghi chú, người ghi.
 class AttendanceRecordTile extends StatelessWidget {
   const AttendanceRecordTile({super.key, required this.record});
 
@@ -21,6 +22,9 @@ class AttendanceRecordTile extends StatelessWidget {
     final locale = Localizations.localeOf(context).languageCode;
     final date = SchoolTime.parseDateKey(record.dateKey);
     final presentation = StatusPresentation.attendance(context, record.rawStatus);
+    final method = record.attendanceMethod.trim().toLowerCase();
+    final isRfid = method == 'card' || method == 'rfid';
+    final isDevice = method == 'biometric' || method == 'device';
     return AppCard(
       padding: const EdgeInsets.all(AppSpacing.sm),
       child: Column(
@@ -36,7 +40,34 @@ class AttendanceRecordTile extends StatelessWidget {
                 date == null ? record.dateKey : Formatters.weekdayDate(date, locale),
                 style: theme.textTheme.titleSmall,
               ),
-              presentation.chip(dense: true),
+              Wrap(
+                spacing: AppSpacing.xxs,
+                runSpacing: AppSpacing.xxs,
+                children: [
+                  if (isRfid)
+                    AppStatusChip(
+                      label: l10n.ptUpRfidCheckInBadge,
+                      tone: StatusTone.info,
+                      icon: Icons.contactless_rounded,
+                      dense: true,
+                    )
+                  else if (isDevice)
+                    AppStatusChip(
+                      label: l10n.ptUpDeviceCheckInBadge,
+                      tone: StatusTone.info,
+                      icon: Icons.sensors_rounded,
+                      dense: true,
+                    ),
+                  if (record.skipAfternoonSnack)
+                    AppStatusChip(
+                      label: l10n.ptUpSkipAfternoonSnackBadge,
+                      tone: StatusTone.warning,
+                      icon: Icons.no_meals_outlined,
+                      dense: true,
+                    ),
+                  presentation.chip(dense: true),
+                ],
+              ),
             ],
           ),
           if (record.checkInTime != null)

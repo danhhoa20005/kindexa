@@ -45,7 +45,10 @@ void registerPickupsModule(GetIt sl) {
     ..registerLazySingleton(() => SearchPickupStudents(sl()))
     ..registerLazySingleton(() => RequestPickupOtp(sl()))
     ..registerLazySingleton(() => VerifyPickupOtp(sl()))
-    ..registerFactory(() => ParentPickupBloc(getPickups: sl(), getStudentDetail: sl(), cancelPickup: sl()))
+    ..registerLazySingleton(() => SaveParentAuthorizedPickers(sl()))
+    ..registerFactory(
+      () => ParentPickupBloc(getPickups: sl(), getStudentDetail: sl(), cancelPickup: sl(), saveAuthorizedPickers: sl()),
+    )
     ..registerFactory(() => CreatePickupBloc(getStudentDetail: sl(), createPickup: sl(), getPickups: sl()))
     ..registerFactory(
       () => TeacherPickupBloc(

@@ -11,6 +11,7 @@ import '../../../../core/session/tenant_modules.dart';
 import '../../../students/domain/entities/student.dart' show StudentDetail;
 import '../../../students/domain/usecases/student_usecases.dart' show GetStudentDetail;
 import '../../domain/entities/nutrition_entities.dart';
+import '../../domain/repositories/nutrition_repository.dart';
 import '../../domain/usecases/nutrition_usecases.dart';
 
 part 'nutrition_event.dart';
@@ -30,6 +31,7 @@ class NutritionBloc extends Bloc<NutritionEvent, NutritionState> {
     GetMealServings? getMealServings,
     GetPlannedClassServings? getPlannedClassServings,
     ConfirmMealReceived? confirmMealReceived,
+    NutritionRepository? repository,
     GetStudentDetail? getStudentDetail,
     bool Function(String module)? isModuleEnabled,
     DateTime Function()? clock,
@@ -38,6 +40,7 @@ class NutritionBloc extends Bloc<NutritionEvent, NutritionState> {
        _getMealServings = getMealServings,
        _getPlannedClassServings = getPlannedClassServings,
        _confirmMealReceived = confirmMealReceived,
+       _repository = repository,
        _getStudentDetail = getStudentDetail,
        _isModuleEnabled = isModuleEnabled ?? _allEnabled,
        _clock = clock ?? DateTime.now,
@@ -49,6 +52,8 @@ class NutritionBloc extends Bloc<NutritionEvent, NutritionState> {
     on<NutritionMealServingRefreshed>(_onMealServingRefreshed, transformer: restartable());
     on<NutritionMealReceiptSubmitted>(_onMealReceiptSubmitted, transformer: droppable());
     on<NutritionMealReceiptStatusCleared>(_onMealReceiptStatusCleared);
+    on<NutritionMealCancellationsLoaded>(_onMealCancellationsLoaded, transformer: restartable());
+    on<NutritionTeacherKitchenActionEvent>(_onTeacherKitchenAction, transformer: droppable());
   }
 
   static bool _allEnabled(String _) => true;
@@ -58,6 +63,7 @@ class NutritionBloc extends Bloc<NutritionEvent, NutritionState> {
   final GetMealServings? _getMealServings;
   final GetPlannedClassServings? _getPlannedClassServings;
   final ConfirmMealReceived? _confirmMealReceived;
+  final NutritionRepository? _repository;
   final GetStudentDetail? _getStudentDetail;
   final bool Function(String module) _isModuleEnabled;
   final DateTime Function() _clock;
@@ -233,6 +239,9 @@ class NutritionBloc extends Bloc<NutritionEvent, NutritionState> {
         preservedUnknownFailure: preservedUnknownFailure,
       ),
     );
+    if (isTeacher && trimmedClassId != null && trimmedClassId.isNotEmpty && _repository != null && !isClosed) {
+      add(const NutritionMealCancellationsLoaded());
+    }
   }
 
   @override

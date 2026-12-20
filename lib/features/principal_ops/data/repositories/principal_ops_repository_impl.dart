@@ -159,7 +159,8 @@ mixin _PrincipalHrKitchenRepoMixin {
     required String id,
     required String status,
     String rejectionReason = '',
-  }) => _core.reviewProcurementRequest(id: id, status: status, rejectionReason: rejectionReason);
+    int level = 2,
+  }) => _core.reviewProcurementRequest(id: id, status: status, rejectionReason: rejectionReason, level: level);
 }
 
 /// Ủy quyền nhóm phương thức Điều hành Lớp, Học sinh, Phụ huynh và An ninh.
@@ -187,6 +188,12 @@ mixin _PrincipalOperationsRepoMixin {
 
   Future<Result<List<TeacherCandidate>>> getTeacherCandidates({Cancellation? cancellation}) =>
       _modules.getTeacherCandidates(cancellation: cancellation);
+
+  Future<Result<PrincipalTeacherContinuitySummary>> getTeacherContinuity({String? date, Cancellation? cancellation}) =>
+      _modules.getTeacherContinuity(date: date, cancellation: cancellation);
+
+  Future<Result<String>> reconcileTeacherContinuity({bool autoPromoteSupport = true}) =>
+      _modules.reconcileTeacherContinuity(autoPromoteSupport: autoPromoteSupport);
 
   Future<Result<String>> assignHomeroomTeacher({required String classroomId, String? teacherId}) =>
       _modules.assignHomeroomTeacher(classroomId: classroomId, teacherId: teacherId);

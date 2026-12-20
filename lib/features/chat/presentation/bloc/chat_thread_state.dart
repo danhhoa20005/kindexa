@@ -104,7 +104,7 @@ final class ChatThreadState extends Equatable {
 
   bool get isSending => items.any((i) => i.delivery == DeliveryState.sending);
 
-  bool isMine(ChatMessage message) => message.senderId == myUserId;
+  bool isMine(ChatMessage message) => message.isMineHint ?? (myUserId.isNotEmpty && message.senderId == myUserId);
 
   /// ID tin đã lưu cũ nhất (cursor `before`).
   String? get oldestServerId {

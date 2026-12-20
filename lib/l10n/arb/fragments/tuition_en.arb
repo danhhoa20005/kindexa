@@ -114,5 +114,15 @@
   "tuitionCopyReceiptNumber": "Copy receipt number",
   "tuitionCopyTxnRef": "Copy transaction reference",
   "rdTuitionAllPeriods": "All periods",
-  "rdTuitionPaidAmount": "Paid"
+  "rdTuitionPaidAmount": "Paid",
+  "tuitionTransferMemoLabel": "Suggested transfer memo",
+  "tuitionCopyTransferMemo": "Copy transfer memo",
+  "tuitionCopiedTransferMemo": "Copied transfer memo: {memo}",
+  "@tuitionCopiedTransferMemo": {
+    "placeholders": {
+      "memo": {
+        "type": "String"
+      }
+    }
+  }
 }

@@ -70,6 +70,23 @@ class PrincipalModuleDrilldownBloc extends Bloc<PrincipalModuleDrilldownEvent, P
   Future<void> _onHrDrilldown(HrDrilldownLoaded e, Emitter<PrincipalModuleDrilldownState> emit) async {
     final targetDate = (e.date != null && e.date!.isNotEmpty) ? e.date! : SchoolTime.todayKey();
     emit(state.copyWith(status: LoadStatus.loading, date: targetDate, clearFailure: true, clearPartialFailure: true));
+    if (e.isVicePrincipal) {
+      final staffingRes = await _drilldownRepo.getHrStaffingSnapshot(date: targetDate);
+      if (emit.isDone) return;
+      staffingRes.fold(
+        (f) => emit(state.copyWith(status: LoadStatus.failure, failure: f)),
+        (snapshot) => emit(
+          state.copyWith(
+            status: LoadStatus.success,
+            hrStaffing: snapshot,
+            clearPartialFailure: true,
+            clearFailure: true,
+            lastUpdated: DateTime.now(),
+          ),
+        ),
+      );
+      return;
+    }
     final res = await Future.wait<Object?>([
       _drilldownRepo.getHrStaffingSnapshot(date: targetDate),
       _drilldownRepo.getDailyTimekeeping(date: targetDate),

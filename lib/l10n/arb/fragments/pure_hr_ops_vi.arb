@@ -172,5 +172,7 @@
   "pHrAuditSrcHrSystem": "Hệ thống HR",
 
   "pHrSubjectStudent": "Học sinh",
-  "pHrSubjectEmployee": "Nhân sự"
+  "pHrSubjectEmployee": "Nhân sự",
+  "pHrContinuityReconciledFallback": "Đã đồng bộ dữ liệu giáo viên đứng lớp.",
+  "pHrStudentRfidUpdatedFallback": "Đã cập nhật mã thẻ từ điểm danh học sinh."
 }

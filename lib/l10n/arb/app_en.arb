@@ -1507,6 +1507,24 @@
     }
   },
   "acctConfirmLedgerReconciled": "Verified actual ledger — unlock operations",
+  "acctGeneratePayrollBtn": "Calculate monthly payroll",
+  "acctGeneratePayrollConfirmTitle": "Calculate draft payroll for {month}",
+  "@acctGeneratePayrollConfirmTitle": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "acctGeneratePayrollConfirmMsg": "The system will aggregate monthly timesheets and contract salary configs to generate or refresh draft payslips for this period.",
+  "acctSalaryConfigBtn": "Salary configs",
+  "acctSalaryConfigSheetTitle": "Contract Salary Configurations",
+  "acctSalaryConfigEmpty": "No active staff profiles found for salary configuration.",
+  "acctBaseSalaryField": "Monthly base salary (VND)",
+  "acctPositionAllowanceField": "Position allowance (VND)",
+  "acctLunchAllowanceField": "Lunch allowance (VND)",
+  "acctStandardWorkDaysField": "Standard workdays / month",
+  "acctSaveSalaryConfigBtn": "Save salary config",
   "announcementsTitle": "Class announcements",
   "announcementsNewTitle": "New class announcement",
   "announcementsNewAction": "New announcement",
@@ -1862,6 +1880,22 @@
   "chatUnblockUserBtn": "Unblock 1:1 messages",
   "chatBlockedThreadBanner": "1:1 messaging is paused due to a safety block. Mandatory pickup, attendance, and school notifications remain active.",
   "chatBlockUpdatedToast": "Updated 1:1 conversation block status.",
+  "chatYouPrefix": "You: {message}",
+  "@chatYouPrefix": {
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "chatStudentAllergyContext": "Allergy alert: {allergies}",
+  "@chatStudentAllergyContext": {
+    "placeholders": {
+      "allergies": {
+        "type": "String"
+      }
+    }
+  },
   "classroomsSwitchClass": "Choose class",
   "classroomsStudentCount": "{count, plural, =1{1 student} other{{count} students}}",
   "@classroomsStudentCount": {
@@ -2089,6 +2123,7 @@
   "authNoRegistration": "School-issued account · no self-registration",
   "authInvalidCredentials": "Incorrect username or password.",
   "authAccountLocked": "This account is locked. Please contact the school.",
+  "authCampusLocked": "Your campus is currently suspended. Please contact the school.",
   "authTenantSuspended": "This school is suspended. Please contact the school.",
   "authSessionExpired": "Your session has expired. Please sign in again.",
   "authLoggedOut": "You have signed out.",
@@ -2148,6 +2183,7 @@
   "navHr": "HR",
   "navStaffing": "Staffing",
   "navTimekeeping": "Attendance",
+  "navTimesheet": "Timesheet",
   "navPayroll": "Payroll",
   "navGateDuty": "Gate",
   "navGatePickup": "Pickup",
@@ -2303,6 +2339,24 @@
     }
   },
   "ptCalmTeacherCareCollapseStudents": "Collapse student list",
+  "studentRfidBadgeAssigned": "RFID: {cardId}",
+  "@studentRfidBadgeAssigned": {
+    "placeholders": {
+      "cardId": {
+        "type": "String"
+      }
+    }
+  },
+  "studentRfidBadgeUnassigned": "No RFID card",
+  "studentMealBringOwnBadge": "Brings own meal",
+  "studentFoodTextureBadge": "Texture: {texture}",
+  "@studentFoodTextureBadge": {
+    "placeholders": {
+      "texture": {
+        "type": "String"
+      }
+    }
+  },
   "dailyCareParentTitle": "Care book",
   "dailyCareTeacherTitle": "Class care report",
   "dailyCareFilterAll": "All",
@@ -3599,6 +3653,12 @@
       }
     }
   },
+  "guardResolveEmergencyBtn": "Resolve emergency mode",
+  "guardResolveEmergencyTitle": "Resolve emergency mode",
+  "guardResolveEmergencyNoteLabel": "Resolution & safety confirmation note *",
+  "guardResolveEmergencyNoteHint": "Enter safety verification summary (at least 5 characters)",
+  "guardResolveEmergencyNoteMinError": "Please enter at least 5 characters for the resolution note.",
+  "guardOtpFirstGuideNote": "Prioritize 6-digit parent OTP verification and authorized picker ID check.",
   "healthTitle": "Child Health",
   "healthProfileTitle": "Child profile",
   "healthHeightLabel": "Height",
@@ -5152,6 +5212,107 @@
   "hrOpsAuditAfter": "After",
   "hrOpsAuditApprovalSheetTitle": "Leave & Attendance approval history",
   "hrOpsAuditApprovalEmpty": "No approval history in this category",
+  "hrOpsTimesheetTopTitle": "Timesheet & Internal",
+  "hrOpsTimesheetTitle": "Monthly Timesheet & Internal Comms",
+  "hrOpsTimesheetTab": "Monthly Timesheet",
+  "hrOpsTimesheetRoleSepTitle": "Timesheet & Payroll Segregation",
+  "hrOpsTimesheetRoleSepMsg": "HR monitors monthly workdays, hours, and attendance alerts. Contract salary rates and payroll calculation are managed exclusively by Accounting.",
+  "hrOpsTimesheetStatStaff": "Staff",
+  "hrOpsTimesheetStatActive": "Active",
+  "hrOpsTimesheetStatTotalCong": "Total days",
+  "hrOpsTimesheetStatAlerts": "Alerts",
+  "hrOpsTimesheetEmptyTitle": "No timesheet data for {month}",
+  "@hrOpsTimesheetEmptyTitle": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "hrOpsTimesheetEmptyMsg": "Staff workdays and attendance hours for the selected month will appear here.",
+  "hrOpsTimesheetCongLine": "Workdays: {totalCong}/{standardDays} · Present {presentDays}d · Paid leave {paidLeave}d",
+  "@hrOpsTimesheetCongLine": {
+    "placeholders": {
+      "totalCong": {
+        "type": "String"
+      },
+      "standardDays": {
+        "type": "int"
+      },
+      "presentDays": {
+        "type": "int"
+      },
+      "paidLeave": {
+        "type": "String"
+      }
+    }
+  },
+  "hrOpsTimesheetHoursLine": "Regular hours: {normalHours}h · Overtime: {overtimeHours}h",
+  "@hrOpsTimesheetHoursLine": {
+    "placeholders": {
+      "normalHours": {
+        "type": "String"
+      },
+      "overtimeHours": {
+        "type": "String"
+      }
+    }
+  },
+  "hrOpsTimesheetLateChip": "Late {count}x ({mins}m)",
+  "@hrOpsTimesheetLateChip": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "mins": {
+        "type": "int"
+      }
+    }
+  },
+  "hrOpsTimesheetMissingOutChip": "Missing check-out: {count}",
+  "@hrOpsTimesheetMissingOutChip": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "hrOpsContinuityAlertTitle": "Classroom teacher continuity alerts ({count} classes)",
+  "@hrOpsContinuityAlertTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "hrOpsContinuityAlertMsg": "{critical} unassigned · {absent} with absent teacher · {orphan} out-of-sync references",
+  "@hrOpsContinuityAlertMsg": {
+    "placeholders": {
+      "critical": {
+        "type": "int"
+      },
+      "absent": {
+        "type": "int"
+      },
+      "orphan": {
+        "type": "int"
+      }
+    }
+  },
+  "hrOpsContinuityReconcileBtn": "Reconcile teacher assignments",
+  "hrOpsRfidAssignBtn": "RFID card",
+  "hrOpsRfidSheetTitle": "Assign RFID card — {studentName}",
+  "@hrOpsRfidSheetTitle": {
+    "placeholders": {
+      "studentName": {
+        "type": "String"
+      }
+    }
+  },
+  "hrOpsRfidInputLabel": "RFID card code",
+  "hrOpsRfidInputHint": "Enter card code (leave blank to clear)",
+  "hrOpsRfidSaveBtn": "Save RFID card",
+  "hrOpsBioStudentCardsStat": "Student RFID",
   "kitchFilterAll": "All",
   "kitchFilterAllCount": "All ({count})",
   "@kitchFilterAllCount": {
@@ -7046,6 +7207,39 @@
   "kitchFieldConditionAfter": "Condition after maintenance",
   "kitchFieldExtraNote": "Additional notes",
   "kitchBtnSaveMaintenance": "Save Maintenance Log",
+  "kitchRecNoteMin5Error": "Please enter an explanation note of at least 5 characters when variances or warnings exist.",
+  "kitchRecWarningsTitle": "Reconciliation warnings ({count})",
+  "@kitchRecWarningsTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "kitchRecSkippedClassesHint": "Skipped {count} classes without a published menu today",
+  "@kitchRecSkippedClassesHint": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "kitchAllergyTraysBadge": "{count} allergy substitute trays",
+  "@kitchAllergyTraysBadge": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "kitchExcludedServingsBadge": "{count} home-meal exemptions",
+  "@kitchExcludedServingsBadge": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "leaveRequestsTitle": "Leave requests",
   "leaveRequestsTeacherTitle": "Class leave requests",
   "leaveRequestsNewTitle": "New leave request",
@@ -7192,6 +7386,7 @@
   "nutritionMealMorningSnack": "Morning snack",
   "nutritionMealLunch": "Lunch",
   "nutritionMealAfternoonSnack": "Afternoon snack",
+  "nutritionMealDinner": "Dinner",
   "nutritionLunchMain": "Main dish",
   "nutritionLunchStirFry": "Side / stir-fry",
   "nutritionLunchSoup": "Soup",
@@ -7221,6 +7416,7 @@
   "nutritionSeverityMild": "Mild",
   "nutritionSeverityModerate": "Moderate",
   "nutritionSeveritySevere": "Severe",
+  "nutritionSeverityAnaphylaxis": "Anaphylaxis",
   "nutritionStatusPublished": "Published",
   "nutritionStatusDraft": "Draft",
   "nutritionStatusPendingApproval": "Pending approval",
@@ -7380,6 +7576,15 @@
       }
     }
   },
+  "nutritionKitchenReplacement": "Kitchen substitute: {dish}",
+  "@nutritionKitchenReplacement": {
+    "placeholders": {
+      "dish": {
+        "type": "String"
+      }
+    }
+  },
+  "nutritionBringOwnMealNotice": "Child brings meals from home (excluded from standard school kitchen portions).",
   "parentHomeNotificationsTooltip": "Notifications",
   "parentHomeUnreadCount": "{count} unread notifications",
   "@parentHomeUnreadCount": {
@@ -7476,6 +7681,7 @@
   "parentHomeQuickHealthGrowth": "Health & Growth",
   "parentHomeQuickSchoolFeedback": "School feedback",
   "rdParentQuickMessages": "Messages",
+  "parentHomeMenuDinner": "Dinner",
   "personalProfileTitle": "Personal profile",
   "personalProfileEditAction": "Edit profile",
   "personalProfileEditTitle": "Edit profile",
@@ -10156,6 +10362,26 @@
     }
   },
   "prinNoAttendanceRateBars": "No classes have recorded attendance rates for this period yet. Review per-class details below.",
+  "prinContinuityBannerTitle": "Teacher continuity alerts ({count} classes)",
+  "@prinContinuityBannerTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "prinContinuityBannerSub": "{critical} unassigned · {absent} with absent teacher today",
+  "@prinContinuityBannerSub": {
+    "placeholders": {
+      "critical": {
+        "type": "int"
+      },
+      "absent": {
+        "type": "int"
+      }
+    }
+  },
+  "prinContinuityReconcileAction": "Reconcile teacher assignments",
   "profileReqTitle": "Profile Update Requests",
   "profileReqCreateTitle": "Update profile",
   "profileReqNewButton": "New request",
@@ -10469,6 +10695,92 @@
   "ptUpMenuTeacherStaffTimekeeping": "Staff timekeeping",
   "ptUpMenuTeacherStaffLeave": "Personal staff leave",
   "ptUpSectionRefreshFailed": "Could not refresh this section — showing previous data.",
+  "ptUpRfidCheckInBadge": "RFID card",
+  "ptUpDeviceCheckInBadge": "Check-in device",
+  "ptUpSkipAfternoonSnackBadge": "Early pickup · Skip afternoon snack",
+  "ptUpIdCardOnFileBadge": "ID card on file",
+  "ptUpQuickAddPickerBtn": "Add authorized picker",
+  "ptUpQuickAddPickerTitle": "Register authorized picker",
+  "ptUpQuickAddPickerSubtitle": "Submit an authorized relative for school approval (verified by ID card at pickup).",
+  "ptUpPickerFullNameField": "Picker full name",
+  "ptUpPickerRelationField": "Relationship",
+  "ptUpPickerPhoneField": "Phone number",
+  "ptUpPickerIdCardField": "ID card number (9/12 digits or last 4)",
+  "ptUpPickerVehiclePlateField": "License plate (optional)",
+  "ptUpPickerSubmitBtn": "Save & Submit picker",
+  "ptUpPickerSavedSuccess": "Submitted authorized picker for school approval.",
+  "ptUpPickerErrNameRequired": "Please enter a valid picker full name (up to 120 characters).",
+  "ptUpPickerErrPhoneInvalid": "Phone number must contain 8 to 15 digits.",
+  "ptUpPickerErrIdCardInvalid": "ID card must be 9 digits, 12 digits, or the last 4 digits.",
+  "ptUpHandoverSkipSnackTitle": "Early pickup — skip afternoon snack",
+  "ptUpHandoverSkipSnackSubtitle": "Automatically notifies the kitchen to reduce today's afternoon snack.",
+  "ptUpStudentAttHistoryTooltip": "30-day attendance history",
+  "ptUpStudentAttHistoryTitle": "30-day attendance · {name}",
+  "@ptUpStudentAttHistoryTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "ptUpStudentAttHistorySummary": "Present: {present} · Absent: {absent} · RFID: {rfid}",
+  "@ptUpStudentAttHistorySummary": {
+    "placeholders": {
+      "present": {
+        "type": "int"
+      },
+      "absent": {
+        "type": "int"
+      },
+      "rfid": {
+        "type": "int"
+      }
+    }
+  },
+  "ptUpMealStandardAndAllergy": "Standard: {standard} · Allergy trays: {allergy}",
+  "@ptUpMealStandardAndAllergy": {
+    "placeholders": {
+      "standard": {
+        "type": "int"
+      },
+      "allergy": {
+        "type": "int"
+      }
+    }
+  },
+  "ptUpMealReportMorningBtn": "Confirm morning meal headcount",
+  "ptUpMealReportedMorningChip": "Morning headcount confirmed",
+  "ptUpMealReportMorningSuccess": "Confirmed morning meal headcount with kitchen.",
+  "ptUpMealCancelSectionTitle": "Class meal cancellation notices",
+  "ptUpMealCancelOpenBtn": "Cancel class meals (Party / Trip)",
+  "ptUpMealCancelSheetTitle": "Register class meal cancellation",
+  "ptUpMealCancelDateLabel": "Target date",
+  "ptUpMealCancelEventLabel": "Class event",
+  "ptUpMealCancelEventParty": "Class party",
+  "ptUpMealCancelEventBirthday": "Monthly birthday",
+  "ptUpMealCancelEventTrip": "Field trip",
+  "ptUpMealCancelEventSchool": "School event",
+  "ptUpMealCancelMealsLabel": "Meals to cancel",
+  "ptUpMealCancelBillingLabel": "Accounting settlement",
+  "ptUpMealCancelBillingPartyFund": "Class party fund",
+  "ptUpMealCancelBillingRefund": "Deduct / refund meal fee",
+  "ptUpMealCancelReasonLabel": "Note for Kitchen & Principal",
+  "ptUpMealCancelSubmitBtn": "Submit meal cancellation",
+  "ptUpMealCancelCreatedSuccess": "Submitted class meal cancellation.",
+  "ptUpMealCancelRevokeBtn": "Revoke",
+  "ptUpMealCancelRevokedSuccess": "Revoked meal cancellation.",
+  "ptUpMealCancelErrSelectMeal": "Please select at least one meal to cancel.",
+  "ptUpGuardLegacyCodeLookupTitle": "Backup pickup code lookup",
+  "ptUpTkLiveDaysSection": "Live monthly check-in log ({count} days)",
+  "@ptUpTkLiveDaysSection": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ptUpTeacherLeaveAlertCrossCheckMsg": "Principal reviews leave requests — open the list to cross-check class attendance and meal counts.",
+  "ptUpTeacherLeaveAlertCrossCheckBtn": "View & cross-check",
   "settingsRoleParent": "Parent",
   "settingsRoleTeacher": "Teacher",
   "settingsUsernameLabel": "Username",
@@ -11409,6 +11721,45 @@
   "rdTkScheduleSubBadge": "Substitute duty",
   "rdTkScheduleShiftDetailTitle": "Shift details",
   "rdTkScheduleSchoolNotices": "Staff notices",
+  "tkLiveCalendarTitle": "Live attendance summary {month}/{year}",
+  "@tkLiveCalendarTitle": {
+    "placeholders": {
+      "month": {
+        "type": "int"
+      },
+      "year": {
+        "type": "int"
+      }
+    }
+  },
+  "tkLiveCalendarSummary": "Workdays: {totalCong}/{standardDays} · Present {presentDays}d · Hours {hours}h",
+  "@tkLiveCalendarSummary": {
+    "placeholders": {
+      "totalCong": {
+        "type": "String"
+      },
+      "standardDays": {
+        "type": "int"
+      },
+      "presentDays": {
+        "type": "int"
+      },
+      "hours": {
+        "type": "String"
+      }
+    }
+  },
+  "tkLiveCalendarLeaves": "Paid leave: {paidLeave}d · Unpaid leave: {unpaidLeave}d",
+  "@tkLiveCalendarLeaves": {
+    "placeholders": {
+      "paidLeave": {
+        "type": "String"
+      },
+      "unpaidLeave": {
+        "type": "String"
+      }
+    }
+  },
   "studentsSwitchChild": "Choose child",
   "studentsNoChildren": "This account is not linked to any student. Please contact the school.",
   "studentsLoadChildrenError": "Could not load your children",
@@ -11719,5 +12070,15 @@
   "tuitionCopyReceiptNumber": "Copy receipt number",
   "tuitionCopyTxnRef": "Copy transaction reference",
   "rdTuitionAllPeriods": "All periods",
-  "rdTuitionPaidAmount": "Paid"
+  "rdTuitionPaidAmount": "Paid",
+  "tuitionTransferMemoLabel": "Suggested transfer memo",
+  "tuitionCopyTransferMemo": "Copy transfer memo",
+  "tuitionCopiedTransferMemo": "Copied transfer memo: {memo}",
+  "@tuitionCopiedTransferMemo": {
+    "placeholders": {
+      "memo": {
+        "type": "String"
+      }
+    }
+  }
 }

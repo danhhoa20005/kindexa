@@ -21,6 +21,10 @@ final class NutritionState extends Equatable {
     this.servingFailure,
     String? servingDateKey,
     String? selectedServingDateKey,
+    this.mealCancellations = const [],
+    this.kitchenActionStatus = SubmitStatus.idle,
+    this.kitchenActionFailure,
+    this.kitchenActionMessage,
     this.submitStatus = SubmitStatus.idle,
     this.submitFailure,
     this.failure,
@@ -44,6 +48,10 @@ final class NutritionState extends Equatable {
   final Failure? dailySummaryFailure;
   final Failure? servingFailure;
   final String? servingDateKey;
+  final List<ClassMealCancellationNotice> mealCancellations;
+  final SubmitStatus kitchenActionStatus;
+  final Failure? kitchenActionFailure;
+  final String? kitchenActionMessage;
   final SubmitStatus submitStatus;
   final Failure? submitFailure;
   final Failure? failure;
@@ -97,6 +105,12 @@ final class NutritionState extends Equatable {
     String? servingDateKey,
     String? selectedServingDateKey,
     bool clearServingDateKey = false,
+    List<ClassMealCancellationNotice>? mealCancellations,
+    SubmitStatus? kitchenActionStatus,
+    Failure? kitchenActionFailure,
+    bool clearKitchenActionFailure = false,
+    String? kitchenActionMessage,
+    bool clearKitchenActionMessage = false,
     SubmitStatus? submitStatus,
     Failure? submitFailure,
     bool clearSubmitFailure = false,
@@ -123,6 +137,10 @@ final class NutritionState extends Equatable {
       dailySummaryFailure: clearDailySummaryFailure ? null : (dailySummaryFailure ?? this.dailySummaryFailure),
       servingFailure: clearServingFailure ? null : (servingFailure ?? this.servingFailure),
       servingDateKey: nextDateKey,
+      mealCancellations: mealCancellations ?? this.mealCancellations,
+      kitchenActionStatus: kitchenActionStatus ?? this.kitchenActionStatus,
+      kitchenActionFailure: clearKitchenActionFailure ? null : (kitchenActionFailure ?? this.kitchenActionFailure),
+      kitchenActionMessage: clearKitchenActionMessage ? null : (kitchenActionMessage ?? this.kitchenActionMessage),
       submitStatus: submitStatus ?? this.submitStatus,
       submitFailure: clearSubmitFailure ? null : (submitFailure ?? this.submitFailure),
       failure: clearFailure ? null : (failure ?? this.failure),
@@ -149,6 +167,10 @@ final class NutritionState extends Equatable {
     dailySummaryFailure,
     servingFailure,
     servingDateKey,
+    mealCancellations,
+    kitchenActionStatus,
+    kitchenActionFailure,
+    kitchenActionMessage,
     submitStatus,
     submitFailure,
     failure,

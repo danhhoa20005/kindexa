@@ -22,6 +22,7 @@ import '../../pickups_routes.dart';
 import '../bloc/parent_pickup_bloc.dart';
 import '../widgets/parent_pickup_sections.dart';
 import '../widgets/pickup_record_card.dart';
+import '../widgets/quick_add_authorized_picker_sheet.dart';
 
 /// Tab Đón trẻ (`/parent/pickup`) của phụ huynh.
 ///
@@ -87,6 +88,14 @@ class _ParentPickupViewState extends State<ParentPickupView> {
     }
   }
 
+  Future<void> _openQuickAddPicker() async {
+    if (context.read<ParentPickupBloc>().state.isCancelLocked) return;
+    final draft = await showQuickAddAuthorizedPickerSheet(context);
+    if (draft != null && mounted) {
+      context.read<ParentPickupBloc>().add(ParentPickupAuthorizedPickerAdded(draft));
+    }
+  }
+
   Future<void> _pickScheduleDate(String? current) async {
     final now = SchoolTime.now();
     final today = DateTime(now.year, now.month, now.day);
@@ -131,6 +140,22 @@ class _ParentPickupViewState extends State<ParentPickupView> {
             }
           },
         ),
+        BlocListener<ParentPickupBloc, ParentPickupState>(
+          listenWhen: (a, b) => a.pickerSaveStatus != b.pickerSaveStatus,
+          listener: (ctx, state) {
+            if (state.pickerSaveStatus == SubmitStatus.success) {
+              showLucianPopupToast(ctx, message: state.pickerSaveMessage ?? ctx.l10n.ptUpPickerSavedSuccess);
+            } else if (state.pickerSaveStatus == SubmitStatus.failure &&
+                state.pickerSaveFailure != null &&
+                !ParentPickupState.isUnknownWriteFailure(state.pickerSaveFailure)) {
+              showLucianPopupToast(
+                ctx,
+                message: pickupFailureMessage(ctx.l10n, state.pickerSaveFailure!),
+                tone: LucianToastTone.error,
+              );
+            }
+          },
+        ),
       ],
       child: Scaffold(
         appBar: AppBar(
@@ -156,10 +181,6 @@ class _ParentPickupViewState extends State<ParentPickupView> {
                   },
                 );
               },
-            ),
-            const Padding(
-              padding: EdgeInsets.only(right: AppSpacing.md),
-              child: ExcludeSemantics(child: AppKitImage(asset: HoaNangKitAssets.mascotWave, size: 34)),
             ),
           ],
         ),
@@ -230,6 +251,7 @@ class _ParentPickupViewState extends State<ParentPickupView> {
                           child: ParentPickupSections(
                             state: state,
                             onRequestChangePickers: () => ctx.push(_profileRequestNewPath),
+                            onQuickAddPicker: _openQuickAddPicker,
                             onSchedulePickup: _openCreatePickup,
                             onDateChanged: (date) => ctx.read<ParentPickupBloc>().add(ParentPickupDateChanged(date)),
                             onPickDate: () => _pickScheduleDate(state.selectedDate),

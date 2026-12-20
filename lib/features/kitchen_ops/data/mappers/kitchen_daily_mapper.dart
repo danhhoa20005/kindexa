@@ -28,6 +28,8 @@ abstract final class KitchenDailyMapper {
       totalAbsentStudents: data.intOr('totalAbsentStudents'),
       totalUnmarkedStudents: data.intOr('totalUnmarkedStudents'),
       totalRecommendedServings: data.intOr('totalRecommendedServings'),
+      totalAllergyTraysCount: data.intOr('totalAllergyTraysCount'),
+      totalExcludedServingsCount: data.intOr('totalExcludedServingsCount'),
       classBreakdown: data.objList('classBreakdown').map(_classroomPlan).toList(growable: false),
     );
   }
@@ -41,6 +43,9 @@ abstract final class KitchenDailyMapper {
     absentCount: json.intOr('absentCount'),
     unmarkedCount: json.intOr('unmarkedCount'),
     recommendedServings: json.intOr('recommendedServings'),
+    standardServingsCount: json.intOr('standardServingsCount'),
+    allergyTraysCount: json.intOr('allergyTraysCount'),
+    excludedServingsCount: json.intOr('excludedServingsCount'),
     attendanceComplete: json.boolOr('attendanceComplete'),
     presentStudentIds: json.strList('presentStudentIds'),
   );
@@ -81,6 +86,9 @@ abstract final class KitchenDailyMapper {
       stockMovements: data.objList('stockMovements').map(_stockMovement).toList(growable: false),
       safety: data.objList('safety').map(_reconciliationSafety).toList(growable: false),
       blockers: data.strList('blockers'),
+      warnings: data.strList('warnings'),
+      scopedClassesCount: data.intOr('scopedClassesCount'),
+      skippedUnpublishedClasses: data.intOr('skippedUnpublishedClasses'),
       hasVariance: data.boolOr('hasVariance'),
       totalPlanned: totals?.intOr('planned') ?? 0,
       totalCooked: totals?.intOr('cooked') ?? 0,
@@ -125,14 +133,18 @@ abstract final class KitchenDailyMapper {
     allergyConflicts: json.intOr('allergyConflicts'),
   );
 
-  static KitchenDayClosing dayClosing(JsonMap json) => KitchenDayClosing(
-    id: json.id('_id') ?? '',
-    dateKey: json.strOr('dateKey'),
-    note: json.strOr('note'),
-    leftoverCookedCount: json.intOr('leftoverCookedCount'),
-    disposedCookedCount: json.intOr('disposedCookedCount'),
-    closedAt: json.dateTime('createdAt'),
-  );
+  static KitchenDayClosing dayClosing(JsonMap json) {
+    final rawNote = json.strOr('note').trim();
+    final explanation = json.strOr('explanationNote').trim();
+    return KitchenDayClosing(
+      id: json.id('_id') ?? '',
+      dateKey: json.strOr('dateKey'),
+      note: rawNote.isNotEmpty ? rawNote : explanation,
+      leftoverCookedCount: json.intOr('leftoverCookedCount'),
+      disposedCookedCount: json.intOr('disposedCookedCount'),
+      closedAt: json.dateTime('createdAt'),
+    );
+  }
 
   static ClassroomAllergySummary dietaryAlerts(String classroomId, Object? body) {
     final root = requireMap(body);

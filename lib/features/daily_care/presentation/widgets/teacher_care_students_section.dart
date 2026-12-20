@@ -474,7 +474,7 @@ class StudentCareTile extends StatelessWidget {
     final alert = dietaryAlert;
     final hasAllergyBadge =
         alert != null && (alert.allergies.isNotEmpty || alert.medicalNote.isNotEmpty || alert.medicalReviewRequired);
-    final hasSevereAllergy = alert != null && alert.allergies.any((a) => a.severity == 'severe');
+    final hasSevereAllergy = alert != null && alert.allergies.any((a) => a.isHighDanger);
     final noteLabel = l10n.ptUpCareNoteActionFor(student.fullName);
     final personalLogLabel = l10n.ptUpCarePersonalLogActionFor(student.fullName);
 

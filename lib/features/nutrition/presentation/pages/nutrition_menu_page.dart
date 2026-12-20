@@ -16,6 +16,7 @@ import '../../../students/presentation/bloc/child_selector_bloc.dart';
 import '../../../students/presentation/widgets/child_switcher.dart';
 import '../bloc/nutrition_bloc.dart';
 import '../widgets/class_day_meal_detail_sheet.dart';
+import '../widgets/class_meal_cancellation_sheet.dart';
 import '../widgets/dietary_alerts_card.dart';
 import '../widgets/meal_serving_card.dart';
 import '../widgets/menu_content_view.dart';
@@ -85,6 +86,20 @@ class NutritionMenuView extends StatelessWidget {
           listener: (ctx, _) => ScaffoldMessenger.of(ctx)
             ..hideCurrentSnackBar()
             ..showSnackBar(SnackBar(content: Text(l10n.nutritionServingConfirmSuccess))),
+        ),
+        BlocListener<NutritionBloc, NutritionState>(
+          listenWhen: (a, b) => a.kitchenActionStatus != b.kitchenActionStatus,
+          listener: (ctx, s) {
+            if (s.kitchenActionStatus == SubmitStatus.success) {
+              ScaffoldMessenger.of(ctx)
+                ..hideCurrentSnackBar()
+                ..showSnackBar(SnackBar(content: Text(s.kitchenActionMessage ?? l10n.ptUpMealReportMorningSuccess)));
+            } else if (s.kitchenActionStatus == SubmitStatus.failure && s.kitchenActionFailure != null) {
+              ScaffoldMessenger.of(ctx)
+                ..hideCurrentSnackBar()
+                ..showSnackBar(SnackBar(content: Text(failureMessage(l10n, s.kitchenActionFailure!))));
+            }
+          },
         ),
       ],
       child: Scaffold(
@@ -215,12 +230,25 @@ class NutritionMenuView extends StatelessWidget {
               servingStatus: state.servingStatus,
               record: state.mealServing,
               plannedServings: state.plannedServings,
+              mealCancellations: state.mealCancellations,
+              kitchenActionBusy: state.kitchenActionStatus == SubmitStatus.submitting,
               failure: state.servingFailure,
               todayKey: todayKey,
               selectedDateKey: state.selectedServingDateKey ?? todayKey,
               className: state.dietaryAlerts?.classroomName ?? '',
               onDateChanged: (dateKey) => context.read<NutritionBloc>().add(NutritionServingDateSelected(dateKey)),
               onOpenDayDetail: () => showClassDayMealDetailSheet(context),
+              onReportMorning: () => context.read<NutritionBloc>().add(const NutritionMorningReportConfirmed()),
+              onOpenMealCancellation: state.classroomId == null
+                  ? null
+                  : () async {
+                      final bloc = context.read<NutritionBloc>();
+                      final params = await showClassMealCancellationSheet(context, classroomId: state.classroomId!);
+                      if (params != null && context.mounted) {
+                        bloc.add(NutritionMealCancellationCreated(params));
+                      }
+                    },
+              onRevokeMealCancellation: (id) => context.read<NutritionBloc>().add(NutritionMealCancellationRevoked(id)),
               onRetry: () => _retryServing(context, state),
             ),
             const SizedBox(height: AppSpacing.md),

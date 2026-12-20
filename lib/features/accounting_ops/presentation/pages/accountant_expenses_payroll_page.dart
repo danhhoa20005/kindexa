@@ -151,6 +151,25 @@ class AccountantExpensesPayrollView extends StatelessWidget {
     }
   }
 
+  Future<void> _confirmGeneratePayroll(BuildContext context) async {
+    final bloc = context.read<AccountantExpensesBloc>();
+    if (!bloc.state.canMutate) {
+      await showPendingExpenseWriteSheet<void>(context, bloc: bloc);
+      return;
+    }
+    final l10n = context.l10n;
+    final ok = await showAppConfirmDialog(
+      context,
+      title: l10n.acctGeneratePayrollConfirmTitle(bloc.state.month.displayLabel),
+      message: l10n.acctGeneratePayrollConfirmMsg,
+      confirmLabel: l10n.acctGeneratePayrollBtn,
+      icon: Icons.calculate_outlined,
+    );
+    if (ok && context.mounted) {
+      bloc.add(const AccountantPayrollGenerated());
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final bloc = context.read<AccountantExpensesBloc>();
@@ -276,6 +295,8 @@ class AccountantExpensesPayrollView extends StatelessWidget {
                                 state: state,
                                 onToggleReveal: () => bloc.add(const AccountantSalaryRevealToggled()),
                                 onAutoHide: () => bloc.add(const AccountantSalaryHidden()),
+                                onGeneratePayroll: () => _confirmGeneratePayroll(context),
+                                onOpenSalaryConfigs: () => showAccountantSalaryConfigsSheet(context, bloc: bloc),
                                 onAdjustPayroll: (record) => _openAdjustPayroll(context, record),
                                 onMarkReviewed: (record) => _confirmMarkReviewed(context, record),
                                 onMarkPaid: (record) => _openPayPayroll(context, record),

@@ -7,6 +7,7 @@ import '../../../../app/router/app_paths.dart';
 import '../../../../app/shell/tenant_module_gate.dart';
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/bloc/load_status.dart';
+import '../../../../core/constants/preschool_enums.dart';
 import '../../../../core/formatting/formatters.dart';
 import '../../../../core/localization/l10n.dart';
 import '../../../../core/session/tenant_modules.dart';
@@ -15,6 +16,7 @@ import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_dialogs.dart';
 import '../../../../core/widgets/app_responsive_frame.dart';
 import '../../../../core/widgets/app_states.dart';
+import '../../../../core/widgets/app_status_chip.dart';
 import '../../../../core/widgets/async_content.dart';
 import '../../../students/domain/entities/student.dart';
 import '../bloc/student_detail_bloc.dart';
@@ -233,6 +235,41 @@ class _DetailBody extends StatelessWidget {
                         style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                       ),
                     const SizedBox(height: AppSpacing.xxs),
+                    Wrap(
+                      spacing: AppSpacing.xs,
+                      runSpacing: AppSpacing.xxs,
+                      children: [
+                        AppStatusChip(
+                          label: detail.summary.hasAttendanceCard
+                              ? l10n.studentRfidBadgeAssigned(detail.summary.attendanceCardId)
+                              : l10n.studentRfidBadgeUnassigned,
+                          tone: detail.summary.hasAttendanceCard ? StatusTone.info : StatusTone.neutral,
+                          icon: Icons.contactless_outlined,
+                          dense: true,
+                        ),
+                        if (detail.bringsOwnMeal)
+                          AppStatusChip(
+                            label: l10n.studentMealBringOwnBadge,
+                            tone: StatusTone.warning,
+                            icon: Icons.lunch_dining_outlined,
+                            dense: true,
+                          ),
+                        if (detail.foodTexture.trim().isNotEmpty &&
+                            !const {'normal', 'regular'}.contains(detail.foodTexture.trim().toLowerCase()))
+                          AppStatusChip(
+                            label: l10n.studentFoodTextureBadge(
+                              PreschoolEnums.foodTextureLabel(
+                                detail.foodTexture,
+                                Localizations.localeOf(context).languageCode,
+                              ),
+                            ),
+                            tone: StatusTone.primary,
+                            icon: Icons.soup_kitchen_outlined,
+                            dense: true,
+                          ),
+                      ],
+                    ),
+                    const SizedBox(height: AppSpacing.xxs),
                     LastUpdatedLabel(time: state.lastUpdated),
                   ],
                 ),
@@ -240,47 +277,25 @@ class _DetailBody extends StatelessWidget {
             ],
           ),
         ),
+        // (2) Cảnh báo dị ứng & bệnh nền đặt sát ngay dưới tên bé để giáo viên nhận diện tức thì.
+        const SizedBox(height: AppSpacing.xs + 2),
+        StudentHealthAlertCard(detail: detail),
         if (canCare || canAttendance || canMutate) ...[
-          const SizedBox(height: AppSpacing.sm),
-          Wrap(
-            spacing: AppSpacing.xs,
-            runSpacing: AppSpacing.xs,
-            children: [
-              if (canCare)
-                AppButton(
-                  label: l10n.rdClsOpenPersonalCareBtn,
-                  icon: Icons.favorite_border_rounded,
-                  variant: AppButtonVariant.tonal,
-                  expand: false,
-                  onPressed: () =>
-                      context.go('${AppPaths.teacherCare}?studentId=${Uri.encodeComponent(detail.summary.id)}'),
-                ),
-              if (canAttendance)
-                AppButton(
-                  label: l10n.rdClsOpenMonthlyAttBtn,
-                  icon: Icons.calendar_month_outlined,
-                  variant: AppButtonVariant.outlined,
-                  expand: false,
-                  onPressed: () => showStudentMonthlyAttendanceSheet(
-                    context,
-                    studentId: detail.summary.id,
-                    studentName: detail.summary.fullName,
-                  ),
-                ),
-              if (canMutate)
-                AppButton(
-                  label: l10n.rdClsEditStudentBtn,
-                  icon: Icons.edit_outlined,
-                  variant: AppButtonVariant.outlined,
-                  expand: false,
-                  onPressed: writeLocked ? null : () => _openEditStudent(context, detail),
-                ),
-            ],
+          const SizedBox(height: AppSpacing.xs + 2),
+          _StudentDetailActionGrid(
+            canCare: canCare,
+            canAttendance: canAttendance,
+            canMutate: canMutate,
+            writeLocked: writeLocked,
+            onOpenCare: () => context.go('${AppPaths.teacherCare}?studentId=${Uri.encodeComponent(detail.summary.id)}'),
+            onOpenMonthlyAttendance: () => showStudentMonthlyAttendanceSheet(
+              context,
+              studentId: detail.summary.id,
+              studentName: detail.summary.fullName,
+            ),
+            onEditStudent: () => _openEditStudent(context, detail),
           ),
         ],
-        // (2) Cảnh báo dị ứng & bệnh nền.
-        const SizedBox(height: AppSpacing.sm),
-        StudentHealthAlertCard(detail: detail),
         // (3) Liên hệ khẩn cấp & người đón.
         AppSectionHeader(title: l10n.ptUpStudentEmergencySection),
         StudentEmergencyAndPickersSection(detail: detail),
@@ -311,6 +326,78 @@ class _DetailBody extends StatelessWidget {
           onRetry: () => bloc.add(const StudentDetailTransferHistoryRetried()),
         ),
       ],
+    );
+  }
+}
+
+class _StudentDetailActionGrid extends StatelessWidget {
+  const _StudentDetailActionGrid({
+    required this.canCare,
+    required this.canAttendance,
+    required this.canMutate,
+    required this.writeLocked,
+    required this.onOpenCare,
+    required this.onOpenMonthlyAttendance,
+    required this.onEditStudent,
+  });
+
+  final bool canCare;
+  final bool canAttendance;
+  final bool canMutate;
+  final bool writeLocked;
+  final VoidCallback onOpenCare;
+  final VoidCallback onOpenMonthlyAttendance;
+  final VoidCallback onEditStudent;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final textScale = MediaQuery.textScalerOf(context).scale(16) / 16;
+    return LayoutBuilder(
+      builder: (context, box) {
+        final pairTopRow = box.maxWidth >= 340 && textScale < 1.25 && canCare && canMutate;
+        final careBtn = AppButton(
+          label: l10n.rdClsOpenPersonalCareBtn,
+          icon: Icons.favorite_border_rounded,
+          variant: AppButtonVariant.tonal,
+          onPressed: onOpenCare,
+        );
+        final editBtn = AppButton(
+          label: l10n.rdClsEditStudentBtn,
+          icon: Icons.edit_outlined,
+          variant: AppButtonVariant.outlined,
+          onPressed: writeLocked ? null : onEditStudent,
+        );
+        final attBtn = AppButton(
+          label: l10n.rdClsOpenMonthlyAttBtn,
+          icon: Icons.calendar_month_outlined,
+          variant: AppButtonVariant.outlined,
+          onPressed: onOpenMonthlyAttendance,
+        );
+
+        if (pairTopRow) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: AppSpacing.xs,
+            children: [
+              Row(
+                spacing: AppSpacing.xs,
+                children: [
+                  Expanded(flex: 3, child: careBtn),
+                  Expanded(flex: 2, child: editBtn),
+                ],
+              ),
+              if (canAttendance) attBtn,
+            ],
+          );
+        }
+
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: AppSpacing.xs,
+          children: [if (canCare) careBtn, if (canAttendance) attBtn, if (canMutate) editBtn],
+        );
+      },
     );
   }
 }

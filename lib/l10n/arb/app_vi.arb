@@ -1507,6 +1507,24 @@
     }
   },
   "acctConfirmLedgerReconciled": "Đã kiểm tra sổ thực tế — mở khóa thao tác",
+  "acctGeneratePayrollBtn": "Tính bảng lương tháng",
+  "acctGeneratePayrollConfirmTitle": "Tính bảng lương nháp {month}",
+  "@acctGeneratePayrollConfirmTitle": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "acctGeneratePayrollConfirmMsg": "Hệ thống sẽ tổng hợp bảng chấm công tháng và định mức lương hợp đồng để sinh hoặc cập nhật các phiếu lương nháp trong kỳ.",
+  "acctSalaryConfigBtn": "Định mức lương HĐ",
+  "acctSalaryConfigSheetTitle": "Định mức lương hợp đồng",
+  "acctSalaryConfigEmpty": "Chưa có hồ sơ nhân sự để cấu hình định mức lương.",
+  "acctBaseSalaryField": "Lương cơ bản tháng (₫)",
+  "acctPositionAllowanceField": "Phụ cấp chức vụ (₫)",
+  "acctLunchAllowanceField": "Phụ cấp ăn trưa (₫)",
+  "acctStandardWorkDaysField": "Ngày công chuẩn / tháng",
+  "acctSaveSalaryConfigBtn": "Lưu định mức lương",
   "announcementsTitle": "Thông báo lớp",
   "announcementsNewTitle": "Gửi thông báo lớp",
   "announcementsNewAction": "Gửi thông báo",
@@ -1862,6 +1880,22 @@
   "chatUnblockUserBtn": "Bỏ chặn tin nhắn 1:1",
   "chatBlockedThreadBanner": "Hội thoại 1:1 đang tạm khóa gửi tin nhắn do thiết lập chặn an toàn. Các thông báo đón trả trẻ, điểm danh và thông báo trường vẫn hoạt động bình thường.",
   "chatBlockUpdatedToast": "Đã cập nhật trạng thái chặn hội thoại 1:1.",
+  "chatYouPrefix": "Bạn: {message}",
+  "@chatYouPrefix": {
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "chatStudentAllergyContext": "Lưu ý dị ứng: {allergies}",
+  "@chatStudentAllergyContext": {
+    "placeholders": {
+      "allergies": {
+        "type": "String"
+      }
+    }
+  },
   "classroomsSwitchClass": "Chọn lớp",
   "classroomsStudentCount": "{count} học sinh",
   "@classroomsStudentCount": {
@@ -2089,6 +2123,7 @@
   "authNoRegistration": "Tài khoản trường cấp · không hỗ trợ tự đăng ký",
   "authInvalidCredentials": "Tên đăng nhập hoặc mật khẩu không đúng.",
   "authAccountLocked": "Tài khoản đã bị khóa. Vui lòng liên hệ nhà trường.",
+  "authCampusLocked": "Cơ sở của bạn hiện đang tạm khóa sử dụng hệ thống. Vui lòng liên hệ nhà trường.",
   "authTenantSuspended": "Trường đang tạm ngưng sử dụng hệ thống. Vui lòng liên hệ nhà trường.",
   "authSessionExpired": "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.",
   "authLoggedOut": "Bạn đã đăng xuất.",
@@ -2148,6 +2183,7 @@
   "navHr": "Nhân sự",
   "navStaffing": "Phân công",
   "navTimekeeping": "Chấm công",
+  "navTimesheet": "Bảng công",
   "navPayroll": "Lương",
   "navGateDuty": "Trực cổng",
   "navGatePickup": "Đón trả",
@@ -2303,6 +2339,24 @@
     }
   },
   "ptCalmTeacherCareCollapseStudents": "Thu gọn",
+  "studentRfidBadgeAssigned": "Thẻ từ: {cardId}",
+  "@studentRfidBadgeAssigned": {
+    "placeholders": {
+      "cardId": {
+        "type": "String"
+      }
+    }
+  },
+  "studentRfidBadgeUnassigned": "Chưa gán thẻ từ",
+  "studentMealBringOwnBadge": "Mang cơm riêng",
+  "studentFoodTextureBadge": "Kết cấu ăn: {texture}",
+  "@studentFoodTextureBadge": {
+    "placeholders": {
+      "texture": {
+        "type": "String"
+      }
+    }
+  },
   "dailyCareParentTitle": "Sổ bé",
   "dailyCareTeacherTitle": "Sổ chăm sóc",
   "dailyCareFilterAll": "Tất cả",
@@ -3599,6 +3653,12 @@
       }
     }
   },
+  "guardResolveEmergencyBtn": "Kết thúc chế độ khẩn cấp",
+  "guardResolveEmergencyTitle": "Kết thúc chế độ khẩn cấp",
+  "guardResolveEmergencyNoteLabel": "Biên bản xử lý & xác nhận an toàn *",
+  "guardResolveEmergencyNoteHint": "Nhập kết quả kiểm tra an toàn (tối thiểu 5 ký tự)",
+  "guardResolveEmergencyNoteMinError": "Vui lòng nhập tối thiểu 5 ký tự biên bản kết thúc.",
+  "guardOtpFirstGuideNote": "Ưu tiên xác thực bằng mã OTP 6 số từ phụ huynh và đối chiếu CCCD người đón ủy quyền.",
   "healthTitle": "Sức khỏe của bé",
   "healthProfileTitle": "Hồ sơ bé",
   "healthHeightLabel": "Chiều cao",
@@ -5152,6 +5212,107 @@
   "hrOpsAuditAfter": "Sau",
   "hrOpsAuditApprovalSheetTitle": "Lịch sử duyệt Nghỉ phép & Chấm công",
   "hrOpsAuditApprovalEmpty": "Chưa có lịch sử duyệt trong nhóm này",
+  "hrOpsTimesheetTopTitle": "Bảng công & Nội bộ",
+  "hrOpsTimesheetTitle": "Bảng chấm công tháng & Truyền thông nội bộ",
+  "hrOpsTimesheetTab": "Bảng công tháng",
+  "hrOpsTimesheetRoleSepTitle": "Tách quyền Bảng công & Lương",
+  "hrOpsTimesheetRoleSepMsg": "Nhân sự (HR) theo dõi ngày công, giờ làm và cảnh báo chấm công tháng. Định mức lương hợp đồng và tính bảng lương do Kế toán phụ trách.",
+  "hrOpsTimesheetStatStaff": "Nhân sự",
+  "hrOpsTimesheetStatActive": "Có công",
+  "hrOpsTimesheetStatTotalCong": "Tổng công",
+  "hrOpsTimesheetStatAlerts": "Cảnh báo",
+  "hrOpsTimesheetEmptyTitle": "Chưa có bảng chấm công {month}",
+  "@hrOpsTimesheetEmptyTitle": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "hrOpsTimesheetEmptyMsg": "Dữ liệu ngày công và giờ làm thực tế của nhân sự trong tháng sẽ hiển thị tại đây.",
+  "hrOpsTimesheetCongLine": "Công: {totalCong}/{standardDays} · Có mặt {presentDays} ngày · Nghỉ phép {paidLeave} ngày",
+  "@hrOpsTimesheetCongLine": {
+    "placeholders": {
+      "totalCong": {
+        "type": "String"
+      },
+      "standardDays": {
+        "type": "int"
+      },
+      "presentDays": {
+        "type": "int"
+      },
+      "paidLeave": {
+        "type": "String"
+      }
+    }
+  },
+  "hrOpsTimesheetHoursLine": "Giờ chuẩn: {normalHours}g · Tăng ca: {overtimeHours}g",
+  "@hrOpsTimesheetHoursLine": {
+    "placeholders": {
+      "normalHours": {
+        "type": "String"
+      },
+      "overtimeHours": {
+        "type": "String"
+      }
+    }
+  },
+  "hrOpsTimesheetLateChip": "Muộn {count} lần ({mins}p)",
+  "@hrOpsTimesheetLateChip": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "mins": {
+        "type": "int"
+      }
+    }
+  },
+  "hrOpsTimesheetMissingOutChip": "Thiếu giờ ra: {count}",
+  "@hrOpsTimesheetMissingOutChip": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "hrOpsContinuityAlertTitle": "Cảnh báo liên tục giáo viên lớp ({count} lớp)",
+  "@hrOpsContinuityAlertTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "hrOpsContinuityAlertMsg": "{critical} lớp trống GV · {absent} lớp có GV vắng · {orphan} lớp lệch dữ liệu tham chiếu",
+  "@hrOpsContinuityAlertMsg": {
+    "placeholders": {
+      "critical": {
+        "type": "int"
+      },
+      "absent": {
+        "type": "int"
+      },
+      "orphan": {
+        "type": "int"
+      }
+    }
+  },
+  "hrOpsContinuityReconcileBtn": "Đồng bộ & xử lý thiếu GV",
+  "hrOpsRfidAssignBtn": "Thẻ từ RFID",
+  "hrOpsRfidSheetTitle": "Gán thẻ từ điểm danh — {studentName}",
+  "@hrOpsRfidSheetTitle": {
+    "placeholders": {
+      "studentName": {
+        "type": "String"
+      }
+    }
+  },
+  "hrOpsRfidInputLabel": "Mã thẻ từ RFID",
+  "hrOpsRfidInputHint": "Nhập mã thẻ từ (để trống nếu gỡ thẻ)",
+  "hrOpsRfidSaveBtn": "Lưu thẻ từ",
+  "hrOpsBioStudentCardsStat": "Thẻ từ HS",
   "kitchFilterAll": "Tất cả",
   "kitchFilterAllCount": "Tất cả ({count})",
   "@kitchFilterAllCount": {
@@ -7046,6 +7207,39 @@
   "kitchFieldConditionAfter": "Tình trạng sau bảo dưỡng",
   "kitchFieldExtraNote": "Ghi chú thêm",
   "kitchBtnSaveMaintenance": "Lưu nhật ký bảo dưỡng",
+  "kitchRecNoteMin5Error": "Vui lòng nhập ghi chú giải trình tối thiểu 5 ký tự khi có chênh lệch hoặc cảnh báo.",
+  "kitchRecWarningsTitle": "Cảnh báo đối soát ({count})",
+  "@kitchRecWarningsTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "kitchRecSkippedClassesHint": "Bỏ qua {count} lớp chưa có thực đơn công bố hôm nay",
+  "@kitchRecSkippedClassesHint": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "kitchAllergyTraysBadge": "{count} khay thay thế dị ứng",
+  "@kitchAllergyTraysBadge": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "kitchExcludedServingsBadge": "{count} suất mang cơm riêng",
+  "@kitchExcludedServingsBadge": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "leaveRequestsTitle": "Đơn xin nghỉ",
   "leaveRequestsTeacherTitle": "Đơn nghỉ của lớp",
   "leaveRequestsNewTitle": "Gửi đơn xin nghỉ",
@@ -7192,6 +7386,7 @@
   "nutritionMealMorningSnack": "Bữa phụ sáng",
   "nutritionMealLunch": "Bữa trưa",
   "nutritionMealAfternoonSnack": "Bữa xế chiều",
+  "nutritionMealDinner": "Bữa tối",
   "nutritionLunchMain": "Món mặn",
   "nutritionLunchStirFry": "Món xào",
   "nutritionLunchSoup": "Canh",
@@ -7221,6 +7416,7 @@
   "nutritionSeverityMild": "Nhẹ",
   "nutritionSeverityModerate": "Trung bình",
   "nutritionSeveritySevere": "Nặng",
+  "nutritionSeverityAnaphylaxis": "Sốc phản vệ",
   "nutritionStatusPublished": "Đã công bố",
   "nutritionStatusDraft": "Bản nháp",
   "nutritionStatusPendingApproval": "Chờ duyệt",
@@ -7380,6 +7576,15 @@
       }
     }
   },
+  "nutritionKitchenReplacement": "Phương án Bếp: {dish}",
+  "@nutritionKitchenReplacement": {
+    "placeholders": {
+      "dish": {
+        "type": "String"
+      }
+    }
+  },
+  "nutritionBringOwnMealNotice": "Bé mang suất ăn riêng từ gia đình (đã loại trừ khỏi suất bếp tiêu chuẩn).",
   "parentHomeNotificationsTooltip": "Thông báo",
   "parentHomeUnreadCount": "{count} thông báo chưa đọc",
   "@parentHomeUnreadCount": {
@@ -7476,6 +7681,7 @@
   "parentHomeQuickHealthGrowth": "Y tế & Cân đo",
   "parentHomeQuickSchoolFeedback": "Góp ý trường",
   "rdParentQuickMessages": "Tin nhắn",
+  "parentHomeMenuDinner": "Tối",
   "personalProfileTitle": "Hồ sơ cá nhân",
   "personalProfileEditAction": "Chỉnh sửa hồ sơ",
   "personalProfileEditTitle": "Sửa hồ sơ cá nhân",
@@ -10156,6 +10362,26 @@
     }
   },
   "prinNoAttendanceRateBars": "Các lớp trong kỳ chưa có tỷ lệ chuyên cần được ghi nhận. Xem chi tiết từng lớp bên dưới.",
+  "prinContinuityBannerTitle": "Cảnh báo liên tục giáo viên ({count} lớp)",
+  "@prinContinuityBannerTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "prinContinuityBannerSub": "{critical} lớp khuyết GV · {absent} lớp có GV nghỉ hôm nay",
+  "@prinContinuityBannerSub": {
+    "placeholders": {
+      "critical": {
+        "type": "int"
+      },
+      "absent": {
+        "type": "int"
+      }
+    }
+  },
+  "prinContinuityReconcileAction": "Đồng bộ & xử lý thiếu GV",
   "profileReqTitle": "Yêu cầu cập nhật hồ sơ",
   "profileReqCreateTitle": "Cập nhật hồ sơ",
   "profileReqNewButton": "Tạo yêu cầu",
@@ -10469,6 +10695,92 @@
   "ptUpMenuTeacherStaffTimekeeping": "Chấm công giáo viên",
   "ptUpMenuTeacherStaffLeave": "Xin nghỉ cá nhân",
   "ptUpSectionRefreshFailed": "Chưa làm mới được mục này — đang hiển thị dữ liệu trước đó.",
+  "ptUpRfidCheckInBadge": "Quẹt thẻ RFID",
+  "ptUpDeviceCheckInBadge": "Thiết bị chấm",
+  "ptUpSkipAfternoonSnackBadge": "Đón sớm · Cắt bữa xế",
+  "ptUpIdCardOnFileBadge": "Đã lưu CCCD",
+  "ptUpQuickAddPickerBtn": "Thêm người đón ủy quyền",
+  "ptUpQuickAddPickerTitle": "Đăng ký người đón ủy quyền",
+  "ptUpQuickAddPickerSubtitle": "Gửi nhà trường duyệt danh sách người thân được phép đón bé (đối chiếu CCCD tại cổng/lớp).",
+  "ptUpPickerFullNameField": "Họ và tên người đón",
+  "ptUpPickerRelationField": "Mối quan hệ với bé",
+  "ptUpPickerPhoneField": "Số điện thoại",
+  "ptUpPickerIdCardField": "Số CCCD (9/12 số hoặc 4 số cuối)",
+  "ptUpPickerVehiclePlateField": "Biển số xe (tùy chọn)",
+  "ptUpPickerSubmitBtn": "Lưu & Gửi duyệt người đón",
+  "ptUpPickerSavedSuccess": "Đã gửi đăng ký người đón ủy quyền tới nhà trường.",
+  "ptUpPickerErrNameRequired": "Vui lòng nhập họ tên người đón (tối đa 120 ký tự).",
+  "ptUpPickerErrPhoneInvalid": "Số điện thoại cần từ 8 đến 15 chữ số.",
+  "ptUpPickerErrIdCardInvalid": "Số CCCD chỉ gồm 9 số, 12 số hoặc 4 số cuối.",
+  "ptUpHandoverSkipSnackTitle": "Đón về sớm — cắt bữa xế chiều",
+  "ptUpHandoverSkipSnackSubtitle": "Tự động báo Nhà bếp giảm suất ăn xế chiều hôm nay của bé.",
+  "ptUpStudentAttHistoryTooltip": "Lịch sử chuyên cần 30 ngày",
+  "ptUpStudentAttHistoryTitle": "Chuyên cần 30 ngày · {name}",
+  "@ptUpStudentAttHistoryTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "ptUpStudentAttHistorySummary": "Có mặt: {present} · Vắng: {absent} · Quẹt thẻ: {rfid}",
+  "@ptUpStudentAttHistorySummary": {
+    "placeholders": {
+      "present": {
+        "type": "int"
+      },
+      "absent": {
+        "type": "int"
+      },
+      "rfid": {
+        "type": "int"
+      }
+    }
+  },
+  "ptUpMealStandardAndAllergy": "Suất thường: {standard} · Khay dị ứng: {allergy}",
+  "@ptUpMealStandardAndAllergy": {
+    "placeholders": {
+      "standard": {
+        "type": "int"
+      },
+      "allergy": {
+        "type": "int"
+      }
+    }
+  },
+  "ptUpMealReportMorningBtn": "Chốt báo sĩ số ăn sáng cho Bếp",
+  "ptUpMealReportedMorningChip": "Đã chốt sĩ số với Bếp",
+  "ptUpMealReportMorningSuccess": "Đã chốt báo sĩ số suất ăn sáng cho Nhà bếp.",
+  "ptUpMealCancelSectionTitle": "Phiếu báo cắt suất ăn lớp",
+  "ptUpMealCancelOpenBtn": "Báo cắt suất (Liên hoan / Dã ngoại)",
+  "ptUpMealCancelSheetTitle": "Báo cắt suất ăn lớp học",
+  "ptUpMealCancelDateLabel": "Ngày áp dụng",
+  "ptUpMealCancelEventLabel": "Sự kiện lớp",
+  "ptUpMealCancelEventParty": "Liên hoan lớp",
+  "ptUpMealCancelEventBirthday": "Sinh nhật tháng",
+  "ptUpMealCancelEventTrip": "Dã ngoại / Ngoại khóa",
+  "ptUpMealCancelEventSchool": "Sự kiện toàn trường",
+  "ptUpMealCancelMealsLabel": "Bữa ăn cần cắt",
+  "ptUpMealCancelBillingLabel": "Đối soát với Kế toán",
+  "ptUpMealCancelBillingPartyFund": "Quỹ liên hoan lớp",
+  "ptUpMealCancelBillingRefund": "Hoàn / trừ tiền ăn",
+  "ptUpMealCancelReasonLabel": "Ghi chú cho Bếp & BGH",
+  "ptUpMealCancelSubmitBtn": "Gửi phiếu báo cắt suất",
+  "ptUpMealCancelCreatedSuccess": "Đã gửi phiếu báo cắt suất ăn lớp.",
+  "ptUpMealCancelRevokeBtn": "Hủy phiếu",
+  "ptUpMealCancelRevokedSuccess": "Đã hủy phiếu báo cắt suất.",
+  "ptUpMealCancelErrSelectMeal": "Vui lòng chọn ít nhất 1 bữa ăn cần cắt.",
+  "ptUpGuardLegacyCodeLookupTitle": "Tra cứu mã phiếu đón dự phòng",
+  "ptUpTkLiveDaysSection": "Nhật ký quẹt công trong tháng ({count} ngày)",
+  "@ptUpTkLiveDaysSection": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ptUpTeacherLeaveAlertCrossCheckMsg": "Ban Giám hiệu phê duyệt đơn nghỉ — giáo viên xem danh sách để đối chiếu điểm danh & suất ăn lớp.",
+  "ptUpTeacherLeaveAlertCrossCheckBtn": "Xem & đối chiếu",
   "settingsRoleParent": "Phụ huynh",
   "settingsRoleTeacher": "Giáo viên",
   "settingsUsernameLabel": "Tên đăng nhập",
@@ -11409,6 +11721,45 @@
   "rdTkScheduleSubBadge": "Lịch dạy thay",
   "rdTkScheduleShiftDetailTitle": "Chi tiết ca làm",
   "rdTkScheduleSchoolNotices": "Tin nội bộ",
+  "tkLiveCalendarTitle": "Tổng hợp chấm công tháng {month}/{year}",
+  "@tkLiveCalendarTitle": {
+    "placeholders": {
+      "month": {
+        "type": "int"
+      },
+      "year": {
+        "type": "int"
+      }
+    }
+  },
+  "tkLiveCalendarSummary": "Tổng công: {totalCong}/{standardDays} · Có mặt {presentDays} ngày · Giờ làm {hours}g",
+  "@tkLiveCalendarSummary": {
+    "placeholders": {
+      "totalCong": {
+        "type": "String"
+      },
+      "standardDays": {
+        "type": "int"
+      },
+      "presentDays": {
+        "type": "int"
+      },
+      "hours": {
+        "type": "String"
+      }
+    }
+  },
+  "tkLiveCalendarLeaves": "Nghỉ hưởng lương: {paidLeave} ngày · Không lương: {unpaidLeave} ngày",
+  "@tkLiveCalendarLeaves": {
+    "placeholders": {
+      "paidLeave": {
+        "type": "String"
+      },
+      "unpaidLeave": {
+        "type": "String"
+      }
+    }
+  },
   "studentsSwitchChild": "Chọn bé",
   "studentsNoChildren": "Tài khoản chưa liên kết học sinh. Liên hệ nhà trường.",
   "studentsLoadChildrenError": "Không tải được danh sách con",
@@ -11719,5 +12070,15 @@
   "tuitionCopyReceiptNumber": "Sao chép số biên lai",
   "tuitionCopyTxnRef": "Sao chép mã giao dịch",
   "rdTuitionAllPeriods": "Tất cả kỳ",
-  "rdTuitionPaidAmount": "Đã đóng"
+  "rdTuitionPaidAmount": "Đã đóng",
+  "tuitionTransferMemoLabel": "Nội dung chuyển khoản gợi ý",
+  "tuitionCopyTransferMemo": "Sao chép nội dung CK",
+  "tuitionCopiedTransferMemo": "Đã sao chép nội dung chuyển khoản: {memo}",
+  "@tuitionCopiedTransferMemo": {
+    "placeholders": {
+      "memo": {
+        "type": "String"
+      }
+    }
+  }
 }

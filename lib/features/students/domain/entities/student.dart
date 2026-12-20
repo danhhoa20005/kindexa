@@ -5,23 +5,36 @@ import 'package:equatable/equatable.dart';
 class StudentAllergyItem extends Equatable {
   const StudentAllergyItem({required this.allergen, this.severity = 'moderate', this.note = ''});
 
-  /// Kiểm tra xem mã mức độ dị ứng có thuộc tập chuẩn backend (`mild` | `moderate` | `severe` hoặc rỗng) hay không.
+  /// Kiểm tra xem mã mức độ dị ứng có thuộc tập chuẩn backend (`mild` | `moderate` | `severe` | `anaphylaxis` hoặc rỗng) hay không.
   static bool isValidSeverity(String? raw) {
     final trimmed = raw?.trim().toLowerCase() ?? '';
-    return trimmed.isEmpty || trimmed == 'mild' || trimmed == 'moderate' || trimmed == 'severe';
+    return trimmed.isEmpty ||
+        trimmed == 'mild' ||
+        trimmed == 'moderate' ||
+        trimmed == 'severe' ||
+        trimmed == 'anaphylaxis';
   }
 
-  /// Chuẩn hóa mã mức độ dị ứng hợp lệ theo enum backend (`mild` | `moderate` | `severe`).
+  /// Chuẩn hóa mã mức độ dị ứng hợp lệ theo enum backend (`mild` | `moderate` | `severe` | `anaphylaxis`).
   static String normalizeSeverity(String? raw) => switch (raw?.trim().toLowerCase()) {
     'mild' => 'mild',
     'moderate' || '' || null => 'moderate',
     'severe' => 'severe',
+    'anaphylaxis' => 'anaphylaxis',
     _ => throw FormatException('Invalid allergy severity: "$raw"'),
   };
+
+  /// Kiểm tra mức dị ứng nguy hiểm cao (`severe` hoặc `anaphylaxis`).
+  static bool isHighDangerSeverity(String? raw) {
+    final trimmed = raw?.trim().toLowerCase() ?? '';
+    return trimmed == 'severe' || trimmed == 'anaphylaxis';
+  }
 
   final String allergen;
   final String severity;
   final String note;
+
+  bool get isHighDanger => isHighDangerSeverity(severity);
 
   @override
   List<Object?> get props => [allergen, severity, note];
@@ -40,6 +53,7 @@ class StudentSummary extends Equatable {
     this.gender = '',
     this.status = '',
     this.avatarUrl = '',
+    this.attendanceCardId = '',
   });
 
   final String id;
@@ -57,6 +71,11 @@ class StudentSummary extends Equatable {
   /// URL hoặc data-URI ảnh chân dung khuôn mặt của bé (rỗng nếu chưa cập nhật).
   final String avatarUrl;
 
+  /// Mã thẻ từ RFID điểm danh của bé (`attendanceCardId` trên nhánh Khoa; rỗng nếu chưa gán thẻ).
+  final String attendanceCardId;
+
+  bool get hasAttendanceCard => attendanceCardId.trim().isNotEmpty;
+
   @override
   List<Object?> get props => [
     id,
@@ -69,6 +88,7 @@ class StudentSummary extends Equatable {
     gender,
     status,
     avatarUrl,
+    attendanceCardId,
   ];
 }
 
@@ -312,6 +332,9 @@ class StudentDetail extends Equatable {
     this.emergencyContactName = '',
     this.emergencyContactPhone = '',
     this.emergencyContactRelationship = '',
+    this.mealProvisionMode = 'school_meal',
+    this.dietaryRestrictions = '',
+    this.foodTexture = '',
   });
 
   final StudentSummary summary;
@@ -335,6 +358,11 @@ class StudentDetail extends Equatable {
   final String emergencyContactName;
   final String emergencyContactPhone;
   final String emergencyContactRelationship;
+  final String mealProvisionMode;
+  final String dietaryRestrictions;
+  final String foodTexture;
+
+  bool get bringsOwnMeal => mealProvisionMode.trim().toLowerCase() == 'bring_own_meal';
 
   /// Danh sách dị ứng có cấu trúc; tự suy diễn từ [allergies] cũ nếu caller chỉ truyền mảng chuỗi.
   List<StudentAllergyItem> get resolvedAllergyItems => allergyItems.isNotEmpty
@@ -389,6 +417,9 @@ class StudentDetail extends Equatable {
     emergencyContactName,
     emergencyContactPhone,
     emergencyContactRelationship,
+    mealProvisionMode,
+    dietaryRestrictions,
+    foodTexture,
   ];
 }
 

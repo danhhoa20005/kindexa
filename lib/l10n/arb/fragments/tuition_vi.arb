@@ -114,5 +114,15 @@
   "tuitionCopyReceiptNumber": "Sao chép số biên lai",
   "tuitionCopyTxnRef": "Sao chép mã giao dịch",
   "rdTuitionAllPeriods": "Tất cả kỳ",
-  "rdTuitionPaidAmount": "Đã đóng"
+  "rdTuitionPaidAmount": "Đã đóng",
+  "tuitionTransferMemoLabel": "Nội dung chuyển khoản gợi ý",
+  "tuitionCopyTransferMemo": "Sao chép nội dung CK",
+  "tuitionCopiedTransferMemo": "Đã sao chép nội dung chuyển khoản: {memo}",
+  "@tuitionCopiedTransferMemo": {
+    "placeholders": {
+      "memo": {
+        "type": "String"
+      }
+    }
+  }
 }

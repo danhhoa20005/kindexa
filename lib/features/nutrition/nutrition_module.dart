@@ -24,6 +24,7 @@ void registerNutritionModule(GetIt sl) {
         getMealServings: sl(),
         getPlannedClassServings: sl(),
         confirmMealReceived: sl(),
+        repository: sl(),
         getStudentDetail: sl.isRegistered<GetStudentDetail>() ? sl<GetStudentDetail>() : null,
         isModuleEnabled: sl.isRegistered<AuthBloc>()
             ? (module) => sl<AuthBloc>().state.session?.tenant.isModuleEnabled(module) ?? true

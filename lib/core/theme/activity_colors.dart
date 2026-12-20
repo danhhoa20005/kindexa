@@ -33,9 +33,9 @@ class ActivityColors extends ThemeExtension<ActivityColors> {
   static const light = ActivityColors(
     meal: ActivityTone(container: Color(0xFFFFE6CF), foreground: Color(0xFF8C451C)),
     sleep: ActivityTone(container: Color(0xFFEFE7FF), foreground: Color(0xFF614498)),
-    care: ActivityTone(container: Color(0xFFD5F7E5), foreground: Color(0xFF10543F)),
+    care: ActivityTone(container: Color(0xFFDCF6D8), foreground: Color(0xFF0F4D25)),
     learning: ActivityTone(container: Color(0xFFDEEFFF), foreground: Color(0xFF204F80)),
-    attendance: ActivityTone(container: Color(0xFFFFF1C5), foreground: Color(0xFF754C0D)),
+    attendance: ActivityTone(container: Color(0xFFFFF0BE), foreground: Color(0xFF73480A)),
     emotion: ActivityTone(container: Color(0xFFFFE2EC), foreground: Color(0xFF963256)),
   );
 

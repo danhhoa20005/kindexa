@@ -187,6 +187,8 @@ class PendingExpenseWriteCard extends StatelessWidget {
       ],
       PendingPayrollReviewedWrite(:final payrollId) => [Text(payrollId, style: theme.textTheme.bodySmall)],
       PendingPayrollAdjustedWrite(:final input) => [Text(input.payrollId, style: theme.textTheme.bodySmall)],
+      PendingPayrollGeneratedWrite(:final month) => [Text(month.displayLabel, style: theme.textTheme.bodySmall)],
+      PendingSalaryConfigWrite(:final input) => [Text(input.employeeId, style: theme.textTheme.bodySmall)],
     };
   }
 }
@@ -481,6 +483,7 @@ class _DisburseModalShellState<T> extends State<_DisburseModalShell<T>> {
                 controller: _amountCtrl,
                 enabled: !locked,
                 keyboardType: TextInputType.number,
+                inputFormatters: const [VndThousandsInputFormatter()],
               ),
               const SizedBox(height: AppSpacing.xs),
             ],

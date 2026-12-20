@@ -45,7 +45,6 @@ const _emptyStaffing = StaffingOverview(
   activeReplacements: 0,
 );
 const _emptyLeaveOverview = LeaveOverviewReport(year: 2026, date: '2026-12-03', missingTeacherTotal: 0);
-const _emptyPayroll = HrPayrollReport(totalEmployees: 0, totalNet: 0);
 const _emptyBiometric = BiometricOverview(
   schoolName: 'Kindexa',
   totalDevices: 0,
@@ -85,7 +84,7 @@ void main() {
         final leaveOvC = Completer<Result<LeaveOverviewReport>>();
         final leaveReqC = Completer<Result<List<HrLeaveRequestItem>>>();
         final corrC = Completer<Result<List<PendingCorrectionItem>>>();
-        final payrollC = Completer<Result<HrPayrollReport>>();
+        final payrollC = Completer<Result<HrMonthlyTimesheetSummaryReport>>();
 
         when(() => opsRepo.getDailyTimekeeping('2026-12-03', cancellation: any(named: 'cancellation')))
             .thenAnswer((_) => dailyC.future);
@@ -106,7 +105,7 @@ void main() {
             .thenAnswer((_) => leaveReqC.future);
         when(() => opsRepo.getPendingCorrections(cancellation: any(named: 'cancellation')))
             .thenAnswer((_) => corrC.future);
-        when(() => opsRepo.getPayroll(month: 12, year: 2026, cancellation: any(named: 'cancellation')))
+        when(() => opsRepo.getMonthlyTimesheetReport(month: 12, year: 2026, cancellation: any(named: 'cancellation')))
             .thenAnswer((_) => payrollC.future);
 
         final bloc = HrTodayOpsBloc(opsRepo, clock: () => DateTime(2026, 12, 3, 8));
@@ -120,7 +119,7 @@ void main() {
         leaveOvC.complete(const Result.success(_emptyLeaveOverview));
         leaveReqC.complete(const Result.success([]));
         corrC.complete(const Result.success([]));
-        payrollC.complete(const Result.success(_emptyPayroll));
+        payrollC.complete(const Result.success(HrMonthlyTimesheetSummaryReport(month: 12, year: 2026)));
         await Future<void>.delayed(const Duration(milliseconds: 20));
       }, (err, _) => uncaught.add(err));
 
@@ -284,7 +283,7 @@ void main() {
         final empC = Completer<Result<List<HrEmployee>>>();
         final deptC = Completer<Result<List<HrDepartment>>>();
         final accC = Completer<Result<List<InternalAccount>>>();
-        final payrollC = Completer<Result<HrPayrollReport>>();
+        final payrollC = Completer<Result<HrMonthlyTimesheetSummaryReport>>();
         final internalC = Completer<Result<HrInternalOverview>>();
         final optsC = Completer<Result<List<HrAuditCategoryOption>>>();
         final auditC = Completer<Result<HrAuditPage>>();
@@ -327,7 +326,7 @@ void main() {
         when(() => opsRepo.getInternalAccounts(cancellation: any(named: 'cancellation')))
             .thenAnswer((_) => accC.future);
         when(
-          () => opsRepo.getPayroll(
+          () => opsRepo.getMonthlyTimesheetReport(
             month: any(named: 'month'),
             year: any(named: 'year'),
             cancellation: any(named: 'cancellation'),
@@ -386,7 +385,7 @@ void main() {
         empC.complete(const Result.success([]));
         deptC.complete(const Result.success([]));
         accC.complete(const Result.success([]));
-        payrollC.complete(const Result.success(_emptyPayroll));
+        payrollC.complete(const Result.success(HrMonthlyTimesheetSummaryReport(month: 12, year: 2026)));
         internalC.complete(const Result.success(HrInternalOverview()));
         optsC.complete(const Result.success([]));
         auditC.complete(const Result.success(HrAuditPage(total: 0, page: 1, pageSize: 20, rows: [])));

@@ -234,6 +234,26 @@ abstract final class PickupMapper {
     if (params.pickerKey.isNotEmpty) 'pickerKey': params.pickerKey,
     if (params.note.isNotEmpty) 'note': params.note,
     if (params.forceAbsentHandover) 'forceAbsentHandover': true,
+    if (params.skipAfternoonSnack) 'skipAfternoonSnack': true,
+  };
+
+  static JsonMap saveAuthorizedPickersBody(SaveAuthorizedPickersParams params) => {
+    'mode': 'save_authorized_pickers',
+    'studentId': params.studentId.trim(),
+    'authorizedPickers': [
+      for (final p in params.authorizedPickers)
+        <String, Object?>{
+          if (p.id.trim().isNotEmpty) '_id': p.id.trim(),
+          'fullName': p.fullName.trim(),
+          'phone': p.phone.trim(),
+          if (p.relationship.trim().isNotEmpty) 'relationship': p.relationship.trim(),
+          if (p.identityCard != null && p.identityCard!.trim().isNotEmpty) 'identityCard': p.identityCard!.trim(),
+          if (p.photoUrl.trim().isNotEmpty) 'photoURL': p.photoUrl.trim(),
+          if (p.vehicleType.trim().isNotEmpty) 'vehicleType': p.vehicleType.trim(),
+          if (p.vehiclePlate.trim().isNotEmpty) 'vehiclePlate': p.vehiclePlate.trim().toUpperCase(),
+          'isActive': p.isActive,
+        },
+    ],
   };
 
   static String? _dateKey(String? raw) {

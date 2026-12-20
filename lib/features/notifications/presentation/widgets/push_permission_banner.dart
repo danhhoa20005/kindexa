@@ -54,10 +54,10 @@ class PushPermissionBanner extends StatelessWidget {
         final accentColor = needsSettings ? context.semantic.warning : scheme.primary;
 
         return Padding(
-          padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.xs, AppSpacing.md, AppSpacing.xxs),
+          padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.xxs, AppSpacing.md, 2),
           child: AppCard(
             color: containerColor,
-            padding: const EdgeInsets.all(AppSpacing.sm + 2),
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm + 2, vertical: AppSpacing.xs + 2),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -65,16 +65,16 @@ class PushPermissionBanner extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Container(
-                      width: 36,
-                      height: 36,
+                      width: 34,
+                      height: 34,
                       alignment: Alignment.center,
                       decoration: BoxDecoration(
                         color: accentColor.withValues(alpha: 0.14),
                         borderRadius: BorderRadius.circular(10),
                       ),
-                      child: Icon(icon, size: 20, color: accentColor),
+                      child: Icon(icon, size: 19, color: accentColor),
                     ),
-                    const SizedBox(width: AppSpacing.sm),
+                    const SizedBox(width: AppSpacing.xs + 2),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -84,7 +84,7 @@ class PushPermissionBanner extends StatelessWidget {
                             preferSingleLine: false,
                             style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800),
                           ),
-                          const SizedBox(height: 2),
+                          const SizedBox(height: 1),
                           AppReadableText(
                             body,
                             preferSingleLine: false,
@@ -95,7 +95,7 @@ class PushPermissionBanner extends StatelessWidget {
                     ),
                   ],
                 ),
-                const SizedBox(height: AppSpacing.xs + 2),
+                const SizedBox(height: AppSpacing.xs),
                 Wrap(
                   spacing: AppSpacing.xs,
                   runSpacing: AppSpacing.xxs,

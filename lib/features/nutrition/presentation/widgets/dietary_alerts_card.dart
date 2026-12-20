@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../app/theme/app_tokens.dart';
+import '../../../../core/constants/preschool_enums.dart';
 import '../../../../core/errors/failure.dart';
 import '../../../../core/localization/l10n.dart';
 import '../../../../core/widgets/app_card.dart';
@@ -21,6 +22,7 @@ class DietaryAlertsCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
+    final locale = Localizations.localeOf(context).languageCode;
     if (failure != null && alerts == null) {
       return AppCard(
         child: AppErrorState(failure: failure!, onRetry: onRetry, compact: true),
@@ -85,7 +87,12 @@ class DietaryAlertsCard extends StatelessWidget {
               runSpacing: AppSpacing.xxs,
               children: [
                 for (final allergen in data.blockedAllergens)
-                  AppStatusChip(label: allergen, tone: StatusTone.danger, icon: Icons.no_food_outlined, dense: true),
+                  AppStatusChip(
+                    label: PreschoolEnums.allergenLabel(allergen, locale),
+                    tone: StatusTone.danger,
+                    icon: Icons.no_food_outlined,
+                    dense: true,
+                  ),
               ],
             ),
           ],
@@ -143,7 +150,7 @@ class _StudentAlertRow extends StatelessWidget {
               for (final item in alert.allergies)
                 AppStatusChip(
                   label: _allergyLabel(context, item),
-                  tone: item.severity == 'severe' ? StatusTone.danger : StatusTone.warning,
+                  tone: item.isHighDanger ? StatusTone.danger : StatusTone.warning,
                   dense: true,
                 ),
             ],
@@ -162,12 +169,14 @@ class _StudentAlertRow extends StatelessWidget {
 
   static String _allergyLabel(BuildContext context, StudentAllergyItem item) {
     final l10n = context.l10n;
+    final locale = Localizations.localeOf(context).languageCode;
     final severity = switch (item.severity) {
       'mild' => l10n.nutritionSeverityMild,
       'severe' => l10n.nutritionSeveritySevere,
+      'anaphylaxis' => l10n.nutritionSeverityAnaphylaxis,
       _ => l10n.nutritionSeverityModerate,
     };
-    final base = '${item.allergen} ($severity)';
+    final base = '${PreschoolEnums.allergenLabel(item.allergen, locale)} ($severity)';
     return item.note.isEmpty ? base : '$base — ${item.note}';
   }
 }

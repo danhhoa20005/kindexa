@@ -94,6 +94,26 @@ final class AccountantPayrollMarkedPaid extends AccountantPayrollWriteEvent {
   List<Object?> get props => [input];
 }
 
+/// Kế toán lập/cập nhật bảng lương nháp tháng (`POST /hr/payroll/generate` — `7bdc44cd`).
+final class AccountantPayrollGenerated extends AccountantPayrollWriteEvent {
+  const AccountantPayrollGenerated();
+}
+
+/// Kế toán cập nhật định mức lương hợp đồng một nhân sự (`PATCH /timekeeping/payroll-salary-configs/:employeeId`).
+final class AccountantSalaryConfigUpdated extends AccountantPayrollWriteEvent {
+  const AccountantSalaryConfigUpdated(this.input);
+
+  final UpdateSalaryConfigInput input;
+
+  @override
+  List<Object?> get props => [input];
+}
+
+/// Tải danh sách định mức lương hợp đồng nhân sự (`GET /timekeeping/payroll-salary-configs`).
+final class AccountantSalaryConfigsRequested extends AccountantExpensesEvent {
+  const AccountantSalaryConfigsRequested();
+}
+
 /// Nhóm sự kiện chi mua sắm, đề xuất chi vận hành, giải ngân và đối soát (`droppable` chung).
 sealed class AccountantExpenseDisburseWriteEvent extends AccountantExpensesEvent {
   const AccountantExpenseDisburseWriteEvent();

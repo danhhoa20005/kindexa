@@ -17,17 +17,20 @@ class PrincipalOperationsBloc extends Bloc<PrincipalOperationsEvent, PrincipalOp
     on<OperationsStudentFilterChanged>(_onFilterChanged, transformer: restartable());
     on<OpsClassStudentWriteEvent>(_onClassStudentWrite, transformer: sequential());
     on<OpsReviewAndSecurityWriteEvent>(_onReviewAndSecurityWrite, transformer: sequential());
+    on<OpsTeacherContinuityLoaded>(_onContinuityLoaded, transformer: restartable());
   }
 
   final PrincipalOpsRepository _repository;
   int _loadGen = 0;
   Cancellation? _loadCancel;
   Cancellation? _filterCancel;
+  Cancellation? _continuityCancel;
 
   @override
   Future<void> close() {
     _loadCancel?.cancel();
     _filterCancel?.cancel();
+    _continuityCancel?.cancel();
     return super.close();
   }
 
@@ -106,9 +109,25 @@ class PrincipalOperationsBloc extends Bloc<PrincipalOperationsEvent, PrincipalOp
           id: id,
           resolutionNote: resolutionNote,
         ),
+        OpsTeacherContinuityReconciled(:final autoPromoteSupport) => () async {
+          final res = await _repository.reconcileTeacherContinuity(autoPromoteSupport: autoPromoteSupport);
+          if (res.isSuccess) {
+            final reloaded = await _repository.getTeacherContinuity();
+            reloaded.fold((_) {}, (summary) => emit(state.copyWith(continuitySummary: summary)));
+          }
+          return res;
+        }(),
       },
       emit,
     );
+  }
+
+  Future<void> _onContinuityLoaded(OpsTeacherContinuityLoaded event, Emitter<PrincipalOperationsState> emit) async {
+    _continuityCancel?.cancel();
+    final c = _continuityCancel = Cancellation();
+    final res = await _repository.getTeacherContinuity(cancellation: c);
+    if (emit.isDone || c.isCancelled) return;
+    res.fold((_) {}, (summary) => emit(state.copyWith(continuitySummary: summary)));
   }
 
   Future<void> _onFilterChanged(OperationsStudentFilterChanged event, Emitter<PrincipalOperationsState> emit) async {

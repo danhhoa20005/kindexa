@@ -85,6 +85,9 @@ abstract interface class HrOpsRepository {
     String? effectiveDate,
     String? idempotencyKey,
   });
+  Future<Result<HrTeacherContinuityReport>> getTeacherContinuity({required String date, Cancellation? cancellation});
+  Future<Result<String>> reconcileTeacherContinuity({String? classroomId, bool autoPromoteSupport = false});
+  Future<Result<String>> updateStudentAttendanceCard(String studentId, {required String attendanceCardId});
 
   // ── 3. Chấm công, Nghỉ phép (chỉ xem) & Sinh trắc học ──────────────────────
   Future<Result<DailyTimekeepingReport>> getDailyTimekeeping(String date, {Cancellation? cancellation});
@@ -110,7 +113,12 @@ abstract interface class HrOpsRepository {
   });
   Future<Result<void>> deleteDevicePersonMapping(String deviceId, String mappingId);
 
-  // ── 4. Bảng lương nháp, Bảng công, Thông báo nội bộ & Kiểm toán HR ─────────
+  // ── 4. Bảng công tháng, Thông báo nội bộ & Kiểm toán HR ─────────────────────
+  Future<Result<HrMonthlyTimesheetSummaryReport>> getMonthlyTimesheetReport({
+    required int month,
+    required int year,
+    Cancellation? cancellation,
+  });
   Future<Result<HrPayrollReport>> getPayroll({required int month, required int year, Cancellation? cancellation});
   Future<Result<HrPayrollGenerateResult>> generateDraftPayroll({required int month, required int year});
   Future<Result<HrInternalOverview>> getInternalOverview({Cancellation? cancellation});

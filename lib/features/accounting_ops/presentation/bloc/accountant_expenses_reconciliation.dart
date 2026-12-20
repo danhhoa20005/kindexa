@@ -284,7 +284,11 @@ extension _AccountantExpensesReconciliation on AccountantExpensesBloc {
         action: () async =>
             (await _repo.recordOperatingExpense(input)).map((_) => PureL10n.pAcctOperatingExpenseRecordedSuccess()),
       ),
-      PendingPayrollAdjustedWrite() || PendingPayrollReviewedWrite() || PendingPayrollPaidWrite() => () async {
+      PendingPayrollAdjustedWrite() ||
+      PendingPayrollReviewedWrite() ||
+      PendingPayrollPaidWrite() ||
+      PendingPayrollGeneratedWrite() ||
+      PendingSalaryConfigWrite() => () async {
         emit(
           state.copyWith(
             submitStatus: SubmitStatus.failure,
@@ -331,7 +335,11 @@ extension _AccountantExpensesReconciliation on AccountantExpensesBloc {
     Result<List<OperatingExpenseRequestItem>> opReqRes,
     Result<OperatingExpensePageData> opExpRes,
   ) => switch (pending) {
-    PendingPayrollAdjustedWrite() || PendingPayrollReviewedWrite() || PendingPayrollPaidWrite() => payrollRes.isSuccess,
+    PendingPayrollAdjustedWrite() ||
+    PendingPayrollReviewedWrite() ||
+    PendingPayrollPaidWrite() ||
+    PendingPayrollGeneratedWrite() ||
+    PendingSalaryConfigWrite() => payrollRes.isSuccess,
     PendingPurchaseExpenseWrite() => purchaseRes.isSuccess,
     PendingOperatingRequestWrite() => opReqRes.isSuccess,
     PendingOperatingExpenseWrite() => opReqRes.isSuccess && opExpRes.isSuccess,
@@ -368,6 +376,11 @@ extension _AccountantExpensesReconciliation on AccountantExpensesBloc {
         final payrolls = payrollRes.valueOrNull?.payrolls;
         if (payrolls == null) return false;
         return payrolls.any((p) => p.id == input.payrollId && p.status == 'paid');
+      case PendingPayrollGeneratedWrite():
+        final payrolls = payrollRes.valueOrNull?.payrolls;
+        return payrolls != null && payrolls.isNotEmpty;
+      case PendingSalaryConfigWrite():
+        return false;
       case PendingPurchaseExpenseWrite(:final input):
         final items = purchaseRes.valueOrNull?.items;
         if (items == null) return false;

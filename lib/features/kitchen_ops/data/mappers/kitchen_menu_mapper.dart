@@ -52,6 +52,9 @@ abstract final class KitchenMenuMapper {
     dayOfWeek: json.strOr('dayOfWeek'),
     mealType: json.strOr('mealType'),
     resolved: json.boolOr('resolved'),
+    replacementDishId: json.id('replacementDishId'),
+    replacementDishName: json.strOr('replacementDishName'),
+    warningType: json.strOr('warningType'),
   );
 
   static List<KitchenDish> dishes(Object? body) => requireDataList(body).map(dish).toList(growable: false);
@@ -98,6 +101,7 @@ abstract final class KitchenMenuMapper {
             'notes': d.lunch.notes,
           },
           'afternoonSnack': {'items': _serializeItems(d.afternoonSnack.items), 'notes': d.afternoonSnack.notes},
+          'dinner': {'items': _serializeItems(d.dinner.items), 'notes': d.dinner.notes},
         },
       )
       .toList(growable: false);
@@ -120,6 +124,7 @@ abstract final class KitchenMenuMapper {
     morningSnack: _meal(json.obj('morningSnack')),
     lunch: _lunch(json.obj('lunch')),
     afternoonSnack: _meal(json.obj('afternoonSnack')),
+    dinner: _meal(json.obj('dinner')),
     totalCalories: json.doubleOr('totalCalories'),
   );
 

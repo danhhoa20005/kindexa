@@ -3464,6 +3464,72 @@ abstract class AppLocalizations {
   /// **'Đã kiểm tra sổ thực tế — mở khóa thao tác'**
   String get acctConfirmLedgerReconciled;
 
+  /// No description provided for @acctGeneratePayrollBtn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tính bảng lương tháng'**
+  String get acctGeneratePayrollBtn;
+
+  /// No description provided for @acctGeneratePayrollConfirmTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tính bảng lương nháp {month}'**
+  String acctGeneratePayrollConfirmTitle(String month);
+
+  /// No description provided for @acctGeneratePayrollConfirmMsg.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hệ thống sẽ tổng hợp bảng chấm công tháng và định mức lương hợp đồng để sinh hoặc cập nhật các phiếu lương nháp trong kỳ.'**
+  String get acctGeneratePayrollConfirmMsg;
+
+  /// No description provided for @acctSalaryConfigBtn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Định mức lương HĐ'**
+  String get acctSalaryConfigBtn;
+
+  /// No description provided for @acctSalaryConfigSheetTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Định mức lương hợp đồng'**
+  String get acctSalaryConfigSheetTitle;
+
+  /// No description provided for @acctSalaryConfigEmpty.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có hồ sơ nhân sự để cấu hình định mức lương.'**
+  String get acctSalaryConfigEmpty;
+
+  /// No description provided for @acctBaseSalaryField.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lương cơ bản tháng (₫)'**
+  String get acctBaseSalaryField;
+
+  /// No description provided for @acctPositionAllowanceField.
+  ///
+  /// In vi, this message translates to:
+  /// **'Phụ cấp chức vụ (₫)'**
+  String get acctPositionAllowanceField;
+
+  /// No description provided for @acctLunchAllowanceField.
+  ///
+  /// In vi, this message translates to:
+  /// **'Phụ cấp ăn trưa (₫)'**
+  String get acctLunchAllowanceField;
+
+  /// No description provided for @acctStandardWorkDaysField.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ngày công chuẩn / tháng'**
+  String get acctStandardWorkDaysField;
+
+  /// No description provided for @acctSaveSalaryConfigBtn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lưu định mức lương'**
+  String get acctSaveSalaryConfigBtn;
+
   /// No description provided for @announcementsTitle.
   ///
   /// In vi, this message translates to:
@@ -4399,6 +4465,18 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Đã cập nhật trạng thái chặn hội thoại 1:1.'**
   String get chatBlockUpdatedToast;
+
+  /// No description provided for @chatYouPrefix.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạn: {message}'**
+  String chatYouPrefix(String message);
+
+  /// No description provided for @chatStudentAllergyContext.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lưu ý dị ứng: {allergies}'**
+  String chatStudentAllergyContext(String allergies);
 
   /// No description provided for @classroomsSwitchClass.
   ///
@@ -5414,6 +5492,12 @@ abstract class AppLocalizations {
   /// **'Tài khoản đã bị khóa. Vui lòng liên hệ nhà trường.'**
   String get authAccountLocked;
 
+  /// No description provided for @authCampusLocked.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cơ sở của bạn hiện đang tạm khóa sử dụng hệ thống. Vui lòng liên hệ nhà trường.'**
+  String get authCampusLocked;
+
   /// No description provided for @authTenantSuspended.
   ///
   /// In vi, this message translates to:
@@ -5725,6 +5809,12 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Chấm công'**
   String get navTimekeeping;
+
+  /// No description provided for @navTimesheet.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bảng công'**
+  String get navTimesheet;
 
   /// No description provided for @navPayroll.
   ///
@@ -6259,6 +6349,30 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Thu gọn'**
   String get ptCalmTeacherCareCollapseStudents;
+
+  /// No description provided for @studentRfidBadgeAssigned.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thẻ từ: {cardId}'**
+  String studentRfidBadgeAssigned(String cardId);
+
+  /// No description provided for @studentRfidBadgeUnassigned.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa gán thẻ từ'**
+  String get studentRfidBadgeUnassigned;
+
+  /// No description provided for @studentMealBringOwnBadge.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mang cơm riêng'**
+  String get studentMealBringOwnBadge;
+
+  /// No description provided for @studentFoodTextureBadge.
+  ///
+  /// In vi, this message translates to:
+  /// **'Kết cấu ăn: {texture}'**
+  String studentFoodTextureBadge(String texture);
 
   /// No description provided for @dailyCareParentTitle.
   ///
@@ -9553,6 +9667,42 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Thẻ {badge}'**
   String guardBadgeShortPrefix(Object badge);
+
+  /// No description provided for @guardResolveEmergencyBtn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Kết thúc chế độ khẩn cấp'**
+  String get guardResolveEmergencyBtn;
+
+  /// No description provided for @guardResolveEmergencyTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Kết thúc chế độ khẩn cấp'**
+  String get guardResolveEmergencyTitle;
+
+  /// No description provided for @guardResolveEmergencyNoteLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Biên bản xử lý & xác nhận an toàn *'**
+  String get guardResolveEmergencyNoteLabel;
+
+  /// No description provided for @guardResolveEmergencyNoteHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhập kết quả kiểm tra an toàn (tối thiểu 5 ký tự)'**
+  String get guardResolveEmergencyNoteHint;
+
+  /// No description provided for @guardResolveEmergencyNoteMinError.
+  ///
+  /// In vi, this message translates to:
+  /// **'Vui lòng nhập tối thiểu 5 ký tự biên bản kết thúc.'**
+  String get guardResolveEmergencyNoteMinError;
+
+  /// No description provided for @guardOtpFirstGuideNote.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ưu tiên xác thực bằng mã OTP 6 số từ phụ huynh và đối chiếu CCCD người đón ủy quyền.'**
+  String get guardOtpFirstGuideNote;
 
   /// No description provided for @healthTitle.
   ///
@@ -13148,6 +13298,150 @@ abstract class AppLocalizations {
   /// **'Chưa có lịch sử duyệt trong nhóm này'**
   String get hrOpsAuditApprovalEmpty;
 
+  /// No description provided for @hrOpsTimesheetTopTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bảng công & Nội bộ'**
+  String get hrOpsTimesheetTopTitle;
+
+  /// No description provided for @hrOpsTimesheetTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bảng chấm công tháng & Truyền thông nội bộ'**
+  String get hrOpsTimesheetTitle;
+
+  /// No description provided for @hrOpsTimesheetTab.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bảng công tháng'**
+  String get hrOpsTimesheetTab;
+
+  /// No description provided for @hrOpsTimesheetRoleSepTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tách quyền Bảng công & Lương'**
+  String get hrOpsTimesheetRoleSepTitle;
+
+  /// No description provided for @hrOpsTimesheetRoleSepMsg.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhân sự (HR) theo dõi ngày công, giờ làm và cảnh báo chấm công tháng. Định mức lương hợp đồng và tính bảng lương do Kế toán phụ trách.'**
+  String get hrOpsTimesheetRoleSepMsg;
+
+  /// No description provided for @hrOpsTimesheetStatStaff.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhân sự'**
+  String get hrOpsTimesheetStatStaff;
+
+  /// No description provided for @hrOpsTimesheetStatActive.
+  ///
+  /// In vi, this message translates to:
+  /// **'Có công'**
+  String get hrOpsTimesheetStatActive;
+
+  /// No description provided for @hrOpsTimesheetStatTotalCong.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tổng công'**
+  String get hrOpsTimesheetStatTotalCong;
+
+  /// No description provided for @hrOpsTimesheetStatAlerts.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cảnh báo'**
+  String get hrOpsTimesheetStatAlerts;
+
+  /// No description provided for @hrOpsTimesheetEmptyTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có bảng chấm công {month}'**
+  String hrOpsTimesheetEmptyTitle(String month);
+
+  /// No description provided for @hrOpsTimesheetEmptyMsg.
+  ///
+  /// In vi, this message translates to:
+  /// **'Dữ liệu ngày công và giờ làm thực tế của nhân sự trong tháng sẽ hiển thị tại đây.'**
+  String get hrOpsTimesheetEmptyMsg;
+
+  /// No description provided for @hrOpsTimesheetCongLine.
+  ///
+  /// In vi, this message translates to:
+  /// **'Công: {totalCong}/{standardDays} · Có mặt {presentDays} ngày · Nghỉ phép {paidLeave} ngày'**
+  String hrOpsTimesheetCongLine(String totalCong, int standardDays, int presentDays, String paidLeave);
+
+  /// No description provided for @hrOpsTimesheetHoursLine.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giờ chuẩn: {normalHours}g · Tăng ca: {overtimeHours}g'**
+  String hrOpsTimesheetHoursLine(String normalHours, String overtimeHours);
+
+  /// No description provided for @hrOpsTimesheetLateChip.
+  ///
+  /// In vi, this message translates to:
+  /// **'Muộn {count} lần ({mins}p)'**
+  String hrOpsTimesheetLateChip(int count, int mins);
+
+  /// No description provided for @hrOpsTimesheetMissingOutChip.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thiếu giờ ra: {count}'**
+  String hrOpsTimesheetMissingOutChip(int count);
+
+  /// No description provided for @hrOpsContinuityAlertTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cảnh báo liên tục giáo viên lớp ({count} lớp)'**
+  String hrOpsContinuityAlertTitle(int count);
+
+  /// No description provided for @hrOpsContinuityAlertMsg.
+  ///
+  /// In vi, this message translates to:
+  /// **'{critical} lớp trống GV · {absent} lớp có GV vắng · {orphan} lớp lệch dữ liệu tham chiếu'**
+  String hrOpsContinuityAlertMsg(int critical, int absent, int orphan);
+
+  /// No description provided for @hrOpsContinuityReconcileBtn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đồng bộ & xử lý thiếu GV'**
+  String get hrOpsContinuityReconcileBtn;
+
+  /// No description provided for @hrOpsRfidAssignBtn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thẻ từ RFID'**
+  String get hrOpsRfidAssignBtn;
+
+  /// No description provided for @hrOpsRfidSheetTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gán thẻ từ điểm danh — {studentName}'**
+  String hrOpsRfidSheetTitle(String studentName);
+
+  /// No description provided for @hrOpsRfidInputLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mã thẻ từ RFID'**
+  String get hrOpsRfidInputLabel;
+
+  /// No description provided for @hrOpsRfidInputHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhập mã thẻ từ (để trống nếu gỡ thẻ)'**
+  String get hrOpsRfidInputHint;
+
+  /// No description provided for @hrOpsRfidSaveBtn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lưu thẻ từ'**
+  String get hrOpsRfidSaveBtn;
+
+  /// No description provided for @hrOpsBioStudentCardsStat.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thẻ từ HS'**
+  String get hrOpsBioStudentCardsStat;
+
   /// No description provided for @kitchFilterAll.
   ///
   /// In vi, this message translates to:
@@ -16646,6 +16940,36 @@ abstract class AppLocalizations {
   /// **'Lưu nhật ký bảo dưỡng'**
   String get kitchBtnSaveMaintenance;
 
+  /// No description provided for @kitchRecNoteMin5Error.
+  ///
+  /// In vi, this message translates to:
+  /// **'Vui lòng nhập ghi chú giải trình tối thiểu 5 ký tự khi có chênh lệch hoặc cảnh báo.'**
+  String get kitchRecNoteMin5Error;
+
+  /// No description provided for @kitchRecWarningsTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cảnh báo đối soát ({count})'**
+  String kitchRecWarningsTitle(int count);
+
+  /// No description provided for @kitchRecSkippedClassesHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bỏ qua {count} lớp chưa có thực đơn công bố hôm nay'**
+  String kitchRecSkippedClassesHint(int count);
+
+  /// No description provided for @kitchAllergyTraysBadge.
+  ///
+  /// In vi, this message translates to:
+  /// **'{count} khay thay thế dị ứng'**
+  String kitchAllergyTraysBadge(int count);
+
+  /// No description provided for @kitchExcludedServingsBadge.
+  ///
+  /// In vi, this message translates to:
+  /// **'{count} suất mang cơm riêng'**
+  String kitchExcludedServingsBadge(int count);
+
   /// No description provided for @leaveRequestsTitle.
   ///
   /// In vi, this message translates to:
@@ -17072,6 +17396,12 @@ abstract class AppLocalizations {
   /// **'Bữa xế chiều'**
   String get nutritionMealAfternoonSnack;
 
+  /// No description provided for @nutritionMealDinner.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bữa tối'**
+  String get nutritionMealDinner;
+
   /// No description provided for @nutritionLunchMain.
   ///
   /// In vi, this message translates to:
@@ -17203,6 +17533,12 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Nặng'**
   String get nutritionSeveritySevere;
+
+  /// No description provided for @nutritionSeverityAnaphylaxis.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sốc phản vệ'**
+  String get nutritionSeverityAnaphylaxis;
 
   /// No description provided for @nutritionStatusPublished.
   ///
@@ -17473,6 +17809,18 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Lớp đã nhận: {count} suất'**
   String rdNutrHistoryReceived(String count);
+
+  /// No description provided for @nutritionKitchenReplacement.
+  ///
+  /// In vi, this message translates to:
+  /// **'Phương án Bếp: {dish}'**
+  String nutritionKitchenReplacement(String dish);
+
+  /// No description provided for @nutritionBringOwnMealNotice.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bé mang suất ăn riêng từ gia đình (đã loại trừ khỏi suất bếp tiêu chuẩn).'**
+  String get nutritionBringOwnMealNotice;
 
   /// No description provided for @parentHomeNotificationsTooltip.
   ///
@@ -17797,6 +18145,12 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Tin nhắn'**
   String get rdParentQuickMessages;
+
+  /// No description provided for @parentHomeMenuDinner.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tối'**
+  String get parentHomeMenuDinner;
 
   /// No description provided for @personalProfileTitle.
   ///
@@ -23162,6 +23516,24 @@ abstract class AppLocalizations {
   /// **'Các lớp trong kỳ chưa có tỷ lệ chuyên cần được ghi nhận. Xem chi tiết từng lớp bên dưới.'**
   String get prinNoAttendanceRateBars;
 
+  /// No description provided for @prinContinuityBannerTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cảnh báo liên tục giáo viên ({count} lớp)'**
+  String prinContinuityBannerTitle(int count);
+
+  /// No description provided for @prinContinuityBannerSub.
+  ///
+  /// In vi, this message translates to:
+  /// **'{critical} lớp khuyết GV · {absent} lớp có GV nghỉ hôm nay'**
+  String prinContinuityBannerSub(int critical, int absent);
+
+  /// No description provided for @prinContinuityReconcileAction.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đồng bộ & xử lý thiếu GV'**
+  String get prinContinuityReconcileAction;
+
   /// No description provided for @profileReqTitle.
   ///
   /// In vi, this message translates to:
@@ -23971,6 +24343,300 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Chưa làm mới được mục này — đang hiển thị dữ liệu trước đó.'**
   String get ptUpSectionRefreshFailed;
+
+  /// No description provided for @ptUpRfidCheckInBadge.
+  ///
+  /// In vi, this message translates to:
+  /// **'Quẹt thẻ RFID'**
+  String get ptUpRfidCheckInBadge;
+
+  /// No description provided for @ptUpDeviceCheckInBadge.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thiết bị chấm'**
+  String get ptUpDeviceCheckInBadge;
+
+  /// No description provided for @ptUpSkipAfternoonSnackBadge.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đón sớm · Cắt bữa xế'**
+  String get ptUpSkipAfternoonSnackBadge;
+
+  /// No description provided for @ptUpIdCardOnFileBadge.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã lưu CCCD'**
+  String get ptUpIdCardOnFileBadge;
+
+  /// No description provided for @ptUpQuickAddPickerBtn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm người đón ủy quyền'**
+  String get ptUpQuickAddPickerBtn;
+
+  /// No description provided for @ptUpQuickAddPickerTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đăng ký người đón ủy quyền'**
+  String get ptUpQuickAddPickerTitle;
+
+  /// No description provided for @ptUpQuickAddPickerSubtitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gửi nhà trường duyệt danh sách người thân được phép đón bé (đối chiếu CCCD tại cổng/lớp).'**
+  String get ptUpQuickAddPickerSubtitle;
+
+  /// No description provided for @ptUpPickerFullNameField.
+  ///
+  /// In vi, this message translates to:
+  /// **'Họ và tên người đón'**
+  String get ptUpPickerFullNameField;
+
+  /// No description provided for @ptUpPickerRelationField.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mối quan hệ với bé'**
+  String get ptUpPickerRelationField;
+
+  /// No description provided for @ptUpPickerPhoneField.
+  ///
+  /// In vi, this message translates to:
+  /// **'Số điện thoại'**
+  String get ptUpPickerPhoneField;
+
+  /// No description provided for @ptUpPickerIdCardField.
+  ///
+  /// In vi, this message translates to:
+  /// **'Số CCCD (9/12 số hoặc 4 số cuối)'**
+  String get ptUpPickerIdCardField;
+
+  /// No description provided for @ptUpPickerVehiclePlateField.
+  ///
+  /// In vi, this message translates to:
+  /// **'Biển số xe (tùy chọn)'**
+  String get ptUpPickerVehiclePlateField;
+
+  /// No description provided for @ptUpPickerSubmitBtn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lưu & Gửi duyệt người đón'**
+  String get ptUpPickerSubmitBtn;
+
+  /// No description provided for @ptUpPickerSavedSuccess.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã gửi đăng ký người đón ủy quyền tới nhà trường.'**
+  String get ptUpPickerSavedSuccess;
+
+  /// No description provided for @ptUpPickerErrNameRequired.
+  ///
+  /// In vi, this message translates to:
+  /// **'Vui lòng nhập họ tên người đón (tối đa 120 ký tự).'**
+  String get ptUpPickerErrNameRequired;
+
+  /// No description provided for @ptUpPickerErrPhoneInvalid.
+  ///
+  /// In vi, this message translates to:
+  /// **'Số điện thoại cần từ 8 đến 15 chữ số.'**
+  String get ptUpPickerErrPhoneInvalid;
+
+  /// No description provided for @ptUpPickerErrIdCardInvalid.
+  ///
+  /// In vi, this message translates to:
+  /// **'Số CCCD chỉ gồm 9 số, 12 số hoặc 4 số cuối.'**
+  String get ptUpPickerErrIdCardInvalid;
+
+  /// No description provided for @ptUpHandoverSkipSnackTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đón về sớm — cắt bữa xế chiều'**
+  String get ptUpHandoverSkipSnackTitle;
+
+  /// No description provided for @ptUpHandoverSkipSnackSubtitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tự động báo Nhà bếp giảm suất ăn xế chiều hôm nay của bé.'**
+  String get ptUpHandoverSkipSnackSubtitle;
+
+  /// No description provided for @ptUpStudentAttHistoryTooltip.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lịch sử chuyên cần 30 ngày'**
+  String get ptUpStudentAttHistoryTooltip;
+
+  /// No description provided for @ptUpStudentAttHistoryTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chuyên cần 30 ngày · {name}'**
+  String ptUpStudentAttHistoryTitle(String name);
+
+  /// No description provided for @ptUpStudentAttHistorySummary.
+  ///
+  /// In vi, this message translates to:
+  /// **'Có mặt: {present} · Vắng: {absent} · Quẹt thẻ: {rfid}'**
+  String ptUpStudentAttHistorySummary(int present, int absent, int rfid);
+
+  /// No description provided for @ptUpMealStandardAndAllergy.
+  ///
+  /// In vi, this message translates to:
+  /// **'Suất thường: {standard} · Khay dị ứng: {allergy}'**
+  String ptUpMealStandardAndAllergy(int standard, int allergy);
+
+  /// No description provided for @ptUpMealReportMorningBtn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chốt báo sĩ số ăn sáng cho Bếp'**
+  String get ptUpMealReportMorningBtn;
+
+  /// No description provided for @ptUpMealReportedMorningChip.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã chốt sĩ số với Bếp'**
+  String get ptUpMealReportedMorningChip;
+
+  /// No description provided for @ptUpMealReportMorningSuccess.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã chốt báo sĩ số suất ăn sáng cho Nhà bếp.'**
+  String get ptUpMealReportMorningSuccess;
+
+  /// No description provided for @ptUpMealCancelSectionTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Phiếu báo cắt suất ăn lớp'**
+  String get ptUpMealCancelSectionTitle;
+
+  /// No description provided for @ptUpMealCancelOpenBtn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Báo cắt suất (Liên hoan / Dã ngoại)'**
+  String get ptUpMealCancelOpenBtn;
+
+  /// No description provided for @ptUpMealCancelSheetTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Báo cắt suất ăn lớp học'**
+  String get ptUpMealCancelSheetTitle;
+
+  /// No description provided for @ptUpMealCancelDateLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ngày áp dụng'**
+  String get ptUpMealCancelDateLabel;
+
+  /// No description provided for @ptUpMealCancelEventLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sự kiện lớp'**
+  String get ptUpMealCancelEventLabel;
+
+  /// No description provided for @ptUpMealCancelEventParty.
+  ///
+  /// In vi, this message translates to:
+  /// **'Liên hoan lớp'**
+  String get ptUpMealCancelEventParty;
+
+  /// No description provided for @ptUpMealCancelEventBirthday.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sinh nhật tháng'**
+  String get ptUpMealCancelEventBirthday;
+
+  /// No description provided for @ptUpMealCancelEventTrip.
+  ///
+  /// In vi, this message translates to:
+  /// **'Dã ngoại / Ngoại khóa'**
+  String get ptUpMealCancelEventTrip;
+
+  /// No description provided for @ptUpMealCancelEventSchool.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sự kiện toàn trường'**
+  String get ptUpMealCancelEventSchool;
+
+  /// No description provided for @ptUpMealCancelMealsLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bữa ăn cần cắt'**
+  String get ptUpMealCancelMealsLabel;
+
+  /// No description provided for @ptUpMealCancelBillingLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đối soát với Kế toán'**
+  String get ptUpMealCancelBillingLabel;
+
+  /// No description provided for @ptUpMealCancelBillingPartyFund.
+  ///
+  /// In vi, this message translates to:
+  /// **'Quỹ liên hoan lớp'**
+  String get ptUpMealCancelBillingPartyFund;
+
+  /// No description provided for @ptUpMealCancelBillingRefund.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hoàn / trừ tiền ăn'**
+  String get ptUpMealCancelBillingRefund;
+
+  /// No description provided for @ptUpMealCancelReasonLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ghi chú cho Bếp & BGH'**
+  String get ptUpMealCancelReasonLabel;
+
+  /// No description provided for @ptUpMealCancelSubmitBtn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gửi phiếu báo cắt suất'**
+  String get ptUpMealCancelSubmitBtn;
+
+  /// No description provided for @ptUpMealCancelCreatedSuccess.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã gửi phiếu báo cắt suất ăn lớp.'**
+  String get ptUpMealCancelCreatedSuccess;
+
+  /// No description provided for @ptUpMealCancelRevokeBtn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hủy phiếu'**
+  String get ptUpMealCancelRevokeBtn;
+
+  /// No description provided for @ptUpMealCancelRevokedSuccess.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã hủy phiếu báo cắt suất.'**
+  String get ptUpMealCancelRevokedSuccess;
+
+  /// No description provided for @ptUpMealCancelErrSelectMeal.
+  ///
+  /// In vi, this message translates to:
+  /// **'Vui lòng chọn ít nhất 1 bữa ăn cần cắt.'**
+  String get ptUpMealCancelErrSelectMeal;
+
+  /// No description provided for @ptUpGuardLegacyCodeLookupTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tra cứu mã phiếu đón dự phòng'**
+  String get ptUpGuardLegacyCodeLookupTitle;
+
+  /// No description provided for @ptUpTkLiveDaysSection.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhật ký quẹt công trong tháng ({count} ngày)'**
+  String ptUpTkLiveDaysSection(int count);
+
+  /// No description provided for @ptUpTeacherLeaveAlertCrossCheckMsg.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ban Giám hiệu phê duyệt đơn nghỉ — giáo viên xem danh sách để đối chiếu điểm danh & suất ăn lớp.'**
+  String get ptUpTeacherLeaveAlertCrossCheckMsg;
+
+  /// No description provided for @ptUpTeacherLeaveAlertCrossCheckBtn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem & đối chiếu'**
+  String get ptUpTeacherLeaveAlertCrossCheckBtn;
 
   /// No description provided for @settingsRoleParent.
   ///
@@ -27620,6 +28286,24 @@ abstract class AppLocalizations {
   /// **'Tin nội bộ'**
   String get rdTkScheduleSchoolNotices;
 
+  /// No description provided for @tkLiveCalendarTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tổng hợp chấm công tháng {month}/{year}'**
+  String tkLiveCalendarTitle(int month, int year);
+
+  /// No description provided for @tkLiveCalendarSummary.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tổng công: {totalCong}/{standardDays} · Có mặt {presentDays} ngày · Giờ làm {hours}g'**
+  String tkLiveCalendarSummary(String totalCong, int standardDays, int presentDays, String hours);
+
+  /// No description provided for @tkLiveCalendarLeaves.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nghỉ hưởng lương: {paidLeave} ngày · Không lương: {unpaidLeave} ngày'**
+  String tkLiveCalendarLeaves(String paidLeave, String unpaidLeave);
+
   /// No description provided for @studentsSwitchChild.
   ///
   /// In vi, this message translates to:
@@ -28447,6 +29131,24 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Đã đóng'**
   String get rdTuitionPaidAmount;
+
+  /// No description provided for @tuitionTransferMemoLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nội dung chuyển khoản gợi ý'**
+  String get tuitionTransferMemoLabel;
+
+  /// No description provided for @tuitionCopyTransferMemo.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sao chép nội dung CK'**
+  String get tuitionCopyTransferMemo;
+
+  /// No description provided for @tuitionCopiedTransferMemo.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã sao chép nội dung chuyển khoản: {memo}'**
+  String tuitionCopiedTransferMemo(String memo);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

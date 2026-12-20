@@ -23,7 +23,7 @@ typedef _TodayOpsBatch = (
   Result<LeaveOverviewReport>,
   Result<List<HrLeaveRequestItem>>,
   Result<List<PendingCorrectionItem>>,
-  Result<HrPayrollReport>,
+  Result<HrMonthlyTimesheetSummaryReport>,
 );
 
 /// BLoC tải ảnh chụp vận hành trong ngày cho Trung tâm HR (`HR01`).
@@ -70,7 +70,7 @@ class HrTodayOpsBloc extends Bloc<HrTodayOpsEvent, HrTodayOpsState> {
       _repo.getLeaveOverview(year: today.year, date: todayKey, cancellation: c),
       _repo.getLeaveRequests(year: today.year, cancellation: c),
       _repo.getPendingCorrections(cancellation: c),
-      _repo.getPayroll(month: month.month, year: month.year, cancellation: c),
+      _repo.getMonthlyTimesheetReport(month: month.month, year: month.year, cancellation: c),
     ).wait;
     if (emit.isDone || c.isCancelled || gen != _loadGen) return;
 
@@ -98,7 +98,7 @@ class HrTodayOpsBloc extends Bloc<HrTodayOpsEvent, HrTodayOpsState> {
   }
 
   HrTodayOpsSnapshot _buildSnapshot(String todayKey, HrPayrollMonth month, _TodayOpsBatch batch) {
-    final (dailyRes, staffingRes, leaveOvRes, leaveReqRes, corrRes, payrollRes) = batch;
+    final (dailyRes, staffingRes, leaveOvRes, leaveReqRes, corrRes, timesheetRes) = batch;
     final daily = dailyRes.valueOrNull;
     final leaves = leaveReqRes.valueOrNull ?? const <HrLeaveRequestItem>[];
     return HrTodayOpsSnapshot(
@@ -117,8 +117,8 @@ class HrTodayOpsBloc extends Bloc<HrTodayOpsEvent, HrTodayOpsState> {
       pendingLeaveCount: leaves.where((r) => r.status == 'pending').length,
       correctionsLoaded: corrRes.isSuccess,
       pendingCorrectionsCount: corrRes.valueOrNull?.length ?? 0,
-      payrollLoaded: payrollRes.isSuccess,
-      payrollReport: payrollRes.valueOrNull,
+      timesheetLoaded: timesheetRes.isSuccess,
+      monthlyTimesheetReport: timesheetRes.valueOrNull,
       partialFailureLabels: _collectPartialFailures(batch),
     );
   }
@@ -128,7 +128,7 @@ class HrTodayOpsBloc extends Bloc<HrTodayOpsEvent, HrTodayOpsState> {
     if (batch.$2 is Err<StaffingOverview>) PureL10n.pHrSourceClassroomStaffing(),
     if (batch.$3 is Err<LeaveOverviewReport> && batch.$4 is Err<List<HrLeaveRequestItem>>) PureL10n.pHrSourceLeave(),
     if (batch.$5 is Err<List<PendingCorrectionItem>>) PureL10n.pHrSourceCorrections(),
-    if (batch.$6 is Err<HrPayrollReport>) PureL10n.pHrSourceMonthlyPayroll(),
+    if (batch.$6 is Err<HrMonthlyTimesheetSummaryReport>) PureL10n.pHrSourceMonthlyPayroll(),
   ];
 
   static bool _isApprovedOnDate(HrLeaveRequestItem req, String dateKey) {

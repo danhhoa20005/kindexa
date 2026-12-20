@@ -29,6 +29,8 @@ class PayrollTab extends StatelessWidget {
     required this.onAdjustPayroll,
     required this.onMarkReviewed,
     required this.onMarkPaid,
+    this.onGeneratePayroll,
+    this.onOpenSalaryConfigs,
     this.onTapPayroll,
   });
 
@@ -38,6 +40,8 @@ class PayrollTab extends StatelessWidget {
   final ValueChanged<PayrollRecord> onAdjustPayroll;
   final ValueChanged<PayrollRecord> onMarkReviewed;
   final ValueChanged<PayrollRecord> onMarkPaid;
+  final VoidCallback? onGeneratePayroll;
+  final VoidCallback? onOpenSalaryConfigs;
   final ValueChanged<PayrollRecord>? onTapPayroll;
 
   @override
@@ -86,6 +90,30 @@ class PayrollTab extends StatelessWidget {
                 value: PrivacyMask.money(summary?.totalNet ?? 0, revealed: revealed),
                 emphasize: true,
               ),
+              if (onGeneratePayroll != null || onOpenSalaryConfigs != null) ...[
+                const SizedBox(height: AppSpacing.sm),
+                Wrap(
+                  spacing: AppSpacing.xs,
+                  runSpacing: AppSpacing.xs,
+                  children: [
+                    if (onGeneratePayroll != null)
+                      AppButton(
+                        label: l10n.acctGeneratePayrollBtn,
+                        icon: Icons.calculate_outlined,
+                        expand: false,
+                        onPressed: writeLocked ? null : onGeneratePayroll,
+                      ),
+                    if (onOpenSalaryConfigs != null)
+                      AppButton(
+                        label: l10n.acctSalaryConfigBtn,
+                        icon: Icons.settings_suggest_outlined,
+                        variant: AppButtonVariant.outlined,
+                        expand: false,
+                        onPressed: onOpenSalaryConfigs,
+                      ),
+                  ],
+                ),
+              ],
             ],
           ),
         ),

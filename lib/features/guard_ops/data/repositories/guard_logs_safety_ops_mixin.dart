@@ -43,6 +43,20 @@ mixin GuardLogsSafetyOpsMixin on GuardOpsBaseRepository {
     });
   }
 
+  Future<Result<GuardEmergencyMode?>> resolveEmergencyMode({
+    required String emergencyId,
+    required String resolutionNote,
+  }) {
+    return guardResult(() async {
+      final body = await api.patch(
+        ApiEndpoints.guardEmergencyModeResolve(emergencyId),
+        body: {'resolutionNote': resolutionNote.trim()},
+      );
+      final map = requireMap(body);
+      return GuardDashboardMapper.emergencyMode(map['data']);
+    });
+  }
+
   Future<Result<GuardDashboardSummary>> getDashboard({required String dateKey, Cancellation? cancellation}) {
     return guardResult(() async {
       final body = await api.get(ApiEndpoints.guardDashboard, query: {'date': dateKey}, cancellation: cancellation);

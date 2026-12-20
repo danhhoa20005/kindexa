@@ -66,6 +66,9 @@ abstract interface class AccountingOpsRepository {
     required int year,
     Cancellation? cancellation,
   });
+  Future<Result<String>> generateMonthlyPayroll({required int month, required int year});
+  Future<Result<List<AccountantSalaryConfigEntry>>> getSalaryConfigs({Cancellation? cancellation});
+  Future<Result<void>> updateSalaryConfig(UpdateSalaryConfigInput input);
   Future<Result<PayrollRecord>> updatePayrollAdjustments(PayrollAdjustmentInput input);
   Future<Result<PayrollRecord>> markPayrollReviewed(String payrollId);
   Future<Result<PayrollRecord>> markPayrollPaid(PayrollPayInput input);

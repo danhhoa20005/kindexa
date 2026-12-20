@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:school_mobile/app/theme/app_theme.dart';
 import 'package:school_mobile/core/errors/failure.dart';
 import 'package:school_mobile/core/network/network_info.dart';
+import 'package:school_mobile/core/widgets/app_button.dart';
 import 'package:school_mobile/core/widgets/app_offline_banner.dart';
 import 'package:school_mobile/core/widgets/app_skeleton.dart';
 import 'package:school_mobile/core/widgets/app_states.dart';
@@ -15,6 +16,8 @@ import 'package:school_mobile/core/widgets/hn_status_cards.dart';
 import 'package:school_mobile/core/widgets/lucian_inline_alert.dart';
 import 'package:school_mobile/core/widgets/lucian_segmented_meter.dart';
 import 'package:school_mobile/core/widgets/status_presentation.dart';
+import 'package:school_mobile/features/attendance/domain/entities/attendance_entities.dart';
+import 'package:school_mobile/features/attendance/presentation/widgets/attendance_tally_grid.dart';
 import 'package:school_mobile/features/settings/presentation/widgets/facebook_menu_cards.dart';
 import 'package:school_mobile/features/settings/presentation/widgets/facebook_menu_catalog.dart';
 import 'package:school_mobile/l10n/gen/app_localizations.dart';
@@ -273,6 +276,70 @@ void main() {
     expect(find.text('Không xác định'), findsOneWidget);
     // 403 module disabled không hiển thị nút thử lại vô nghĩa; timeout mutation có nút thử lại.
     expect(find.text('Thử lại'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets(
+    'StatusPresentation.attendance ánh xạ unmarked -> Chưa điểm danh và AttendanceTallyGrid gộp 2 ô mầm non',
+    (tester) async {
+      await tester.pumpWidget(
+        _app(
+          SingleChildScrollView(
+            child: Column(
+              children: [
+                Builder(builder: (ctx) => StatusPresentation.attendance(ctx, 'unmarked').chip()),
+                const AttendanceTallyGrid(tally: AttendanceTally(present: 3, late: 1, absent: 1, absentPermission: 1)),
+              ],
+            ),
+          ),
+          role: RoleTheme.teacher,
+          mode: ThemeMode.light,
+          scale: 1.0,
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Chưa điểm danh'), findsOneWidget);
+      expect(find.text('Không xác định'), findsNothing);
+      expect(find.text('Có mặt'), findsOneWidget);
+      expect(find.text('4'), findsOneWidget);
+      expect(find.text('Vắng'), findsOneWidget);
+      expect(find.text('2'), findsOneWidget);
+      expect(find.text('Đi muộn'), findsNothing);
+      expect(find.text('Nghỉ có phép'), findsNothing);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets('AppButton(expand: false) co gọn theo nội dung để xếp ngang trên cùng 1 hàng Wrap', (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(
+      _app(
+        Padding(
+          padding: const EdgeInsets.all(16),
+          child: Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              AppButton(label: 'Lịch', variant: AppButtonVariant.outlined, expand: false, onPressed: () {}),
+              AppButton(label: 'Sửa', variant: AppButtonVariant.outlined, expand: false, onPressed: () {}),
+            ],
+          ),
+        ),
+        role: RoleTheme.teacher,
+        mode: ThemeMode.light,
+        scale: 1.0,
+      ),
+    );
+    await tester.pumpAndSettle();
+    final firstRect = tester.getRect(find.widgetWithText(AppButton, 'Lịch'));
+    final secondRect = tester.getRect(find.widgetWithText(AppButton, 'Sửa'));
+    expect(firstRect.width, lessThan(220));
+    expect(secondRect.width, lessThan(220));
+    expect((firstRect.top - secondRect.top).abs(), lessThan(1.0));
     expect(tester.takeException(), isNull);
   });
 }

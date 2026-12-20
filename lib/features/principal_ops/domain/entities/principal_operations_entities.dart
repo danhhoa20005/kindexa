@@ -208,3 +208,31 @@ class ProfileChangeRequestItem extends Equatable {
     createdAt,
   ];
 }
+
+/// Cảnh báo liên tục giáo viên lớp học cho Ban Giám hiệu (`GET /teacher-continuity/overview`).
+class PrincipalTeacherContinuitySummary extends Equatable {
+  const PrincipalTeacherContinuitySummary({
+    required this.date,
+    this.criticalUnassignedCount = 0,
+    this.absentTeacherClassCount = 0,
+    this.orphanReferenceClassCount = 0,
+    this.alertCount = 0,
+  });
+
+  final String date;
+  final int criticalUnassignedCount;
+  final int absentTeacherClassCount;
+  final int orphanReferenceClassCount;
+  final int alertCount;
+
+  bool get hasAlerts => alertCount > 0 || criticalUnassignedCount > 0 || absentTeacherClassCount > 0;
+
+  @override
+  List<Object?> get props => [
+    date,
+    criticalUnassignedCount,
+    absentTeacherClassCount,
+    orphanReferenceClassCount,
+    alertCount,
+  ];
+}

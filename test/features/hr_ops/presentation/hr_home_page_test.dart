@@ -261,31 +261,38 @@ void main() {
     },
   );
 
-  testWidgets('HrPayrollTab che lương mặc định và KHÔNG hiển thị nút duyệt/đối soát/chi trả', (tester) async {
-    const entry = HrPayrollEntry(
-      id: 'pr-1',
+  testWidgets('HrPayrollTab hiển thị Bảng chấm công tháng và KHÔNG hiển thị tiền lương hay nút lập/duyệt/chi lương', (
+    tester,
+  ) async {
+    const tsRow = HrMonthlyTimesheetRow(
       employeeId: 'e1',
       employeeCode: 'GV01',
-      employeeName: 'Cô Hồng Nhung',
+      fullName: 'Cô Hồng Nhung',
+      departmentName: 'Chuyên môn',
       position: 'teacher',
-      payrollRole: 'teacher',
-      month: 12,
-      year: 2026,
-      baseSalary: 9500000,
-      standardWorkDays: 26,
-      actualWorkDays: 25,
+      actualPresentDays: 25,
       paidLeaveDays: 1,
-      unpaidLeaveDays: 0,
-      grossSalary: 10200000,
-      netSalary: 9200000,
-      insuranceDeduction: 1000000,
-      status: 'confirmed',
+      totalCong: 26,
+      workCong: 25,
+      normalHours: 200,
+      overtimeHours: 4,
+      lateCount: 1,
+      totalLateMinutes: 10,
+      missingCheckoutCount: 0,
     );
     const state = HrPayrollCommsState(
       month: HrPayrollMonth(year: 2026, month: 12),
       status: LoadStatus.success,
-      salaryRevealed: false,
-      payrollReport: HrPayrollReport(totalEmployees: 1, totalNet: 9200000, payrolls: [entry]),
+      monthlyTimesheetReport: HrMonthlyTimesheetSummaryReport(
+        month: 12,
+        year: 2026,
+        standardWorkDays: 26,
+        totalEmployees: 1,
+        activeWorkers: 1,
+        totalCong: 26,
+        totalAlerts: 1,
+        rows: [tsRow],
+      ),
     );
     when(() => payrollBloc.state).thenReturn(state);
 
@@ -301,10 +308,11 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Tạo bảng lương nháp'), findsOneWidget);
-    expect(find.textContaining('***.***.*** ₫'), findsWidgets);
-    expect(find.text('Đã xác nhận'), findsOneWidget);
-    // Phân tách vai trò: HR không có nút duyệt, đối soát hay chi lương
+    expect(find.text('Tách quyền Bảng công & Lương'), findsOneWidget);
+    expect(find.textContaining('Cô Hồng Nhung'), findsOneWidget);
+    expect(find.textContaining('Muộn 1 lần (10p)'), findsOneWidget);
+    // Phân tách vai trò (7bdc44cd): HR không có trường lương, không có nút tạo/duyệt/đối soát/chi lương
+    expect(find.text('Tạo bảng lương nháp'), findsNothing);
     expect(find.text('Xác nhận bảng lương'), findsNothing);
     expect(find.text('Xác nhận chi lương'), findsNothing);
     expect(find.text('Điều chỉnh lương'), findsNothing);

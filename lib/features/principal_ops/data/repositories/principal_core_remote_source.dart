@@ -351,11 +351,12 @@ mixin _PrincipalHrKitchenApprovalRemoteMixin {
     required String id,
     required String status,
     String rejectionReason = '',
+    int level = 2,
   }) {
     return guardResult(() async {
       final body = await _client.put(
         ApiEndpoints.procurementRequestApprove(id),
-        body: status == 'rejected' ? {'status': 'rejected', 'rejectionReason': rejectionReason} : {'level': 2},
+        body: status == 'rejected' ? {'status': 'rejected', 'rejectionReason': rejectionReason} : {'level': level},
       );
       return PrincipalCoreRemoteSource.extractMsg(
         body,

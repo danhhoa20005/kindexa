@@ -85,10 +85,13 @@ class PrincipalApprovalsState extends Equatable {
 
   /// Danh sách phân mục phê duyệt hợp lệ của Phó Hiệu trưởng theo các phân hệ trường đang bật (`HN9-010`).
   List<VicePrincipalApprovalSegment> get allowedVpSegments => [
-    if (isModuleEnabled(TenantModules.nutrition)) VicePrincipalApprovalSegment.menus,
+    if (isModuleEnabled(TenantModules.nutrition) || isModuleEnabled(TenantModules.procurement))
+      VicePrincipalApprovalSegment.menus,
     if (isModuleEnabled(TenantModules.hr) || isModuleEnabled(TenantModules.attendance))
       VicePrincipalApprovalSegment.leaves,
-    if (isModuleEnabled(TenantModules.feedback) || isModuleEnabled(TenantModules.pickups))
+    if (isModuleEnabled(TenantModules.students) ||
+        isModuleEnabled(TenantModules.feedback) ||
+        isModuleEnabled(TenantModules.pickups))
       VicePrincipalApprovalSegment.parents,
   ];
 

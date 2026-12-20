@@ -22,6 +22,7 @@ class TuitionInvoice extends Equatable {
     required this.totalAmount,
     required this.paidAmount,
     required this.status,
+    this.studentCode = '',
     this.studentName = '',
     this.className = '',
     this.tuitionBase = 0,
@@ -38,6 +39,7 @@ class TuitionInvoice extends Equatable {
 
   final String id;
   final String studentId;
+  final String studentCode;
   final String studentName;
   final String className;
 
@@ -70,6 +72,16 @@ class TuitionInvoice extends Equatable {
 
   bool get isOutstanding => status != 'paid' && !isCancelled && remainingAmount > 0;
 
+  /// Nội dung chuyển khoản gợi ý chuẩn hóa `{studentCode} {studentName} HP {period}` (`c729b285`).
+  String get transferMemo {
+    final parts = <String>[
+      if (studentCode.trim().isNotEmpty) studentCode.trim(),
+      if (studentName.trim().isNotEmpty) studentName.trim(),
+      'HP ${Formatters.period(period)}',
+    ];
+    return parts.join(' ').trim();
+  }
+
   /// Hóa đơn quá hạn khi còn số tiền phải đóng và hạn đóng nhỏ hơn hôm nay theo giờ trường.
   bool isOverdue([DateTime? now]) {
     if (remainingAmount <= 0 || dueDate == null) return false;
@@ -80,6 +92,7 @@ class TuitionInvoice extends Equatable {
   List<Object?> get props => [
     id,
     studentId,
+    studentCode,
     studentName,
     className,
     period,

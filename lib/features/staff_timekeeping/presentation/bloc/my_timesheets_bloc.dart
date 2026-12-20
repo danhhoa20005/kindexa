@@ -7,6 +7,7 @@ import '../../../../core/errors/failure.dart';
 import '../../../../core/result/cancellation.dart';
 import '../../../../l10n/gen/pure_l10n.dart';
 import '../../domain/entities/staff_timekeeping_entities.dart';
+import '../../domain/repositories/staff_timekeeping_repository.dart';
 import '../../domain/usecases/staff_timekeeping_usecases.dart';
 
 part 'my_timesheets_event.dart';
@@ -17,22 +18,27 @@ class MyTimesheetsBloc extends Bloc<MyTimesheetsEvent, MyTimesheetsState> {
   MyTimesheetsBloc({
     required GetMyTimesheets getMyTimesheets,
     required RespondTimesheet respondTimesheet,
+    StaffTimekeepingRepository? repository,
     DateTime Function()? clock,
   }) : _getMyTimesheets = getMyTimesheets,
        _respondTimesheet = respondTimesheet,
+       _repository = repository,
        _clock = clock ?? DateTime.now,
        super(const MyTimesheetsState()) {
     on<MyTimesheetsLoaded>(_onLoad, transformer: restartable());
     on<MyTimesheetsRefreshed>(_onRefresh, transformer: restartable());
     on<MyTimesheetsLoadMore>(_onLoadMore, transformer: droppable());
     on<TimesheetResponded>(_onRespond, transformer: droppable());
+    on<MyTimesheetCalendarLoaded>(_onLoadCalendar, transformer: restartable());
   }
 
   final GetMyTimesheets _getMyTimesheets;
   final RespondTimesheet _respondTimesheet;
+  final StaffTimekeepingRepository? _repository;
   final DateTime Function() _clock;
   Cancellation? _activeCancellation;
   Cancellation? _loadMoreCancellation;
+  Cancellation? _calendarCancellation;
   int _generation = 0;
 
   Future<void> _onLoad(MyTimesheetsLoaded event, Emitter<MyTimesheetsState> emit) {
@@ -80,7 +86,7 @@ class MyTimesheetsBloc extends Bloc<MyTimesheetsEvent, MyTimesheetsState> {
       (pageData) {
         emit(
           state.copyWith(
-            status: pageData.items.isEmpty ? LoadStatus.empty : LoadStatus.success,
+            status: (pageData.items.isEmpty && state.calendarSummary == null) ? LoadStatus.empty : LoadStatus.success,
             items: pageData.items,
             page: pageData.page,
             hasMore: pageData.hasMore,
@@ -202,10 +208,30 @@ class MyTimesheetsBloc extends Bloc<MyTimesheetsEvent, MyTimesheetsState> {
     );
   }
 
+  Future<void> _onLoadCalendar(MyTimesheetCalendarLoaded event, Emitter<MyTimesheetsState> emit) async {
+    final repo = _repository;
+    if (repo == null) return;
+    _calendarCancellation?.cancel();
+    final c = _calendarCancellation = Cancellation();
+    final res = await repo.getMyTimesheetCalendar(month: event.month, year: event.year, cancellation: c);
+    if (c.isCancelled || emit.isDone) return;
+    res.fold((_) {}, (summary) {
+      if (summary == null) return;
+      emit(
+        state.copyWith(
+          calendarSummary: summary,
+          status: state.status == LoadStatus.empty ? LoadStatus.success : state.status,
+          lastUpdated: state.lastUpdated ?? _clock(),
+        ),
+      );
+    });
+  }
+
   @override
   Future<void> close() {
     _activeCancellation?.cancel();
     _loadMoreCancellation?.cancel();
+    _calendarCancellation?.cancel();
     return super.close();
   }
 }

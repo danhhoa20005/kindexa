@@ -31,6 +31,7 @@ class ParentPickupSections extends StatelessWidget {
     required this.onCancelPickup,
     required this.onRetry,
     this.onSchedulePickup,
+    this.onQuickAddPicker,
   });
 
   final ParentPickupState state;
@@ -40,6 +41,7 @@ class ParentPickupSections extends StatelessWidget {
   final ValueChanged<String> onCancelPickup;
   final VoidCallback onRetry;
   final VoidCallback? onSchedulePickup;
+  final VoidCallback? onQuickAddPicker;
 
   @override
   Widget build(BuildContext context) {
@@ -67,7 +69,7 @@ class ParentPickupSections extends StatelessWidget {
         ? SchoolTime.parseDateKey(state.selectedDate)
         : null;
 
-    final hasUnknownCancel = state.hasUnknownCancel;
+    final hasUnknownCancel = state.hasUnknownCancel || state.hasUnknownPickerSave;
     final cancelLocked = state.isCancelLocked;
     final activePickers = state.authorizedPickers.where((p) => p.isActive).toList(growable: false);
     final showDateFilters =
@@ -187,7 +189,10 @@ class ParentPickupSections extends StatelessWidget {
         _AuthorizedPickersCard(
           pickers: activePickers,
           failure: state.pickersFailure,
+          savingPicker: state.isSavingPicker,
+          locked: cancelLocked,
           onRetry: onRetry,
+          onQuickAdd: onQuickAddPicker,
           onRequestChange: canProfileRequest ? onRequestChangePickers : null,
         ),
       ],
@@ -200,12 +205,18 @@ class _AuthorizedPickersCard extends StatelessWidget {
     required this.pickers,
     required this.failure,
     required this.onRetry,
+    this.savingPicker = false,
+    this.locked = false,
+    this.onQuickAdd,
     this.onRequestChange,
   });
 
   final List<AuthorizedPicker> pickers;
   final Failure? failure;
   final VoidCallback onRetry;
+  final bool savingPicker;
+  final bool locked;
+  final VoidCallback? onQuickAdd;
   final VoidCallback? onRequestChange;
 
   @override
@@ -236,14 +247,24 @@ class _AuthorizedPickersCard extends StatelessWidget {
                   if (i > 0) const Divider(height: AppSpacing.md),
                   _AuthorizedPickerRow(picker: pickers[i], locale: locale),
                 ],
-              if (onRequestChange != null) ...[
+              if (onQuickAdd != null || onRequestChange != null) ...[
                 const Divider(height: AppSpacing.lg),
-                AppButton(
-                  label: l10n.pickupsRequestChangePickers,
-                  icon: Icons.edit_note_rounded,
-                  variant: AppButtonVariant.tonal,
-                  onPressed: onRequestChange,
-                ),
+                if (onQuickAdd != null) ...[
+                  AppButton(
+                    label: l10n.ptUpQuickAddPickerBtn,
+                    icon: Icons.person_add_alt_1_rounded,
+                    loading: savingPicker,
+                    onPressed: locked ? null : onQuickAdd,
+                  ),
+                  if (onRequestChange != null) const SizedBox(height: AppSpacing.xs),
+                ],
+                if (onRequestChange != null)
+                  AppButton(
+                    label: l10n.pickupsRequestChangePickers,
+                    icon: Icons.edit_note_rounded,
+                    variant: AppButtonVariant.outlined,
+                    onPressed: locked ? null : onRequestChange,
+                  ),
               ],
             ],
           ),
@@ -290,6 +311,13 @@ class _AuthorizedPickerRow extends StatelessWidget {
                     icon: Icons.verified_outlined,
                     dense: true,
                   ),
+                  if (picker.hasIdentityCard)
+                    AppStatusChip(
+                      label: l10n.ptUpIdCardOnFileBadge,
+                      tone: StatusTone.info,
+                      icon: Icons.badge_outlined,
+                      dense: true,
+                    ),
                 ],
               ),
               const SizedBox(height: AppSpacing.xxs),

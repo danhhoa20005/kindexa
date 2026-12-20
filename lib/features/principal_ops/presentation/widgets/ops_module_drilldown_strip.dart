@@ -81,7 +81,7 @@ class OpsModuleDrilldownStrip extends StatelessWidget {
           imageAsset: HoaNangKitAssets.moduleProfile,
           tintContainer: iBg,
           tintForeground: iFg,
-          onTap: () => showPrincipalHrDrilldownSheet(context),
+          onTap: () => showPrincipalHrDrilldownSheet(context, isVicePrincipal: isVicePrincipal),
         ),
       if (!isVicePrincipal && isTenantModuleEnabled(context, TenantModules.finance))
         HnQuickTileItem(

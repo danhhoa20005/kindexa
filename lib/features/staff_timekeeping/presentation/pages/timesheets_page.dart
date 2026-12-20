@@ -24,7 +24,9 @@ class TimesheetsPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (_) => sl<MyTimesheetsBloc>()..add(const MyTimesheetsLoaded()),
+      create: (_) => sl<MyTimesheetsBloc>()
+        ..add(const MyTimesheetsLoaded())
+        ..add(const MyTimesheetCalendarLoaded()),
       child: const TimesheetsView(),
     );
   }
@@ -74,19 +76,29 @@ class TimesheetsView extends StatelessWidget {
                 emptyIcon: Icons.fact_check_outlined,
                 onRetry: () => context.read<MyTimesheetsBloc>().add(const MyTimesheetsLoaded()),
                 onRefresh: () async {
-                  final bloc = context.read<MyTimesheetsBloc>()..add(const MyTimesheetsRefreshed());
+                  final bloc = context.read<MyTimesheetsBloc>()
+                    ..add(const MyTimesheetsRefreshed())
+                    ..add(const MyTimesheetCalendarLoaded());
                   await awaitBlocIdle(bloc, (s) => s.status.isBusy);
                 },
                 builder: (context) => AppResponsiveFrame(
                   child: ListView.separated(
                     physics: const AlwaysScrollableScrollPhysics(),
                     padding: EdgeInsets.fromLTRB(gutter, AppSpacing.md, gutter, AppSpacing.md),
-                    itemCount: state.items.length + (state.lastUpdated != null ? 1 : 0) + (state.hasMore ? 1 : 0),
+                    itemCount:
+                        state.items.length +
+                        (state.lastUpdated != null ? 1 : 0) +
+                        (state.calendarSummary != null ? 1 : 0) +
+                        (state.hasMore ? 1 : 0),
                     separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.sm),
                     itemBuilder: (context, index) {
                       var cursor = index;
                       if (state.lastUpdated != null) {
                         if (cursor == 0) return LastUpdatedLabel(time: state.lastUpdated);
+                        cursor -= 1;
+                      }
+                      if (state.calendarSummary != null) {
+                        if (cursor == 0) return _LiveCalendarSummaryCard(summary: state.calendarSummary!);
                         cursor -= 1;
                       }
                       if (cursor >= state.items.length) {
@@ -261,4 +273,74 @@ class _TimesheetCard extends StatelessWidget {
       bloc.add(TimesheetResponded(id: sheet.id, status: 'disputed', note: reason, version: sheet.version));
     }
   }
+}
+
+class _LiveCalendarSummaryCard extends StatelessWidget {
+  const _LiveCalendarSummaryCard({required this.summary});
+
+  final PersonalMonthlyTimesheetSummary summary;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    return AppCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          AppCardHeader(
+            title: Text(
+              l10n.tkLiveCalendarTitle(summary.month, summary.year),
+              style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800),
+            ),
+            trailing: AppStatusChip(
+              label: '${_fmt(summary.totalCong)}/${summary.standardWorkDays}',
+              tone: summary.totalCong >= summary.standardWorkDays ? StatusTone.success : StatusTone.info,
+              icon: Icons.calendar_month_outlined,
+              dense: true,
+            ),
+          ),
+          const SizedBox(height: AppSpacing.xs),
+          Text(
+            l10n.tkLiveCalendarSummary(
+              _fmt(summary.totalCong),
+              summary.standardWorkDays,
+              summary.actualPresentDays,
+              _fmt(summary.normalHours),
+            ),
+            style: theme.textTheme.bodySmall,
+          ),
+          const SizedBox(height: AppSpacing.xxs),
+          Text(
+            l10n.tkLiveCalendarLeaves(_fmt(summary.paidLeaveDays), _fmt(summary.unpaidLeaveDays)),
+            style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+          ),
+          if (summary.days.isNotEmpty)
+            ExpansionTile(
+              tilePadding: EdgeInsets.zero,
+              title: Text(l10n.ptUpTkLiveDaysSection(summary.days.length), style: theme.textTheme.labelLarge),
+              children: [
+                for (final day in summary.days)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: AppSpacing.xxs),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Text(Formatters.dateKeyDisplay(day.workDate), style: theme.textTheme.bodySmall),
+                        ),
+                        Text(
+                          '${Formatters.time(day.checkInTime)} – ${Formatters.time(day.checkOutTime)} (${_fmt(day.workday)})',
+                          style: theme.textTheme.bodySmall,
+                        ),
+                      ],
+                    ),
+                  ),
+              ],
+            ),
+        ],
+      ),
+    );
+  }
+
+  static String _fmt(double v) => v == v.truncateToDouble() ? '${v.toInt()}' : v.toStringAsFixed(1);
 }

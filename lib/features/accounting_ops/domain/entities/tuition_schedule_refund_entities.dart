@@ -20,6 +20,9 @@ class FeeScheduleEntry extends Equatable {
     required this.period,
     this.classroomId,
     this.classroomName = '',
+    this.campusCode = '',
+    this.campus = '',
+    this.isActive = true,
     required this.tuitionBase,
     required this.mealFee,
     required this.busFee,
@@ -34,6 +37,9 @@ class FeeScheduleEntry extends Equatable {
   final String period;
   final String? classroomId;
   final String classroomName;
+  final String campusCode;
+  final String campus;
+  final bool isActive;
   final int tuitionBase;
   final int mealFee;
   final int busFee;
@@ -56,6 +62,9 @@ class FeeScheduleEntry extends Equatable {
     period,
     classroomId,
     classroomName,
+    campusCode,
+    campus,
+    isActive,
     tuitionBase,
     mealFee,
     busFee,

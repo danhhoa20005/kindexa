@@ -56,10 +56,10 @@ List<String>? requiredModulesForPath(String path) {
   if (_matches(suffix, '/timesheets') || _matches(suffix, '/internal-notices')) {
     return TenantModules.hrInternalAnyOf;
   }
-  if (_matches(suffix, '/schedule') ||
-      _matches(suffix, '/payroll') ||
-      _matches(suffix, '/my-payroll') ||
-      _matches(suffix, '/staff-leave')) {
+  if (_matches(suffix, '/payroll')) {
+    return TenantModules.payrollAnyOf;
+  }
+  if (_matches(suffix, '/schedule') || _matches(suffix, '/my-payroll') || _matches(suffix, '/staff-leave')) {
     return const [TenantModules.hr];
   }
   if (_matches(suffix, '/tasks')) return const [TenantModules.reports];

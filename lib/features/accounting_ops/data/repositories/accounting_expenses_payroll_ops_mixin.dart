@@ -17,6 +17,21 @@ mixin AccountingExpensesPayrollOpsMixin on AccountingOpsBaseRepository {
   }
 
   @override
+  Future<Result<String>> generateMonthlyPayroll({required int month, required int year}) {
+    return guardResult(() => expensesSource.generateMonthlyPayroll(month: month, year: year));
+  }
+
+  @override
+  Future<Result<List<AccountantSalaryConfigEntry>>> getSalaryConfigs({Cancellation? cancellation}) {
+    return guardResult(() => expensesSource.getSalaryConfigs(cancellation: cancellation));
+  }
+
+  @override
+  Future<Result<void>> updateSalaryConfig(UpdateSalaryConfigInput input) {
+    return guardResult(() => expensesSource.updateSalaryConfig(input));
+  }
+
+  @override
   Future<Result<PayrollRecord>> updatePayrollAdjustments(PayrollAdjustmentInput input) {
     return guardResult(() => expensesSource.updatePayrollAdjustments(input));
   }

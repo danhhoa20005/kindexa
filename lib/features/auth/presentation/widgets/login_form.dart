@@ -256,6 +256,7 @@ class _LoginFormState extends State<LoginForm> {
   static String _loginError(AppLocalizations l10n, Failure failure) => switch (failure.code) {
     'SCHOOL_CODE_REQUIRED' => l10n.authSchoolCodeRequired,
     'ACCOUNT_LOCKED' => l10n.authAccountLocked,
+    'CAMPUS_LOCKED' => AppLocale.serverMessageOr(failure.message, l10n.authCampusLocked, locale: l10n.localeName),
     'TENANT_SUSPENDED' => l10n.authTenantSuspended,
     'MAINTENANCE_MODE' => AppLocale.serverMessageOr(failure.message, l10n.errorMaintenance, locale: l10n.localeName),
     'BOT_DETECTED' => l10n.errorForbidden,

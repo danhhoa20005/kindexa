@@ -28,6 +28,8 @@ abstract final class AttendanceMapper {
       pickerName: json.strOr('pickerName'),
       note: json.strOr('note'),
       recordedByName: json.strOr('recordedByName'),
+      attendanceMethod: json.strOr('attendanceMethod', 'manual'),
+      skipAfternoonSnack: json.boolOr('skipAfternoonSnack'),
     );
   }
 

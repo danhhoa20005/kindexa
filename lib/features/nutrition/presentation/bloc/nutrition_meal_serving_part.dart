@@ -182,6 +182,61 @@ extension _NutritionServingHandlers on NutritionBloc {
     });
   }
 
+  Future<void> _onMealCancellationsLoaded(NutritionMealCancellationsLoaded event, Emitter<NutritionState> emit) async {
+    final repo = _repository;
+    final classroomId = state.classroomId;
+    if (repo == null || !state.isTeacher || classroomId == null || classroomId.isEmpty) return;
+    final generation = _generation;
+    final todayKey = SchoolTime.todayKey(_clock());
+    final res = await repo.getMealCancellations(classroomId: classroomId, startDateKey: todayKey);
+    if (emit.isDone || isClosed || generation != _generation || state.classroomId != classroomId) return;
+    res.fold((_) {}, (list) => emit(state.copyWith(mealCancellations: list)));
+  }
+
+  Future<void> _onTeacherKitchenAction(NutritionTeacherKitchenActionEvent event, Emitter<NutritionState> emit) async {
+    final repo = _repository;
+    final classroomId = state.classroomId;
+    if (repo == null || !state.isTeacher || classroomId == null || classroomId.isEmpty) return;
+    if (state.kitchenActionStatus == SubmitStatus.submitting) return;
+
+    final generation = _generation;
+    final todayKey = SchoolTime.todayKey(_clock());
+    emit(
+      state.copyWith(
+        kitchenActionStatus: SubmitStatus.submitting,
+        clearKitchenActionFailure: true,
+        clearKitchenActionMessage: true,
+      ),
+    );
+
+    final Result<String?> res = await switch (event) {
+      NutritionMorningReportConfirmed() => repo.confirmMorningMealReport(
+        classroomId: classroomId,
+        dateKey: state.selectedServingDateKey ?? todayKey,
+      ),
+      NutritionMealCancellationCreated(:final params) => repo.createMealCancellation(params),
+      NutritionMealCancellationRevoked(:final cancellationId) => repo.revokeMealCancellation(cancellationId),
+    };
+    if (emit.isDone || isClosed || generation != _generation || state.classroomId != classroomId) return;
+
+    res.fold(
+      (failure) => emit(state.copyWith(kitchenActionStatus: SubmitStatus.failure, kitchenActionFailure: failure)),
+      (msg) {
+        emit(
+          state.copyWith(
+            kitchenActionStatus: SubmitStatus.success,
+            kitchenActionMessage: msg,
+            clearKitchenActionFailure: true,
+          ),
+        );
+        if (!isClosed) {
+          add(NutritionMealServingRefreshed(dateKey: state.selectedServingDateKey));
+          add(const NutritionMealCancellationsLoaded());
+        }
+      },
+    );
+  }
+
   (ClassroomDietaryAlerts?, Failure?) _resolveAlertsResult(Result<ClassroomDietaryAlerts>? alertsResult) {
     if (alertsResult == null) return (null, null);
     ClassroomDietaryAlerts? alerts;

@@ -56,7 +56,7 @@ void main() {
       expect(UserRole.accountant.canReadAllClassrooms, isFalse);
       expect(UserRole.guard.canReadAllClassrooms, isFalse);
 
-      expect(UserRole.guard.canSubmitTimekeepingCorrection, isFalse);
+      expect(UserRole.guard.canSubmitTimekeepingCorrection, isTrue);
       expect(UserRole.chef.canSubmitTimekeepingCorrection, isTrue);
 
       expect(UserRole.principal.canSubmitStaffLeave, isFalse);
@@ -68,6 +68,10 @@ void main() {
       expect(_auth(UserRole.principal, position: 'principal').session!.user.isVicePrincipal, isFalse);
       expect(_auth(UserRole.chef, position: 'kitchen_helper').session!.user.isKitchenHelper, isTrue);
       expect(_auth(UserRole.chef, position: 'head_chef').session!.user.isKitchenHelper, isFalse);
+      for (final pos in ['head_teacher', 'general_supervisor', 'youth_leader']) {
+        expect(_auth(UserRole.teacher, position: pos).session!.user.isGeneralSupervisor, isTrue);
+      }
+      expect(_auth(UserRole.teacher, position: 'teacher').session!.user.isGeneralSupervisor, isFalse);
       for (final pos in ['nurse', 'cleaner', 'maintenance', 'driver']) {
         expect(_auth(UserRole.guard, position: pos).session!.user.isNonSecuritySupportStaff, isTrue);
       }
@@ -174,7 +178,7 @@ void main() {
       expect(requiredModulesForPath('/chef/schedule'), const [TenantModules.hr]);
       expect(requiredModulesForPath('/teacher/timesheets'), TenantModules.hrInternalAnyOf);
       expect(requiredModulesForPath('/teacher/internal-notices'), TenantModules.hrInternalAnyOf);
-      expect(requiredModulesForPath('/teacher/payroll'), const [TenantModules.hr]);
+      expect(requiredModulesForPath('/teacher/payroll'), TenantModules.payrollAnyOf);
       expect(requiredModulesForPath('/hr/my-payroll'), const [TenantModules.hr]);
       expect(requiredModulesForPath('/accountant/staff-leave/new'), const [TenantModules.hr]);
       expect(requiredModulesForPath('/principal/tasks'), const [TenantModules.reports]);

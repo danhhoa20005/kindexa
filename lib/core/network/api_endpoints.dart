@@ -1,8 +1,7 @@
-/// Đường dẫn API tương đối dưới `/api/v1`, đã đối chiếu 100% SaaS router (`backend/src/saas/routes/school*.js`).
+/// Đường dẫn API tương đối dưới `/api/v1`, đã đối chiếu 100% SaaS router (`backend/src/saas/routes/school*.js`, nhánh `origin/Khoa`).
 ///
 /// NOTE: Không thêm các route đã bị khóa 501/410 ở bản SaaS (`/hr/recruitment*`,
-/// `/hr/personal-requests*`, `/timekeeping/overtime*`, `/finance/export/payroll`,
-/// `POST /nutrition/food-inspections`).
+/// `/hr/personal-requests*`, `/timekeeping/overtime*`, `/finance/export/payroll`).
 abstract final class ApiEndpoints {
   // ── Auth & personal profile ─────────────────────────────────────────────────
   static const login = '/auth/login';
@@ -28,8 +27,11 @@ abstract final class ApiEndpoints {
   static String classroom(String id) => '/classrooms/$id';
   static const classroomTeacherCandidates = '/classrooms/teacher-candidates';
   static String classroomHomeroomTeacher(String id) => '/classrooms/$id/homeroom-teacher';
+  static const teacherContinuityOverview = '/teacher-continuity/overview';
+  static const teacherContinuityReconcile = '/teacher-continuity/reconcile';
 
   // ── Attendance & leave ──────────────────────────────────────────────────────
+  static const attendanceCheckIn = '/attendance/check-in';
   static String attendanceByStudent(String id) => '/attendance/student/$id';
   static String attendanceByClass(String id) => '/attendance/class/$id';
   static const attendanceBulk = '/attendance/bulk';
@@ -73,22 +75,33 @@ abstract final class ApiEndpoints {
   static const nutritionInventory = '/nutrition/inventory';
   static const nutritionInventoryImport = '/nutrition/inventory/import';
   static const nutritionInventoryExport = '/nutrition/inventory/export';
+  static const nutritionInventoryDisposeExpired = '/nutrition/inventory/dispose-expired';
   static String nutritionInventoryDispose(String id) => '/nutrition/inventory/$id/dispose';
   static String nutritionInventoryReturn(String id) => '/nutrition/inventory/$id/return';
   static const nutritionInventoryAlerts = '/nutrition/inventory/alerts';
   static const nutritionInventoryTransactions = '/nutrition/inventory/transactions';
+  static const nutritionProcurementDailyPlan = '/nutrition/procurement/daily-plan';
+  static const nutritionProcurementReceiveBatch = '/nutrition/procurement/receive-batch';
   static const nutritionSuppliers = '/nutrition/suppliers';
   static String nutritionSupplier(String id) => '/nutrition/suppliers/$id';
   static const nutritionEquipment = '/nutrition/equipment';
   static String nutritionEquipmentMaintenance(String id) => '/nutrition/equipment/$id/maintenance';
   static const nutritionStaff = '/nutrition/staff';
+  static const nutritionStaffSyncFromHr = '/nutrition/staff/sync-from-hr';
   static const nutritionFoodSamples = '/nutrition/food-samples';
+  static const nutritionFoodSamplesBulkCreate = '/nutrition/food-samples/bulk-create';
+  static const nutritionFoodSamplesBulkDispose = '/nutrition/food-samples/bulk-dispose';
   static String nutritionFoodSampleDispose(String id) => '/nutrition/food-samples/$id/dispose';
   static const nutritionFoodInspections = '/nutrition/food-inspections';
   static const nutritionSafetyDay = '/nutrition/safety/day';
   static String nutritionSafetyStep(String mealType, int step) => '/nutrition/safety/$mealType/steps/$step';
+  static const nutritionMealCancellations = '/nutrition/meal-cancellations';
+  static String nutritionMealCancellationById(String id) => '/nutrition/meal-cancellations/$id';
+  static String nutritionMealCancellationReview(String id) => '/nutrition/meal-cancellations/$id/review';
   static const mealServingsDaily = '/nutrition/servings/daily';
   static const mealServingsOperations = '/nutrition/servings/operations';
+  static String mealServingReportMorning(String classroomId) =>
+      '/nutrition/servings/operations/$classroomId/report-morning';
   static String mealServingCooked(String classroomId) => '/nutrition/servings/operations/$classroomId/cooked';
   static String mealServingDelivered(String classroomId) => '/nutrition/servings/operations/$classroomId/delivered';
   static String mealServingReceived(String classroomId) => '/nutrition/servings/operations/$classroomId/received';
@@ -181,6 +194,11 @@ abstract final class ApiEndpoints {
 
   // ── Timekeeping & Biometrics ────────────────────────────────────────────────
   static const myTimekeeping = '/timekeeping/me';
+  static const myTimesheetCalendar = '/timekeeping/timesheet/me';
+  static const monthlyTimesheet = '/timekeeping/timesheet/monthly';
+  static const payrollSalaryConfigs = '/timekeeping/payroll-salary-configs';
+  static String payrollSalaryConfigByEmployee(String employeeId) => '/timekeeping/payroll-salary-configs/$employeeId';
+  static String studentAttendanceCard(String studentId) => '/timekeeping/student-cards/$studentId';
   static const timekeepingCheckIn = '/timekeeping/check-in';
   static const timekeepingDaily = '/timekeeping/daily';
   static const timekeepingCorrections = '/timekeeping/corrections';
@@ -221,6 +239,7 @@ abstract final class ApiEndpoints {
   static const myStaffing = '/hr/my-staffing';
   static const myPayroll = '/hr/my-payroll';
   static const hrPayroll = '/hr/payroll';
+  static const hrPayrollExport = '/hr/payroll/export';
   static const hrPayrollGenerate = '/hr/payroll/generate';
   static String hrPayrollAdjustments(String id) => '/hr/payroll/$id/adjustments';
   static String hrPayrollStatus(String id) => '/hr/payroll/$id/status';

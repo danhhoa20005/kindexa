@@ -2,12 +2,13 @@ import 'package:equatable/equatable.dart';
 
 import '../../../../l10n/gen/pure_l10n.dart';
 
-/// 4 bữa ăn chuẩn theo `kitchenSafetyController.js` (`MEALS`).
+/// 5 bữa ăn chuẩn theo `kitchenSafetyController.js` & `FoodSample.js` (`MEALS`).
 enum KitchenMealSlot {
   breakfast('breakfast'),
   morningSnack('morningSnack'),
   lunch('lunch'),
-  afternoonSnack('afternoonSnack');
+  afternoonSnack('afternoonSnack'),
+  dinner('dinner');
 
   const KitchenMealSlot(this.apiValue);
 
@@ -18,6 +19,7 @@ enum KitchenMealSlot {
     KitchenMealSlot.morningSnack => PureL10n.pKitchMealMorningSnack(),
     KitchenMealSlot.lunch => PureL10n.pKitchMealLunch(),
     KitchenMealSlot.afternoonSnack => PureL10n.pKitchMealAfternoonSnack(),
+    KitchenMealSlot.dinner => PureL10n.pKitchMealDinner(),
   };
 
   static KitchenMealSlot? fromApi(String? value) => switch (value) {
@@ -25,6 +27,7 @@ enum KitchenMealSlot {
     'morningSnack' => KitchenMealSlot.morningSnack,
     'lunch' => KitchenMealSlot.lunch,
     'afternoonSnack' => KitchenMealSlot.afternoonSnack,
+    'dinner' => KitchenMealSlot.dinner,
     _ => null,
   };
 

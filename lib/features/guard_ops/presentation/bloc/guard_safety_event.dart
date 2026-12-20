@@ -89,6 +89,16 @@ final class GuardEmergencyActivated extends GuardSafetyEvent {
   List<Object?> get props => [params];
 }
 
+final class GuardEmergencyResolved extends GuardSafetyEvent {
+  const GuardEmergencyResolved({required this.emergencyId, required this.resolutionNote});
+
+  final String emergencyId;
+  final String resolutionNote;
+
+  @override
+  List<Object?> get props => [emergencyId, resolutionNote];
+}
+
 final class GuardSafetyFeedbackCleared extends GuardSafetyEvent {
   const GuardSafetyFeedbackCleared();
 }

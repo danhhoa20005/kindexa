@@ -41,4 +41,7 @@ abstract interface class PickupRepository {
 
   /// Xác minh mã OTP 6 số (`POST /pickups/pickup-otp/:id/verify`), tạo `PickupRecord` trạng thái `scheduled`.
   Future<Result<PickupRecord>> verifyPickupOtp({required String challengeId, required String otp});
+
+  /// Phụ huynh lưu & gửi nhà trường phê duyệt người đón ủy quyền (`POST /pickups` `mode: 'save_authorized_pickers'`).
+  Future<Result<String?>> saveParentAuthorizedPickers(SaveAuthorizedPickersParams params);
 }

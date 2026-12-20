@@ -74,3 +74,35 @@ final class NutritionMealReceiptSubmitted extends NutritionEvent {
 final class NutritionMealReceiptStatusCleared extends NutritionEvent {
   const NutritionMealReceiptStatusCleared();
 }
+
+/// Tải danh sách phiếu báo cắt suất ăn của lớp hiện tại (`GET /nutrition/meal-cancellations`).
+final class NutritionMealCancellationsLoaded extends NutritionEvent {
+  const NutritionMealCancellationsLoaded();
+}
+
+/// Nhóm sự kiện thao tác báo Bếp của giáo viên (`report-morning`, tạo/hủy `meal-cancellations`).
+sealed class NutritionTeacherKitchenActionEvent extends NutritionEvent {
+  const NutritionTeacherKitchenActionEvent();
+}
+
+final class NutritionMorningReportConfirmed extends NutritionTeacherKitchenActionEvent {
+  const NutritionMorningReportConfirmed();
+}
+
+final class NutritionMealCancellationCreated extends NutritionTeacherKitchenActionEvent {
+  const NutritionMealCancellationCreated(this.params);
+
+  final CreateClassMealCancellationParams params;
+
+  @override
+  List<Object?> get props => [params];
+}
+
+final class NutritionMealCancellationRevoked extends NutritionTeacherKitchenActionEvent {
+  const NutritionMealCancellationRevoked(this.cancellationId);
+
+  final String cancellationId;
+
+  @override
+  List<Object?> get props => [cancellationId];
+}

@@ -2436,5 +2436,15 @@
       "end": {"type": "String"}
     }
   },
-  "prinNoAttendanceRateBars": "Các lớp trong kỳ chưa có tỷ lệ chuyên cần được ghi nhận. Xem chi tiết từng lớp bên dưới."
+  "prinNoAttendanceRateBars": "Các lớp trong kỳ chưa có tỷ lệ chuyên cần được ghi nhận. Xem chi tiết từng lớp bên dưới.",
+  "prinContinuityBannerTitle": "Cảnh báo liên tục giáo viên ({count} lớp)",
+  "@prinContinuityBannerTitle": {"placeholders": {"count": {"type": "int"}}},
+  "prinContinuityBannerSub": "{critical} lớp khuyết GV · {absent} lớp có GV nghỉ hôm nay",
+  "@prinContinuityBannerSub": {
+    "placeholders": {
+      "critical": {"type": "int"},
+      "absent": {"type": "int"}
+    }
+  },
+  "prinContinuityReconcileAction": "Đồng bộ & xử lý thiếu GV"
 }

@@ -64,7 +64,7 @@ class ChefSafetyInventoryBloc extends Bloc<ChefSafetyInventoryEvent, ChefSafetyI
   Future<void> _fetchAll(Emitter<ChefSafetyInventoryState> emit, String dateKey) async {
     final epoch = ++_loadEpoch;
     final c = _loadCancel = _replaceCancel(_loadCancel);
-    final data = await _fetchSafetyInventoryBundle(_repo, dateKey, c);
+    final data = await _fetchSafetyInventoryBundle(_repo, dateKey, c, isKitchenHelper: _isKitchenHelper);
     if (emit.isDone || epoch != _loadEpoch || c.isCancelled) return;
 
     final primaryFail = data.safetyRes.failureOrNull ?? data.lotsRes.failureOrNull;
@@ -76,8 +76,9 @@ class ChefSafetyInventoryBloc extends Bloc<ChefSafetyInventoryEvent, ChefSafetyI
 
     final procFail = data.procReqRes.failureOrNull ?? data.procItemsRes.failureOrNull;
     final procurementAvailable =
-        procFail == null ||
-        (procFail is! ForbiddenFailure && procFail is! ModuleUnavailableFailure && procFail is! NotFoundFailure);
+        !_isKitchenHelper &&
+        (procFail == null ||
+            (procFail is! ForbiddenFailure && procFail is! ModuleUnavailableFailure && procFail is! NotFoundFailure));
     final nextSafetyDay = data.safetyRes.valueOrNull;
     final keepSafetyDay = nextSafetyDay == null && state.safetyDay?.dateKey == dateKey;
     final partialErrors = List<String>.unmodifiable(
@@ -344,10 +345,26 @@ typedef _SafetyInventoryBundle = ({
 Future<_SafetyInventoryBundle> _fetchSafetyInventoryBundle(
   KitchenOpsRepository repo,
   String dateKey,
-  Cancellation c,
-) async {
+  Cancellation c, {
+  bool isKitchenHelper = false,
+}) async {
   final safetyF = repo.getSafetyDay(dateKey: dateKey, cancellation: c);
   final samplesF = repo.getFoodSamples(cancellation: c);
+  if (isKitchenHelper) {
+    return (
+      safetyRes: await safetyF,
+      samplesRes: await samplesF,
+      alertsRes: const Result.success(KitchenInventoryAlerts()),
+      lotsRes: const Result.success(<KitchenInventoryLot>[]),
+      txRes: const Result.success(<KitchenInventoryTransaction>[]),
+      ingRes: const Result.success(<KitchenIngredient>[]),
+      reqRes: const Result.success(<KitchenRequest>[]),
+      procItemsRes: const Result.success(<ProcurementCatalogItem>[]),
+      procReqRes: const Result.success(<KitchenProcurementRequest>[]),
+      supRes: const Result.success(<KitchenSupplier>[]),
+      eqRes: const Result.success(<KitchenEquipment>[]),
+    );
+  }
   final alertsF = repo.getInventoryAlerts(cancellation: c);
   final lotsF = repo.getInventory(cancellation: c);
   final txF = repo.getInventoryTransactions(cancellation: c);

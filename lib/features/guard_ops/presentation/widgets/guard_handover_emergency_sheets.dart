@@ -297,3 +297,86 @@ class _EmergencyActivateSheetBodyState extends State<_EmergencyActivateSheetBody
     );
   }
 }
+
+/// Bottom sheet kết thúc chế độ khẩn cấp (`PATCH /guard/emergency-mode/:id/resolve`, `c729b285`),
+/// yêu cầu ghi chú biên bản xác nhận an toàn tối thiểu 5 ký tự + trượt xác nhận chống chạm nhầm.
+Future<void> showGuardEmergencyResolveSheet(
+  BuildContext context, {
+  required GuardSafetyBloc bloc,
+  required GuardEmergencyMode emergency,
+}) {
+  return showAppBottomSheet<void>(
+    context,
+    builder: (_) => _EmergencyResolveSheetBody(bloc: bloc, emergency: emergency),
+  );
+}
+
+class _EmergencyResolveSheetBody extends StatefulWidget {
+  const _EmergencyResolveSheetBody({required this.bloc, required this.emergency});
+
+  final GuardSafetyBloc bloc;
+  final GuardEmergencyMode emergency;
+
+  @override
+  State<_EmergencyResolveSheetBody> createState() => _EmergencyResolveSheetBodyState();
+}
+
+class _EmergencyResolveSheetBodyState extends State<_EmergencyResolveSheetBody> {
+  final _noteCtrl = TextEditingController();
+
+  @override
+  void dispose() {
+    _noteCtrl.dispose();
+    super.dispose();
+  }
+
+  bool get _canSubmit => _noteCtrl.text.trim().length >= 5;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    final trimmed = _noteCtrl.text.trim();
+    return SingleChildScrollView(
+      padding: EdgeInsets.fromLTRB(
+        AppSpacing.md,
+        AppSpacing.xs,
+        AppSpacing.md,
+        AppSpacing.lg + MediaQuery.viewInsetsOf(context).bottom,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(l10n.guardResolveEmergencyTitle, style: theme.textTheme.titleLarge),
+          const SizedBox(height: AppSpacing.xs),
+          Text(
+            widget.emergency.title,
+            style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          AppTextField(
+            label: l10n.guardResolveEmergencyNoteLabel,
+            hint: l10n.guardResolveEmergencyNoteHint,
+            controller: _noteCtrl,
+            maxLines: 3,
+            maxLength: 1000,
+            errorText: trimmed.isNotEmpty && trimmed.length < 5 ? l10n.guardResolveEmergencyNoteMinError : null,
+            onChanged: (_) => setState(() {}),
+          ),
+          const SizedBox(height: AppSpacing.md),
+          LucianSlideConfirm(
+            label: l10n.guardResolveEmergencyBtn,
+            confirmedLabel: l10n.guardResolveEmergencyBtn,
+            enabled: _canSubmit,
+            onConfirmed: () {
+              if (!_canSubmit) return;
+              widget.bloc.add(GuardEmergencyResolved(emergencyId: widget.emergency.id, resolutionNote: trimmed));
+              Navigator.of(context).pop();
+            },
+          ),
+        ],
+      ),
+    );
+  }
+}

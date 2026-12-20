@@ -11,6 +11,7 @@ import '../../../../core/widgets/async_content.dart';
 import '../../domain/entities/nutrition_entities.dart';
 import '../bloc/nutrition_bloc.dart';
 import 'class_day_meal_detail_sheet.dart';
+import 'class_meal_cancellation_sheet.dart';
 import 'day_menu_card.dart';
 import 'dietary_alerts_card.dart';
 import 'meal_serving_card.dart';
@@ -84,12 +85,25 @@ class _NutritionMenuContentState extends State<NutritionMenuContent> {
             servingStatus: state.servingStatus,
             record: state.mealServing,
             plannedServings: state.plannedServings,
+            mealCancellations: state.mealCancellations,
+            kitchenActionBusy: state.kitchenActionStatus == SubmitStatus.submitting,
             failure: state.servingFailure,
             todayKey: todayKey,
             selectedDateKey: state.selectedServingDateKey ?? todayKey,
             className: menu.className,
             onDateChanged: (dateKey) => context.read<NutritionBloc>().add(NutritionServingDateSelected(dateKey)),
             onOpenDayDetail: () => showClassDayMealDetailSheet(context, initialDayOfWeek: _selectedDayOfWeek),
+            onReportMorning: () => context.read<NutritionBloc>().add(const NutritionMorningReportConfirmed()),
+            onOpenMealCancellation: state.classroomId == null
+                ? null
+                : () async {
+                    final bloc = context.read<NutritionBloc>();
+                    final params = await showClassMealCancellationSheet(context, classroomId: state.classroomId!);
+                    if (params != null && context.mounted) {
+                      bloc.add(NutritionMealCancellationCreated(params));
+                    }
+                  },
+            onRevokeMealCancellation: (id) => context.read<NutritionBloc>().add(NutritionMealCancellationRevoked(id)),
             onRetry: widget.onRetryServing,
           ),
           const SizedBox(height: AppSpacing.sm),

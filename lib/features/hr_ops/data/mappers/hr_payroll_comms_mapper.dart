@@ -72,6 +72,46 @@ abstract final class HrPayrollCommsMapper {
     );
   }
 
+  static HrMonthlyTimesheetSummaryReport monthlyTimesheetReportFromJson(JsonMap data) {
+    final period = data.obj('period');
+    final summary = data.obj('summary');
+    final rows = data.objList('rows').map(monthlyTimesheetRowFromJson).toList(growable: false);
+    final now = SchoolTime.now();
+    return HrMonthlyTimesheetSummaryReport(
+      month: period?.intOr('month', summary?.intOr('month', now.month) ?? now.month) ?? now.month,
+      year: period?.intOr('year', summary?.intOr('year', now.year) ?? now.year) ?? now.year,
+      standardWorkDays: period?.intOr('standardWorkDays', summary?.intOr('standardWorkDays', 26) ?? 26) ?? 26,
+      totalEmployees: summary?.intOr('totalEmployees', rows.length) ?? rows.length,
+      activeWorkers:
+          summary?.intOr('activeWorkers', rows.where((r) => r.totalCong > 0).length) ??
+          rows.where((r) => r.totalCong > 0).length,
+      totalPresentDays: summary?.intOr('totalPresentDays', 0) ?? 0,
+      totalNormalHours: _doubleOr(summary?['totalNormalHours']),
+      totalCong: _doubleOr(summary?['totalCong']),
+      totalAlerts: summary?.intOr('totalAlerts', 0) ?? 0,
+      rows: rows,
+    );
+  }
+
+  static HrMonthlyTimesheetRow monthlyTimesheetRowFromJson(JsonMap json) => HrMonthlyTimesheetRow(
+    employeeId: json.id('employeeId') ?? json.strOr('_id'),
+    employeeCode: json.strOr('employeeCode'),
+    fullName: json.str('fullName') ?? json.strOr('employeeName'),
+    position: json.strOr('position', 'teacher'),
+    departmentName: json.strOr('departmentName'),
+    campus: json.strOr('campus'),
+    actualPresentDays: json.intOr('actualPresentDays', 0),
+    normalHours: _doubleOr(json['normalHours']),
+    overtimeHours: _doubleOr(json['overtimeHours']),
+    workCong: _doubleOr(json['workCong']),
+    paidLeaveDays: _doubleOr(json['paidLeaveDays']),
+    unpaidLeaveDays: _doubleOr(json['unpaidLeaveDays']),
+    totalCong: _doubleOr(json['totalCong']),
+    lateCount: json.intOr('lateCount', 0),
+    totalLateMinutes: json.intOr('totalLateMinutes', 0),
+    missingCheckoutCount: json.intOr('missingCheckoutCount', 0),
+  );
+
   static HrInternalOverview internalOverviewFromJson(JsonMap data) {
     return HrInternalOverview(
       announcements: data.objList('announcements').map(_announcementFromJson).toList(growable: false),

@@ -27,7 +27,11 @@ class StatusPresentation {
       'absent' ||
       'absent_permission' ||
       'absent_no_permission' => StatusPresentation(l10n.statusAbsent, StatusTone.danger, Icons.cancel_outlined),
-      null || '' => StatusPresentation(l10n.statusNotRecorded, StatusTone.neutral, Icons.radio_button_unchecked),
+      null ||
+      '' ||
+      'unmarked' ||
+      'not_recorded' ||
+      'not_marked' => StatusPresentation(l10n.statusNotRecorded, StatusTone.neutral, Icons.radio_button_unchecked),
       _ => StatusPresentation(l10n.statusUnknown, StatusTone.neutral, Icons.help_outline),
     };
   }

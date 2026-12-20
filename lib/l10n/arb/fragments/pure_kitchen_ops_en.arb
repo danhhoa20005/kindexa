@@ -14,6 +14,7 @@
   "pKitchSeverityMild": "Mild",
   "pKitchSeverityModerate": "Moderate",
   "pKitchSeveritySevere": "Severe",
+  "pKitchSeverityAnaphylaxis": "Anaphylaxis",
   "pKitchAllergenGluten": "Gluten / Wheat",
   "pKitchAllergenCrustacean": "Shellfish / Crustaceans",
   "pKitchAllergenFish": "Fish",
@@ -105,6 +106,7 @@
   "pKitchMealMorningSnack": "Morning snack",
   "pKitchMealLunch": "Lunch",
   "pKitchMealAfternoonSnack": "Afternoon snack",
+  "pKitchMealDinner": "Dinner",
   "pKitchStageRawChecked": "Pass S1 · Raw ingredients",
   "pKitchStageProcessingChecked": "Pass S2 · Cooking",
   "pKitchStageReady": "All 3 steps passed",
@@ -227,5 +229,6 @@
   "pKitchPartialSuppliers": "Suppliers",
   "pKitchPartialEquipments": "Kitchen equipment",
   "pKitchNoPublishedMenuTitle": "No published weekly menu yet",
-  "pKitchNoPublishedMenuHint": "No Principal-approved and published menu is available for this date. Please submit the weekly menu and ask the Principal to approve & publish it before recording 3-step inspections or 24h food samples."
+  "pKitchNoPublishedMenuHint": "No Principal-approved and published menu is available for this date. Please submit the weekly menu and ask the Principal to approve & publish it before recording 3-step inspections or 24h food samples.",
+  "pKitchDietCustom": "Custom diet"
 }

@@ -93,23 +93,53 @@ class TuitionBreakdownCard extends StatelessWidget {
           ),
           if (invoice.remainingAmount > 0) ...[
             const SizedBox(height: AppSpacing.xs),
-            AppButton(
-              label: l10n.ptFastCopyAmount,
-              icon: Icons.copy_rounded,
-              variant: AppButtonVariant.tonal,
-              expand: false,
-              onPressed: () async {
-                try {
-                  await Clipboard.setData(ClipboardData(text: '${invoice.remainingAmount}'));
-                } on Object {
-                  return;
-                }
-                if (!context.mounted) return;
-                final formatted = Formatters.money(invoice.remainingAmount, locale);
-                ScaffoldMessenger.maybeOf(context)
-                  ?..hideCurrentSnackBar()
-                  ..showSnackBar(SnackBar(content: Text(l10n.ptFastCopiedAmount(formatted))));
-              },
+            InfoRow(
+              icon: Icons.description_outlined,
+              label: l10n.tuitionTransferMemoLabel,
+              value: invoice.transferMemo,
+            ),
+            const SizedBox(height: AppSpacing.xs),
+            Wrap(
+              spacing: AppSpacing.xs,
+              runSpacing: AppSpacing.xs,
+              children: [
+                AppButton(
+                  label: l10n.ptFastCopyAmount,
+                  icon: Icons.copy_rounded,
+                  variant: AppButtonVariant.tonal,
+                  expand: false,
+                  onPressed: () async {
+                    try {
+                      await Clipboard.setData(ClipboardData(text: '${invoice.remainingAmount}'));
+                    } on Object {
+                      return;
+                    }
+                    if (!context.mounted) return;
+                    final formatted = Formatters.money(invoice.remainingAmount, locale);
+                    ScaffoldMessenger.maybeOf(context)
+                      ?..hideCurrentSnackBar()
+                      ..showSnackBar(SnackBar(content: Text(l10n.ptFastCopiedAmount(formatted))));
+                  },
+                ),
+                AppButton(
+                  label: l10n.tuitionCopyTransferMemo,
+                  icon: Icons.assignment_outlined,
+                  variant: AppButtonVariant.outlined,
+                  expand: false,
+                  onPressed: () async {
+                    final memo = invoice.transferMemo;
+                    try {
+                      await Clipboard.setData(ClipboardData(text: memo));
+                    } on Object {
+                      return;
+                    }
+                    if (!context.mounted) return;
+                    ScaffoldMessenger.maybeOf(context)
+                      ?..hideCurrentSnackBar()
+                      ..showSnackBar(SnackBar(content: Text(l10n.tuitionCopiedTransferMemo(memo))));
+                  },
+                ),
+              ],
             ),
           ],
           if (invoice.dueDate != null)

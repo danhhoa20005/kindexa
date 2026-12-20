@@ -95,4 +95,78 @@ class NutritionRepositoryImpl implements NutritionRepository {
       return NutritionMapper.mealServing(requireDataMap(body));
     });
   }
+
+  @override
+  Future<Result<String?>> confirmMorningMealReport({required String classroomId, required String dateKey}) {
+    final targetClassId = classroomId.trim();
+    if (targetClassId.isEmpty) {
+      return Future.value(const Result.failure(ValidationFailure(code: 'CLASSROOM_REQUIRED')));
+    }
+    return guardResult(() async {
+      final body = await _client.post(
+        ApiEndpoints.mealServingReportMorning(targetClassId),
+        body: {'date': dateKey.trim()},
+      );
+      return requireMap(body).str('message');
+    });
+  }
+
+  @override
+  Future<Result<List<ClassMealCancellationNotice>>> getMealCancellations({
+    required String classroomId,
+    String? startDateKey,
+    Cancellation? cancellation,
+  }) {
+    final targetClassId = classroomId.trim();
+    if (targetClassId.isEmpty) {
+      return Future.value(const Result.success(<ClassMealCancellationNotice>[]));
+    }
+    return guardResult(() async {
+      final body = await _client.get(
+        ApiEndpoints.nutritionMealCancellations,
+        query: {
+          'classroomId': targetClassId,
+          if (startDateKey != null && startDateKey.trim().isNotEmpty) 'startDate': startDateKey.trim(),
+        },
+        cancellation: cancellation,
+      );
+      return NutritionMapper.mealCancellations(body);
+    });
+  }
+
+  @override
+  Future<Result<String?>> createMealCancellation(CreateClassMealCancellationParams params) {
+    if (params.classroomId.trim().isEmpty || params.cancelledMeals.isEmpty) {
+      return Future.value(const Result.failure(ValidationFailure()));
+    }
+    return guardResult(() async {
+      final body = await _client.post(
+        ApiEndpoints.nutritionMealCancellations,
+        body: <String, Object?>{
+          'classroomId': params.classroomId.trim(),
+          'targetDateKey': params.targetDateKey.trim(),
+          'cancelledMeals': params.cancelledMeals,
+          'scope': 'entire_class',
+          'studentIds': const <String>[],
+          'eventType': params.eventType.trim(),
+          'title': params.title.trim(),
+          'reason': params.reason.trim(),
+          'billingPolicy': params.billingPolicy.trim(),
+        },
+      );
+      return requireMap(body).str('message');
+    });
+  }
+
+  @override
+  Future<Result<String?>> revokeMealCancellation(String cancellationId) {
+    final targetId = cancellationId.trim();
+    if (targetId.isEmpty) {
+      return Future.value(const Result.failure(ValidationFailure()));
+    }
+    return guardResult(() async {
+      final body = await _client.delete(ApiEndpoints.nutritionMealCancellationById(targetId));
+      return requireMap(body).str('message');
+    });
+  }
 }

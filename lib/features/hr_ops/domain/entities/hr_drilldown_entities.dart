@@ -135,6 +135,8 @@ class HrTodayOpsSnapshot extends Equatable {
     this.pendingLeaveCount = 0,
     this.correctionsLoaded = false,
     this.pendingCorrectionsCount = 0,
+    this.timesheetLoaded = false,
+    this.monthlyTimesheetReport,
     this.payrollLoaded = false,
     this.payrollReport,
     this.partialFailureLabels = const [],
@@ -155,6 +157,8 @@ class HrTodayOpsSnapshot extends Equatable {
   final int pendingLeaveCount;
   final bool correctionsLoaded;
   final int pendingCorrectionsCount;
+  final bool timesheetLoaded;
+  final HrMonthlyTimesheetSummaryReport? monthlyTimesheetReport;
   final bool payrollLoaded;
   final HrPayrollReport? payrollReport;
   final List<String> partialFailureLabels;
@@ -172,6 +176,8 @@ class HrTodayOpsSnapshot extends Equatable {
   List<HrPayrollEntry> get payrollExceptionEntries => payrollReport?.exceptionEntries ?? const [];
 
   int get payrollExceptionCount {
+    final ts = monthlyTimesheetReport;
+    if (ts != null) return ts.totalAlerts;
     final report = payrollReport;
     if (report == null) return 0;
     final flagged = report.exceptionEntries.length;
@@ -197,6 +203,8 @@ class HrTodayOpsSnapshot extends Equatable {
     pendingLeaveCount,
     correctionsLoaded,
     pendingCorrectionsCount,
+    timesheetLoaded,
+    monthlyTimesheetReport,
     payrollLoaded,
     payrollReport,
     partialFailureLabels,

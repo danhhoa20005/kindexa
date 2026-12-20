@@ -149,6 +149,7 @@ abstract final class HrAttendanceMapper {
       activeStaffCount: kpi?.intOr('activeStaffCount', 0) ?? 0,
       activeStudentCount: kpi?.intOr('activeStudentCount', 0) ?? 0,
       withBiometricFaceCount: kpi?.intOr('withBiometricFaceCount', 0) ?? 0,
+      withStudentCardCount: kpi?.intOr('withStudentCardCount', 0) ?? 0,
       storedOnDevicesCount: kpi?.intOr('storedOnDevicesCount', 0) ?? 0,
       unmatchedOnDevicesCount: kpi?.intOr('unmatchedOnDevicesCount', 0) ?? 0,
       devices: data.objList('devices').map(deviceFromJson).toList(growable: false),

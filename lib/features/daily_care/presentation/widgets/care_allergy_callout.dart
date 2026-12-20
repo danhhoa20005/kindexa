@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_tokens.dart';
+import '../../../../core/constants/preschool_enums.dart';
 import '../../../../core/errors/failure.dart';
 import '../../../../core/localization/l10n.dart';
 import '../../../../core/widgets/app_card.dart';
@@ -12,8 +13,11 @@ import '../../../nutrition/domain/entities/nutrition_entities.dart';
 
 /// Nhãn tóm tắt dị ứng/y tế cho một trẻ (dùng chung cho danh sách trẻ & màn xem trước).
 AppStatusChip buildStudentAllergyBadge(StudentDietaryAlert alert, [String? locale]) {
-  final hasSevere = alert.allergies.any((a) => a.severity == 'severe');
-  final allergens = alert.allergies.map((a) => a.allergen).where((e) => e.trim().isNotEmpty).toList();
+  final hasSevere = alert.allergies.any((a) => a.isHighDanger);
+  final allergens = alert.allergies
+      .map((a) => PreschoolEnums.allergenLabel(a.allergen, locale))
+      .where((e) => e.trim().isNotEmpty)
+      .toList();
   final label = allergens.isNotEmpty
       ? PureL10n.pCoreAllergyPrefix(allergens.join(', '), locale)
       : (alert.medicalReviewRequired ? PureL10n.pCoreMedicalReviewNeeded(locale) : PureL10n.pCoreMedicalNote(locale));
@@ -120,7 +124,7 @@ class CareAllergyCallout extends StatelessWidget {
           Semantics(
             liveRegion: true,
             child: Text(
-              '${l10n.nutritionBlockedAllergens}: ${data.blockedAllergens.join(', ')}',
+              '${l10n.nutritionBlockedAllergens}: ${data.blockedAllergens.map((a) => PreschoolEnums.allergenLabel(a, Localizations.localeOf(context).languageCode)).join(', ')}',
               style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.error, fontWeight: FontWeight.w700),
             ),
           ),
@@ -165,7 +169,7 @@ class ChildDietaryAlertCallout extends StatelessWidget {
               children: [
                 Icon(Icons.warning_amber_rounded, color: theme.colorScheme.error, size: 18),
                 Text(studentName, style: theme.textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w800)),
-                buildStudentAllergyBadge(data),
+                buildStudentAllergyBadge(data, Localizations.localeOf(context).languageCode),
               ],
             ),
             if (data.medicalNote.trim().isNotEmpty) ...[
@@ -264,7 +268,7 @@ class _AllergyItemRow extends StatelessWidget {
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
             Text(displayName, style: theme.textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w700)),
-            buildStudentAllergyBadge(alert),
+            buildStudentAllergyBadge(alert, Localizations.localeOf(context).languageCode),
           ],
         ),
         if (alert.medicalNote.isNotEmpty) ...[

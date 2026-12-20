@@ -201,8 +201,9 @@ class _CloseReconciliationSheetBodyState extends State<_CloseReconciliationSheet
     if (leftover + disposed != undelivered) {
       return l10n.kitchErrCloseSumMismatch(undelivered);
     }
-    if ((widget.report.hasVariance || disposed > 0) && note.isEmpty) {
-      return l10n.kitchErrCloseVarianceNote;
+    if (widget.report.hasVariance || widget.report.warnings.isNotEmpty || disposed > 0) {
+      if (note.isEmpty) return l10n.kitchErrCloseVarianceNote;
+      if (note.length < 5) return l10n.kitchRecNoteMin5Error;
     }
     return null;
   }

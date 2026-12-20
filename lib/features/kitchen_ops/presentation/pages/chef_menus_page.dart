@@ -77,27 +77,28 @@ class _ChefMenusViewState extends State<ChefMenusView> {
         body: Column(
           children: [
             HnManagementTopBar(title: l10n.kitchMenusDishesTitle, showBrandLogo: false),
-            AppResponsiveFrame(
-              child: Padding(
-                padding: EdgeInsets.fromLTRB(gutter, AppSpacing.xs, gutter, AppSpacing.xs),
-                child: HnSegmentedTabs<_MenusSegment>(
-                  selected: _segment,
-                  onChanged: (next) => setState(() => _segment = next),
-                  options: [
-                    HnSegmentOption(
-                      value: _MenusSegment.weeklyMenus,
-                      label: l10n.kitchTabWeeklyMenus,
-                      icon: Icons.calendar_view_week_rounded,
-                    ),
-                    HnSegmentOption(
-                      value: _MenusSegment.dishes,
-                      label: l10n.kitchTabDishesCatalog,
-                      icon: Icons.restaurant_menu_rounded,
-                    ),
-                  ],
+            if (!widget.isKitchenHelper)
+              AppResponsiveFrame(
+                child: Padding(
+                  padding: EdgeInsets.fromLTRB(gutter, AppSpacing.xs, gutter, AppSpacing.xs),
+                  child: HnSegmentedTabs<_MenusSegment>(
+                    selected: _segment,
+                    onChanged: (next) => setState(() => _segment = next),
+                    options: [
+                      HnSegmentOption(
+                        value: _MenusSegment.weeklyMenus,
+                        label: l10n.kitchTabWeeklyMenus,
+                        icon: Icons.calendar_view_week_rounded,
+                      ),
+                      HnSegmentOption(
+                        value: _MenusSegment.dishes,
+                        label: l10n.kitchTabDishesCatalog,
+                        icon: Icons.restaurant_menu_rounded,
+                      ),
+                    ],
+                  ),
                 ),
               ),
-            ),
             Expanded(
               child: BlocBuilder<ChefMenusBloc, ChefMenusState>(
                 builder: (context, state) => AsyncContent(
@@ -112,8 +113,10 @@ class _ChefMenusViewState extends State<ChefMenusView> {
                   },
                   builder: (_) => AppResponsiveFrame(
                     child: LucianSectionSwitcher(
-                      sectionKey: ValueKey<_MenusSegment>(_segment),
-                      child: _segment == _MenusSegment.weeklyMenus
+                      sectionKey: ValueKey<_MenusSegment>(
+                        widget.isKitchenHelper ? _MenusSegment.weeklyMenus : _segment,
+                      ),
+                      child: (widget.isKitchenHelper || _segment == _MenusSegment.weeklyMenus)
                           ? ChefWeeklyMenusTab(state: state, isKitchenHelper: widget.isKitchenHelper)
                           : ChefDishesTab(state: state, isKitchenHelper: widget.isKitchenHelper),
                     ),

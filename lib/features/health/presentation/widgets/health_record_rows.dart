@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../app/theme/app_tokens.dart';
+import '../../../../core/constants/preschool_enums.dart';
 import '../../../../core/formatting/formatters.dart';
 import '../../../../core/localization/l10n.dart';
 import '../../../../core/widgets/app_card.dart';
@@ -21,6 +22,7 @@ class AllergySeverityRow extends StatelessWidget {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final (label, tone, icon) = switch (normalizeAllergySeverity(item.severity)) {
+      'anaphylaxis' => (l10n.nutritionSeverityAnaphylaxis, StatusTone.danger, Icons.report_rounded),
       'severe' => (l10n.nutritionSeveritySevere, StatusTone.danger, Icons.error_outline_rounded),
       'mild' => (l10n.nutritionSeverityMild, StatusTone.info, Icons.info_outline_rounded),
       _ => (l10n.nutritionSeverityModerate, StatusTone.warning, Icons.warning_amber_rounded),
@@ -32,7 +34,10 @@ class AllergySeverityRow extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(item.allergen, style: theme.textTheme.titleSmall),
+              Text(
+                PreschoolEnums.allergenLabel(item.allergen, Localizations.localeOf(context).languageCode),
+                style: theme.textTheme.titleSmall,
+              ),
               if (item.note.isNotEmpty)
                 Text(item.note, style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
             ],

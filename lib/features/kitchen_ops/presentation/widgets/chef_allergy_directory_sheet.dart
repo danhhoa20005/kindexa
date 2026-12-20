@@ -293,7 +293,7 @@ class _AllergyDirectoryCard extends StatelessWidget {
                 for (final a in alert.allergies)
                   AppStatusChip(
                     label: '${KitchenAllergenCatalog.label(a.allergen)} · ${a.severityLabel}',
-                    tone: a.severity.toLowerCase() == 'severe' ? StatusTone.danger : StatusTone.warning,
+                    tone: a.isHighDanger ? StatusTone.danger : StatusTone.warning,
                     icon: Icons.no_meals_rounded,
                     dense: true,
                   ),

@@ -202,6 +202,15 @@ class MenuHomeSection extends StatelessWidget {
                   tintForeground: Theme.of(context).colorScheme.onPrimaryContainer,
                   onTap: onTap,
                 ),
+              if (data.dinner.isNotEmpty)
+                HnGroupedRow(
+                  title: l10n.parentHomeMenuDinner,
+                  subtitle: data.dinner,
+                  icon: Icons.nights_stay_outlined,
+                  tintContainer: Theme.of(context).colorScheme.primaryContainer,
+                  tintForeground: Theme.of(context).colorScheme.onPrimaryContainer,
+                  onTap: onTap,
+                ),
             ],
           ),
         ],
@@ -211,6 +220,25 @@ class MenuHomeSection extends StatelessWidget {
     final emptyLabel = (data == null || !data.isWeekPublished)
         ? l10n.rdNutrMenuUnpublishedTitle
         : l10n.parentHomeMenuEmpty;
+    final isCleanEmpty =
+        section.failure == null &&
+        (section.status == LoadStatus.empty || (section.status.hasContent && (data == null || !data.hasDishes)));
+    if (isCleanEmpty) {
+      final scheme = Theme.of(context).colorScheme;
+      return HnGroupedCard(
+        children: [
+          HnGroupedRow(
+            title: l10n.parentHomeMenuTitle,
+            subtitle: emptyLabel,
+            imageAsset: HoaNangKitAssets.moduleMeal,
+            icon: Icons.restaurant_rounded,
+            tintContainer: scheme.primaryContainer,
+            tintForeground: scheme.onPrimaryContainer,
+            onTap: onTap,
+          ),
+        ],
+      );
+    }
     return HomeSectionCard<TodayMenuSummary>(
       title: l10n.parentHomeMenuTitle,
       icon: Icons.restaurant_rounded,

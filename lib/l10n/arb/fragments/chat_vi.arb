@@ -137,5 +137,21 @@
   "chatBlockUserBtn": "Chặn tin nhắn 1:1 với người này",
   "chatUnblockUserBtn": "Bỏ chặn tin nhắn 1:1",
   "chatBlockedThreadBanner": "Hội thoại 1:1 đang tạm khóa gửi tin nhắn do thiết lập chặn an toàn. Các thông báo đón trả trẻ, điểm danh và thông báo trường vẫn hoạt động bình thường.",
-  "chatBlockUpdatedToast": "Đã cập nhật trạng thái chặn hội thoại 1:1."
+  "chatBlockUpdatedToast": "Đã cập nhật trạng thái chặn hội thoại 1:1.",
+  "chatYouPrefix": "Bạn: {message}",
+  "@chatYouPrefix": {
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "chatStudentAllergyContext": "Lưu ý dị ứng: {allergies}",
+  "@chatStudentAllergyContext": {
+    "placeholders": {
+      "allergies": {
+        "type": "String"
+      }
+    }
+  }
 }

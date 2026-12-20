@@ -25,11 +25,13 @@ class ParentPickupBloc extends Bloc<ParentPickupEvent, ParentPickupState> {
     required GetStudentPickups getPickups,
     required GetStudentDetail getStudentDetail,
     required CancelPickup cancelPickup,
+    SaveParentAuthorizedPickers? saveAuthorizedPickers,
     String Function()? today,
     DateTime Function()? now,
   }) : _getPickups = getPickups,
        _getStudentDetail = getStudentDetail,
        _cancelPickup = cancelPickup,
+       _saveAuthorizedPickers = saveAuthorizedPickers,
        _today = today ?? SchoolTime.todayKey,
        _now = now ?? DateTime.now,
        super(const ParentPickupState()) {
@@ -37,11 +39,13 @@ class ParentPickupBloc extends Bloc<ParentPickupEvent, ParentPickupState> {
     on<ParentPickupDateChanged>(_onDateChanged, transformer: restartable());
     on<ParentPickupRefreshed>(_onRefreshed, transformer: restartable());
     on<ParentPickupCancelRequested>(_onCancelRequested, transformer: droppable());
+    on<ParentPickupAuthorizedPickerAdded>(_onAuthorizedPickerAdded, transformer: droppable());
   }
 
   final GetStudentPickups _getPickups;
   final GetStudentDetail _getStudentDetail;
   final CancelPickup _cancelPickup;
+  final SaveParentAuthorizedPickers? _saveAuthorizedPickers;
   final String Function() _today;
   final DateTime Function() _now;
   Cancellation? _cancellation;
@@ -129,6 +133,7 @@ class ParentPickupBloc extends Bloc<ParentPickupEvent, ParentPickupState> {
     final records = pickupsOutcome.records ?? state.records;
     final bothFailed = pickersFailure != null && recordsFailure != null;
     final clearUnknownCancel = state.hasUnknownCancel && recordsFailure == null;
+    final clearUnknownPicker = state.hasUnknownPickerSave && pickersFailure == null;
     final next = state.copyWith(
       todayKey: _today(),
       authorizedPickers: pickers,
@@ -137,6 +142,8 @@ class ParentPickupBloc extends Bloc<ParentPickupEvent, ParentPickupState> {
       recordsFailure: () => recordsFailure,
       cancelStatus: clearUnknownCancel ? SubmitStatus.idle : state.cancelStatus,
       cancelFailure: clearUnknownCancel ? () => null : null,
+      pickerSaveStatus: clearUnknownPicker ? SubmitStatus.idle : state.pickerSaveStatus,
+      pickerSaveFailure: clearUnknownPicker ? () => null : null,
       lastUpdated: (!bothFailed) ? _now() : state.lastUpdated,
       hasLoadedOnce: true,
     );
@@ -283,6 +290,52 @@ class ParentPickupBloc extends Bloc<ParentPickupEvent, ParentPickupState> {
           state.copyWith(cancelStatus: SubmitStatus.success, cancellingId: () => null, cancelMessage: () => message),
         );
         // NOTE: chỉ đồng bộ trạng thái hủy bằng dữ liệu thật tải lại từ server.
+        if (!isClosed) add(const ParentPickupRefreshed());
+      },
+    );
+  }
+
+  Future<void> _onAuthorizedPickerAdded(
+    ParentPickupAuthorizedPickerAdded event,
+    Emitter<ParentPickupState> emit,
+  ) async {
+    final saver = _saveAuthorizedPickers;
+    final studentId = state.studentId;
+    if (saver == null || studentId == null || state.isCancelLocked) return;
+    final scopeGen = _generation;
+
+    // Giữ nguyên danh sách người đón đã có (không kèm CCCD thô để backend tự bảo toàn) + thêm người đón mới.
+    final merged = <AuthorizedPickerDraftItem>[
+      for (final existing in state.authorizedPickers)
+        AuthorizedPickerDraftItem(
+          id: existing.id,
+          fullName: existing.fullName,
+          phone: existing.phone,
+          relationship: existing.relationship,
+          photoUrl: existing.photoUrl,
+          vehicleType: existing.vehicleType,
+          vehiclePlate: existing.vehiclePlate,
+          isActive: existing.isActive,
+        ),
+      event.picker,
+    ];
+
+    emit(
+      state.copyWith(
+        pickerSaveStatus: SubmitStatus.submitting,
+        pickerSaveFailure: () => null,
+        pickerSaveMessage: () => null,
+      ),
+    );
+    final result = await saver(SaveAuthorizedPickersParams(studentId: studentId, authorizedPickers: merged));
+    if (emit.isDone || isClosed || state.studentId != studentId || _generation != scopeGen) return;
+
+    result.fold(
+      (failure) {
+        emit(state.copyWith(pickerSaveStatus: SubmitStatus.failure, pickerSaveFailure: () => failure));
+      },
+      (message) {
+        emit(state.copyWith(pickerSaveStatus: SubmitStatus.success, pickerSaveMessage: () => message));
         if (!isClosed) add(const ParentPickupRefreshed());
       },
     );

@@ -168,7 +168,6 @@
   "guardBoardTasksTitle": "Nhiệm vụ Ban Giám hiệu",
   "guardHandoverNoteField": "Ghi chú bàn giao",
   "guardPickerRelationField": "Quan hệ với bé",
-
   "guardGatePickupTitle": "Cổng đón trẻ & QR",
   "guardGatePickupLockedDesc": "cổng đón trả trẻ, QR và OTP",
   "guardGateRosterTab": "Đón trả lớp",
@@ -178,7 +177,6 @@
   "guardUnknownOutcomeFallback": "Thao tác vừa gửi bị mất kết nối hoặc quá thời gian chờ. Hãy tải lại trạng thái từ máy chủ để kiểm tra trước khi thực hiện lại.",
   "guardUnknownOtpOutcomeHint": "Chưa xác minh được kết quả gửi hoặc xác thực mã OTP. Tải lại danh sách không xác nhận được thao tác này. Hãy đối chiếu với người phụ trách trước khi tiếp tục; ứng dụng đang khóa thao tác ghi để tránh gửi lặp.",
   "guardReloadStatusBtn": "Tải lại trạng thái",
-
   "guardHomeEyebrow": "BẢO VỆ CỔNG",
   "guardHomeTitle": "Trực cổng · {date}",
   "@guardHomeTitle": {
@@ -211,7 +209,6 @@
     }
   },
   "guardConfirmGateOutBtn": "Xác nhận ra cổng",
-
   "guardSafetyTitle": "Sự cố & Bàn giao ca",
   "guardSafetyLockedDesc": "sự cố an ninh, bàn giao ca và kích hoạt khẩn cấp",
   "guardSafetyIncidentsTab": "Sự cố an ninh",
@@ -219,12 +216,10 @@
   "guardEmergencyCardTitle": "Chế độ xử lý khẩn cấp",
   "guardEmergencyCardDesc": "Phát cảnh báo khẩn cấp tức thời tới Ban Giám hiệu, giáo viên và tổ bảo vệ khi xảy ra nguy cơ an ninh, cháy nổ hoặc y tế.",
   "guardEmergencyActivateBtn": "Kích hoạt chế độ khẩn cấp",
-
   "guardLogsTitle": "Khách & Giao nhận hàng",
   "guardLogsLockedDesc": "sổ khách ra vào và giao nhận hàng NCC",
   "guardLogsVisitorsTab": "Sổ khách ra vào",
   "guardLogsDeliveriesTab": "Giao nhận hàng NCC",
-
   "guardArrivalSearchHint": "Tìm tên bé, mã học sinh hoặc mã thẻ...",
   "guardArrivalRuleTitle": "Quy tắc ghi nhận qua cổng",
   "guardArrivalRuleMsg": "Tại đây bảo vệ chỉ ghi nhận bé ĐẾN cổng. Trả trẻ rời trường thực hiện ở mục Đón trả lớp.",
@@ -240,7 +235,6 @@
     }
   },
   "guardGateLogEmptyToday": "Chưa có lượt qua cổng nào trong ngày hôm nay.",
-
   "guardConfirmPickupTitle": "Xác nhận đối chiếu & giao trẻ",
   "guardConfirmMandatoryAlertTitle": "Bắt buộc đối chiếu trước khi bàn giao",
   "guardConfirmMandatoryAlertMsg": "Chỉ mở khóa xác nhận khi bảo vệ đã kiểm tra đủ giấy tờ, ảnh và biển số (nếu có).",
@@ -257,7 +251,6 @@
   "guardHandoverNoteOptional": "Ghi chú bàn giao (tùy chọn)",
   "guardConfirmPickupSubmitBtn": "Xác nhận giao trẻ",
   "guardPickerHasPhotoHint": "Hồ sơ có ảnh nhận diện người đón — cần đối chiếu trực tiếp.",
-
   "guardDeliveryCheckoutTitle": "Xác nhận xe giao hàng rời trường",
   "guardDeliveryCheckoutMsg": "Ghi nhận xe giao hàng của {supplier} đã rời khỏi cổng trường?",
   "@guardDeliveryCheckoutMsg": {
@@ -327,7 +320,6 @@
       }
     }
   },
-
   "guardDeliveryValidationError": "Vui lòng nhập nhà cung cấp, tài xế, hàng hóa và người nhận.",
   "guardDeliveryLinkPoLabel": "Liên kết đơn mua hàng (PO)",
   "guardDeliveryNoPoOption": "Không liên kết đơn mua hàng",
@@ -336,7 +328,6 @@
   "guardDeliveryItemsField": "Hàng hóa giao đến *",
   "guardDeliveryRecipientField": "Người / Bộ phận nhận *",
   "guardDeliverySubmitBtn": "Ghi nhận xe vào giao hàng",
-
   "guardDirectHandoverTitle": "Bàn giao trẻ trực tiếp",
   "guardSelectRegisteredPicker": "Chọn người đón trong hồ sơ",
   "guardEnterOtherPicker": "Nhập người đón khác",
@@ -356,7 +347,6 @@
   },
   "guardDirectAbsentOverride": "Bé có đi học thực tế hôm nay (bàn giao ngoại lệ)",
   "guardDirectHandoverSubmitBtn": "Xác nhận bàn giao trực tiếp",
-
   "guardSchoolStaffFallback": "Nhân sự trường",
   "guardAtTimeSuffix": " lúc {time}",
   "@guardAtTimeSuffix": {
@@ -387,7 +377,6 @@
   },
   "guardEmergencyActiveBannerTitle": "CHẾ ĐỘ KHẨN CẤP ĐANG BẬT",
   "guardEmergencyContactBoardNote": "Liên hệ Ban Giám hiệu để kết thúc chế độ khẩn cấp.",
-
   "guardMethodQr": "Quét QR",
   "guardMethodOtp": "Mã OTP",
   "guardMethodGateDevice": "Thiết bị cổng",
@@ -407,7 +396,6 @@
       }
     }
   },
-
   "guardCreateHandoverTitle": "Tạo biên bản bàn giao ca trực",
   "guardShiftField": "Ca trực *",
   "guardNoReceiversMsg": "Chưa có tài khoản nhận bàn giao khả dụng.",
@@ -444,7 +432,6 @@
   "guardEmergencyInstructionsField": "Hướng dẫn xử lý tức thời *",
   "guardSlideActivateEmergencyLabel": "Trượt để kích hoạt khẩn cấp",
   "guardSlideActivateEmergencyConfirmed": "Đang phát cảnh báo khẩn cấp...",
-
   "guardHandoverStatTotal": "Biên bản",
   "guardHandoverStatPending": "Chờ nhận",
   "guardHandoverStatAccepted": "Đã nhận",
@@ -514,7 +501,6 @@
     }
   },
   "guardAcceptHandoverBtn": "Xác nhận nhận ca",
-
   "guardShiftPendingBadge": "{shift} · Chờ nhận ca",
   "@guardShiftPendingBadge": {
     "placeholders": {
@@ -594,7 +580,6 @@
   },
   "guardChecklistHandoverClearSub": "Không còn biên bản bàn giao tồn đọng",
   "guardChecklistHandoverTag": "Bàn giao",
-
   "guardTileGatePickup": "Đón trẻ & QR",
   "guardTileVisitorsDeliveries": "Khách & Hàng",
   "guardTileSafetyShift": "Sự cố & Ca",
@@ -620,7 +605,6 @@
   },
   "guardCheckoutVisitorBtn": "Check-out khách rời trường",
   "guardNoLiveScans": "Chưa ghi nhận lượt quét khuôn mặt gần đây từ thiết bị cổng.",
-
   "guardRolePrincipal": "Ban Giám hiệu",
   "guardRoleVicePrincipal": "Phó Hiệu trưởng",
   "guardRoleAdmin": "Quản trị trường",
@@ -661,7 +645,6 @@
     }
   },
   "guardIncidentResolutionNoteLabel": "Ghi chú xử lý (tùy chọn)",
-
   "guardReportIncidentSheetTitle": "Báo cáo sự cố an ninh",
   "guardOnSiteEmergencyAlertTitle": "Lưu ý quy trình khẩn cấp tại chỗ",
   "guardIncidentCategoryField": "Loại sự cố *",
@@ -672,7 +655,6 @@
   "guardIncidentLocationField": "Vị trí xảy ra *",
   "guardIncidentDescField": "Mô tả sự việc *",
   "guardIncidentSubmitBtn": "Gửi báo cáo sự cố",
-
   "guardIncidentStatTotal": "Tổng sự cố",
   "guardIncidentCreateNewBtn": "Báo cáo sự cố mới",
   "guardIncidentEmpty": "Chưa ghi nhận sự cố an ninh nào.",
@@ -706,7 +688,6 @@
     }
   },
   "guardBoardDirectivesHeading": "Chỉ đạo từ Ban Giám hiệu:",
-
   "guardOtpStep1Title": "Bước 1: Gửi mã OTP tới phụ huynh",
   "guardOtpNoStudentsHint": "Hãy tìm học sinh ở mục \"Đến cổng\" trước khi gửi OTP.",
   "guardSelectStudentField": "Chọn học sinh *",
@@ -755,7 +736,6 @@
   "guardOtpVerifiedChip": "Đã xác thực OTP",
   "guardOtpConfirmNowBtn": "Đối chiếu & xác nhận giao trẻ ngay",
   "guardOtpResetBtn": "Hoàn tất / Tạo phiên OTP khác",
-
   "guardPickerPhotoDefaultLabel": "Ảnh chân dung người đón đã đăng ký",
   "guardPickerPhotoNamedLabel": "Ảnh chân dung người đón · {name}",
   "@guardPickerPhotoNamedLabel": {
@@ -766,7 +746,6 @@
     }
   },
   "guardPickerPhotoErrorMsg": "Không tải được ảnh hồ sơ người đón — vui lòng kiểm tra trực tiếp giấy tờ tùy thân trước khi xác nhận.",
-
   "guardPickupSafetyAlertTitle": "Lưu ý an toàn bàn giao trẻ",
   "guardPickupSafetyAlertMsg": "Đăng ký người đón chưa phải xác minh — vui lòng đối chiếu giấy tờ, ảnh và biển số tại cổng trước khi bàn giao.",
   "guardScheduledPickupSection": "Thông tin lịch đón đã đăng ký",
@@ -821,7 +800,6 @@
       }
     }
   },
-
   "guardScheduledPickupSemantic": "Chi tiết lịch đón bé {studentName}",
   "@guardScheduledPickupSemantic": {
     "placeholders": {
@@ -864,7 +842,6 @@
   },
   "guardViewDetailConfirmBtn": "Xem chi tiết & xác nhận giao trẻ",
   "guardViewDetailHandoverBtn": "Xem chi tiết & bàn giao",
-
   "guardNoActiveClassrooms": "Hiện chưa có lớp học hoạt động nào để theo dõi đón trả.",
   "guardRosterSearchHint": "Tìm tên bé, mã học sinh hoặc người đón...",
   "guardScheduledPickupsHeader": "Lịch đón đăng ký trước",
@@ -879,7 +856,6 @@
   "guardClassroomNoStudents": "Lớp chưa có học sinh đang theo học.",
   "guardRosterFilterEmptyMsg": "Thử từ khóa khác hoặc xóa bộ lọc để xem toàn bộ danh sách lớp.",
   "guardSelectClassroomPrompt": "Chọn một lớp để xem danh sách trả trẻ hôm nay.",
-
   "guardQrCardTitle": "Kiểm tra mã QR tại cổng",
   "guardQrCardSubtitle": "Nhập hoặc dán mã QR lịch đón (PICKUP:...) hoặc mã thẻ học sinh (STUDENT:...).",
   "guardQrInputLabel": "Mã QR / Mã thẻ",
@@ -898,7 +874,6 @@
   "guardVerifyConfirmHandoverBtn": "Đối chiếu & xác nhận giao trẻ",
   "guardGateStatusArrived": "Đã vào trường",
   "guardGateStatusNotRecorded": "Chưa qua cổng",
-
   "guardQuickSearchTitle": "Tra cứu nhanh học sinh & người đón",
   "guardQuickSearchSubtitle": "Tìm xuyên tất cả lớp học — chỉ hiển thị 4 số cuối SĐT/CCCD để bảo vệ thông tin trẻ.",
   "guardQuickSearchHint": "Nhập tên bé, mã học sinh hoặc mã thẻ...",
@@ -907,7 +882,6 @@
   "guardQuickSearchEmptyMsg": "Nhập tên hoặc mã học sinh để tra cứu nhanh.",
   "guardRecordArrivalShortBtn": "Ghi nhận đến cổng",
   "guardOpenGatePickupBtn": "Mở cổng đón trẻ",
-
   "guardSecurityOnlyBannerTitle": "Chức năng dành riêng cho bảo vệ trực cổng",
   "guardSecurityOnlyBannerMsg": "Tài khoản nhân viên hỗ trợ không sử dụng mục {feature}. Vui lòng quay lại không gian làm việc của bạn để chấm công, xem lịch và thông báo.",
   "@guardSecurityOnlyBannerMsg": {
@@ -918,7 +892,6 @@
     }
   },
   "guardBackToSupportWorkspaceBtn": "Về không gian nhân viên hỗ trợ",
-
   "guardSupportEyebrow": "NHÂN VIÊN HỖ TRỢ",
   "guardSupportHomeTitle": "Không gian nhân viên hỗ trợ",
   "guardSupportHeroEyebrow": "HỒ SƠ CÔNG TÁC",
@@ -942,7 +915,6 @@
   "guardSupportDailyChecklistSection": "Nhắc việc trong ngày",
   "guardSupportChecklistSubtitle": "Chạm từng mục để đánh dấu công việc đã kiểm tra hôm nay",
   "guardSupportChecklistAllDone": "Hoàn tất mọi đầu việc nhắc nhở hôm nay",
-
   "guardVerifyReasonOtp": "Đón hộ qua mã OTP",
   "guardVerifyReasonPhoto": "Cần đối chiếu ảnh chân dung",
   "guardVerifyReasonVehicle": "Cần đối chiếu biển số {plate}",
@@ -989,7 +961,6 @@
   "guardAlertChip": "Cảnh báo",
   "guardHoldChildSafeWarning": "Giữ trẻ an toàn tại khu vực cổng và liên hệ ngay Ban Giám hiệu để xác minh.",
   "guardViewIncidentDetailBtn": "Xem chi tiết sự cố",
-
   "guardVisitorDetailSubtitle": "Khách ra vào · {date}",
   "@guardVisitorDetailSubtitle": {
     "placeholders": {
@@ -1022,7 +993,6 @@
   "guardDeliveryCheckInTimeField": "Giờ xe vào cổng",
   "guardDeliveryCheckOutTimeField": "Giờ xe rời cổng",
   "guardDeliveryCheckoutConfirmBtn": "Xác nhận xe giao hàng ra",
-
   "guardVisitorValidationRequired": "Vui lòng nhập họ tên khách, mục đích và người cần gặp.",
   "guardVisitorValidationId4": "Giấy tờ tùy thân chỉ nhập đúng 4 chữ số cuối.",
   "guardCreateVisitorTitle": "Ghi nhận khách vào trường",
@@ -1031,7 +1001,6 @@
   "guardVisitorHostField": "Người / bộ phận cần gặp *",
   "guardIdLast4ShortField": "4 số cuối CCCD",
   "guardSaveVisitorBtn": "Lưu khách vào trường",
-
   "guardVisitorCheckoutCampusConfirmMsg": "Ghi nhận khách {name} đã rời khỏi trường?",
   "@guardVisitorCheckoutCampusConfirmMsg": {
     "placeholders": {
@@ -1064,5 +1033,11 @@
         "type": "Object"
       }
     }
-  }
+  },
+  "guardResolveEmergencyBtn": "Kết thúc chế độ khẩn cấp",
+  "guardResolveEmergencyTitle": "Kết thúc chế độ khẩn cấp",
+  "guardResolveEmergencyNoteLabel": "Biên bản xử lý & xác nhận an toàn *",
+  "guardResolveEmergencyNoteHint": "Nhập kết quả kiểm tra an toàn (tối thiểu 5 ký tự)",
+  "guardResolveEmergencyNoteMinError": "Vui lòng nhập tối thiểu 5 ký tự biên bản kết thúc.",
+  "guardOtpFirstGuideNote": "Ưu tiên xác thực bằng mã OTP 6 số từ phụ huynh và đối chiếu CCCD người đón ủy quyền."
 }

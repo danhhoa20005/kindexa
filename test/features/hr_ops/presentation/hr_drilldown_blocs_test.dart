@@ -108,10 +108,12 @@ void main() {
             ),
           ]),
         );
-        when(() => opsRepo.getPayroll(month: 12, year: 2026, cancellation: any(named: 'cancellation'))).thenAnswer(
-          (_) async =>
-              const Result.success(HrPayrollReport(totalEmployees: 2, totalNet: 18000000, salaryReviewCount: 1)),
-        );
+        when(() => opsRepo.getMonthlyTimesheetReport(month: 12, year: 2026, cancellation: any(named: 'cancellation')))
+            .thenAnswer(
+              (_) async => const Result.success(
+                HrMonthlyTimesheetSummaryReport(month: 12, year: 2026, totalEmployees: 2, totalAlerts: 1),
+              ),
+            );
       },
       build: () => HrTodayOpsBloc(opsRepo, clock: () => DateTime(2026, 12, 3, 8)),
       act: (bloc) => bloc.add(const HrTodayOpsStarted()),
@@ -428,61 +430,69 @@ void main() {
       await bloc.close();
     });
 
-    test('đổi tháng xóa payrollReport cũ khi tải lỗi và _onGeneratePayroll tải lại đúng targetMonth', () async {
-      final opsRepo = _MockOpsRepo();
-      final genCompleter = Completer<Result<HrPayrollGenerateResult>>();
-      const decReport = HrPayrollReport(totalEmployees: 5, totalNet: 50000000);
-      const janReport = HrPayrollReport(totalEmployees: 6, totalNet: 60000000);
+    test(
+      'đổi tháng xóa monthlyTimesheetReport cũ khi tải lỗi và _onGeneratePayroll tải lại đúng targetMonth',
+      () async {
+        final opsRepo = _MockOpsRepo();
+        final genCompleter = Completer<Result<HrPayrollGenerateResult>>();
+        const decReport = HrPayrollReport(totalEmployees: 5, totalNet: 50000000);
+        const janReport = HrPayrollReport(totalEmployees: 6, totalNet: 60000000);
+        const decTimesheet = HrMonthlyTimesheetSummaryReport(month: 12, year: 2026, totalEmployees: 5);
 
-      when(() => opsRepo.generateDraftPayroll(month: 12, year: 2026)).thenAnswer((_) => genCompleter.future);
-      when(() => opsRepo.getPayroll(month: 12, year: 2026, cancellation: any(named: 'cancellation')))
-          .thenAnswer((_) async => const Result.success(decReport));
-      when(() => opsRepo.getPayroll(month: 1, year: 2027, cancellation: any(named: 'cancellation')))
-          .thenAnswer((_) async => const Result.failure(NetworkFailure(message: 'Lỗi tải bảng lương tháng 1')));
-      when(() => opsRepo.getInternalOverview(cancellation: any(named: 'cancellation')))
-          .thenAnswer((_) async => const Result.success(HrInternalOverview()));
-      when(() => opsRepo.getAuditOptions(cancellation: any(named: 'cancellation')))
-          .thenAnswer((_) async => const Result.success([]));
-      when(
-        () => opsRepo.getAuditLogs(
-          category: any(named: 'category'),
-          page: any(named: 'page'),
-          cancellation: any(named: 'cancellation'),
-        ),
-      ).thenAnswer((_) async => const Result.success(HrAuditPage(total: 0, page: 1, pageSize: 10, rows: [])));
+        when(() => opsRepo.generateDraftPayroll(month: 12, year: 2026)).thenAnswer((_) => genCompleter.future);
+        when(() => opsRepo.getPayroll(month: 12, year: 2026, cancellation: any(named: 'cancellation')))
+            .thenAnswer((_) async => const Result.success(decReport));
+        when(() => opsRepo.getMonthlyTimesheetReport(month: 12, year: 2026, cancellation: any(named: 'cancellation')))
+            .thenAnswer((_) async => const Result.success(decTimesheet));
+        when(() => opsRepo.getMonthlyTimesheetReport(month: 1, year: 2027, cancellation: any(named: 'cancellation')))
+            .thenAnswer((_) async => const Result.failure(NetworkFailure(message: 'Lỗi tải bảng công tháng 1')));
+        when(() => opsRepo.getInternalOverview(cancellation: any(named: 'cancellation')))
+            .thenAnswer((_) async => const Result.success(HrInternalOverview()));
+        when(() => opsRepo.getAuditOptions(cancellation: any(named: 'cancellation')))
+            .thenAnswer((_) async => const Result.success([]));
+        when(
+          () => opsRepo.getAuditLogs(
+            category: any(named: 'category'),
+            page: any(named: 'page'),
+            cancellation: any(named: 'cancellation'),
+          ),
+        ).thenAnswer((_) async => const Result.success(HrAuditPage(total: 0, page: 1, pageSize: 10, rows: [])));
 
-      final bloc = HrPayrollCommsBloc(opsRepo, initialMonth: const HrPayrollMonth(year: 2026, month: 12));
-      bloc.emit(
-        const HrPayrollCommsState(
-          month: HrPayrollMonth(year: 2026, month: 12),
-          status: LoadStatus.success,
-          payrollReport: decReport,
-        ),
-      );
+        final bloc = HrPayrollCommsBloc(opsRepo, initialMonth: const HrPayrollMonth(year: 2026, month: 12));
+        bloc.emit(
+          const HrPayrollCommsState(
+            month: HrPayrollMonth(year: 2026, month: 12),
+            status: LoadStatus.success,
+            monthlyTimesheetReport: decTimesheet,
+            payrollReport: decReport,
+          ),
+        );
 
-      // Tạo bảng lương tháng 12, rồi đổi sang tháng 1/2027 giữa chừng (tháng 1 lỗi)
-      bloc.add(const HrDraftPayrollGenerated());
-      await Future<void>.delayed(Duration.zero);
-      bloc.add(const HrPayrollMonthChanged(HrPayrollMonth(year: 2027, month: 1)));
-      await Future<void>.delayed(const Duration(milliseconds: 20));
+        // Tạo bảng lương tháng 12, rồi đổi sang tháng 1/2027 giữa chừng (tháng 1 lỗi)
+        bloc.add(const HrDraftPayrollGenerated());
+        await Future<void>.delayed(Duration.zero);
+        bloc.add(const HrPayrollMonthChanged(HrPayrollMonth(year: 2027, month: 1)));
+        await Future<void>.delayed(const Duration(milliseconds: 20));
 
-      // Không được giữ nhầm báo cáo tháng 12 dưới tiêu đề tháng 1/2027 và phải có partialFailure
-      expect(bloc.state.month, const HrPayrollMonth(year: 2027, month: 1));
-      expect(bloc.state.payrollReport, isNull);
-      expect(bloc.state.partialFailure, isA<NetworkFailure>());
+        // Không được giữ nhầm báo cáo tháng 12 dưới tiêu đề tháng 1/2027 và phải có partialFailure
+        expect(bloc.state.month, const HrPayrollMonth(year: 2027, month: 1));
+        expect(bloc.state.monthlyTimesheetReport, isNull);
+        expect(bloc.state.payrollReport, isNull);
+        expect(bloc.state.partialFailure, isA<NetworkFailure>());
 
-      // generateDraftPayroll tháng 12 hoàn tất -> tải lại đúng tháng 12 (không tải nhầm tháng 1) và không ghi đè tháng 1
-      genCompleter.complete(
-        const Result.success(
-          HrPayrollGenerateResult(processedCount: 5, skippedCount: 0, unlinkedCount: 0, message: 'OK'),
-        ),
-      );
-      await Future<void>.delayed(const Duration(milliseconds: 20));
-      verify(() => opsRepo.getPayroll(month: 12, year: 2026, cancellation: any(named: 'cancellation'))).called(1);
-      expect(bloc.state.payrollReport, isNull);
-      expect(janReport.totalEmployees, 6);
-      await bloc.close();
-    });
+        // generateDraftPayroll tháng 12 hoàn tất -> tải lại đúng tháng 12 (không tải nhầm tháng 1) và không ghi đè tháng 1
+        genCompleter.complete(
+          const Result.success(
+            HrPayrollGenerateResult(processedCount: 5, skippedCount: 0, unlinkedCount: 0, message: 'OK'),
+          ),
+        );
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+        verify(() => opsRepo.getPayroll(month: 12, year: 2026, cancellation: any(named: 'cancellation'))).called(1);
+        expect(bloc.state.payrollReport, isNull);
+        expect(janReport.totalEmployees, 6);
+        await bloc.close();
+      },
+    );
   });
 
   group('F-26 P1-3: Stale date clearing in HrAttendanceBloc & HrStaffingBloc', () {

@@ -49,7 +49,7 @@ class HrPayrollCommsView extends StatelessWidget {
       child: Scaffold(
         body: Column(
           children: [
-            HnManagementTopBar(title: l10n.hrOpsPayrollTopTitle, showBrandLogo: false),
+            HnManagementTopBar(title: l10n.hrOpsTimesheetTopTitle, showBrandLogo: false),
             Expanded(
               child: BlocBuilder<HrPayrollCommsBloc, HrPayrollCommsState>(
                 builder: (context, state) {
@@ -93,15 +93,15 @@ class _PayrollCommsBody extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              HnPageHeading(compact: true, title: l10n.hrOpsPayrollTitle),
+              HnPageHeading(compact: true, title: l10n.hrOpsTimesheetTitle),
               HnSegmentedTabs<HrPayrollCommsSegment>(
                 selected: state.segment,
                 onChanged: (seg) => bloc.add(HrPayrollCommsSegmentChanged(seg)),
                 options: [
                   HnSegmentOption(
                     value: HrPayrollCommsSegment.payroll,
-                    label: l10n.hrOpsPayrollTab,
-                    icon: Icons.payments_outlined,
+                    label: l10n.hrOpsTimesheetTab,
+                    icon: Icons.calendar_month_outlined,
                   ),
                   HnSegmentOption(
                     value: HrPayrollCommsSegment.internal,

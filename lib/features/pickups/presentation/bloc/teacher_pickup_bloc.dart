@@ -391,6 +391,7 @@ class TeacherPickupBloc extends Bloc<TeacherPickupEvent, TeacherPickupState> {
             pickerKey: req.pickerKey,
             note: req.confirmationNote,
             forceAbsentHandover: req.forceAbsentHandover,
+            skipAfternoonSnack: req.skipAfternoonSnack,
           ),
         );
       }

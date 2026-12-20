@@ -926,6 +926,17 @@ void main() {
             cancellation: any(named: 'cancellation'),
           ),
         ).thenAnswer((_) async => const Result.success(HrPayrollReport(totalEmployees: 3, totalNet: 27000000)));
+        when(
+          () => repo.getMonthlyTimesheetReport(
+            month: any(named: 'month'),
+            year: any(named: 'year'),
+            cancellation: any(named: 'cancellation'),
+          ),
+        ).thenAnswer(
+          (_) async => const Result.success(
+            HrMonthlyTimesheetSummaryReport(month: 12, year: 2026, totalEmployees: 3, activeWorkers: 3, totalCong: 72),
+          ),
+        );
         when(() => repo.getInternalOverview(cancellation: any(named: 'cancellation')))
             .thenAnswer((_) async => const Result.success(HrInternalOverview()));
         when(

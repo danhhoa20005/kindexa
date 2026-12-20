@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/assets/hoa_nang_kit_assets.dart';
 import '../../../../core/bloc/load_status.dart';
+import '../../../../core/constants/preschool_enums.dart';
 import '../../../../core/formatting/formatters.dart';
 import '../../../../core/localization/l10n.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -110,31 +111,15 @@ class _ParentMenuBodyState extends State<ParentMenuBody> {
     }
 
     if (effectiveAllergens.isNotEmpty || hasDiet) {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          if (childAllergenNames.isNotEmpty) ...[
-            Align(
-              alignment: Alignment.centerLeft,
-              child: AppStatusChip(
-                label: l10n.rdNutrChildAllergyChip(childAllergenNames.join(', ')),
-                tone: StatusTone.danger,
-                icon: Icons.warning_amber_rounded,
-              ),
-            ),
-            const SizedBox(height: AppSpacing.xs),
-          ],
-          LucianInlineAlert(
-            title: effectiveAllergens.isNotEmpty ? l10n.nutritionAllergyAlertTitle : l10n.nutritionSpecialDietTitle,
-            message: childAllergenNames.isNotEmpty
-                ? l10n.rdNutrChildAllergyChip(childAllergenNames.join(', '))
-                : (blockedAllergens.isNotEmpty
-                      ? l10n.nutritionAllergensExcludedMessage(blockedAllergens.join(', '))
-                      : l10n.nutritionSpecialDietMessage),
-            tone: effectiveAllergens.isNotEmpty ? LucianAlertTone.danger : LucianAlertTone.warning,
-            dismissible: false,
-          ),
-        ],
+      return LucianInlineAlert(
+        title: effectiveAllergens.isNotEmpty ? l10n.nutritionAllergyAlertTitle : l10n.nutritionSpecialDietTitle,
+        message: childAllergenNames.isNotEmpty
+            ? l10n.rdNutrChildAllergyChip(childAllergenNames.join(', '))
+            : (blockedAllergens.isNotEmpty
+                  ? l10n.nutritionAllergensExcludedMessage(blockedAllergens.join(', '))
+                  : l10n.nutritionSpecialDietMessage),
+        tone: effectiveAllergens.isNotEmpty ? LucianAlertTone.danger : LucianAlertTone.warning,
+        dismissible: false,
       );
     }
 
@@ -172,10 +157,13 @@ class _ParentMenuBodyState extends State<ParentMenuBody> {
     final hasDiet = menu.dietaryType == 'allergy_adjusted' || menu.dietaryType == 'medical_diet';
     final childAllergyItems = state.childAllergies;
     final childAllergenNames = childAllergyItems
-        .map((e) => e.allergen.trim())
+        .map((e) => PreschoolEnums.allergenLabel(e.allergen, locale))
         .where((e) => e.isNotEmpty)
         .toList(growable: false);
-    final blockedAllergens = state.dietaryAlerts?.blockedAllergens ?? const <String>[];
+    final blockedAllergens = (state.dietaryAlerts?.blockedAllergens ?? const <String>[])
+        .map((e) => PreschoolEnums.allergenLabel(e, locale))
+        .where((e) => e.isNotEmpty)
+        .toList(growable: false);
     final visibleDays = NutritionDayHelpers.resolveVisibleDays(menu, _selectedDayOfWeek);
     final todayKey = SchoolTime.todayKey(state.lastUpdated);
     final todayWeekdayKey = NutritionDayHelpers.weekdayKey(SchoolTime.now(state.lastUpdated).weekday);
@@ -261,6 +249,8 @@ class _ParentMenuBodyState extends State<ParentMenuBody> {
               locale: locale,
               isToday: NutritionDayHelpers.isDayToday(menu, day, todayKey, todayWeekdayKey),
               childAllergies: childAllergyItems,
+              menuWarnings: menu.allergyWarnings,
+              studentId: state.studentId ?? '',
             ),
             const SizedBox(height: AppSpacing.sm),
           ],
@@ -308,12 +298,34 @@ class _ParentMenuHeaderCard extends StatelessWidget {
 }
 
 class _ParentDayCard extends StatelessWidget {
-  const _ParentDayCard({required this.day, required this.locale, required this.isToday, required this.childAllergies});
+  const _ParentDayCard({
+    required this.day,
+    required this.locale,
+    required this.isToday,
+    required this.childAllergies,
+    this.menuWarnings = const [],
+    this.studentId = '',
+  });
 
   final DayMenu day;
   final String locale;
   final bool isToday;
   final List<StudentAllergyItem> childAllergies;
+  final List<MenuAllergyWarning> menuWarnings;
+  final String studentId;
+
+  String _replacementFor(String dishName) {
+    final normalizedDish = dishName.trim().toLowerCase();
+    for (final w in menuWarnings) {
+      if (!w.hasReplacement) continue;
+      if (studentId.isNotEmpty && w.studentId.isNotEmpty && w.studentId != studentId) continue;
+      final sameDay = w.dayOfWeek.isEmpty || w.dayOfWeek == day.dayOfWeek;
+      if (sameDay && w.dishName.trim().toLowerCase() == normalizedDish) {
+        return w.replacementDishName.trim();
+      }
+    }
+    return '';
+  }
 
   List<(String, List<String>)> _dishMatches(List<String> dishes) {
     if (childAllergies.isEmpty || dishes.isEmpty) return const [];
@@ -347,6 +359,7 @@ class _ParentDayCard extends StatelessWidget {
       ..._dishMatches(day.morningSnack.dishes),
       ..._dishMatches(day.lunch.allDishes),
       ..._dishMatches(day.afternoonSnack.dishes),
+      ..._dishMatches(day.dinner.dishes),
     ];
 
     HnGroupedRow mealRow(String title, String subtitle, IconData icon, ActivityTone tone, [String? asset]) =>
@@ -466,7 +479,14 @@ class _ParentDayCard extends StatelessWidget {
               Icons.bakery_dining_outlined,
               act.sleep,
             ),
-          for (final (dishName, matched) in allDayHits)
+          if (!day.dinner.isEmpty)
+            mealRow(
+              l.nutritionMealDinner,
+              withNotes(day.dinner.dishes, day.dinner.notes),
+              Icons.nights_stay_outlined,
+              act.learning,
+            ),
+          for (final (dishName, matched) in allDayHits) ...[
             Padding(
               padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs, horizontal: 2),
               child: Semantics(
@@ -478,25 +498,41 @@ class _ParentDayCard extends StatelessWidget {
                     borderRadius: AppRadius.input,
                     border: Border.all(color: theme.colorScheme.error, width: AppSizes.dividerWidth),
                   ),
-                  child: Row(
+                  child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Icon(Icons.warning_amber_rounded, size: AppSizes.iconSm, color: theme.colorScheme.error),
-                      const SizedBox(width: AppSpacing.xs),
-                      Expanded(
-                        child: Text(
-                          '$dishName — ${l.rdNutrChildAllergyChip(matched.join(', '))}',
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Icon(Icons.warning_amber_rounded, size: AppSizes.iconSm, color: theme.colorScheme.error),
+                          const SizedBox(width: AppSpacing.xs),
+                          Expanded(
+                            child: Text(
+                              '$dishName — ${l.rdNutrChildAllergyChip(matched.map((m) => PreschoolEnums.allergenLabel(m, locale)).join(', '))}',
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: theme.colorScheme.onErrorContainer,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      if (_replacementFor(dishName).isNotEmpty) ...[
+                        const SizedBox(height: AppSpacing.xxs),
+                        Text(
+                          '✓ ${l.nutritionKitchenReplacement(_replacementFor(dishName))}',
                           style: theme.textTheme.bodySmall?.copyWith(
-                            color: theme.colorScheme.onErrorContainer,
+                            color: context.semantic.success,
                             fontWeight: FontWeight.w700,
                           ),
                         ),
-                      ),
+                      ],
                     ],
                   ),
                 ),
               ),
             ),
+          ],
         ],
       ],
     );

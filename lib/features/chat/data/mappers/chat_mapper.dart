@@ -9,8 +9,37 @@ abstract final class ChatMapper {
     final roleTag = (json.str('teacherRole') ?? json.str('assignmentRole') ?? '').toLowerCase();
     if (roleTag == 'support' || roleTag == 'assistant' || roleTag == 'co_teacher') return false;
     final pos = (other.str('position') ?? other.obj('profile')?.str('position') ?? '').toLowerCase();
-    if (pos == 'assistant_teacher') return false;
+    if (pos == 'assistant_teacher' || pos == 'support_teacher') return false;
+    final badge = (other.str('relationLabel') ?? other.str('roleBadge') ?? json.str('relationLabel') ?? '')
+        .toLowerCase();
+    if (badge.contains('phụ lớp') ||
+        badge.contains('bảo mẫu') ||
+        badge.contains('chuyên biệt') ||
+        badge.contains('dạy thay') ||
+        badge.contains('trợ giảng') ||
+        badge.contains('phụ tá') ||
+        badge.contains('support') ||
+        badge.contains('assistant') ||
+        badge.contains('substitute')) {
+      return false;
+    }
     return true;
+  }
+
+  static List<String> _extractStudentAllergies(JsonMap student) {
+    final raw = student['allergies'];
+    if (raw is! List) return const [];
+    final names = <String>[];
+    for (final entry in raw) {
+      String name = '';
+      if (entry is String) {
+        name = entry.trim();
+      } else if (entry is Map<String, Object?>) {
+        name = (entry.str('allergen') ?? entry.str('name') ?? '').trim();
+      }
+      if (name.isNotEmpty && !names.contains(name)) names.add(name);
+    }
+    return List<String>.unmodifiable(names);
   }
 
   static Conversation conversation(JsonMap json) {
@@ -18,6 +47,8 @@ abstract final class ChatMapper {
     final profile = other.obj('profile') ?? const <String, Object?>{};
     final student = json.obj('student') ?? const <String, Object?>{};
     final otherName = profile.str('fullName');
+    final relLabel = other.strOr('relationLabel').trim();
+    final roleBadge = other.strOr('roleBadge').trim();
     return Conversation(
       id: json.id('_id') ?? '',
       otherUserId: other.id('_id') ?? json.id('otherUser') ?? '',
@@ -27,20 +58,30 @@ abstract final class ChatMapper {
       className: student.strOr('className'),
       lastMessageText: json.strOr('lastMessageText'),
       lastMessageAt: json.dateTime('lastMessageAt'),
+      lastMessageByMe: json.boolOr('lastMessageByMe'),
       unreadCount: json.intOr('unreadCount'),
       archived: json.boolOr('archived'),
       isHomeroom: _resolveIsHomeroom(json, other),
+      otherRelationLabel: relLabel.isNotEmpty ? relLabel : roleBadge,
+      studentCode: student.strOr('studentCode').trim(),
+      studentAllergies: _extractStudentAllergies(student),
     );
   }
 
-  static ChatContact contact(JsonMap json) => ChatContact(
-    userId: json.id('userId') ?? '',
-    fullName: json.strOr('fullName'),
-    studentId: json.id('studentId') ?? '',
-    studentName: json.strOr('studentName'),
-    className: json.strOr('className'),
-    isHomeroom: _resolveIsHomeroom(json, json),
-  );
+  static ChatContact contact(JsonMap json) {
+    final relLabel = json.strOr('relationLabel').trim();
+    final roleBadge = json.strOr('roleBadge').trim();
+    return ChatContact(
+      userId: json.id('userId') ?? '',
+      fullName: json.strOr('fullName'),
+      studentId: json.id('studentId') ?? '',
+      studentName: json.strOr('studentName'),
+      className: json.strOr('className'),
+      isHomeroom: _resolveIsHomeroom(json, json),
+      relationLabel: relLabel.isNotEmpty ? relLabel : roleBadge,
+      phone: (json.str('phone') ?? json.obj('profile')?.str('phone') ?? '').trim(),
+    );
+  }
 
   static ChatMessage message(JsonMap json) {
     final deleted = json.boolOr('deleted') || json['deletedAt'] != null;
@@ -53,6 +94,10 @@ abstract final class ChatMapper {
       readAt: json.dateTime('readAt'),
       edited: json.boolOr('edited') || json['editedAt'] != null,
       deleted: deleted,
+      isMineHint: switch (json['isMine']) {
+        final bool v => v,
+        _ => null,
+      },
     );
   }
 

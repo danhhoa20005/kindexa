@@ -120,6 +120,8 @@ class DayMenuCard extends StatelessWidget {
                   title: l10n.nutritionMealAfternoonSnack,
                   meal: day.afternoonSnack,
                 ),
+              if (!day.dinner.isEmpty)
+                _MealBlock(icon: Icons.nights_stay_outlined, title: l10n.nutritionMealDinner, meal: day.dinner),
             ],
           ],
         ),

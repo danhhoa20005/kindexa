@@ -18,6 +18,11 @@ abstract interface class GuardOpsRepository {
 
   Future<Result<GuardEmergencyMode>> activateEmergencyMode(ActivateGuardEmergencyParams params);
 
+  Future<Result<GuardEmergencyMode?>> resolveEmergencyMode({
+    required String emergencyId,
+    required String resolutionNote,
+  });
+
   Future<Result<GuardDashboardSummary>> getDashboard({required String dateKey, Cancellation? cancellation});
 
   Future<Result<List<GuardLiveScanEvent>>> getLiveScanEvents({int limit = 12, Cancellation? cancellation});

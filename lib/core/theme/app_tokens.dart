@@ -75,7 +75,7 @@ abstract final class AppRadius {
   static const BorderRadius input = BorderRadius.all(Radius.circular(sm));
   static const BorderRadius buttonRadius = BorderRadius.all(Radius.circular(button));
   static const BorderRadius row = BorderRadius.all(Radius.circular(button));
-  static const BorderRadius card = BorderRadius.all(Radius.circular(md));
+  static const BorderRadius card = BorderRadius.all(Radius.circular(lg));
   static const BorderRadius dialog = BorderRadius.all(Radius.circular(lg));
   static const BorderRadius chip = BorderRadius.all(Radius.circular(pill));
 }

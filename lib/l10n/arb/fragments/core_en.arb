@@ -92,6 +92,7 @@
   "authNoRegistration": "School-issued account · no self-registration",
   "authInvalidCredentials": "Incorrect username or password.",
   "authAccountLocked": "This account is locked. Please contact the school.",
+  "authCampusLocked": "Your campus is currently suspended. Please contact the school.",
   "authTenantSuspended": "This school is suspended. Please contact the school.",
   "authSessionExpired": "Your session has expired. Please sign in again.",
   "authLoggedOut": "You have signed out.",
@@ -147,6 +148,7 @@
   "navHr": "HR",
   "navStaffing": "Staffing",
   "navTimekeeping": "Attendance",
+  "navTimesheet": "Timesheet",
   "navPayroll": "Payroll",
   "navGateDuty": "Gate",
   "navGatePickup": "Pickup",
@@ -296,5 +298,23 @@
       }
     }
   },
-  "ptCalmTeacherCareCollapseStudents": "Collapse student list"
+  "ptCalmTeacherCareCollapseStudents": "Collapse student list",
+  "studentRfidBadgeAssigned": "RFID: {cardId}",
+  "@studentRfidBadgeAssigned": {
+    "placeholders": {
+      "cardId": {
+        "type": "String"
+      }
+    }
+  },
+  "studentRfidBadgeUnassigned": "No RFID card",
+  "studentMealBringOwnBadge": "Brings own meal",
+  "studentFoodTextureBadge": "Texture: {texture}",
+  "@studentFoodTextureBadge": {
+    "placeholders": {
+      "texture": {
+        "type": "String"
+      }
+    }
+  }
 }

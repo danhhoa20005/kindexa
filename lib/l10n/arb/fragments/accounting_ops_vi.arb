@@ -1505,5 +1505,17 @@
       }
     }
   },
-  "acctConfirmLedgerReconciled": "Đã kiểm tra sổ thực tế — mở khóa thao tác"
+  "acctConfirmLedgerReconciled": "Đã kiểm tra sổ thực tế — mở khóa thao tác",
+  "acctGeneratePayrollBtn": "Tính bảng lương tháng",
+  "acctGeneratePayrollConfirmTitle": "Tính bảng lương nháp {month}",
+  "@acctGeneratePayrollConfirmTitle": {"placeholders": {"month": {"type": "String"}}},
+  "acctGeneratePayrollConfirmMsg": "Hệ thống sẽ tổng hợp bảng chấm công tháng và định mức lương hợp đồng để sinh hoặc cập nhật các phiếu lương nháp trong kỳ.",
+  "acctSalaryConfigBtn": "Định mức lương HĐ",
+  "acctSalaryConfigSheetTitle": "Định mức lương hợp đồng",
+  "acctSalaryConfigEmpty": "Chưa có hồ sơ nhân sự để cấu hình định mức lương.",
+  "acctBaseSalaryField": "Lương cơ bản tháng (₫)",
+  "acctPositionAllowanceField": "Phụ cấp chức vụ (₫)",
+  "acctLunchAllowanceField": "Phụ cấp ăn trưa (₫)",
+  "acctStandardWorkDaysField": "Ngày công chuẩn / tháng",
+  "acctSaveSalaryConfigBtn": "Lưu định mức lương"
 }

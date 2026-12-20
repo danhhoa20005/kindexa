@@ -39,6 +39,8 @@ class AttendanceRecord extends Equatable {
     this.pickerName = '',
     this.note = '',
     this.recordedByName = '',
+    this.attendanceMethod = 'manual',
+    this.skipAfternoonSnack = false,
   });
 
   final String id;
@@ -54,6 +56,8 @@ class AttendanceRecord extends Equatable {
   final String pickerName;
   final String note;
   final String recordedByName;
+  final String attendanceMethod;
+  final bool skipAfternoonSnack;
 
   AttendanceStatus? get status => AttendanceStatus.tryParse(rawStatus);
 
@@ -70,6 +74,8 @@ class AttendanceRecord extends Equatable {
     pickerName,
     note,
     recordedByName,
+    attendanceMethod,
+    skipAfternoonSnack,
   ];
 }
 

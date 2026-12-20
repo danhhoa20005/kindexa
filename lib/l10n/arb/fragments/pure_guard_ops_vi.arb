@@ -2,20 +2,16 @@
   "pGuardLiveScanDefaultTitle": "Sự kiện tại cổng",
   "pGuardDefaultDeliveryArea": "Khu vực giao nhận",
   "pGuardDefaultIncidentLocation": "Cổng chính",
-
   "pGuardEmergencyLevelSecurity": "An ninh",
   "pGuardEmergencyLevelFire": "Cháy / khói",
   "pGuardEmergencyLevelMedical": "Y tế",
   "pGuardEmergencyLevelEvacuation": "Sơ tán",
   "pGuardEmergencyLevelLockdown": "Phong tỏa cổng",
-
   "pGuardShiftMorning": "Ca sáng",
   "pGuardShiftAfternoon": "Ca chiều",
   "pGuardShiftEvening": "Ca tối",
-
   "pGuardIncidentStatusInProgress": "Đang xử lý",
   "pGuardIncidentStatusHandedOver": "Bàn giao quản lý",
-
   "pGuardIncidentCatUnauthorized": "Người lạ xâm nhập",
   "pGuardIncidentCatInvalidPicker": "Người đón không hợp lệ",
   "pGuardIncidentCatChildSafety": "An toàn trẻ",
@@ -26,13 +22,11 @@
   "pGuardIncidentCatTraffic": "Giao thông cổng trường",
   "pGuardIncidentCatOther": "Sự cố khác",
   "pGuardOnSiteEmergencyNotice": "Khẩn cấp hãy thực hiện ngay quy trình an toàn tại chỗ (liên hệ Ban giám hiệu / 114 / 115) — ứng dụng không phải kênh ứng cứu duy nhất.",
-
   "pGuardErrLoadDashboard": "Không thể tải tổng quan trực cổng",
   "pGuardErrLoadClassrooms": "Không thể tải danh sách lớp",
   "pGuardErrLoadLogs": "Không thể tải sổ khách và giao nhận hàng",
   "pGuardErrLoadSafety": "Không thể tải dữ liệu sự cố và bàn giao ca",
   "pGuardErrIncidentLocked": "Sự cố đã bàn giao quản lý hoặc đã đóng, không thể chỉnh sửa.",
-
   "pGuardFeedbackVisitorCheckedOutShort": "Đã ghi nhận {name} rời trường.",
   "@pGuardFeedbackVisitorCheckedOutShort": {
     "placeholders": {
@@ -85,7 +79,6 @@
   "pGuardFeedbackHandoverCreated": "Đã lưu biên bản bàn giao ca trực.",
   "pGuardFeedbackHandoverAccepted": "Đã xác nhận tiếp nhận ca trực.",
   "pGuardFeedbackEmergencyActivated": "Đã kích hoạt chế độ khẩn cấp toàn trường.",
-
   "pGuardActionRecordArrival": "ghi nhận bé {studentName} đến cổng",
   "@pGuardActionRecordArrival": {
     "placeholders": {
@@ -183,7 +176,6 @@
       }
     }
   },
-
   "pGuardSupportShortcutTimekeepingTitle": "Chấm công cá nhân",
   "pGuardSupportShortcutTimekeepingSub": "Ghi nhận giờ vào ca / ra ca hằng ngày",
   "pGuardSupportShortcutScheduleTitle": "Lịch phân công",
@@ -200,32 +192,29 @@
   "pGuardSupportShortcutTasksSub": "Theo dõi và cập nhật đầu việc được giao",
   "pGuardSupportShortcutNotifsTitle": "Thông báo",
   "pGuardSupportShortcutNotifsSub": "Xem toàn bộ cảnh báo và tin mới của tài khoản",
-
   "pGuardSupportNurseBadge": "Y tế học đường",
   "pGuardSupportNurseSub": "Theo dõi ca trực phòng y tế, thông báo sức khỏe, chấm công và bảng lương.",
   "pGuardSupportNurseChecklistTitle": "Nhắc việc phòng Y tế hằng ngày",
   "pGuardSupportNurseCheck1": "Kiểm tra tủ thuốc sơ cứu, nhiệt kế và vật tư y tế đầu ca sáng.",
   "pGuardSupportNurseCheck2": "Phối hợp giáo viên khi trẻ có biểu hiện sốt hoặc dị ứng thực phẩm.",
   "pGuardSupportNurseCheck3": "Chấm công đầu giờ và cuối giờ đầy đủ để hệ thống tính công tự động.",
-
   "pGuardSupportMaintBadge": "Kỹ thuật / Bảo trì",
   "pGuardSupportMaintSub": "Theo dõi lịch trực điện nước - thiết bị, thông báo sửa chữa, chấm công và lương.",
   "pGuardSupportMaintChecklistTitle": "Nhắc việc kiểm tra an toàn kỹ thuật",
   "pGuardSupportMaintCheck1": "Kiểm tra hệ thống điện, chiếu sáng, điều hòa và nguồn nước đầu ngày.",
   "pGuardSupportMaintCheck2": "Theo dõi thông báo nội bộ từ Ban Giám hiệu để xử lý yêu cầu bảo trì tại lớp.",
   "pGuardSupportMaintCheck3": "Chấm công ca trực và bàn giao thiết bị cuối ngày.",
-
   "pGuardSupportDriverBadge": "Tài xế",
   "pGuardSupportDriverSub": "Xem lịch ca chạy trong ngày, thông báo điều hành, chấm công và phiếu lương.",
   "pGuardSupportDriverChecklistTitle": "Quy tắc an toàn trước & sau mỗi chuyến xe",
   "pGuardSupportDriverCheck1": "Kiểm tra kỹ thuật xe, ghế ngồi và dây an toàn trước giờ xuất phát.",
   "pGuardSupportDriverCheck2": "Đối chiếu kỹ toàn bộ hàng ghế cuối xe tuyệt đối không để sót trẻ sau mỗi lượt.",
   "pGuardSupportDriverCheck3": "Chấm công đầy đủ và cập nhật thông báo mới từ Ban Giám hiệu.",
-
   "pGuardSupportCleanerBadge": "Tạp vụ",
   "pGuardSupportCleanerSub": "Chấm công ca làm, xem lịch trực khu vực, xin nghỉ phép và tra cứu phiếu lương.",
   "pGuardSupportCleanerChecklistTitle": "Nhắc việc vệ sinh khu vực trong ngày",
   "pGuardSupportCleanerCheck1": "Vệ sinh khử khuẩn hành lang, khu vui chơi và nhà vệ sinh trước giờ đón trẻ.",
   "pGuardSupportCleanerCheck2": "Thu gom rác và lau dọn sạch sẽ sau giờ ăn trưa của các lớp.",
-  "pGuardSupportCleanerCheck3": "Kiểm tra chấm công đầu ca / cuối ca hoặc quét mặt tại thiết bị cổng."
+  "pGuardSupportCleanerCheck3": "Kiểm tra chấm công đầu ca / cuối ca hoặc quét mặt tại thiết bị cổng.",
+  "pGuardFeedbackEmergencyResolved": "Đã kết thúc chế độ khẩn cấp."
 }

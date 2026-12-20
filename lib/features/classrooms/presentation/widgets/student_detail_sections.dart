@@ -45,9 +45,14 @@ class StudentHealthAlertCard extends StatelessWidget {
         ),
       );
     }
-    final allergyLabels = detail.allergies.isNotEmpty
-        ? detail.allergies
-        : [for (final item in detail.resolvedAllergyItems) item.displayLabel];
+    final locale = Localizations.localeOf(context).languageCode;
+    final allergyLabels = [
+      for (final item in detail.resolvedAllergyItems)
+        [
+          PreschoolEnums.allergenLabel(item.allergen, locale),
+          if (item.note.trim().isNotEmpty) item.note.trim(),
+        ].join(' — '),
+    ];
     final diseaseText = detail.diseaseNote.trim().isNotEmpty
         ? detail.diseaseNote.trim()
         : (detail.resolvedDiseaseInfo?.summaryText ?? '');

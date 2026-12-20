@@ -65,6 +65,7 @@ class KitchenMenuDay extends Equatable {
     this.morningSnack = const KitchenMenuMeal(),
     this.lunch = const KitchenMenuLunch(),
     this.afternoonSnack = const KitchenMenuMeal(),
+    this.dinner = const KitchenMenuMeal(),
     this.totalCalories = 0,
   });
 
@@ -74,6 +75,7 @@ class KitchenMenuDay extends Equatable {
   final KitchenMenuMeal morningSnack;
   final KitchenMenuLunch lunch;
   final KitchenMenuMeal afternoonSnack;
+  final KitchenMenuMeal dinner;
   final double totalCalories;
 
   bool get isCompleteForSubmit =>
@@ -90,7 +92,7 @@ class KitchenMenuDay extends Equatable {
   };
 
   @override
-  List<Object?> get props => [dayOfWeek, date, breakfast, morningSnack, lunch, afternoonSnack, totalCalories];
+  List<Object?> get props => [dayOfWeek, date, breakfast, morningSnack, lunch, afternoonSnack, dinner, totalCalories];
 }
 
 /// Cảnh báo xung đột dị ứng giữa thực đơn và hồ sơ học sinh lớp.
@@ -104,6 +106,9 @@ class KitchenMenuAllergyWarning extends Equatable {
     this.dayOfWeek = '',
     this.mealType = '',
     this.resolved = false,
+    this.replacementDishId,
+    this.replacementDishName = '',
+    this.warningType = '',
   });
 
   final String studentId;
@@ -114,6 +119,9 @@ class KitchenMenuAllergyWarning extends Equatable {
   final String dayOfWeek;
   final String mealType;
   final bool resolved;
+  final String? replacementDishId;
+  final String replacementDishName;
+  final String warningType;
 
   @override
   List<Object?> get props => [
@@ -125,6 +133,9 @@ class KitchenMenuAllergyWarning extends Equatable {
     dayOfWeek,
     mealType,
     resolved,
+    replacementDishId,
+    replacementDishName,
+    warningType,
   ];
 }
 
@@ -173,9 +184,10 @@ class KitchenWeeklyMenu extends Equatable {
 
   String get dietaryTypeLabel => switch (dietaryType) {
     'standard' => PureL10n.pKitchDietStandard(),
-    'allergy_free' => PureL10n.pKitchDietAllergyFree(),
-    'medical' => PureL10n.pKitchDietMedical(),
+    'allergy_free' || 'allergy_adjusted' => PureL10n.pKitchDietAllergyFree(),
+    'medical' || 'medical_diet' => PureL10n.pKitchDietMedical(),
     'vegetarian' => PureL10n.pKitchDietVegetarian(),
+    'custom' => PureL10n.pKitchDietCustom(),
     _ => dietaryType,
   };
 

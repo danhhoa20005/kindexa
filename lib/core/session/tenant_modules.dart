@@ -28,9 +28,21 @@ abstract final class TenantModules {
   /// `/class-communication/announcements` chấp nhận bất kỳ khóa nào trong nhóm này.
   static const List<String> announcementsAnyOf = [dailyCare, chat, notifications];
 
-  /// `/hr/internal/*` (thông báo nội bộ & bảng công tháng) chấp nhận `notifications` hoặc `hr`.
+  /// `/hr/internal/*` (thông báo nội bộ & phiếu công cũ) chấp nhận `notifications` hoặc `hr`.
   static const List<String> hrInternalAnyOf = [notifications, hr];
 
-  /// `/student-profile-change-requests` chấp nhận `feedback` hoặc `pickups`.
-  static const List<String> profileRequestsAnyOf = [feedback, pickups];
+  /// `/hr/payroll*` do Kế toán phụ trách chấp nhận `hr` hoặc `finance`.
+  static const List<String> payrollAnyOf = [hr, finance];
+
+  /// `/timekeeping/timesheet/*` (bảng công tháng & cá nhân) chấp nhận `hr` hoặc `timekeeping`.
+  static const List<String> timesheetAnyOf = [hr, timekeeping];
+
+  /// `/timekeeping/payroll-salary-configs*` chấp nhận `finance`, `hr` hoặc `timekeeping`.
+  static const List<String> salaryConfigAnyOf = [finance, hr, timekeeping];
+
+  /// `/reports/finance` và `/reports/accounting-summary` chấp nhận `finance` hoặc `reports`.
+  static const List<String> financeReportsAnyOf = [finance, reports];
+
+  /// `/student-profile-change-requests` chấp nhận `students`, `feedback` hoặc `pickups`.
+  static const List<String> profileRequestsAnyOf = [students, feedback, pickups];
 }

@@ -175,23 +175,32 @@ class _ClassStudentsViewState extends State<ClassStudentsView> {
           ],
           child: Column(
             children: [
-              HnManagementTopBar(
-                title: l10n.classroomsTitle,
-                showBrandLogo: false,
-                actions: [
-                  HnTopBarIconButton(
-                    icon: searchOpen ? Icons.close_rounded : Icons.search_rounded,
-                    tooltip: l10n.commonSearch,
-                    active: searchOpen,
-                    onTap: () {
-                      if (searchOpen) {
-                        _closeSearch();
-                      } else {
-                        setState(() => _showSearch = true);
-                      }
-                    },
-                  ),
-                ],
+              BlocBuilder<ClassStudentsBloc, ClassStudentsState>(
+                buildWhen: (a, b) => a.classroomId != b.classroomId || a.createForbidden != b.createForbidden,
+                builder: (ctx, st) => HnManagementTopBar(
+                  title: l10n.classroomsTitle,
+                  showBrandLogo: false,
+                  actions: [
+                    if (_canAddStudent(ctx, st))
+                      HnTopBarIconButton(
+                        icon: Icons.person_add_alt_1_rounded,
+                        tooltip: l10n.rdClsAddStudentBtn,
+                        onTap: () => _openAddStudent(ctx, st),
+                      ),
+                    HnTopBarIconButton(
+                      icon: searchOpen ? Icons.close_rounded : Icons.search_rounded,
+                      tooltip: l10n.commonSearch,
+                      active: searchOpen,
+                      onTap: () {
+                        if (searchOpen) {
+                          _closeSearch();
+                        } else {
+                          setState(() => _showSearch = true);
+                        }
+                      },
+                    ),
+                  ],
+                ),
               ),
               Expanded(
                 child: BlocBuilder<ClassStudentsBloc, ClassStudentsState>(
@@ -234,13 +243,22 @@ class _ClassStudentsViewState extends State<ClassStudentsView> {
     _dispatchRefresh(context);
   }
 
+  bool _canAddStudent(BuildContext context, ClassStudentsState state) =>
+      state.classroomId != null && !state.createForbidden && isTenantModuleEnabled(context, TenantModules.students);
+
+  Widget _buildAddStudentButton(BuildContext context, ClassStudentsState state, {required bool expand}) => AppButton(
+    label: context.l10n.rdClsAddStudentBtn,
+    icon: Icons.person_add_alt_1_rounded,
+    variant: AppButtonVariant.outlined,
+    expand: expand,
+    onPressed: () => _openAddStudent(context, state),
+  );
+
   Widget _buildQuickActions(BuildContext context, ClassStudentsState state) {
     final l10n = context.l10n;
     final canAttendance = isTenantModuleEnabled(context, TenantModules.attendance);
     final canPickups = isTenantModuleEnabled(context, TenantModules.pickups);
-    final canAddStudent =
-        state.classroomId != null && !state.createForbidden && isTenantModuleEnabled(context, TenantModules.students);
-    if (!canAttendance && !canPickups && !canAddStudent) return const SizedBox.shrink();
+    if (!canAttendance && !canPickups) return const SizedBox.shrink();
 
     final actions = <Widget>[
       if (canAttendance)
@@ -255,18 +273,12 @@ class _ClassStudentsViewState extends State<ClassStudentsView> {
           variant: AppButtonVariant.tonal,
           onPressed: () => _openPickups(context),
         ),
-      if (canAddStudent)
-        AppButton(
-          label: l10n.rdClsAddStudentBtn,
-          variant: AppButtonVariant.outlined,
-          onPressed: () => _openAddStudent(context, state),
-        ),
     ];
     return Padding(
       padding: const EdgeInsets.only(top: AppSpacing.xs),
       child: LayoutBuilder(
         builder: (context, box) {
-          final minWidth = 172 * MediaQuery.textScalerOf(context).scale(16) / 16;
+          final minWidth = 160 * MediaQuery.textScalerOf(context).scale(16) / 16;
           final columns = (box.maxWidth / minWidth).floor().clamp(1, actions.length);
           return Column(
             spacing: AppSpacing.xs,
@@ -288,12 +300,16 @@ class _ClassStudentsViewState extends State<ClassStudentsView> {
     final bloc = context.read<ClassStudentsBloc>();
     final gutter = AppSpacing.screenGutter(MediaQuery.sizeOf(context).width);
     final header = Padding(
-      padding: EdgeInsets.fromLTRB(gutter, AppSpacing.xs, gutter, AppSpacing.xs),
+      padding: EdgeInsets.fromLTRB(gutter, AppSpacing.xs, gutter, AppSpacing.xxs),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           _buildClassPicker(context),
           _buildQuickActions(context, state),
+          if (!state.status.hasContent && _canAddStudent(context, state)) ...[
+            const SizedBox(height: AppSpacing.xs),
+            _buildAddStudentButton(context, state, expand: true),
+          ],
           AppExpandableBar(
             expanded: _showSearch || state.search.trim().isNotEmpty,
             padding: const EdgeInsets.only(top: AppSpacing.xs),
@@ -526,6 +542,10 @@ class _ClassStudentsViewState extends State<ClassStudentsView> {
               variant: AppButtonVariant.outlined,
               onPressed: () => bloc.add(const ClassStudentsNextPageRequested()),
             ),
+        ],
+        if (_canAddStudent(context, state)) ...[
+          const SizedBox(height: AppSpacing.xs),
+          _buildAddStudentButton(context, state, expand: true),
         ],
       ],
     );

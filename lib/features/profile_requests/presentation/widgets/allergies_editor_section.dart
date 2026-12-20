@@ -171,6 +171,7 @@ class _SeverityChips extends StatelessWidget {
       ('mild', l10n.nutritionSeverityMild),
       ('moderate', l10n.nutritionSeverityModerate),
       ('severe', l10n.nutritionSeveritySevere),
+      ('anaphylaxis', l10n.nutritionSeverityAnaphylaxis),
     ];
     return Wrap(
       spacing: AppSpacing.xs,

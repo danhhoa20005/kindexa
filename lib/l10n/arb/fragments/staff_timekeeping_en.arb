@@ -190,5 +190,28 @@
   "rdTkScheduleMainBadge": "Primary schedule",
   "rdTkScheduleSubBadge": "Substitute duty",
   "rdTkScheduleShiftDetailTitle": "Shift details",
-  "rdTkScheduleSchoolNotices": "Staff notices"
+  "rdTkScheduleSchoolNotices": "Staff notices",
+  "tkLiveCalendarTitle": "Live attendance summary {month}/{year}",
+  "@tkLiveCalendarTitle": {
+    "placeholders": {
+      "month": {"type": "int"},
+      "year": {"type": "int"}
+    }
+  },
+  "tkLiveCalendarSummary": "Workdays: {totalCong}/{standardDays} · Present {presentDays}d · Hours {hours}h",
+  "@tkLiveCalendarSummary": {
+    "placeholders": {
+      "totalCong": {"type": "String"},
+      "standardDays": {"type": "int"},
+      "presentDays": {"type": "int"},
+      "hours": {"type": "String"}
+    }
+  },
+  "tkLiveCalendarLeaves": "Paid leave: {paidLeave}d · Unpaid leave: {unpaidLeave}d",
+  "@tkLiveCalendarLeaves": {
+    "placeholders": {
+      "paidLeave": {"type": "String"},
+      "unpaidLeave": {"type": "String"}
+    }
+  }
 }

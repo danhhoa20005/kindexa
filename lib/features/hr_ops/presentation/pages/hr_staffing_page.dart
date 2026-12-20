@@ -23,7 +23,9 @@ class HrStaffingPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (_) => sl<HrStaffingBloc>()..add(const HrStaffingStarted()),
+      create: (_) => sl<HrStaffingBloc>()
+        ..add(const HrStaffingStarted())
+        ..add(const HrTeacherContinuityRequested()),
       child: const HrStaffingView(),
     );
   }

@@ -6,6 +6,7 @@ import '../../../../app/router/app_paths.dart';
 import '../../../../app/shell/tenant_module_gate.dart';
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/bloc/load_status.dart';
+import '../../../../core/constants/preschool_enums.dart';
 import '../../../../core/formatting/formatters.dart';
 import '../../../../core/localization/l10n.dart';
 import '../../../../core/session/tenant_modules.dart';
@@ -26,10 +27,11 @@ import '../bloc/class_students_bloc.dart';
 List<Widget> buildStudentDietChips(BuildContext context, ClassroomStudentDietFlag? flag) {
   if (flag == null || !flag.hasAlert) return const [];
   final l10n = context.l10n;
+  final locale = Localizations.localeOf(context).languageCode;
   return [
     if (flag.hasAllergens)
       AppStatusChip(
-        label: l10n.rdClsStudentAllergyChip(flag.allergensSummary.trim()),
+        label: l10n.rdClsStudentAllergyChip(PreschoolEnums.allergenCsvLabel(flag.allergensSummary, locale)),
         tone: StatusTone.danger,
         icon: Icons.no_food_outlined,
         dense: true,

@@ -5,6 +5,7 @@ final class MyTimesheetsState extends Equatable {
   const MyTimesheetsState({
     this.status = LoadStatus.initial,
     this.items = const [],
+    this.calendarSummary,
     this.page = 1,
     this.hasMore = false,
     this.loadingMore = false,
@@ -17,6 +18,7 @@ final class MyTimesheetsState extends Equatable {
 
   final LoadStatus status;
   final List<MonthlyTimesheet> items;
+  final PersonalMonthlyTimesheetSummary? calendarSummary;
   final int page;
   final bool hasMore;
   final bool loadingMore;
@@ -35,6 +37,7 @@ final class MyTimesheetsState extends Equatable {
   MyTimesheetsState copyWith({
     LoadStatus? status,
     List<MonthlyTimesheet>? items,
+    PersonalMonthlyTimesheetSummary? calendarSummary,
     int? page,
     bool? hasMore,
     bool? loadingMore,
@@ -50,6 +53,7 @@ final class MyTimesheetsState extends Equatable {
     return MyTimesheetsState(
       status: status ?? this.status,
       items: items ?? this.items,
+      calendarSummary: calendarSummary ?? this.calendarSummary,
       page: page ?? this.page,
       hasMore: hasMore ?? this.hasMore,
       loadingMore: loadingMore ?? this.loadingMore,
@@ -65,6 +69,7 @@ final class MyTimesheetsState extends Equatable {
   List<Object?> get props => [
     status,
     items,
+    calendarSummary,
     page,
     hasMore,
     loadingMore,

@@ -92,6 +92,7 @@
   "authNoRegistration": "Tài khoản trường cấp · không hỗ trợ tự đăng ký",
   "authInvalidCredentials": "Tên đăng nhập hoặc mật khẩu không đúng.",
   "authAccountLocked": "Tài khoản đã bị khóa. Vui lòng liên hệ nhà trường.",
+  "authCampusLocked": "Cơ sở của bạn hiện đang tạm khóa sử dụng hệ thống. Vui lòng liên hệ nhà trường.",
   "authTenantSuspended": "Trường đang tạm ngưng sử dụng hệ thống. Vui lòng liên hệ nhà trường.",
   "authSessionExpired": "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.",
   "authLoggedOut": "Bạn đã đăng xuất.",
@@ -147,6 +148,7 @@
   "navHr": "Nhân sự",
   "navStaffing": "Phân công",
   "navTimekeeping": "Chấm công",
+  "navTimesheet": "Bảng công",
   "navPayroll": "Lương",
   "navGateDuty": "Trực cổng",
   "navGatePickup": "Đón trả",
@@ -296,5 +298,23 @@
       }
     }
   },
-  "ptCalmTeacherCareCollapseStudents": "Thu gọn"
+  "ptCalmTeacherCareCollapseStudents": "Thu gọn",
+  "studentRfidBadgeAssigned": "Thẻ từ: {cardId}",
+  "@studentRfidBadgeAssigned": {
+    "placeholders": {
+      "cardId": {
+        "type": "String"
+      }
+    }
+  },
+  "studentRfidBadgeUnassigned": "Chưa gán thẻ từ",
+  "studentMealBringOwnBadge": "Mang cơm riêng",
+  "studentFoodTextureBadge": "Kết cấu ăn: {texture}",
+  "@studentFoodTextureBadge": {
+    "placeholders": {
+      "texture": {
+        "type": "String"
+      }
+    }
+  }
 }

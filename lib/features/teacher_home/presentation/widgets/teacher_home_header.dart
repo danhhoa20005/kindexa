@@ -21,6 +21,7 @@ import '../../../auth/presentation/bloc/auth_bloc.dart';
 import '../../../classrooms/presentation/bloc/class_selector_bloc.dart';
 import '../../../classrooms/presentation/widgets/class_switcher.dart';
 import '../../teacher_home_routes.dart';
+import '../bloc/teacher_home_bloc.dart';
 import 'teacher_home_sections.dart';
 
 export 'teacher_home_quick_actions.dart';
@@ -177,6 +178,18 @@ class _TeacherClassContextCard extends StatelessWidget {
 
   final String dateText;
 
+  int? _maybeLiveStudentCount(BuildContext context, String classroomId) {
+    try {
+      return context.select<TeacherHomeBloc, int?>((b) {
+        final s = b.state;
+        if (s.classroomId != classroomId) return null;
+        return s.classOverview.data?.totalStudents;
+      });
+    } on ProviderNotFoundException {
+      return null;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
@@ -187,10 +200,9 @@ class _TeacherClassContextCard extends StatelessWidget {
       builder: (context, state) {
         final selected = state.selected;
         if (selected == null) return const SizedBox.shrink();
-        final subtitleParts = <String>[
-          if (selected.studentCount > 0) l10n.teacherHomeTotalStudents(selected.studentCount),
-          dateText,
-        ];
+        final liveCount = _maybeLiveStudentCount(context, selected.id);
+        final effectiveCount = (liveCount != null && liveCount > 0) ? liveCount : selected.studentCount;
+        final subtitleParts = <String>[if (effectiveCount > 0) l10n.teacherHomeTotalStudents(effectiveCount), dateText];
         final subtitle = subtitleParts.join(' • ');
 
         return HnContextSelectorCard(

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/formatting/formatters.dart';
 import '../../../../core/localization/l10n.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/widgets/app_button.dart';
@@ -87,7 +88,12 @@ class _AdjustInvoiceFormState extends State<_AdjustInvoiceForm> {
               ],
             ),
             const SizedBox(height: AppSpacing.sm),
-            AppTextField(label: l10n.acctAmountVndField, controller: _amountCtrl, keyboardType: TextInputType.number),
+            AppTextField(
+              label: l10n.acctAmountVndField,
+              controller: _amountCtrl,
+              keyboardType: TextInputType.number,
+              inputFormatters: const [VndThousandsInputFormatter()],
+            ),
             const SizedBox(height: AppSpacing.sm),
             AppTextField(label: l10n.acctAdjustReasonField, controller: _reasonCtrl, maxLines: 2),
             if (_error != null) ...[const SizedBox(height: AppSpacing.xs), AppInlineErrorText(message: _error!)],

@@ -29,15 +29,28 @@ class HrStaffingBloc extends Bloc<HrStaffingEvent, HrStaffingState> {
         ),
       }),
     );
-    on<HrHomeroomAssigned>(_onHomeroomAssigned, transformer: sequential());
-    on<HrClassroomStaffAssigned>(_onClassroomStaffAssigned, transformer: sequential());
-    on<HrShiftCreated>(_onShiftCreated, transformer: sequential());
-    on<HrShiftCancelled>(_onShiftCancelled, transformer: sequential());
-    on<HrReplacementCreated>(_onReplacementCreated, transformer: sequential());
-    on<HrReplacementCancelled>(_onReplacementCancelled, transformer: sequential());
+    on<HrStaffingClassroomMutationEvent>(
+      (e, emit) => switch (e) {
+        HrHomeroomAssigned() => _onHomeroomAssigned(e, emit),
+        HrClassroomStaffAssigned() => _onClassroomStaffAssigned(e, emit),
+      },
+      transformer: sequential(),
+    );
+    on<HrStaffingScheduleMutationEvent>(
+      (e, emit) => switch (e) {
+        HrShiftCreated() => _onShiftCreated(e, emit),
+        HrShiftCancelled() => _onShiftCancelled(e, emit),
+        HrReplacementCreated() => _onReplacementCreated(e, emit),
+        HrReplacementCancelled() => _onReplacementCancelled(e, emit),
+      },
+      transformer: sequential(),
+    );
     on<HrStudentSearchChanged>(_onStudentSearch, transformer: restartable());
     on<HrStudentTransferHistoryRequested>(_onTransferHistory, transformer: restartable());
     on<HrStudentTransferred>(_onStudentTransferred, transformer: droppable());
+    on<HrTeacherContinuityRequested>(_onTeacherContinuityRequested, transformer: restartable());
+    on<HrTeacherContinuityReconciled>(_onTeacherContinuityReconciled, transformer: droppable());
+    on<HrStudentRfidCardUpdated>(_onStudentRfidUpdated, transformer: droppable());
   }
 
   final HrOpsRepository _repo;
@@ -45,12 +58,14 @@ class HrStaffingBloc extends Bloc<HrStaffingEvent, HrStaffingState> {
   Cancellation? _loadCancel;
   Cancellation? _searchCancel;
   Cancellation? _historyCancel;
+  Cancellation? _continuityCancel;
 
   @override
   Future<void> close() {
     _loadCancel?.cancel();
     _searchCancel?.cancel();
     _historyCancel?.cancel();
+    _continuityCancel?.cancel();
     return super.close();
   }
 
@@ -232,4 +247,62 @@ class HrStaffingBloc extends Bloc<HrStaffingEvent, HrStaffingState> {
     ),
     PureL10n.pHrStudentTransferred(),
   );
+
+  Future<void> _onTeacherContinuityRequested(HrTeacherContinuityRequested e, Emitter<HrStaffingState> emit) async {
+    _continuityCancel?.cancel();
+    final c = _continuityCancel = Cancellation();
+    final dateKey = SchoolTime.dateKey(e.date ?? state.date);
+    final res = await _repo.getTeacherContinuity(date: dateKey, cancellation: c);
+    if (emit.isDone || c.isCancelled) return;
+    res.fold((_) {}, (report) => emit(state.copyWith(continuityReport: report)));
+  }
+
+  Future<void> _onTeacherContinuityReconciled(HrTeacherContinuityReconciled e, Emitter<HrStaffingState> emit) async {
+    if (state.submitStatus == SubmitStatus.submitting) return;
+    emit(state.copyWith(submitStatus: SubmitStatus.submitting, clearActionFailure: true, clearActionMessage: true));
+    final res = await _repo.reconcileTeacherContinuity(
+      classroomId: e.classroomId,
+      autoPromoteSupport: e.autoPromoteSupport,
+    );
+    if (emit.isDone) return;
+    await res.fold((f) async => emit(state.copyWith(submitStatus: SubmitStatus.failure, actionFailure: f)), (
+      msg,
+    ) async {
+      emit(state.copyWith(submitStatus: SubmitStatus.success, actionMessage: msg));
+      await _loadAll(emit, date: state.date, refreshing: true);
+      final cRes = await _repo.getTeacherContinuity(date: SchoolTime.dateKey(state.date));
+      if (!emit.isDone) {
+        cRes.fold((_) {}, (report) => emit(state.copyWith(continuityReport: report)));
+      }
+    });
+  }
+
+  Future<void> _onStudentRfidUpdated(HrStudentRfidCardUpdated e, Emitter<HrStaffingState> emit) async {
+    if (state.submitStatus == SubmitStatus.submitting) return;
+    emit(state.copyWith(submitStatus: SubmitStatus.submitting, clearActionFailure: true, clearActionMessage: true));
+    final res = await _repo.updateStudentAttendanceCard(e.studentId, attendanceCardId: e.attendanceCardId);
+    if (emit.isDone) return;
+    await res.fold((f) async => emit(state.copyWith(submitStatus: SubmitStatus.failure, actionFailure: f)), (
+      msg,
+    ) async {
+      final nextStudents = [
+        for (final s in state.students)
+          if (s.id == e.studentId)
+            HrStudentItem(
+              id: s.id,
+              studentCode: s.studentCode,
+              fullName: s.fullName,
+              status: s.status,
+              classroomId: s.classroomId,
+              className: s.className,
+              schoolYear: s.schoolYear,
+              gender: s.gender,
+              attendanceCardId: e.attendanceCardId.trim(),
+            )
+          else
+            s,
+      ];
+      emit(state.copyWith(submitStatus: SubmitStatus.success, actionMessage: msg, students: nextStudents));
+    });
+  }
 }

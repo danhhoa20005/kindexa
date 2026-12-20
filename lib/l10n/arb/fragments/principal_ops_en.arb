@@ -2436,5 +2436,15 @@
       "end": {"type": "String"}
     }
   },
-  "prinNoAttendanceRateBars": "No classes have recorded attendance rates for this period yet. Review per-class details below."
+  "prinNoAttendanceRateBars": "No classes have recorded attendance rates for this period yet. Review per-class details below.",
+  "prinContinuityBannerTitle": "Teacher continuity alerts ({count} classes)",
+  "@prinContinuityBannerTitle": {"placeholders": {"count": {"type": "int"}}},
+  "prinContinuityBannerSub": "{critical} unassigned · {absent} with absent teacher today",
+  "@prinContinuityBannerSub": {
+    "placeholders": {
+      "critical": {"type": "int"},
+      "absent": {"type": "int"}
+    }
+  },
+  "prinContinuityReconcileAction": "Reconcile teacher assignments"
 }

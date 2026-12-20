@@ -180,3 +180,107 @@ class HrPayrollGenerateResult extends Equatable {
   @override
   List<Object?> get props => [processedCount, skippedCount, unlinkedCount, message];
 }
+
+/// Một dòng chấm công tháng của nhân sự (`GET /timekeeping/timesheet/monthly`).
+///
+/// SECURITY: Bảng chấm công tháng tuyệt đối KHÔNG chứa dữ liệu tiền lương (tách quyền HR ↔ Kế toán).
+class HrMonthlyTimesheetRow extends Equatable {
+  const HrMonthlyTimesheetRow({
+    required this.employeeId,
+    required this.employeeCode,
+    required this.fullName,
+    required this.position,
+    this.departmentName = '',
+    this.campus = '',
+    this.actualPresentDays = 0,
+    this.normalHours = 0,
+    this.overtimeHours = 0,
+    this.workCong = 0,
+    this.paidLeaveDays = 0,
+    this.unpaidLeaveDays = 0,
+    this.totalCong = 0,
+    this.lateCount = 0,
+    this.totalLateMinutes = 0,
+    this.missingCheckoutCount = 0,
+  });
+
+  final String employeeId;
+  final String employeeCode;
+  final String fullName;
+  final String position;
+  final String departmentName;
+  final String campus;
+  final int actualPresentDays;
+  final double normalHours;
+  final double overtimeHours;
+  final double workCong;
+  final double paidLeaveDays;
+  final double unpaidLeaveDays;
+  final double totalCong;
+  final int lateCount;
+  final int totalLateMinutes;
+  final int missingCheckoutCount;
+
+  bool get hasAlerts => lateCount > 0 || missingCheckoutCount > 0;
+
+  @override
+  List<Object?> get props => [
+    employeeId,
+    employeeCode,
+    fullName,
+    position,
+    departmentName,
+    campus,
+    actualPresentDays,
+    normalHours,
+    overtimeHours,
+    workCong,
+    paidLeaveDays,
+    unpaidLeaveDays,
+    totalCong,
+    lateCount,
+    totalLateMinutes,
+    missingCheckoutCount,
+  ];
+}
+
+/// Báo cáo tổng hợp Bảng chấm công tháng toàn trường cho HR (`GET /timekeeping/timesheet/monthly`).
+class HrMonthlyTimesheetSummaryReport extends Equatable {
+  const HrMonthlyTimesheetSummaryReport({
+    required this.month,
+    required this.year,
+    this.standardWorkDays = 26,
+    this.totalEmployees = 0,
+    this.activeWorkers = 0,
+    this.totalPresentDays = 0,
+    this.totalNormalHours = 0,
+    this.totalCong = 0,
+    this.totalAlerts = 0,
+    this.rows = const [],
+  });
+
+  final int month;
+  final int year;
+  final int standardWorkDays;
+  final int totalEmployees;
+  final int activeWorkers;
+  final int totalPresentDays;
+  final double totalNormalHours;
+  final double totalCong;
+  final int totalAlerts;
+  final List<HrMonthlyTimesheetRow> rows;
+
+  @override
+  List<Object?> get props => [
+    month,
+    year,
+    standardWorkDays,
+    totalEmployees,
+    activeWorkers,
+    totalPresentDays,
+    totalNormalHours,
+    totalCong,
+    totalAlerts,
+    rows,
+  ];
+}

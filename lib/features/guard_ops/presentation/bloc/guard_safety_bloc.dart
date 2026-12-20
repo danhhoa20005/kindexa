@@ -33,6 +33,7 @@ class GuardSafetyBloc extends Bloc<GuardSafetyEvent, GuardSafetyState> {
     on<GuardHandoverCreated>(_onCreateHandover, transformer: droppable());
     on<GuardHandoverAccepted>(_onAcceptHandover, transformer: droppable());
     on<GuardEmergencyActivated>(_onActivateEmergency, transformer: droppable());
+    on<GuardEmergencyResolved>(_onResolveEmergency, transformer: droppable());
     on<GuardSafetyFeedbackCleared>(
       (_, emit) => emit(state.copyWith(submitStatus: SubmitStatus.idle, clearSubmitFailure: true, clearFeedback: true)),
     );
@@ -236,6 +237,27 @@ class GuardSafetyBloc extends Bloc<GuardSafetyEvent, GuardSafetyState> {
           submitStatus: SubmitStatus.success,
           activeEmergency: emergency,
           feedbackMessage: PureL10n.pGuardFeedbackEmergencyActivated(),
+          clearUnknownOutcome: true,
+        ),
+      );
+      await _fetchAll(emit, state.dateKey.isNotEmpty ? state.dateKey : dateKey);
+      if (emit.isDone) return;
+      emit(state.copyWith(submitStatus: SubmitStatus.idle));
+    });
+  }
+
+  Future<void> _onResolveEmergency(GuardEmergencyResolved event, Emitter<GuardSafetyState> emit) async {
+    if (state.submitStatus == SubmitStatus.submitting || state.unknownOutcome) return;
+    final dateKey = state.dateKey.isNotEmpty ? state.dateKey : SchoolTime.todayKey(_clock());
+    emit(state.copyWith(submitStatus: SubmitStatus.submitting, clearSubmitFailure: true, clearFeedback: true));
+    final res = await _repo.resolveEmergencyMode(emergencyId: event.emergencyId, resolutionNote: event.resolutionNote);
+    if (emit.isDone) return;
+    await res.fold((f) async => _emitWriteFailure(emit, f), (_) async {
+      emit(
+        state.copyWith(
+          submitStatus: SubmitStatus.success,
+          clearEmergency: true,
+          feedbackMessage: PureL10n.pGuardFeedbackEmergencyResolved(),
           clearUnknownOutcome: true,
         ),
       );

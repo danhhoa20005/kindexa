@@ -101,6 +101,8 @@ abstract final class PureL10n {
       _isEn(locale) ? 'Tuition payment recorded' : 'Đã ghi nhận thanh toán học phí';
   static String pAcctPayrollAdjustedSuccess([String? locale]) =>
       _isEn(locale) ? 'Payroll adjustments updated' : 'Đã cập nhật điều chỉnh bảng lương';
+  static String pAcctPayrollGeneratedSuccess([String? locale]) =>
+      _isEn(locale) ? 'Calculated and updated monthly draft payroll.' : 'Đã tính và cập nhật bảng lương nháp tháng.';
   static String pAcctPayrollPaidSuccess([String? locale]) =>
       _isEn(locale) ? 'Payroll disbursement confirmed' : 'Đã xác nhận chi trả bảng lương';
   static String pAcctPayrollReviewedSuccess([String? locale]) =>
@@ -144,6 +146,8 @@ abstract final class PureL10n {
   static String pAcctRoleSystem([String? locale]) => _isEn(locale) ? 'System' : 'Hệ thống';
   static String pAcctRoleTeacher([String? locale]) => _isEn(locale) ? 'Teacher' : 'Giáo viên';
   static String pAcctRoleVicePrincipal([String? locale]) => _isEn(locale) ? 'Vice Principal' : 'Phó Hiệu trưởng';
+  static String pAcctSalaryConfigUpdatedSuccess([String? locale]) =>
+      _isEn(locale) ? 'Updated contract salary configuration.' : 'Đã cập nhật định mức lương hợp đồng.';
   static String pAcctScopeSchoolDefault([String? locale]) =>
       _isEn(locale) ? 'School-wide default' : 'Mặc định toàn trường';
   static String pAcctSourceCashbook([String? locale]) => _isEn(locale) ? 'Cashbook' : 'Sổ quỹ';
@@ -181,8 +185,7 @@ abstract final class PureL10n {
   static String pAuthRoleAccountant([String? locale]) => _isEn(locale) ? 'Tuition Accountant' : 'Kế toán học phí';
   static String pAuthRoleChef([String? locale]) => _isEn(locale) ? 'Chef / Nutrition' : 'Đầu bếp / Dinh dưỡng';
   static String pAuthRoleGuard([String? locale]) => _isEn(locale) ? 'Gate Security' : 'Bảo vệ cổng';
-  static String pAuthRoleHr([String? locale]) =>
-      _isEn(locale) ? 'Human Resources & Payroll (HR)' : 'Nhân sự & Lương (HR)';
+  static String pAuthRoleHr([String? locale]) => _isEn(locale) ? 'Human Resources (HR)' : 'Nhân sự (HR)';
   static String pAuthRoleParent([String? locale]) => _isEn(locale) ? 'Parent' : 'Phụ huynh';
   static String pAuthRolePrincipal([String? locale]) =>
       _isEn(locale) ? 'Board of Directors / Principal' : 'Ban Giám đốc / Hiệu trưởng';
@@ -245,6 +248,20 @@ abstract final class PureL10n {
   static String pCoreUnread([String? locale]) => _isEn(locale) ? 'Unread' : 'Chưa đọc';
   static String pCoreUpdatedAt(String time, [String? locale]) =>
       _isEn(locale) ? 'Updated at ${time}' : 'Cập nhật lúc ${time}';
+  static String pEnumAllergenBeef([String? locale]) => _isEn(locale) ? 'Beef' : 'Thịt bò';
+  static String pEnumAllergenChicken([String? locale]) => _isEn(locale) ? 'Chicken' : 'Thịt gà';
+  static String pEnumAllergenCrustacean([String? locale]) =>
+      _isEn(locale) ? 'Crustaceans (Shrimp, Crab)' : 'Tôm, cua, giáp xác';
+  static String pEnumAllergenEgg([String? locale]) => _isEn(locale) ? 'Egg' : 'Trứng';
+  static String pEnumAllergenFish([String? locale]) => _isEn(locale) ? 'Fish' : 'Cá';
+  static String pEnumAllergenMilk([String? locale]) => _isEn(locale) ? 'Cow\'s milk & dairy' : 'Sữa bò & chế phẩm sữa';
+  static String pEnumAllergenPeanut([String? locale]) => _isEn(locale) ? 'Peanut' : 'Đậu phộng (Lạc)';
+  static String pEnumAllergenPork([String? locale]) => _isEn(locale) ? 'Pork' : 'Thịt heo';
+  static String pEnumAllergenSeafood([String? locale]) => _isEn(locale) ? 'Seafood' : 'Hải sản';
+  static String pEnumAllergenSesame([String? locale]) => _isEn(locale) ? 'Sesame' : 'Mè (Vừng)';
+  static String pEnumAllergenSoy([String? locale]) => _isEn(locale) ? 'Soy' : 'Đậu nành';
+  static String pEnumAllergenTreeNut([String? locale]) => _isEn(locale) ? 'Tree nuts' : 'Hạt cây (Óc chó, Hạnh nhân)';
+  static String pEnumAllergenWheatGluten([String? locale]) => _isEn(locale) ? 'Wheat / Gluten' : 'Lúa mì / Gluten';
   static String pEnumBankOther([String? locale]) => _isEn(locale) ? 'Other bank' : 'Ngân hàng khác';
   static String pEnumContractFixed1Year([String? locale]) => _isEn(locale) ? '1-Year Fixed-Term' : 'HĐ xác định 1 năm';
   static String pEnumContractFixed3Year([String? locale]) => _isEn(locale) ? '3-Year Fixed-Term' : 'HĐ xác định 3 năm';
@@ -288,10 +305,13 @@ abstract final class PureL10n {
   static String pEnumPosAdmin([String? locale]) => _isEn(locale) ? 'System Administrator' : 'Quản trị hệ thống';
   static String pEnumPosAssistantTeacher([String? locale]) =>
       _isEn(locale) ? 'Assistant Teacher / Caregiver' : 'Giáo viên hỗ trợ / Bảo mẫu';
+  static String pEnumPosCampusAdmin([String? locale]) => _isEn(locale) ? 'Campus Administrator' : 'Quản trị cơ sở';
   static String pEnumPosChef([String? locale]) => _isEn(locale) ? 'Kitchen Staff' : 'Nhân viên cấp dưỡng';
   static String pEnumPosChiefAccountant([String? locale]) => _isEn(locale) ? 'Chief Accountant' : 'Kế toán trưởng';
   static String pEnumPosCleaner([String? locale]) => _isEn(locale) ? 'Housekeeper' : 'Tạp vụ';
   static String pEnumPosDriver([String? locale]) => _isEn(locale) ? 'Driver' : 'Tài xế';
+  static String pEnumPosGeneralSupervisor([String? locale]) =>
+      _isEn(locale) ? 'General Academic Supervisor' : 'Tổng phụ trách chuyên môn';
   static String pEnumPosGuard([String? locale]) => _isEn(locale) ? 'Security Guard' : 'Bảo vệ';
   static String pEnumPosHeadChef([String? locale]) => _isEn(locale) ? 'Head Chef' : 'Bếp trưởng';
   static String pEnumPosHeadTeacher([String? locale]) => _isEn(locale) ? 'Lead Teacher' : 'Tổ trưởng chuyên môn';
@@ -306,6 +326,10 @@ abstract final class PureL10n {
   static String pEnumPosTeacher([String? locale]) => _isEn(locale) ? 'Preschool Teacher' : 'Giáo viên mầm non';
   static String pEnumPosVicePrincipal([String? locale]) => _isEn(locale) ? 'Vice Principal' : 'Phó hiệu trưởng';
   static String pEnumPosYouthLeader([String? locale]) => _isEn(locale) ? 'Activities Coordinator' : 'Tổng phụ trách';
+  static String pEnumTextureMinced([String? locale]) => _isEn(locale) ? 'Minced' : 'Băm nhỏ';
+  static String pEnumTexturePorridge([String? locale]) => _isEn(locale) ? 'Porridge' : 'Cháo';
+  static String pEnumTexturePureed([String? locale]) => _isEn(locale) ? 'Pureed' : 'Xay nhuyễn';
+  static String pEnumTextureSoft([String? locale]) => _isEn(locale) ? 'Soft rice' : 'Cơm mềm';
   static String pEnumVehicleBikeElectric([String? locale]) => _isEn(locale) ? 'Bicycle / E-bike' : 'Xe đạp / Xe điện';
   static String pEnumVehicleCar([String? locale]) => _isEn(locale) ? 'Car' : 'Ô tô';
   static String pEnumVehicleMotorbike([String? locale]) => _isEn(locale) ? 'Motorbike' : 'Xe máy';
@@ -353,6 +377,8 @@ abstract final class PureL10n {
       : 'Đã bàn giao trực tiếp bé ${studentName} cho ${pickerName}.';
   static String pGuardFeedbackEmergencyActivated([String? locale]) =>
       _isEn(locale) ? 'School-wide emergency mode activated.' : 'Đã kích hoạt chế độ khẩn cấp toàn trường.';
+  static String pGuardFeedbackEmergencyResolved([String? locale]) =>
+      _isEn(locale) ? 'Emergency mode resolved.' : 'Đã kết thúc chế độ khẩn cấp.';
   static String pGuardFeedbackHandoverAccepted([String? locale]) =>
       _isEn(locale) ? 'Shift handover accepted.' : 'Đã xác nhận tiếp nhận ca trực.';
   static String pGuardFeedbackHandoverCreated([String? locale]) =>
@@ -575,6 +601,8 @@ abstract final class PureL10n {
   static String pHrBoolYes([String? locale]) => _isEn(locale) ? 'Yes' : 'Có';
   static String pHrClassroomStaffSaved([String? locale]) =>
       _isEn(locale) ? 'Classroom teacher assignments saved' : 'Đã lưu phân công giáo viên lớp';
+  static String pHrContinuityReconciledFallback([String? locale]) =>
+      _isEn(locale) ? 'Classroom teacher continuity synchronized.' : 'Đã đồng bộ dữ liệu giáo viên đứng lớp.';
   static String pHrDefaultMorningShift([String? locale]) => _isEn(locale) ? 'Morning shift' : 'Ca sáng';
   static String pHrDefaultStaffName([String? locale]) => _isEn(locale) ? 'Staff member' : 'Nhân viên';
   static String pHrDeviceAuthFailed([String? locale]) => _isEn(locale) ? 'Auth error' : 'Lỗi xác thực';
@@ -695,6 +723,8 @@ abstract final class PureL10n {
   static String pHrSourceUndetermined([String? locale]) => _isEn(locale) ? 'Undetermined' : 'Chưa xác định';
   static String pHrStatusConfirmed([String? locale]) => _isEn(locale) ? 'Confirmed' : 'Đã xác nhận';
   static String pHrStatusUnknown([String? locale]) => _isEn(locale) ? 'Unknown' : 'Không xác định';
+  static String pHrStudentRfidUpdatedFallback([String? locale]) =>
+      _isEn(locale) ? 'Updated student RFID attendance card.' : 'Đã cập nhật mã thẻ từ điểm danh học sinh.';
   static String pHrStudentTransferred([String? locale]) =>
       _isEn(locale) ? 'Student transferred to new class' : 'Đã chuyển lớp học sinh thành công';
   static String pHrSubjectEmployee([String? locale]) => _isEn(locale) ? 'Staff' : 'Nhân sự';
@@ -752,6 +782,7 @@ abstract final class PureL10n {
   static String pKitchDefaultSampleFridge([String? locale]) => _isEn(locale) ? 'Sample Fridge 01' : 'Tủ lưu mẫu 01';
   static String pKitchDefaultUnitPiece([String? locale]) => _isEn(locale) ? 'pcs' : 'cái';
   static String pKitchDietAllergyFree([String? locale]) => _isEn(locale) ? 'Allergy-free' : 'Loại trừ dị ứng';
+  static String pKitchDietCustom([String? locale]) => _isEn(locale) ? 'Custom diet' : 'Thực đơn riêng';
   static String pKitchDietMedical([String? locale]) => _isEn(locale) ? 'Medical diet' : 'Chế độ bệnh lý';
   static String pKitchDietStandard([String? locale]) => _isEn(locale) ? 'Standard' : 'Tiêu chuẩn';
   static String pKitchDietVegetarian([String? locale]) => _isEn(locale) ? 'Vegetarian' : 'Ăn chay';
@@ -798,6 +829,7 @@ abstract final class PureL10n {
       _isEn(locale) ? 'Near expiry (≤ 3 days)' : 'Cận hạn (≤ 3 ngày)';
   static String pKitchMealAfternoonSnack([String? locale]) => _isEn(locale) ? 'Afternoon snack' : 'Xế chiều';
   static String pKitchMealBreakfast([String? locale]) => _isEn(locale) ? 'Breakfast' : 'Bữa sáng';
+  static String pKitchMealDinner([String? locale]) => _isEn(locale) ? 'Dinner' : 'Bữa tối';
   static String pKitchMealLunch([String? locale]) => _isEn(locale) ? 'Lunch' : 'Bữa trưa';
   static String pKitchMealMorningSnack([String? locale]) => _isEn(locale) ? 'Morning snack' : 'Phụ sáng';
   static String pKitchMenuArchived([String? locale]) => _isEn(locale) ? 'Archived' : 'Đã lưu trữ';
@@ -892,6 +924,7 @@ abstract final class PureL10n {
       _isEn(locale) ? 'Sealed for inspection' : 'Niêm phong kiểm tra';
   static String pKitchSampleSentToLab([String? locale]) => _isEn(locale) ? 'Sent to lab' : 'Đã gửi xét nghiệm';
   static String pKitchSampleStored([String? locale]) => _isEn(locale) ? 'Stored' : 'Đang lưu mẫu';
+  static String pKitchSeverityAnaphylaxis([String? locale]) => _isEn(locale) ? 'Anaphylaxis' : 'Sốc phản vệ';
   static String pKitchSeverityMild([String? locale]) => _isEn(locale) ? 'Mild' : 'Nhẹ';
   static String pKitchSeverityModerate([String? locale]) => _isEn(locale) ? 'Moderate' : 'Trung bình';
   static String pKitchSeveritySevere([String? locale]) => _isEn(locale) ? 'Severe' : 'Nghiêm trọng';

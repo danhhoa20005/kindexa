@@ -35,12 +35,13 @@ final class ClassAttendanceDetailLoaded extends PrincipalModuleDrilldownEvent {
 }
 
 final class HrDrilldownLoaded extends PrincipalModuleDrilldownEvent {
-  const HrDrilldownLoaded({this.date});
+  const HrDrilldownLoaded({this.date, this.isVicePrincipal = false});
 
   final String? date;
+  final bool isVicePrincipal;
 
   @override
-  List<Object?> get props => [date];
+  List<Object?> get props => [date, isVicePrincipal];
 }
 
 final class FinanceDrilldownLoaded extends PrincipalModuleDrilldownEvent {

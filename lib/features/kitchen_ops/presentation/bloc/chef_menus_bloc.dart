@@ -100,11 +100,13 @@ class ChefMenusBloc extends Bloc<ChefMenusEvent, ChefMenusState> {
     final c = _loadCancel = Cancellation();
     final (classesRes, dishesRes) = await (
       _repo.getKitchenClassrooms(cancellation: c),
-      _repo.getDishes(
-        search: state.dishSearch.isEmpty ? null : state.dishSearch,
-        category: state.dishCategory,
-        cancellation: c,
-      ),
+      _isKitchenHelper
+          ? Future.value(const Result.success(<KitchenDish>[]))
+          : _repo.getDishes(
+              search: state.dishSearch.isEmpty ? null : state.dishSearch,
+              category: state.dishCategory,
+              cancellation: c,
+            ),
     ).wait;
     if (emit.isDone || c.isCancelled || gen != _loadGen) return;
 

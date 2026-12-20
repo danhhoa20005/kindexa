@@ -14,6 +14,7 @@
   "pKitchSeverityMild": "Nhẹ",
   "pKitchSeverityModerate": "Trung bình",
   "pKitchSeveritySevere": "Nghiêm trọng",
+  "pKitchSeverityAnaphylaxis": "Sốc phản vệ",
   "pKitchAllergenGluten": "Gluten / Lúa mì",
   "pKitchAllergenCrustacean": "Tôm / Cua / Giáp xác",
   "pKitchAllergenFish": "Cá",
@@ -105,6 +106,7 @@
   "pKitchMealMorningSnack": "Phụ sáng",
   "pKitchMealLunch": "Bữa trưa",
   "pKitchMealAfternoonSnack": "Xế chiều",
+  "pKitchMealDinner": "Bữa tối",
   "pKitchStageRawChecked": "Đạt B1 · Nguyên liệu",
   "pKitchStageProcessingChecked": "Đạt B2 · Chế biến",
   "pKitchStageReady": "Hoàn tất 3 bước",
@@ -227,5 +229,6 @@
   "pKitchPartialSuppliers": "Nhà cung cấp",
   "pKitchPartialEquipments": "Thiết bị bếp",
   "pKitchNoPublishedMenuTitle": "Chưa có thực đơn tuần đã công bố",
-  "pKitchNoPublishedMenuHint": "Các bữa ăn ngày này chưa có thực đơn được Ban Giám hiệu phê duyệt và công bố. Vui lòng hoàn tất thực đơn tuần và đề nghị BGH duyệt trước khi ghi kiểm thực 3 bước hoặc lưu mẫu 24h."
+  "pKitchNoPublishedMenuHint": "Các bữa ăn ngày này chưa có thực đơn được Ban Giám hiệu phê duyệt và công bố. Vui lòng hoàn tất thực đơn tuần và đề nghị BGH duyệt trước khi ghi kiểm thực 3 bước hoặc lưu mẫu 24h.",
+  "pKitchDietCustom": "Thực đơn riêng"
 }

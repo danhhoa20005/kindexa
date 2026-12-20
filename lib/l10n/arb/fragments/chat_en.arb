@@ -137,5 +137,21 @@
   "chatBlockUserBtn": "Block 1:1 messages with this user",
   "chatUnblockUserBtn": "Unblock 1:1 messages",
   "chatBlockedThreadBanner": "1:1 messaging is paused due to a safety block. Mandatory pickup, attendance, and school notifications remain active.",
-  "chatBlockUpdatedToast": "Updated 1:1 conversation block status."
+  "chatBlockUpdatedToast": "Updated 1:1 conversation block status.",
+  "chatYouPrefix": "You: {message}",
+  "@chatYouPrefix": {
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "chatStudentAllergyContext": "Allergy alert: {allergies}",
+  "@chatStudentAllergyContext": {
+    "placeholders": {
+      "allergies": {
+        "type": "String"
+      }
+    }
+  }
 }

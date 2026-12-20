@@ -25,6 +25,7 @@ import 'package:school_mobile/features/hr_ops/presentation/widgets/hr_classroom_
 import 'package:school_mobile/features/hr_ops/presentation/widgets/hr_daily_attendance_tab.dart';
 import 'package:school_mobile/features/hr_ops/presentation/widgets/hr_employee_form_sheet.dart';
 import 'package:school_mobile/features/hr_ops/presentation/widgets/hr_leave_correction_sheets.dart';
+import 'package:school_mobile/features/hr_ops/presentation/widgets/hr_payroll_detail_sheet.dart';
 import 'package:school_mobile/features/hr_ops/presentation/widgets/hr_payroll_tab.dart';
 import 'package:school_mobile/features/hr_ops/presentation/widgets/hr_shortage_sheet.dart';
 import 'package:school_mobile/features/hr_ops/presentation/widgets/hr_timetable_sheet.dart';
@@ -501,6 +502,17 @@ void main() {
                   const HrAuditTab(state: payrollState),
                   Builder(
                     builder: (ctx) => ElevatedButton(
+                      onPressed: () => showHrPayrollExceptionDetailSheet(
+                        ctx,
+                        entry: flaggedEntry,
+                        revealed: false,
+                        flaggedEntries: const [flaggedEntry],
+                      ),
+                      child: const Text('Mở HR12'),
+                    ),
+                  ),
+                  Builder(
+                    builder: (ctx) => ElevatedButton(
                       onPressed: () =>
                           showHrAuditDetailSheet(ctx, entry: payrollState.auditRows.first, bloc: auditDetailBloc),
                       child: const Text('Mở HR13'),
@@ -515,8 +527,10 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    // Chạm banner ngoại lệ lương mở HR12 chỉ xem
-    await tester.tap(find.text('Cần rà soát ngoại lệ bảng lương'));
+    // Bảng công tháng hiển thị thông báo tách quyền và mở HR12 chỉ xem
+    expect(find.text('Tách quyền Bảng công & Lương'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('Mở HR12'), 200, scrollable: find.byType(Scrollable).first);
+    await tester.tap(find.text('Mở HR12'));
     await tester.pumpAndSettle();
     expect(find.text('Chỉ xem đối với Nhân sự (HR)'), findsOneWidget);
     expect(find.textContaining('Lương cơ bản thấp bất thường'), findsOneWidget);

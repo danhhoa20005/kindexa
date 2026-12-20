@@ -14,11 +14,18 @@ abstract final class AuthMapper {
     final profile = json.obj('profile') ?? const <String, Object?>{};
     final parentInfo = json.obj('parentInfo') ?? const <String, Object?>{};
     final employee = json.obj('employeeInfo') ?? const <String, Object?>{};
+    final campusCtx = json.obj('campusContext') ?? const <String, Object?>{};
     final rawRole = json.strOr('role');
     final rawEmployeeId = employee.str('employeeId');
     final employeeCode = (rawEmployeeId != null && rawEmployeeId.isNotEmpty)
         ? rawEmployeeId
         : employee.strOr('employeeCode');
+    final empPosition = employee.strOr('position').trim();
+    final position = empPosition.isNotEmpty ? empPosition : json.strOr('position').trim();
+    final empCampus = employee.strOr('campus').trim();
+    final campus = empCampus.isNotEmpty ? empCampus : (campusCtx.str('campusName') ?? json.strOr('campusName')).trim();
+    final campusCode = (employee.str('campusCode') ?? campusCtx.str('campusCode') ?? json.strOr('campusCode')).trim();
+    final campusScope = (campusCtx.str('scope') ?? json.strOr('campusScope')).trim();
     return AuthUser(
       id: (json.id('_id') ?? json.strOr('id')).trim(),
       username: json.strOr('username'),
@@ -28,10 +35,13 @@ abstract final class AuthMapper {
       phone: profile.strOr('phone'),
       email: profile.strOr('email'),
       linkedStudentIds: _linkedStudentIds(parentInfo['studentIds']),
-      campus: employee.strOr('campus'),
+      campus: campus,
+      campusCode: campusCode,
+      campusScope: campusScope,
       employeeCode: employeeCode,
-      position: employee.strOr('position'),
+      position: position,
       departmentName: employee.strOr('departmentName'),
+      mustChangePassword: json.boolOr('mustChangePassword'),
     );
   }
 
@@ -84,6 +94,10 @@ abstract final class AuthMapper {
         if (item is String && item.trim().isNotEmpty) {
           campuses.add(item.trim());
         } else if (item is Map<String, Object?>) {
+          final isActive = item.boolOr('isActive', true);
+          final isLocked = item.boolOr('isLocked') || item.boolOr('platformLocked');
+          final itemStatus = item.strOr('status').trim().toLowerCase();
+          if (!isActive || isLocked || _blockedTenantStatuses.contains(itemStatus)) continue;
           final name = item.strOr('name').trim();
           if (name.isNotEmpty) campuses.add(name);
         }

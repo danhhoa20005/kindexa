@@ -138,6 +138,9 @@ class KitchenReconciliationReport extends Equatable {
     this.stockMovements = const [],
     this.safety = const [],
     this.blockers = const [],
+    this.warnings = const [],
+    this.scopedClassesCount = 0,
+    this.skippedUnpublishedClasses = 0,
     this.hasVariance = false,
     this.totalPlanned = 0,
     this.totalCooked = 0,
@@ -151,6 +154,9 @@ class KitchenReconciliationReport extends Equatable {
   final List<ReconciliationStockMovement> stockMovements;
   final List<ReconciliationSafetyStatus> safety;
   final List<String> blockers;
+  final List<String> warnings;
+  final int scopedClassesCount;
+  final int skippedUnpublishedClasses;
   final bool hasVariance;
   final int totalPlanned;
   final int totalCooked;
@@ -169,6 +175,9 @@ class KitchenReconciliationReport extends Equatable {
     stockMovements,
     safety,
     blockers,
+    warnings,
+    scopedClassesCount,
+    skippedUnpublishedClasses,
     hasVariance,
     totalPlanned,
     totalCooked,

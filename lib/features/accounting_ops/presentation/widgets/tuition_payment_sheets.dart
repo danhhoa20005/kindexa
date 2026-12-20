@@ -393,6 +393,7 @@ class _RecordPaymentFormState extends State<_RecordPaymentForm> {
         controller: _amountCtrl,
         enabled: !locked,
         keyboardType: TextInputType.number,
+        inputFormatters: const [VndThousandsInputFormatter()],
         prefixIcon: Icons.payments_outlined,
       ),
       const SizedBox(height: AppSpacing.sm),

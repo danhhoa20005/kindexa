@@ -50,7 +50,7 @@ class TeacherRosterTile extends StatelessWidget {
       final rel = opt.relationship.trim().isEmpty
           ? ''
           : PreschoolEnums.pickerRelationLabel(formatPickerRelationLabel(opt.relationship, 'vi'), locale);
-      labels.add(rel.isNotEmpty ? '$name ($rel)' : name);
+      labels.add(PreschoolEnums.pickerNameWithRelation(name, rel));
     }
     if (labels.isEmpty) return null;
     final extraCount = item.pickerOptions.length - labels.length;

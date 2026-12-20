@@ -190,5 +190,28 @@
   "rdTkScheduleMainBadge": "Lịch dạy chính",
   "rdTkScheduleSubBadge": "Lịch dạy thay",
   "rdTkScheduleShiftDetailTitle": "Chi tiết ca làm",
-  "rdTkScheduleSchoolNotices": "Tin nội bộ"
+  "rdTkScheduleSchoolNotices": "Tin nội bộ",
+  "tkLiveCalendarTitle": "Tổng hợp chấm công tháng {month}/{year}",
+  "@tkLiveCalendarTitle": {
+    "placeholders": {
+      "month": {"type": "int"},
+      "year": {"type": "int"}
+    }
+  },
+  "tkLiveCalendarSummary": "Tổng công: {totalCong}/{standardDays} · Có mặt {presentDays} ngày · Giờ làm {hours}g",
+  "@tkLiveCalendarSummary": {
+    "placeholders": {
+      "totalCong": {"type": "String"},
+      "standardDays": {"type": "int"},
+      "presentDays": {"type": "int"},
+      "hours": {"type": "String"}
+    }
+  },
+  "tkLiveCalendarLeaves": "Nghỉ hưởng lương: {paidLeave} ngày · Không lương: {unpaidLeave} ngày",
+  "@tkLiveCalendarLeaves": {
+    "placeholders": {
+      "paidLeave": {"type": "String"},
+      "unpaidLeave": {"type": "String"}
+    }
+  }
 }

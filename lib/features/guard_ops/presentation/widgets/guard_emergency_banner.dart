@@ -4,6 +4,7 @@ import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/formatting/formatters.dart';
 import '../../../../core/localization/l10n.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_status_chip.dart';
 import '../../../../core/widgets/lucian_inline_alert.dart';
 import '../../domain/entities/guard_dashboard_entities.dart';
@@ -14,9 +15,11 @@ import '../../domain/entities/guard_dashboard_entities.dart';
 /// khẩn cấp (`403`). Biểu ngữ này tuyệt đối KHÔNG hiển thị nút Kết thúc/Resolve
 /// hay bất kỳ `ButtonStyleButton`/`IconButton` nào; chỉ hướng dẫn liên hệ Ban Giám hiệu.
 class GuardEmergencyBanner extends StatelessWidget {
-  const GuardEmergencyBanner({super.key, required this.emergency});
+  const GuardEmergencyBanner({super.key, required this.emergency, this.onResolve, this.busy = false});
 
   final GuardEmergencyMode emergency;
+  final VoidCallback? onResolve;
+  final bool busy;
 
   @override
   Widget build(BuildContext context) {
@@ -75,6 +78,17 @@ class GuardEmergencyBanner extends StatelessWidget {
                 ],
               ),
             ),
+            if (onResolve != null && emergency.id.isNotEmpty) ...[
+              const SizedBox(height: AppSpacing.xs),
+              AppButton(
+                label: l10n.guardResolveEmergencyBtn,
+                icon: Icons.check_circle_outline_rounded,
+                variant: AppButtonVariant.outlined,
+                expand: false,
+                loading: busy,
+                onPressed: busy ? null : onResolve,
+              ),
+            ],
           ],
         ),
       ),

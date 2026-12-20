@@ -160,6 +160,22 @@ class StaffTimekeepingRepositoryImpl implements StaffTimekeepingRepository {
   }
 
   @override
+  Future<Result<PersonalMonthlyTimesheetSummary?>> getMyTimesheetCalendar({
+    int? month,
+    int? year,
+    Cancellation? cancellation,
+  }) {
+    return guardResult(() async {
+      final body = await _client.get(
+        ApiEndpoints.myTimesheetCalendar,
+        query: {'month': ?month, 'year': ?year},
+        cancellation: cancellation,
+      );
+      return StaffTimekeepingMapper.personalTimesheetCalendar(requireDataMap(body));
+    });
+  }
+
+  @override
   Future<Result<MonthlyTimesheet>> respondTimesheet({
     required String id,
     required String status,

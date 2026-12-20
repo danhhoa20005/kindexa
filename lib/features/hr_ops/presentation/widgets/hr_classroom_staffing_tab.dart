@@ -10,6 +10,7 @@ import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_inputs.dart';
 import '../../../../core/widgets/app_states.dart';
 import '../../../../core/widgets/hn_management_layout.dart';
+import '../../../../core/widgets/lucian_inline_alert.dart';
 import '../../domain/entities/hr_directory_entities.dart';
 import '../../domain/entities/hr_guards.dart';
 import '../../domain/entities/hr_staffing_entities.dart';
@@ -68,7 +69,35 @@ class _HrClassroomStaffingTabState extends State<HrClassroomStaffingTab> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        AppDateSelector(date: state.date, onChanged: (d) => bloc.add(HrStaffingDateChanged(d))),
+        AppDateSelector(
+          date: state.date,
+          onChanged: (d) {
+            bloc
+              ..add(HrStaffingDateChanged(d))
+              ..add(HrTeacherContinuityRequested(date: d));
+          },
+        ),
+        if (state.continuityReport != null && state.continuityReport!.hasActionableAlert) ...[
+          const SizedBox(height: AppSpacing.xs),
+          LucianInlineAlert(
+            tone: state.continuityReport!.criticalUnassignedCount > 0
+                ? LucianAlertTone.danger
+                : LucianAlertTone.warning,
+            title: l10n.hrOpsContinuityAlertTitle(state.continuityReport!.alertCount),
+            message: l10n.hrOpsContinuityAlertMsg(
+              state.continuityReport!.criticalUnassignedCount,
+              state.continuityReport!.absentTeacherClassCount,
+              state.continuityReport!.orphanReferenceClassCount,
+            ),
+            action: AppButton(
+              label: l10n.hrOpsContinuityReconcileBtn,
+              icon: Icons.sync_rounded,
+              variant: AppButtonVariant.outlined,
+              expand: false,
+              onPressed: () => bloc.add(const HrTeacherContinuityReconciled(autoPromoteSupport: true)),
+            ),
+          ),
+        ],
         const SizedBox(height: AppSpacing.sm),
         if (overview != null) ...[
           HnStatStrip(
