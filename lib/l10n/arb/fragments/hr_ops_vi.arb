@@ -679,7 +679,7 @@
   "hrOpsAuditApprovalEmpty": "Chưa có lịch sử duyệt trong nhóm này",
   "hrOpsTimesheetTopTitle": "Bảng công & Nội bộ",
   "hrOpsTimesheetTitle": "Bảng chấm công tháng & Truyền thông nội bộ",
-  "hrOpsTimesheetTab": "Bảng công tháng",
+  "hrOpsTimesheetTab": "Bảng công",
   "hrOpsTimesheetRoleSepTitle": "Tách quyền Bảng công & Lương",
   "hrOpsTimesheetRoleSepMsg": "Nhân sự (HR) theo dõi ngày công, giờ làm và cảnh báo chấm công tháng. Định mức lương hợp đồng và tính bảng lương do Kế toán phụ trách.",
   "hrOpsTimesheetStatStaff": "Nhân sự",

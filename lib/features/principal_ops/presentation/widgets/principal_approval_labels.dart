@@ -1,5 +1,7 @@
+import '../../../../core/constants/preschool_enums.dart';
 import '../../../../core/widgets/app_status_chip.dart';
 import '../../../../l10n/gen/pure_l10n.dart';
+import '../../domain/entities/principal_alert_entities.dart';
 
 /// Bộ ánh xạ nhãn chuẩn hóa (VI/EN theo `AppLocale`) dùng chung cho phân hệ Hiệu trưởng / Phó Hiệu trưởng.
 ///
@@ -243,6 +245,46 @@ abstract final class PrincipalApprovalLabels {
     'shift' => PureL10n.pPrinAuditShift(),
     _ => PureL10n.pPrinDirGeneral(),
   };
+
+  static final RegExp _rawParenRolePattern = RegExp(
+    r'\(\s*(ACCOUNTANT|CHIEF_ACCOUNTANT|CHEF|HEAD_CHEF|KITCHEN_HELPER|GUARD|SECURITY|TEACHER|HEAD_TEACHER|ASSISTANT_TEACHER|HR|OFFICE_ADMIN|PRINCIPAL|VICE_PRINCIPAL|GENERAL_SUPERVISOR|ADMIN|CAMPUS_ADMIN|NURSE|DRIVER|CLEANER|MAINTENANCE)\s*\)',
+    caseSensitive: false,
+  );
+
+  static final RegExp _bareAgeRangePattern = RegExp(r'^\d+\s*[-–]\s*\d+$');
+
+  /// Chuẩn hóa dòng tiêu đề cảnh báo quá hạn: dịch mã vai trò tiếng Anh trong ngoặc `(ACCOUNTANT)` -> `(Kế toán)`
+  /// và khử tiền tố lặp kiểu `"Nghỉ phép: Đơn nghỉ phép: ..."`.
+  static String overdueHeadline(OverdueAlertItem item) {
+    final labels = PreschoolEnums.staffPositionLabels;
+    String localizeRoles(String input) => input.replaceAllMapped(_rawParenRolePattern, (match) {
+      final code = match.group(1)!.toLowerCase().trim();
+      final localized = labels[code];
+      return localized != null ? '($localized)' : match.group(0)!;
+    });
+
+    final cleanType = localizeRoles(item.typeLabel.trim());
+    final cleanTitle = localizeRoles(item.title.trim());
+    if (cleanType.isEmpty) return cleanTitle;
+    if (cleanTitle.isEmpty) return cleanType;
+    final lowerType = cleanType.toLowerCase();
+    final lowerTitle = cleanTitle.toLowerCase();
+    final colonIndex = lowerTitle.indexOf(':');
+    if (colonIndex > 0 && lowerTitle.substring(0, colonIndex).contains(lowerType)) {
+      return cleanTitle;
+    }
+    return '$cleanType: $cleanTitle';
+  }
+
+  /// Định dạng nhóm tuổi lớp học: tự gắn hậu tố `"tuổi"` / `"yrs"` khi API trả dải số trần (`"3-4"`).
+  static String ageGroupDisplay(String raw, String Function(String range) formatYears) {
+    final trimmed = raw.trim();
+    if (trimmed.isEmpty) return '';
+    if (_bareAgeRangePattern.hasMatch(trimmed)) {
+      return formatYears(trimmed);
+    }
+    return trimmed;
+  }
 
   /// Dịch trạng thái điểm danh chi tiết của học sinh (`PR08`).
   static (String, StatusTone) attendanceStatus(String raw) => switch (raw.toLowerCase().trim()) {

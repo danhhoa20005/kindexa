@@ -90,21 +90,9 @@ class _ChefInventorySafetyViewState extends State<ChefInventorySafetyView> {
                     selected: _segment,
                     onChanged: (next) => setState(() => _segment = next),
                     options: [
-                      HnSegmentOption(
-                        value: _InventorySafetySegment.safety,
-                        label: l10n.kitchTabSafetySamples,
-                        icon: Icons.verified_user_outlined,
-                      ),
-                      HnSegmentOption(
-                        value: _InventorySafetySegment.inventory,
-                        label: l10n.kitchTabFefoStock,
-                        icon: Icons.inventory_2_outlined,
-                      ),
-                      HnSegmentOption(
-                        value: _InventorySafetySegment.resources,
-                        label: l10n.kitchTabRequestsEquip,
-                        icon: Icons.build_circle_outlined,
-                      ),
+                      HnSegmentOption(value: _InventorySafetySegment.safety, label: l10n.kitchTabSafetySamples),
+                      HnSegmentOption(value: _InventorySafetySegment.inventory, label: l10n.kitchTabFefoStock),
+                      HnSegmentOption(value: _InventorySafetySegment.resources, label: l10n.kitchTabRequestsEquip),
                     ],
                   ),
                 ),

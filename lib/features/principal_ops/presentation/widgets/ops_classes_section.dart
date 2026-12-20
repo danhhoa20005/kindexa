@@ -10,6 +10,7 @@ import '../../../../core/widgets/app_status_chip.dart';
 import '../../../../core/widgets/hn_quick_tile_grid.dart';
 import '../../../../l10n/gen/app_localizations.dart';
 import '../../domain/entities/principal_operations_entities.dart';
+import 'principal_approval_labels.dart';
 import 'principal_kpi_widgets.dart';
 
 /// Mục Lớp học & Học sinh trong tab Điều hành trường sử dụng thẻ nhóm [HnGroupedCard].
@@ -67,7 +68,7 @@ class OpsClassesSection extends StatelessWidget {
                       HnGroupedRow(
                         title: cls.name,
                         subtitle: l10n.prinClassRowSubtitle(
-                          cls.ageGroup,
+                          PrincipalApprovalLabels.ageGroupDisplay(cls.ageGroup, l10n.prinAgeYears),
                           cls.schoolYear,
                           cls.homeroomTeacherName.isEmpty ? l10n.prinUnassignedLabel : cls.homeroomTeacherName,
                         ),

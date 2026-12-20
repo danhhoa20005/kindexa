@@ -99,21 +99,9 @@ class _AttendanceBody extends StatelessWidget {
                 selected: state.segment,
                 onChanged: (seg) => bloc.add(HrAttendanceSegmentChanged(seg)),
                 options: [
-                  HnSegmentOption(
-                    value: HrAttendanceSegment.daily,
-                    label: l10n.hrOpsAttendanceTab,
-                    icon: Icons.access_time_rounded,
-                  ),
-                  HnSegmentOption(
-                    value: HrAttendanceSegment.leave,
-                    label: l10n.hrOpsLeaveTab,
-                    icon: Icons.event_note_outlined,
-                  ),
-                  HnSegmentOption(
-                    value: HrAttendanceSegment.biometrics,
-                    label: l10n.hrOpsSegBiometrics,
-                    icon: Icons.face_retouching_natural_rounded,
-                  ),
+                  HnSegmentOption(value: HrAttendanceSegment.daily, label: l10n.hrOpsAttendanceTab),
+                  HnSegmentOption(value: HrAttendanceSegment.leave, label: l10n.hrOpsLeaveTab),
+                  HnSegmentOption(value: HrAttendanceSegment.biometrics, label: l10n.hrOpsSegBiometrics),
                 ],
               ),
               if (state.segment != HrAttendanceSegment.biometrics) ...[

@@ -238,7 +238,7 @@ class AlertsOverdueBlock extends StatelessWidget {
           children: [
             for (final o in items)
               HnGroupedRow(
-                title: '${o.typeLabel}: ${o.title}',
+                title: PrincipalApprovalLabels.overdueHeadline(o),
                 subtitle: o.dueDate != null
                     ? l10n.prinDueDateLabel(Formatters.date(o.dueDate))
                     : (o.createdAt != null ? l10n.prinCreatedDateLabel(Formatters.date(o.createdAt)) : null),

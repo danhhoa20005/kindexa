@@ -9,6 +9,7 @@ import 'package:school_mobile/core/errors/failure.dart';
 import 'package:school_mobile/core/widgets/app_feedback_states.dart';
 import 'package:school_mobile/core/widgets/app_inputs.dart';
 import 'package:school_mobile/core/widgets/app_status_chip.dart';
+import 'package:school_mobile/features/principal_ops/domain/entities/principal_alert_entities.dart';
 import 'package:school_mobile/features/principal_ops/domain/entities/principal_approval_entities.dart';
 import 'package:school_mobile/features/principal_ops/domain/entities/principal_operations_entities.dart';
 import 'package:school_mobile/features/principal_ops/presentation/bloc/principal_approvals_bloc.dart';
@@ -58,6 +59,33 @@ void main() {
     expect(PrincipalApprovalLabels.procurementCategory('equipment'), 'Thiết bị');
     expect(PrincipalApprovalLabels.procurementCategory('supplies'), 'Vật tư');
     expect(PrincipalApprovalLabels.procurementCategory('cleaning'), 'Vệ sinh');
+
+    expect(
+      PrincipalApprovalLabels.overdueHeadline(
+        const OverdueAlertItem(
+          id: 't1',
+          type: 'task',
+          typeLabel: 'Nhiệm vụ (ACCOUNTANT)',
+          title: 'Đối soát công nợ tháng 11',
+          daysOverdue: 5,
+        ),
+      ),
+      'Nhiệm vụ (Kế toán): Đối soát công nợ tháng 11',
+    );
+    expect(
+      PrincipalApprovalLabels.overdueHeadline(
+        const OverdueAlertItem(
+          id: 'l1',
+          type: 'leave',
+          typeLabel: 'Nghỉ phép',
+          title: 'Đơn nghỉ phép: Phạm Thị Thu Hà (GVCN)',
+          daysOverdue: 2,
+        ),
+      ),
+      'Đơn nghỉ phép: Phạm Thị Thu Hà (GVCN)',
+    );
+    expect(PrincipalApprovalLabels.ageGroupDisplay('3-4', (r) => '$r tuổi'), '3-4 tuổi');
+    expect(PrincipalApprovalLabels.ageGroupDisplay('3-4 tuổi', (r) => '$r tuổi'), '3-4 tuổi');
     expect(PrincipalApprovalLabels.procurementCategory('other'), 'Khác');
 
     expect(PrincipalApprovalLabels.securityIncidentCategory('unauthorized_person'), 'Người lạ xâm nhập');

@@ -679,7 +679,7 @@
   "hrOpsAuditApprovalEmpty": "No approval history in this category",
   "hrOpsTimesheetTopTitle": "Timesheet & Internal",
   "hrOpsTimesheetTitle": "Monthly Timesheet & Internal Comms",
-  "hrOpsTimesheetTab": "Monthly Timesheet",
+  "hrOpsTimesheetTab": "Timesheet",
   "hrOpsTimesheetRoleSepTitle": "Timesheet & Payroll Segregation",
   "hrOpsTimesheetRoleSepMsg": "HR monitors monthly workdays, hours, and attendance alerts. Contract salary rates and payroll calculation are managed exclusively by Accounting.",
   "hrOpsTimesheetStatStaff": "Staff",

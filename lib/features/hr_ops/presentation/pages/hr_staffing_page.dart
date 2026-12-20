@@ -100,21 +100,9 @@ class _StaffingBody extends StatelessWidget {
                 selected: state.segment,
                 onChanged: (seg) => bloc.add(HrStaffingSegmentChanged(seg)),
                 options: [
-                  HnSegmentOption(
-                    value: HrStaffingSegment.classrooms,
-                    label: l10n.hrOpsSegClassrooms,
-                    icon: Icons.school_outlined,
-                  ),
-                  HnSegmentOption(
-                    value: HrStaffingSegment.shifts,
-                    label: l10n.hrOpsSegShifts,
-                    icon: Icons.schedule_outlined,
-                  ),
-                  HnSegmentOption(
-                    value: HrStaffingSegment.transfers,
-                    label: l10n.hrOpsSegTransfers,
-                    icon: Icons.compare_arrows_rounded,
-                  ),
+                  HnSegmentOption(value: HrStaffingSegment.classrooms, label: l10n.hrOpsSegClassrooms),
+                  HnSegmentOption(value: HrStaffingSegment.shifts, label: l10n.hrOpsSegShifts),
+                  HnSegmentOption(value: HrStaffingSegment.transfers, label: l10n.hrOpsSegTransfers),
                 ],
               ),
               if (state.partialFailure != null) ...[

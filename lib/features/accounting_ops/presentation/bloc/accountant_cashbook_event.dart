@@ -12,12 +12,13 @@ sealed class AccountantCashbookEvent extends Equatable {
 }
 
 final class AccountantCashbookStarted extends AccountantCashbookEvent {
-  const AccountantCashbookStarted({this.month});
+  const AccountantCashbookStarted({this.month, this.includePayrollAudit = true});
 
   final AccountingMonth? month;
+  final bool includePayrollAudit;
 
   @override
-  List<Object?> get props => [month];
+  List<Object?> get props => [month, includePayrollAudit];
 }
 
 final class AccountantCashbookMonthChanged extends AccountantCashbookEvent {

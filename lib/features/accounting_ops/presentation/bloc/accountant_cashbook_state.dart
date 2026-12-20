@@ -10,6 +10,7 @@ class AccountantCashbookState extends Equatable {
     this.cashbook,
     this.summary,
     this.auditLogs = const [],
+    this.payrollAuditAvailable = true,
     this.cashbookPage = 1,
     this.cashbookTotalPages = 1,
     this.loadingMoreEntries = false,
@@ -33,6 +34,7 @@ class AccountantCashbookState extends Equatable {
   final CashbookSnapshot? cashbook;
   final AccountingSummaryReport? summary;
   final List<PayrollAuditLogEntry> auditLogs;
+  final bool payrollAuditAvailable;
   final int cashbookPage;
   final int cashbookTotalPages;
   final bool loadingMoreEntries;
@@ -51,7 +53,7 @@ class AccountantCashbookState extends Equatable {
   /// SECURITY (`NEW-R22-02`): Fail-closed — chỉ mở thao tác ghi sổ khi kỳ kế toán xác nhận rõ `open`.
   bool get isPeriodClosed => !(periodInfo?.isOpen ?? false);
   bool get hasMoreEntries => cashbookPage < cashbookTotalPages;
-  bool get hasMoreAudit => auditPage < auditTotalPages;
+  bool get hasMoreAudit => payrollAuditAvailable && auditPage < auditTotalPages;
 
   AccountantCashbookState copyWith({
     AccountingMonth? month,
@@ -64,6 +66,7 @@ class AccountantCashbookState extends Equatable {
     AccountingSummaryReport? summary,
     bool clearSummary = false,
     List<PayrollAuditLogEntry>? auditLogs,
+    bool? payrollAuditAvailable,
     int? cashbookPage,
     int? cashbookTotalPages,
     bool? loadingMoreEntries,
@@ -92,6 +95,7 @@ class AccountantCashbookState extends Equatable {
       cashbook: clearCashbook ? null : (cashbook ?? this.cashbook),
       summary: clearSummary ? null : (summary ?? this.summary),
       auditLogs: auditLogs ?? this.auditLogs,
+      payrollAuditAvailable: payrollAuditAvailable ?? this.payrollAuditAvailable,
       cashbookPage: cashbookPage ?? this.cashbookPage,
       cashbookTotalPages: cashbookTotalPages ?? this.cashbookTotalPages,
       loadingMoreEntries: loadingMoreEntries ?? this.loadingMoreEntries,
@@ -118,6 +122,7 @@ class AccountantCashbookState extends Equatable {
     cashbook,
     summary,
     auditLogs,
+    payrollAuditAvailable,
     cashbookPage,
     cashbookTotalPages,
     loadingMoreEntries,

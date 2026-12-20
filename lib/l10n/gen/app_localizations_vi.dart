@@ -5172,7 +5172,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String guardSupportHelloHeadline(Object name) {
-    return 'Xin chào, $name';
+    return '$name';
   }
 
   @override
@@ -7444,7 +7444,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get hrOpsTimesheetTitle => 'Bảng chấm công tháng & Truyền thông nội bộ';
 
   @override
-  String get hrOpsTimesheetTab => 'Bảng công tháng';
+  String get hrOpsTimesheetTab => 'Bảng công';
 
   @override
   String get hrOpsTimesheetRoleSepTitle => 'Tách quyền Bảng công & Lương';
@@ -11480,7 +11480,7 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get prinApproveAndPublish => 'Duyệt & Công bố';
+  String get prinApproveAndPublish => 'Duyệt công bố';
 
   @override
   String get prinReturnForEdit => 'Trả lại sửa';
@@ -11960,6 +11960,11 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get prinEmptyClassList => 'Chưa có lớp học nào đang hoạt động.';
+
+  @override
+  String prinAgeYears(String range) {
+    return '$range tuổi';
+  }
 
   @override
   String prinClassRowSubtitle(String ageGroup, String schoolYear, String teacher) {

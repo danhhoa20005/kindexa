@@ -14,6 +14,8 @@ import '../../../../core/widgets/app_status_chip.dart';
 import '../../../../core/widgets/async_content.dart';
 import '../../../../core/widgets/hn_management_layout.dart';
 import '../../../../core/widgets/hn_segmented_tabs.dart';
+import '../../../auth/domain/entities/auth_entities.dart';
+import '../../../auth/presentation/bloc/auth_bloc.dart';
 import '../bloc/accountant_cashbook_bloc.dart';
 import '../widgets/accountant_alerts_sheet.dart';
 import '../widgets/accountant_pending_tx_sheet.dart';
@@ -30,10 +32,26 @@ class AccountantCashbookPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final auth = _readAuthSnapshot(context);
+    if (auth.hasAuthBloc && !auth.isAuthenticated) {
+      return const SizedBox.shrink();
+    }
+    final canReadPayrollAudit = !auth.hasAuthBloc || auth.user?.role != UserRole.accountant;
     return BlocProvider(
-      create: (_) => sl<AccountantCashbookBloc>()..add(const AccountantCashbookStarted()),
+      create: (_) =>
+          sl<AccountantCashbookBloc>()..add(AccountantCashbookStarted(includePayrollAudit: canReadPayrollAudit)),
       child: const AccountantCashbookView(),
     );
+  }
+
+  static ({bool hasAuthBloc, bool isAuthenticated, AuthUser? user}) _readAuthSnapshot(BuildContext context) {
+    try {
+      return context.select<AuthBloc, ({bool hasAuthBloc, bool isAuthenticated, AuthUser? user})>(
+        (b) => (hasAuthBloc: true, isAuthenticated: b.state.session != null, user: b.state.session?.user),
+      );
+    } on ProviderNotFoundException {
+      return (hasAuthBloc: false, isAuthenticated: false, user: null);
+    }
   }
 }
 
@@ -132,7 +150,8 @@ class AccountantCashbookView extends StatelessWidget {
                               ),
                               HnStatItem(
                                 label: l10n.acctAuditLogStatLabel,
-                                value: '${state.auditTotal > 0 ? state.auditTotal : state.auditLogs.length}',
+                                value:
+                                    '${state.payrollAuditAvailable ? (state.auditTotal > 0 ? state.auditTotal : state.auditLogs.length) : (state.periodInfo?.history.length ?? 0)}',
                                 accentColor: Theme.of(context).colorScheme.primary,
                               ),
                             ],
@@ -197,6 +216,7 @@ class AccountantCashbookView extends StatelessWidget {
                               CashbookSegment.audit => PayrollAuditTrailView(
                                 logs: state.auditLogs,
                                 periodInfo: state.periodInfo,
+                                payrollAuditAvailable: state.payrollAuditAvailable,
                                 totalCount: state.auditTotal,
                                 hasMore: state.hasMoreAudit,
                                 loadingMore: state.loadingMoreAudit,

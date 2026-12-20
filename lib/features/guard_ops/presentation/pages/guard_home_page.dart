@@ -44,9 +44,13 @@ class GuardHomePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final user = _readUser(context);
+    final auth = _readAuthSnapshot(context);
+    if (auth.hasAuthBloc && !auth.isAuthenticated) {
+      return const SizedBox.shrink();
+    }
+    final user = auth.user;
     final isSupportStaff = user?.isNonSecuritySupportStaff ?? false;
-    final guardModuleEnabled = isTenantModuleEnabled(context, TenantModules.guard);
+    final guardModuleEnabled = !isSupportStaff && isTenantModuleEnabled(context, TenantModules.guard);
 
     return BlocProvider(
       key: ValueKey('${user?.id}:${user?.position}:$guardModuleEnabled'),
@@ -57,11 +61,13 @@ class GuardHomePage extends StatelessWidget {
     );
   }
 
-  static AuthUser? _readUser(BuildContext context) {
+  static ({bool hasAuthBloc, bool isAuthenticated, AuthUser? user}) _readAuthSnapshot(BuildContext context) {
     try {
-      return context.select<AuthBloc, AuthUser?>((b) => b.state.session?.user);
+      return context.select<AuthBloc, ({bool hasAuthBloc, bool isAuthenticated, AuthUser? user})>(
+        (b) => (hasAuthBloc: true, isAuthenticated: b.state.session != null, user: b.state.session?.user),
+      );
     } on ProviderNotFoundException {
-      return null;
+      return (hasAuthBloc: false, isAuthenticated: false, user: null);
     }
   }
 }

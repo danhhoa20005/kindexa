@@ -920,7 +920,7 @@ void main() {
       await tester.pumpAndSettle();
 
       // Chuyển sang phân đoạn 3: Đề xuất & Thiết bị (ChefOpsResourcesTab)
-      await tester.tap(find.byIcon(Icons.build_circle_outlined));
+      await tester.tap(find.text('Đề xuất & TB'));
       await tester.pumpAndSettle();
       expect(find.text('Bổ sung rau củ tuần 50'), findsOneWidget);
       expect(find.textContaining('Gạo ST25'), findsOneWidget);

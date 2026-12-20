@@ -542,7 +542,7 @@
       }
     }
   },
-  "prinApproveAndPublish": "Duyệt & Công bố",
+  "prinApproveAndPublish": "Duyệt công bố",
   "prinReturnForEdit": "Trả lại sửa",
   "prinAllergyCountChip": "{count} dị ứng",
   "@prinAllergyCountChip": {
@@ -947,6 +947,14 @@
     }
   },
   "prinEmptyClassList": "Chưa có lớp học nào đang hoạt động.",
+  "prinAgeYears": "{range} tuổi",
+  "@prinAgeYears": {
+    "placeholders": {
+      "range": {
+        "type": "String"
+      }
+    }
+  },
   "prinClassRowSubtitle": "{ageGroup} · {schoolYear} · GVCN: {teacher}",
   "@prinClassRowSubtitle": {
     "placeholders": {

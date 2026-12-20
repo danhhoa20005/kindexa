@@ -5216,7 +5216,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String guardSupportHelloHeadline(Object name) {
-    return 'Hello, $name';
+    return '$name';
   }
 
   @override
@@ -7494,7 +7494,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get hrOpsTimesheetTitle => 'Monthly Timesheet & Internal Comms';
 
   @override
-  String get hrOpsTimesheetTab => 'Monthly Timesheet';
+  String get hrOpsTimesheetTab => 'Timesheet';
 
   @override
   String get hrOpsTimesheetRoleSepTitle => 'Timesheet & Payroll Segregation';
@@ -11548,7 +11548,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get prinApproveAndPublish => 'Approve & Publish';
+  String get prinApproveAndPublish => 'Publish';
 
   @override
   String get prinReturnForEdit => 'Return';
@@ -12028,6 +12028,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get prinEmptyClassList => 'No active classrooms yet.';
+
+  @override
+  String prinAgeYears(String range) {
+    return '$range yrs';
+  }
 
   @override
   String prinClassRowSubtitle(String ageGroup, String schoolYear, String teacher) {

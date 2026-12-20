@@ -98,21 +98,9 @@ class _PayrollCommsBody extends StatelessWidget {
                 selected: state.segment,
                 onChanged: (seg) => bloc.add(HrPayrollCommsSegmentChanged(seg)),
                 options: [
-                  HnSegmentOption(
-                    value: HrPayrollCommsSegment.payroll,
-                    label: l10n.hrOpsTimesheetTab,
-                    icon: Icons.calendar_month_outlined,
-                  ),
-                  HnSegmentOption(
-                    value: HrPayrollCommsSegment.internal,
-                    label: l10n.hrOpsSegInternal,
-                    icon: Icons.campaign_outlined,
-                  ),
-                  HnSegmentOption(
-                    value: HrPayrollCommsSegment.audit,
-                    label: l10n.hrOpsSegAudit,
-                    icon: Icons.fact_check_outlined,
-                  ),
+                  HnSegmentOption(value: HrPayrollCommsSegment.payroll, label: l10n.hrOpsTimesheetTab),
+                  HnSegmentOption(value: HrPayrollCommsSegment.internal, label: l10n.hrOpsSegInternal),
+                  HnSegmentOption(value: HrPayrollCommsSegment.audit, label: l10n.hrOpsSegAudit),
                 ],
               ),
               if (state.partialFailure != null) ...[

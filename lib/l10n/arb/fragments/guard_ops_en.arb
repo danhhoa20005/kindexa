@@ -895,7 +895,7 @@
   "guardSupportEyebrow": "SUPPORT STAFF",
   "guardSupportHomeTitle": "Support staff workspace",
   "guardSupportHeroEyebrow": "STAFF PROFILE",
-  "guardSupportHelloHeadline": "Hello, {name}",
+  "guardSupportHelloHeadline": "{name}",
   "@guardSupportHelloHeadline": {
     "placeholders": {
       "name": {

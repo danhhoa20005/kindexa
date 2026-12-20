@@ -9299,7 +9299,7 @@ abstract class AppLocalizations {
   /// No description provided for @guardSupportHelloHeadline.
   ///
   /// In vi, this message translates to:
-  /// **'Xin chào, {name}'**
+  /// **'{name}'**
   String guardSupportHelloHeadline(Object name);
 
   /// No description provided for @guardSupportCodePrefix.
@@ -13313,7 +13313,7 @@ abstract class AppLocalizations {
   /// No description provided for @hrOpsTimesheetTab.
   ///
   /// In vi, this message translates to:
-  /// **'Bảng công tháng'**
+  /// **'Bảng công'**
   String get hrOpsTimesheetTab;
 
   /// No description provided for @hrOpsTimesheetRoleSepTitle.
@@ -20345,7 +20345,7 @@ abstract class AppLocalizations {
   /// No description provided for @prinApproveAndPublish.
   ///
   /// In vi, this message translates to:
-  /// **'Duyệt & Công bố'**
+  /// **'Duyệt công bố'**
   String get prinApproveAndPublish;
 
   /// No description provided for @prinReturnForEdit.
@@ -21169,6 +21169,12 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Chưa có lớp học nào đang hoạt động.'**
   String get prinEmptyClassList;
+
+  /// No description provided for @prinAgeYears.
+  ///
+  /// In vi, this message translates to:
+  /// **'{range} tuổi'**
+  String prinAgeYears(String range);
 
   /// No description provided for @prinClassRowSubtitle.
   ///

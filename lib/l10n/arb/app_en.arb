@@ -3514,7 +3514,7 @@
   "guardSupportEyebrow": "SUPPORT STAFF",
   "guardSupportHomeTitle": "Support staff workspace",
   "guardSupportHeroEyebrow": "STAFF PROFILE",
-  "guardSupportHelloHeadline": "Hello, {name}",
+  "guardSupportHelloHeadline": "{name}",
   "@guardSupportHelloHeadline": {
     "placeholders": {
       "name": {
@@ -5214,7 +5214,7 @@
   "hrOpsAuditApprovalEmpty": "No approval history in this category",
   "hrOpsTimesheetTopTitle": "Timesheet & Internal",
   "hrOpsTimesheetTitle": "Monthly Timesheet & Internal Comms",
-  "hrOpsTimesheetTab": "Monthly Timesheet",
+  "hrOpsTimesheetTab": "Timesheet",
   "hrOpsTimesheetRoleSepTitle": "Timesheet & Payroll Segregation",
   "hrOpsTimesheetRoleSepMsg": "HR monitors monthly workdays, hours, and attendance alerts. Contract salary rates and payroll calculation are managed exclusively by Accounting.",
   "hrOpsTimesheetStatStaff": "Staff",
@@ -8455,7 +8455,7 @@
       }
     }
   },
-  "prinApproveAndPublish": "Approve & Publish",
+  "prinApproveAndPublish": "Publish",
   "prinReturnForEdit": "Return",
   "prinAllergyCountChip": "{count} allergies",
   "@prinAllergyCountChip": {
@@ -8860,6 +8860,14 @@
     }
   },
   "prinEmptyClassList": "No active classrooms yet.",
+  "prinAgeYears": "{range} yrs",
+  "@prinAgeYears": {
+    "placeholders": {
+      "range": {
+        "type": "String"
+      }
+    }
+  },
   "prinClassRowSubtitle": "{ageGroup} · {schoolYear} · Homeroom: {teacher}",
   "@prinClassRowSubtitle": {
     "placeholders": {

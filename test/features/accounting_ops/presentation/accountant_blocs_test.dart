@@ -179,6 +179,54 @@ void main() {
         expect(bloc.state.hasMoreAudit, isFalse);
       },
     );
+
+    blocTest<AccountantCashbookBloc, AccountantCashbookState>(
+      'AC11 XN-KT1: includePayrollAudit=false bỏ qua gọi /hr/audit và ForbiddenFailure không tạo cảnh báo partialFailure',
+      build: () {
+        when(
+          () => opsRepo.getCashbook(
+            fromDateKey: '2026-12-01',
+            toDateKey: '2026-12-31',
+            page: 1,
+            cancellation: any(named: 'cancellation'),
+          ),
+        ).thenAnswer(
+          (_) async => const Result.success(
+            CashbookSnapshot(
+              entries: [],
+              daily: [],
+              overall: CashMethodTotals.empty,
+              totalEntries: 0,
+              page: 1,
+              totalPages: 1,
+            ),
+          ),
+        );
+        when(() => opsRepo.getAccountingSummary('2026-12', cancellation: any(named: 'cancellation')))
+            .thenAnswer((_) async => const Result.failure(ForbiddenFailure(message: 'skip')));
+        when(() => opsRepo.getAccountingPeriod('2026-12', cancellation: any(named: 'cancellation')))
+            .thenAnswer((_) async => const Result.success(AccountingPeriodInfo(month: '2026-12', status: 'open')));
+        when(() => opsRepo.getPayrollAuditLogs(page: 1, cancellation: any(named: 'cancellation')))
+            .thenAnswer((_) async => const Result.failure(ForbiddenFailure(message: 'RBAC /hr/audit')));
+        return AccountantCashbookBloc(opsRepo, initialMonth: _month);
+      },
+      act: (bloc) async {
+        bloc.add(const AccountantCashbookStarted(month: _month, includePayrollAudit: false));
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+        verifyNever(
+          () => opsRepo.getPayrollAuditLogs(
+            page: any(named: 'page'),
+            cancellation: any(named: 'cancellation'),
+          ),
+        );
+        bloc.add(const AccountantCashbookStarted(month: _month, includePayrollAudit: true));
+      },
+      wait: const Duration(milliseconds: 40),
+      verify: (bloc) {
+        expect(bloc.state.payrollAuditAvailable, isFalse);
+        expect(bloc.state.auditLogs, isEmpty);
+      },
+    );
   });
 
   group('AC03/AC04 AccountantInvoiceDetailBloc & AC05/AC10/AC12 companion BLoCs', () {

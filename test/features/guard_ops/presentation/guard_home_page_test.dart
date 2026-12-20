@@ -293,9 +293,36 @@ void main() {
     // Bảo vệ chính thức trên Tab An ninh & Ca trực được kết thúc chế độ khẩn cấp (c729b285)
     expect(find.text('Kết thúc chế độ khẩn cấp'), findsOneWidget);
 
-    await tester.scrollUntilVisible(find.text('Sự cố đã bàn giao cho Ban Giám hiệu xử lý — không thể chỉnh sửa.'), 250);
+    await tester.scrollUntilVisible(
+      find.text('Sự cố đã bàn giao cho Ban Giám hiệu xử lý — không thể chỉnh sửa.'),
+      250,
+      scrollable: find.byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down),
+    );
     expect(find.text('Sự cố đã bàn giao cho Ban Giám hiệu xử lý — không thể chỉnh sửa.'), findsOneWidget);
   });
+
+  test(
+    'GuardDashboardBloc với supportStaffOnly=true tự ẩn ForbiddenFailure RBAC không hiển thị cảnh báo lỗi',
+    () async {
+      final repo = _MockGuardOpsRepository();
+      when(() => repo.getEmergencyMode(cancellation: any(named: 'cancellation'))).thenAnswer(
+        (_) async => const Result.failure(
+          ForbiddenFailure(
+            message: 'Chức năng trực cổng an ninh và xác thực đón trả trẻ chỉ dành cho Nhân viên Bảo vệ',
+          ),
+        ),
+      );
+
+      final bloc = GuardDashboardBloc(repo, clock: () => DateTime.utc(2026, 12, 3, 2, 0));
+      bloc.add(const GuardDashboardLoaded(supportStaffOnly: true, guardModuleEnabled: true));
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+
+      expect(bloc.state.status, LoadStatus.success);
+      expect(bloc.state.emergencyFailure, isNull);
+      expect(bloc.state.activeEmergency, isNull);
+      await bloc.close();
+    },
+  );
 
   testWidgets(
     'ConfirmPickupSheet yêu cầu tích đủ identityVerified, photoCompared và vehicleCompared mới bật nút xác nhận',

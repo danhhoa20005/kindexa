@@ -542,7 +542,7 @@
       }
     }
   },
-  "prinApproveAndPublish": "Approve & Publish",
+  "prinApproveAndPublish": "Publish",
   "prinReturnForEdit": "Return",
   "prinAllergyCountChip": "{count} allergies",
   "@prinAllergyCountChip": {
@@ -947,6 +947,14 @@
     }
   },
   "prinEmptyClassList": "No active classrooms yet.",
+  "prinAgeYears": "{range} yrs",
+  "@prinAgeYears": {
+    "placeholders": {
+      "range": {
+        "type": "String"
+      }
+    }
+  },
   "prinClassRowSubtitle": "{ageGroup} · {schoolYear} · Homeroom: {teacher}",
   "@prinClassRowSubtitle": {
     "placeholders": {

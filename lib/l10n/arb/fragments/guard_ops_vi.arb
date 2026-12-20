@@ -895,7 +895,7 @@
   "guardSupportEyebrow": "NHÂN VIÊN HỖ TRỢ",
   "guardSupportHomeTitle": "Không gian nhân viên hỗ trợ",
   "guardSupportHeroEyebrow": "HỒ SƠ CÔNG TÁC",
-  "guardSupportHelloHeadline": "Xin chào, {name}",
+  "guardSupportHelloHeadline": "{name}",
   "@guardSupportHelloHeadline": {
     "placeholders": {
       "name": {

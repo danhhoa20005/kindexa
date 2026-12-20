@@ -128,16 +128,18 @@ class GuardDashboardBloc extends Bloc<GuardDashboardEvent, GuardDashboardState> 
       return;
     }
     final active = emergencyRes.valueOrNull;
-    final emergencyOk = emergencyRes.isSuccess;
+    final emergencyFailure = emergencyRes.failureOrNull;
+    final ignoredRbacIsolation = emergencyFailure is ForbiddenFailure || emergencyFailure is UnauthorizedFailure;
+    final emergencyOk = emergencyRes.isSuccess || ignoredRbacIsolation;
     emit(
       state.copyWith(
         status: LoadStatus.success,
         dateKey: dateKey,
         supportStaffOnly: true,
         guardModuleEnabled: true,
-        activeEmergency: emergencyOk && active != null && active.isActive ? active : null,
-        clearEmergency: emergencyOk && (active == null || !active.isActive),
-        emergencyFailure: emergencyRes.failureOrNull,
+        activeEmergency: emergencyRes.isSuccess && active != null && active.isActive ? active : null,
+        clearEmergency: emergencyOk && (!emergencyRes.isSuccess || active == null || !active.isActive),
+        emergencyFailure: emergencyOk ? null : emergencyFailure,
         clearEmergencyFailure: emergencyOk,
         lastUpdated: _clock(),
         clearFailure: true,

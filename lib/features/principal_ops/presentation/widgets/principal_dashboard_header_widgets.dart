@@ -12,6 +12,7 @@ import '../../../../core/widgets/hn_quick_tile_grid.dart';
 import '../../../../core/widgets/lucian_inline_alert.dart';
 import '../../../../core/widgets/lucian_rolling_banner.dart';
 import '../../domain/entities/principal_dashboard_entities.dart';
+import 'principal_approval_labels.dart';
 
 /// Biểu ngữ cảnh báo chế độ khẩn cấp đang kích hoạt tại cổng trường (**Lucian #072**).
 class EmergencyActiveBanner extends StatelessWidget {
@@ -71,6 +72,7 @@ class PrincipalUrgentRollingBanner extends StatelessWidget {
           tag: l10n.prinTagSecurity,
           title: l10n.prinRollingSecurityTitle(alerts.openSecurityIncidents),
           subtitle: l10n.prinRollingSecuritySub,
+          tone: StatusTone.warning,
           onTap: onOpenOperations,
         ),
       if (alerts.missingTeacherTotal > 0)
@@ -78,6 +80,7 @@ class PrincipalUrgentRollingBanner extends StatelessWidget {
           tag: l10n.prinTagHr,
           title: l10n.prinRollingHrTitle(alerts.missingTeacherTotal),
           subtitle: l10n.prinRollingHrSub,
+          tone: StatusTone.danger,
           onTap: onOpenOperations,
         ),
       if (alerts.mealDiscrepanciesCount > 0)
@@ -85,14 +88,16 @@ class PrincipalUrgentRollingBanner extends StatelessWidget {
           tag: l10n.prinTagKitchen,
           title: l10n.prinRollingKitchenTitle(alerts.mealDiscrepanciesCount),
           subtitle: l10n.prinRollingKitchenSub,
+          tone: StatusTone.warning,
           onTap: onOpenApprovals,
         ),
       for (final item in alerts.overdueItems)
         if (!isVicePrincipal || (item.type != 'payroll' && item.type != 'refund' && item.type != 'expense'))
           LucianBannerMessage(
             tag: l10n.prinTagOverdue,
-            title: '${item.typeLabel}: ${item.title}',
+            title: PrincipalApprovalLabels.overdueHeadline(item),
             subtitle: l10n.prinRollingOverdueSub(item.daysOverdue),
+            tone: StatusTone.warning,
             onTap: onOpenApprovals,
           ),
     ];

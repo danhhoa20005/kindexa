@@ -5,6 +5,7 @@ import 'package:equatable/equatable.dart';
 import '../../../../core/bloc/load_status.dart';
 import '../../../../core/errors/failure.dart';
 import '../../../../core/result/cancellation.dart';
+import '../../../../core/result/result.dart';
 import '../../domain/entities/accounting_inputs.dart';
 import '../../domain/entities/accounting_period.dart';
 import '../../domain/entities/cashbook_audit_entities.dart';
@@ -47,6 +48,11 @@ class AccountantCashbookBloc extends Bloc<AccountantCashbookEvent, AccountantCas
       state.copyWith(
         month: target,
         status: LoadStatus.loading,
+        payrollAuditAvailable: event.includePayrollAudit,
+        auditLogs: event.includePayrollAudit ? null : const [],
+        auditTotal: event.includePayrollAudit ? null : 0,
+        auditPage: event.includePayrollAudit ? null : 1,
+        auditTotalPages: event.includePayrollAudit ? null : 1,
         clearPeriodInfo: monthChanged,
         clearCashbook: monthChanged,
         clearSummary: monthChanged,
@@ -101,6 +107,7 @@ class AccountantCashbookBloc extends Bloc<AccountantCashbookEvent, AccountantCas
 
   Future<void> _load(AccountingMonth month, Emitter<AccountantCashbookState> emit) async {
     final gen = ++_loadGen;
+    final shouldFetchAudit = state.payrollAuditAvailable;
     _loadCancel?.cancel();
     _entriesMoreCancel?.cancel();
     _auditMoreCancel?.cancel();
@@ -109,23 +116,29 @@ class AccountantCashbookBloc extends Bloc<AccountantCashbookEvent, AccountantCas
       _repo.getCashbook(fromDateKey: month.fromDateKey, toDateKey: month.toDateKey, cancellation: c),
       _repo.getAccountingSummary(month.monthKey, cancellation: c),
       _repo.getAccountingPeriod(month.monthKey, cancellation: c),
-      _repo.getPayrollAuditLogs(cancellation: c),
+      shouldFetchAudit
+          ? _repo.getPayrollAuditLogs(cancellation: c)
+          : Future<Result<PayrollAuditPageData>>.value(
+              const Result.success(PayrollAuditPageData(items: [], page: 1, pageSize: 10, total: 0)),
+            ),
     ).wait;
     if (emit.isDone || c.isCancelled || gen != _loadGen) return;
 
+    final auditForbidden = shouldFetchAudit && auditRes.failureOrNull is ForbiddenFailure;
     final failures = [
       cashRes.failureOrNull,
       summaryRes.failureOrNull,
       periodRes.failureOrNull,
-      auditRes.failureOrNull,
+      if (!auditForbidden) auditRes.failureOrNull,
     ].whereType<Failure>().toList(growable: false);
     if (failures.any((f) => f is CancelledFailure)) return;
 
-    if (!cashRes.isSuccess && !summaryRes.isSuccess && !auditRes.isSuccess) {
+    if (!cashRes.isSuccess && !summaryRes.isSuccess && (!shouldFetchAudit || auditForbidden || !auditRes.isSuccess)) {
       emit(
         state.copyWith(
           status: LoadStatus.failure,
-          failure: cashRes.failureOrNull ?? summaryRes.failureOrNull ?? auditRes.failureOrNull,
+          failure:
+              cashRes.failureOrNull ?? summaryRes.failureOrNull ?? periodRes.failureOrNull ?? auditRes.failureOrNull,
           clearPartialFailure: true,
         ),
       );
@@ -134,6 +147,7 @@ class AccountantCashbookBloc extends Bloc<AccountantCashbookEvent, AccountantCas
 
     final cashbook = cashRes.valueOrNull;
     final auditPage = auditRes.valueOrNull;
+    final nextAuditAvailable = shouldFetchAudit && !auditForbidden;
     final partial = failures.firstOrNull;
     emit(
       state.copyWith(
@@ -147,10 +161,11 @@ class AccountantCashbookBloc extends Bloc<AccountantCashbookEvent, AccountantCas
         clearSummary: !summaryRes.isSuccess,
         periodInfo: periodRes.valueOrNull,
         clearPeriodInfo: !periodRes.isSuccess,
-        auditLogs: auditPage?.items ?? state.auditLogs,
-        auditPage: auditPage?.page ?? 1,
-        auditTotalPages: auditPage?.totalPages ?? 1,
-        auditTotal: auditPage?.total ?? state.auditTotal,
+        payrollAuditAvailable: nextAuditAvailable,
+        auditLogs: nextAuditAvailable ? (auditPage?.items ?? state.auditLogs) : const [],
+        auditPage: nextAuditAvailable ? (auditPage?.page ?? 1) : 1,
+        auditTotalPages: nextAuditAvailable ? (auditPage?.totalPages ?? 1) : 1,
+        auditTotal: nextAuditAvailable ? (auditPage?.total ?? state.auditTotal) : 0,
         loadingMoreAudit: false,
         lastUpdated: DateTime.now(),
         clearFailure: true,

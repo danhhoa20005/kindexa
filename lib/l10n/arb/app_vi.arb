@@ -3514,7 +3514,7 @@
   "guardSupportEyebrow": "NHÂN VIÊN HỖ TRỢ",
   "guardSupportHomeTitle": "Không gian nhân viên hỗ trợ",
   "guardSupportHeroEyebrow": "HỒ SƠ CÔNG TÁC",
-  "guardSupportHelloHeadline": "Xin chào, {name}",
+  "guardSupportHelloHeadline": "{name}",
   "@guardSupportHelloHeadline": {
     "placeholders": {
       "name": {
@@ -5214,7 +5214,7 @@
   "hrOpsAuditApprovalEmpty": "Chưa có lịch sử duyệt trong nhóm này",
   "hrOpsTimesheetTopTitle": "Bảng công & Nội bộ",
   "hrOpsTimesheetTitle": "Bảng chấm công tháng & Truyền thông nội bộ",
-  "hrOpsTimesheetTab": "Bảng công tháng",
+  "hrOpsTimesheetTab": "Bảng công",
   "hrOpsTimesheetRoleSepTitle": "Tách quyền Bảng công & Lương",
   "hrOpsTimesheetRoleSepMsg": "Nhân sự (HR) theo dõi ngày công, giờ làm và cảnh báo chấm công tháng. Định mức lương hợp đồng và tính bảng lương do Kế toán phụ trách.",
   "hrOpsTimesheetStatStaff": "Nhân sự",
@@ -8455,7 +8455,7 @@
       }
     }
   },
-  "prinApproveAndPublish": "Duyệt & Công bố",
+  "prinApproveAndPublish": "Duyệt công bố",
   "prinReturnForEdit": "Trả lại sửa",
   "prinAllergyCountChip": "{count} dị ứng",
   "@prinAllergyCountChip": {
@@ -8860,6 +8860,14 @@
     }
   },
   "prinEmptyClassList": "Chưa có lớp học nào đang hoạt động.",
+  "prinAgeYears": "{range} tuổi",
+  "@prinAgeYears": {
+    "placeholders": {
+      "range": {
+        "type": "String"
+      }
+    }
+  },
   "prinClassRowSubtitle": "{ageGroup} · {schoolYear} · GVCN: {teacher}",
   "@prinClassRowSubtitle": {
     "placeholders": {

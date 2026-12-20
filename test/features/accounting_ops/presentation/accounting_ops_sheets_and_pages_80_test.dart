@@ -1647,7 +1647,8 @@ void main() {
       expect(refundTx.kind, AccountantTxKind.refund);
 
       // Cashbook events, tuition events, inputs & entity value equality coverage
-      expect(const AccountantCashbookStarted(month: _dec2026).props, [_dec2026]);
+      expect(const AccountantCashbookStarted(month: _dec2026).props, [_dec2026, true]);
+      expect(const AccountantCashbookStarted(month: _dec2026, includePayrollAudit: false).props, [_dec2026, false]);
       expect(const AccountantCashbookMonthChanged(_dec2026).props, [_dec2026]);
       expect(const AccountantCashbookSegmentChanged(CashbookSegment.audit).props, [CashbookSegment.audit]);
       expect(const AccountantCashbookRefreshed().props, isEmpty);

@@ -10,14 +10,16 @@ import '../theme/app_colors.dart';
 import '../theme/app_tokens.dart';
 import '../utils/app_haptics.dart';
 import 'app_readable_text.dart';
+import 'app_status_chip.dart';
 
 /// Một thông báo ngắn cuộn trong dải [LucianRollingBanner] (#073).
 class LucianBannerMessage {
-  const LucianBannerMessage({required this.title, required this.subtitle, this.tag, this.onTap});
+  const LucianBannerMessage({required this.title, required this.subtitle, this.tag, this.tone, this.onTap});
 
   final String title;
   final String subtitle;
   final String? tag;
+  final StatusTone? tone;
   final VoidCallback? onTap;
 }
 
@@ -154,14 +156,20 @@ class _LucianRollingBannerState extends State<LucianRollingBanner> {
     final reducedMotion = MediaQuery.disableAnimationsOf(context);
     final current = widget.messages[_index.clamp(0, widget.messages.length - 1)];
     final resolvedTag = current.tag ?? l10n?.commonNewTag ?? PureL10n.pCoreNewTag();
-    final bgStart = isDark ? tactile.heroStart : semantic.successContainer;
-    final bgEnd = isDark ? tactile.heroEnd : Color.lerp(semantic.successContainer, Colors.white, 0.45)!;
-    final fg = isDark ? Colors.white : semantic.success;
+    final (lightContainer, accentInk) = switch (current.tone) {
+      StatusTone.danger => (semantic.dangerContainer, semantic.danger),
+      StatusTone.warning => (semantic.warningContainer, semantic.warning),
+      StatusTone.info => (semantic.infoContainer, semantic.info),
+      _ => (semantic.successContainer, semantic.success),
+    };
+    final bgStart = isDark ? tactile.heroStart : lightContainer;
+    final bgEnd = isDark ? tactile.heroEnd : Color.lerp(lightContainer, Colors.white, 0.45)!;
+    final fg = isDark ? Colors.white : accentInk;
     final subFg = isDark ? Colors.white.withValues(alpha: 0.88) : AppPalette.textPrimary.withValues(alpha: 0.88);
     final borderColor = isDark
-        ? Color.lerp(tactile.heroStart, semantic.success, 0.30)!
-        : Color.lerp(semantic.successContainer, semantic.success, 0.28)!;
-    final tagBg = isDark ? Colors.white.withValues(alpha: 0.20) : semantic.success.withValues(alpha: 0.14);
+        ? Color.lerp(tactile.heroStart, accentInk, 0.30)!
+        : Color.lerp(lightContainer, accentInk, 0.28)!;
+    final tagBg = isDark ? Colors.white.withValues(alpha: 0.20) : accentInk.withValues(alpha: 0.14);
 
     final body = _closed
         ? const SizedBox.shrink()

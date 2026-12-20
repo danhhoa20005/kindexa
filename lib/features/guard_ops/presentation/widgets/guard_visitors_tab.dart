@@ -127,29 +127,32 @@ class _GuardVisitorsTabState extends State<GuardVisitorsTab> {
           onChanged: (value) => setState(() => _query = value),
         ),
         const SizedBox(height: AppSpacing.xs),
-        Wrap(
-          spacing: AppSpacing.xs,
-          runSpacing: AppSpacing.xs,
-          children: [
-            AppFilterChip(
-              label: l10n.guardFilterAll,
-              count: state.visitors.length,
-              selected: _filter == 'all',
-              onSelected: (_) => setState(() => _filter = 'all'),
-            ),
-            AppFilterChip(
-              label: l10n.guardVisitorStatusInside,
-              count: state.visitorsInsideCount,
-              selected: _filter == 'inside',
-              onSelected: (_) => setState(() => _filter = 'inside'),
-            ),
-            AppFilterChip(
-              label: l10n.guardVisitorStatusCheckedOut,
-              count: checkedOutCount,
-              selected: _filter == 'checked_out',
-              onSelected: (_) => setState(() => _filter = 'checked_out'),
-            ),
-          ],
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(
+            children: [
+              AppFilterChip(
+                label: l10n.guardFilterAll,
+                count: state.visitors.length,
+                selected: _filter == 'all',
+                onSelected: (_) => setState(() => _filter = 'all'),
+              ),
+              const SizedBox(width: AppSpacing.xs),
+              AppFilterChip(
+                label: l10n.guardVisitorStatusInside,
+                count: state.visitorsInsideCount,
+                selected: _filter == 'inside',
+                onSelected: (_) => setState(() => _filter = 'inside'),
+              ),
+              const SizedBox(width: AppSpacing.xs),
+              AppFilterChip(
+                label: l10n.guardVisitorStatusCheckedOut,
+                count: checkedOutCount,
+                selected: _filter == 'checked_out',
+                onSelected: (_) => setState(() => _filter = 'checked_out'),
+              ),
+            ],
+          ),
         ),
         const SizedBox(height: AppSpacing.sm),
         if (filtered.isEmpty && hasActiveFilter)

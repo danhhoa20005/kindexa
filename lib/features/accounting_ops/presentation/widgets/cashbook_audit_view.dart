@@ -20,6 +20,7 @@ class PayrollAuditTrailView extends StatelessWidget {
     super.key,
     required this.logs,
     this.periodInfo,
+    this.payrollAuditAvailable = true,
     this.totalCount = 0,
     this.hasMore = false,
     this.loadingMore = false,
@@ -28,6 +29,7 @@ class PayrollAuditTrailView extends StatelessWidget {
 
   final List<PayrollAuditLogEntry> logs;
   final AccountingPeriodInfo? periodInfo;
+  final bool payrollAuditAvailable;
   final int totalCount;
   final bool hasMore;
   final bool loadingMore;
@@ -64,71 +66,73 @@ class PayrollAuditTrailView extends StatelessWidget {
             ],
           ),
         ],
-        const SizedBox(height: AppSpacing.sm),
-        Text(l10n.acctPayrollAuditCount(resolvedTotal), style: theme.textTheme.titleSmall),
-        const SizedBox(height: AppSpacing.xs),
-        if (logs.isEmpty)
-          AppEmptyState(
-            title: l10n.acctNoPayrollAuditTitle,
-            message: l10n.acctNoPayrollAuditMsg,
-            icon: Icons.history_rounded,
-          )
-        else ...[
-          LucianAccordion(
-            initialOpenIndex: 0,
-            items: [
-              for (final log in logs)
-                LucianAccordionItem(
-                  title: log.action,
-                  subtitle:
-                      '${log.actorName} (${AccountingStatusHelpers.actorRoleLabel(log.actorRole)}) · '
-                      '${Formatters.dateTime(log.occurredAt)}',
-                  trailingBadge: AppStatusChip(
-                    dense: true,
-                    label: AccountingStatusHelpers.auditOperationLabel(log.operation),
-                    tone: log.operation.toLowerCase().trim() == 'blocked' ? StatusTone.danger : StatusTone.info,
-                  ),
-                  body: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      if (log.reason.isNotEmpty)
-                        Text(l10n.acctNoteWithText(log.reason), style: theme.textTheme.bodyMedium),
-                      if (log.changes.isNotEmpty) ...[
-                        const SizedBox(height: AppSpacing.xxs),
-                        Text(
-                          l10n.acctChangedFieldsLine(log.changes.join(', ')),
-                          style: theme.textTheme.bodySmall?.copyWith(color: semantic.muted),
-                        ),
+        if (payrollAuditAvailable) ...[
+          const SizedBox(height: AppSpacing.sm),
+          Text(l10n.acctPayrollAuditCount(resolvedTotal), style: theme.textTheme.titleSmall),
+          const SizedBox(height: AppSpacing.xs),
+          if (logs.isEmpty)
+            AppEmptyState(
+              title: l10n.acctNoPayrollAuditTitle,
+              message: l10n.acctNoPayrollAuditMsg,
+              icon: Icons.history_rounded,
+            )
+          else ...[
+            LucianAccordion(
+              initialOpenIndex: 0,
+              items: [
+                for (final log in logs)
+                  LucianAccordionItem(
+                    title: log.action,
+                    subtitle:
+                        '${log.actorName} (${AccountingStatusHelpers.actorRoleLabel(log.actorRole)}) · '
+                        '${Formatters.dateTime(log.occurredAt)}',
+                    trailingBadge: AppStatusChip(
+                      dense: true,
+                      label: AccountingStatusHelpers.auditOperationLabel(log.operation),
+                      tone: log.operation.toLowerCase().trim() == 'blocked' ? StatusTone.danger : StatusTone.info,
+                    ),
+                    body: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        if (log.reason.isNotEmpty)
+                          Text(l10n.acctNoteWithText(log.reason), style: theme.textTheme.bodyMedium),
+                        if (log.changes.isNotEmpty) ...[
+                          const SizedBox(height: AppSpacing.xxs),
+                          Text(
+                            l10n.acctChangedFieldsLine(log.changes.join(', ')),
+                            style: theme.textTheme.bodySmall?.copyWith(color: semantic.muted),
+                          ),
+                        ],
                       ],
-                    ],
-                  ),
-                ),
-            ],
-          ),
-          if (hasMore || loadingMore) ...[
-            const SizedBox(height: AppSpacing.sm),
-            AppCard(
-              padding: const EdgeInsets.all(AppSpacing.sm),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      l10n.acctShowingRecordsCount(logs.length, resolvedTotal),
-                      style: theme.textTheme.bodySmall?.copyWith(color: semantic.muted),
                     ),
                   ),
-                  const SizedBox(width: AppSpacing.xs),
-                  AppButton(
-                    label: l10n.acctLoadMore,
-                    icon: Icons.expand_more_rounded,
-                    variant: AppButtonVariant.outlined,
-                    expand: false,
-                    loading: loadingMore,
-                    onPressed: loadingMore ? null : onLoadMore,
-                  ),
-                ],
-              ),
+              ],
             ),
+            if (hasMore || loadingMore) ...[
+              const SizedBox(height: AppSpacing.sm),
+              AppCard(
+                padding: const EdgeInsets.all(AppSpacing.sm),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        l10n.acctShowingRecordsCount(logs.length, resolvedTotal),
+                        style: theme.textTheme.bodySmall?.copyWith(color: semantic.muted),
+                      ),
+                    ),
+                    const SizedBox(width: AppSpacing.xs),
+                    AppButton(
+                      label: l10n.acctLoadMore,
+                      icon: Icons.expand_more_rounded,
+                      variant: AppButtonVariant.outlined,
+                      expand: false,
+                      loading: loadingMore,
+                      onPressed: loadingMore ? null : onLoadMore,
+                    ),
+                  ],
+                ),
+              ),
+            ],
           ],
         ],
       ],

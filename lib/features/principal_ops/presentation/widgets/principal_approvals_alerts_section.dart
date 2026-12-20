@@ -10,6 +10,7 @@ import '../../../../core/widgets/app_feedback_states.dart';
 import '../../../../core/widgets/app_status_chip.dart';
 import '../../../../core/widgets/hn_quick_tile_grid.dart';
 import '../../domain/entities/principal_dashboard_entities.dart';
+import 'principal_approval_labels.dart';
 import 'principal_kpi_widgets.dart';
 
 /// Khối hàng đợi chờ duyệt và cảnh báo điều hành ưu tiên dùng thẻ nhóm [HnGroupedCard],
@@ -243,7 +244,7 @@ class PrincipalApprovalsAndAlertsSection extends StatelessWidget {
       for (final item in alerts!.overdueItems.take(6))
         if (!isVicePrincipal || (item.type != 'payroll' && item.type != 'refund' && item.type != 'expense'))
           HnGroupedRow(
-            title: '${item.typeLabel}: ${item.title}',
+            title: PrincipalApprovalLabels.overdueHeadline(item),
             icon: Icons.schedule_rounded,
             imageAsset: HoaNangKitAssets.moduleAllergyAlert,
             tintContainer: dBg,
