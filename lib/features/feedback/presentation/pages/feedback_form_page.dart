@@ -171,6 +171,8 @@ class _FeedbackFormState extends State<_FeedbackForm> {
                   counterOnFocus: true,
                   maxLength: FeedbackDraft.messageMax,
                   enabled: !locked,
+                  keyboardType: TextInputType.multiline,
+                  textInputAction: TextInputAction.newline,
                   textCapitalization: TextCapitalization.sentences,
                   onChanged: (_) => setState(() {}),
                   errorText: _showErrors && !FeedbackDraft.isValidMessage(_message.text)

@@ -136,15 +136,18 @@ class HnManagementTopBar extends StatelessWidget {
                     const SizedBox(width: AppSpacing.xs),
                   ],
                   Expanded(
-                    child: AppReadableText(
-                      title,
-                      style: theme.textTheme.titleMedium?.copyWith(
-                        fontSize: showBrandLogo ? 20 : 19,
-                        fontWeight: FontWeight.w800,
-                        color: showBrandLogo ? scheme.primary : scheme.onSurface,
-                        letterSpacing: -0.45,
+                    child: Semantics(
+                      header: true,
+                      child: AppReadableText(
+                        title,
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          fontSize: showBrandLogo ? 20 : 19,
+                          fontWeight: FontWeight.w800,
+                          color: showBrandLogo ? scheme.primary : scheme.onSurface,
+                          letterSpacing: -0.45,
+                        ),
+                        preferSingleLine: true,
                       ),
-                      preferSingleLine: true,
                     ),
                   ),
                   for (var i = 0; i < actions.length; i++) ...[if (i > 0) const SizedBox(width: 2), actions[i]],

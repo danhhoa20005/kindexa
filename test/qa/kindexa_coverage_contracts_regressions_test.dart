@@ -744,7 +744,7 @@ void main() {
         hasLength(6),
       );
       const alert = th.StudentDietaryAlert(studentId: 's1', studentName: 'Bé An', allergens: ['Tôm']);
-      expect(alert.props, hasLength(4));
+      expect(alert.props, hasLength(5));
       expect(const th.DietaryAlertsOverview(classroomName: 'Mầm 1', count: 1, alerts: [alert]).props, hasLength(4));
       expect(const th.OperationalAlert(key: 'k1', title: 'Nhắc', message: 'Điểm danh').props, hasLength(6));
     });

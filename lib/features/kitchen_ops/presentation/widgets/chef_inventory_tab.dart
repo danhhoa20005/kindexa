@@ -196,16 +196,13 @@ class _ChefInventoryTabState extends State<ChefInventoryTab> {
           onChanged: (v) => setState(() => _query = v),
         ),
         const SizedBox(height: AppSpacing.xs),
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: Row(
-            children: [
-              for (final (f, label) in filterChips) ...[
-                AppFilterChip(label: label, selected: _filter == f, onSelected: (_) => setState(() => _filter = f)),
-                const SizedBox(width: AppSpacing.xs),
-              ],
-            ],
-          ),
+        Wrap(
+          spacing: AppSpacing.xs,
+          runSpacing: AppSpacing.xxs,
+          children: [
+            for (final (f, label) in filterChips)
+              AppFilterChip(label: label, selected: _filter == f, onSelected: (_) => setState(() => _filter = f)),
+          ],
         ),
         AppSectionHeader(title: l10n.kitchInventoryLotsHeader(filteredLots.length)),
         if (filteredLots.isEmpty && zeroLotLows.isEmpty)

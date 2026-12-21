@@ -20,6 +20,12 @@ abstract final class SchoolTime {
     return DateTime(utc.year, utc.month, utc.day, utc.hour, utc.minute, utc.second);
   }
 
+  /// Quy đổi ngày/giờ tường đồng hồ theo múi giờ trường (UTC+7) sang thời điểm UTC chuẩn,
+  /// độc lập hoàn toàn với múi giờ hệ điều hành của thiết bị.
+  static DateTime fromSchoolWallClock(int year, int month, int day, [int hour = 0, int minute = 0, int second = 0]) {
+    return DateTime.utc(year, month, day, hour, minute, second).subtract(offset);
+  }
+
   /// Ngày nghiệp vụ `yyyy-MM-dd` theo giờ trường.
   static String dateKey(DateTime date) {
     final d = date.isUtc ? toSchool(date) : date;

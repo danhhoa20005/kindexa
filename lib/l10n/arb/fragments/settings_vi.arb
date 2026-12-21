@@ -497,5 +497,8 @@
         "type": "String"
       }
     }
-  }
+  },
+  "homeWidgetPrivacyBadge": "Có tin mới",
+  "homeWidgetPrivacyOpenToView": "Chạm để xem hôm nay",
+  "homeWidgetPrivacyProtectedNote": "Đã ẩn thông tin riêng tư"
 }

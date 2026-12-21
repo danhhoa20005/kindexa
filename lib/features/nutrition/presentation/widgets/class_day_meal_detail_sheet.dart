@@ -171,21 +171,17 @@ class _ClassDayMealDetailSheetState extends State<_ClassDayMealDetailSheet> {
                 const SizedBox(height: AppSpacing.sm),
                 AppDateSelector(date: _selectedDate, last: maxDate, onChanged: _changeDate),
                 const SizedBox(height: AppSpacing.xs),
-                SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  child: Row(
-                    children: [
-                      for (final dayKey in NutritionDayHelpers.orderedWeekdays)
-                        Padding(
-                          padding: const EdgeInsets.only(right: AppSpacing.xs),
-                          child: AppFilterChip(
-                            label: NutritionDayHelpers.dayLabel(context, dayKey),
-                            selected: weekdayKey == dayKey,
-                            onSelected: (_) => _selectWeekdayInWeek(dayKey),
-                          ),
-                        ),
-                    ],
-                  ),
+                Wrap(
+                  spacing: AppSpacing.xs,
+                  runSpacing: AppSpacing.xxs,
+                  children: [
+                    for (final dayKey in NutritionDayHelpers.orderedWeekdays)
+                      AppFilterChip(
+                        label: NutritionDayHelpers.dayLabel(context, dayKey),
+                        selected: weekdayKey == dayKey,
+                        onSelected: (_) => _selectWeekdayInWeek(dayKey),
+                      ),
+                  ],
                 ),
                 const SizedBox(height: AppSpacing.sm),
                 if (state.dietaryAlertsFailure != null) ...[

@@ -150,7 +150,7 @@ class _InternalDirectiveSheetState extends State<_InternalDirectiveSheet> {
     final d = _meetingDate;
     final t = _meetingTime;
     if (d == null || t == null) return null;
-    return DateTime(d.year, d.month, d.day, t.hour, t.minute);
+    return SchoolTime.fromSchoolWallClock(d.year, d.month, d.day, t.hour, t.minute);
   }
 
   Future<void> _pickMeetingDate() async {
@@ -172,7 +172,10 @@ class _InternalDirectiveSheetState extends State<_InternalDirectiveSheet> {
   }
 
   Future<void> _pickMeetingTime() async {
-    final picked = await showTimePicker(context: context, initialTime: _meetingTime ?? TimeOfDay.now());
+    final picked = await showTimePicker(
+      context: context,
+      initialTime: _meetingTime ?? TimeOfDay.fromDateTime(SchoolTime.now()),
+    );
     if (picked != null && mounted) {
       setState(() {
         _meetingTime = picked;
@@ -201,7 +204,7 @@ class _InternalDirectiveSheetState extends State<_InternalDirectiveSheet> {
         setState(() => _errorText = l10n.prinDirErrMissingMeetingTime);
         return;
       }
-      if (!eventAt.isAfter(DateTime.now())) {
+      if (!eventAt.isAfter(DateTime.now().toUtc())) {
         setState(() => _errorText = l10n.prinDirErrMeetingPast);
         return;
       }

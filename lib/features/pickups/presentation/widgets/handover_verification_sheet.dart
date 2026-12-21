@@ -242,7 +242,12 @@ class _HandoverVerificationSheetState extends State<HandoverVerificationSheet> {
                           ],
                           if (_selectedValue != null && (_activePhotoUrl?.trim().isNotEmpty ?? false)) ...[
                             const SizedBox(height: AppSpacing.xxs),
-                            HandoverPickerPhotoCard(photoUrl: _activePhotoUrl),
+                            HandoverPickerPhotoCard(
+                              photoUrl: _activePhotoUrl,
+                              onPhotoRetry: () {
+                                if (_photoCompared) setState(() => _photoCompared = false);
+                              },
+                            ),
                             const SizedBox(height: AppSpacing.xs),
                           ],
                           ListTileTheme(
@@ -268,6 +273,11 @@ class _HandoverVerificationSheetState extends State<HandoverVerificationSheet> {
                                     controlAffinity: ListTileControlAffinity.leading,
                                     value: _identityVerified,
                                     onChanged: (v) => setState(() => _identityVerified = v ?? false),
+                                    secondary: Icon(
+                                      Icons.badge_outlined,
+                                      size: 20,
+                                      color: _identityVerified ? semantic.success : scheme.onSurfaceVariant,
+                                    ),
                                     title: Text(
                                       l10n.pickupsVerifyIdentityLabel,
                                       style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w800),
@@ -294,6 +304,11 @@ class _HandoverVerificationSheetState extends State<HandoverVerificationSheet> {
                                       controlAffinity: ListTileControlAffinity.leading,
                                       value: _photoCompared,
                                       onChanged: (v) => setState(() => _photoCompared = v ?? false),
+                                      secondary: Icon(
+                                        Icons.photo_camera_front_outlined,
+                                        size: 20,
+                                        color: _photoCompared ? semantic.success : scheme.onSurfaceVariant,
+                                      ),
                                       title: Text(
                                         l10n.pickupsPhotoComparedLabel,
                                         style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
@@ -321,6 +336,11 @@ class _HandoverVerificationSheetState extends State<HandoverVerificationSheet> {
                                       controlAffinity: ListTileControlAffinity.leading,
                                       value: _vehicleCompared,
                                       onChanged: (v) => setState(() => _vehicleCompared = v ?? false),
+                                      secondary: Icon(
+                                        Icons.directions_car_outlined,
+                                        size: 20,
+                                        color: _vehicleCompared ? semantic.success : scheme.onSurfaceVariant,
+                                      ),
                                       title: Text(
                                         l10n.pickupsVehicleComparedLabel,
                                         style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
@@ -392,6 +412,7 @@ class _HandoverVerificationSheetState extends State<HandoverVerificationSheet> {
                           AppFilterChip(
                             key: const ValueKey('handover_skip_afternoon_snack_chip'),
                             compact: true,
+                            icon: Icons.no_meals_outlined,
                             label: l10n.ptUpHandoverSkipSnackTitle,
                             selected: _skipAfternoonSnack,
                             onSelected: (v) => setState(() => _skipAfternoonSnack = v),

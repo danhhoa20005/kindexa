@@ -54,9 +54,12 @@ class _QuickAddAuthorizedPickerSheetState extends State<QuickAddAuthorizedPicker
     final plate = _plateCtrl.text.trim().toUpperCase();
 
     final nameErr = (name.isEmpty || name.length > 120) ? l10n.ptUpPickerErrNameRequired : null;
-    final phoneErr = (phone.isNotEmpty && (phoneDigits.length < 8 || phoneDigits.length > 15))
-        ? l10n.ptUpPickerErrPhoneInvalid
-        : null;
+    final missingContactAndId = phone.isEmpty && idCard.isEmpty;
+    final phoneErr = missingContactAndId
+        ? l10n.ptUpPickerErrContactOrIdRequired
+        : ((phone.isNotEmpty && (phoneDigits.length < 8 || phoneDigits.length > 15))
+              ? l10n.ptUpPickerErrPhoneInvalid
+              : null);
     final idErr = (idCard.isNotEmpty && !_idCardPattern.hasMatch(idCard)) ? l10n.ptUpPickerErrIdCardInvalid : null;
 
     if (nameErr != null || phoneErr != null || idErr != null) {
@@ -98,9 +101,20 @@ class _QuickAddAuthorizedPickerSheetState extends State<QuickAddAuthorizedPicker
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(
-              l10n.ptUpQuickAddPickerTitle,
-              style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
+            Row(
+              children: [
+                Icon(Icons.person_add_alt_1_rounded, size: 22, color: theme.colorScheme.primary),
+                const SizedBox(width: AppSpacing.xs),
+                Expanded(
+                  child: Semantics(
+                    header: true,
+                    child: Text(
+                      l10n.ptUpQuickAddPickerTitle,
+                      style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
+                    ),
+                  ),
+                ),
+              ],
             ),
             const SizedBox(height: AppSpacing.xxs),
             Text(
@@ -113,6 +127,8 @@ class _QuickAddAuthorizedPickerSheetState extends State<QuickAddAuthorizedPicker
               controller: _nameCtrl,
               prefixIcon: Icons.person_outline_rounded,
               textCapitalization: TextCapitalization.words,
+              autofillHints: const [AutofillHints.name],
+              textInputAction: TextInputAction.next,
               errorText: _nameError,
               onChanged: (_) {
                 if (_nameError != null) setState(() => _nameError = null);
@@ -139,6 +155,8 @@ class _QuickAddAuthorizedPickerSheetState extends State<QuickAddAuthorizedPicker
               label: l10n.ptUpPickerPhoneField,
               controller: _phoneCtrl,
               keyboardType: TextInputType.phone,
+              autofillHints: const [AutofillHints.telephoneNumber],
+              textInputAction: TextInputAction.next,
               prefixIcon: Icons.phone_outlined,
               errorText: _phoneError,
               onChanged: (_) {
@@ -150,6 +168,7 @@ class _QuickAddAuthorizedPickerSheetState extends State<QuickAddAuthorizedPicker
               label: l10n.ptUpPickerIdCardField,
               controller: _idCardCtrl,
               keyboardType: TextInputType.number,
+              textInputAction: TextInputAction.next,
               prefixIcon: Icons.badge_outlined,
               errorText: _idCardError,
               onChanged: (_) {
@@ -161,6 +180,8 @@ class _QuickAddAuthorizedPickerSheetState extends State<QuickAddAuthorizedPicker
               label: l10n.ptUpPickerVehiclePlateField,
               controller: _plateCtrl,
               textCapitalization: TextCapitalization.characters,
+              textInputAction: TextInputAction.done,
+              onSubmitted: (_) => _submit(),
               prefixIcon: Icons.directions_car_outlined,
             ),
             const SizedBox(height: AppSpacing.md),

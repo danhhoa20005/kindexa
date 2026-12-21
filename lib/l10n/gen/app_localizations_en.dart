@@ -2056,6 +2056,49 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rdAnnFilterAllAnnouncements => 'All announcements';
 
   @override
+  String get announcementsQuickTemplatesLabel => 'Quick templates';
+
+  @override
+  String get announcementsTplSuppliesChip => 'Weekly supplies';
+
+  @override
+  String get announcementsTplSuppliesTitle => 'Weekly personal supplies reminder';
+
+  @override
+  String get announcementsTplSuppliesBody =>
+      'Dear Parents, for the new week please pack spare clothes, a face towel, and a labeled water bottle in your child\'s backpack. Thank you!';
+
+  @override
+  String get announcementsTplWarmthChip => 'Keep warm';
+
+  @override
+  String get announcementsTplWarmthTitle => 'Seasonal weather & warm clothing reminder';
+
+  @override
+  String get announcementsTplWarmthBody =>
+      'Dear Parents, mornings and late afternoons are getting cooler. Please add a light jacket and 1–2 long-sleeve outfits in your child\'s bag.';
+
+  @override
+  String get announcementsTplGrowthChip => 'Growth check';
+
+  @override
+  String get announcementsTplGrowthTitle => 'Scheduled height & weight checkup';
+
+  @override
+  String get announcementsTplGrowthBody =>
+      'Dear Parents, this week our class will conduct routine height and weight checks and update results in the app. Please bring your child on time!';
+
+  @override
+  String get announcementsTplActivityChip => 'Class activity';
+
+  @override
+  String get announcementsTplActivityTitle => 'Upcoming hands-on class activity';
+
+  @override
+  String get announcementsTplActivityBody =>
+      'Dear Parents, our class will host a hands-on group activity. Please dress your child in comfortable clothes so everyone can enjoy!';
+
+  @override
   String get attendanceParentTitle => 'Attendance';
 
   @override
@@ -2490,16 +2533,16 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get chatReportSafetyAction => 'Report concern / Safety guidance';
+  String get chatReportSafetyAction => 'Report / Safety';
 
   @override
-  String get chatSafetyCopyReportTemplate => 'Copy redacted report template';
+  String get chatSafetyCopyReportTemplate => 'Copy school report note';
 
   @override
-  String get chatSafetyReportTemplateCopied => 'Copied safety report template (no personal data included).';
+  String get chatSafetyReportTemplateCopied => 'Copied safety report note.';
 
   @override
-  String get chatSafetyOpenSupportLink => 'Open school support center';
+  String get chatSafetyOpenSupportLink => 'School support';
 
   @override
   String get chatReportReasonLabel => 'Reason for report';
@@ -2526,14 +2569,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get chatReportSubmittedToast => 'Message report submitted to the school Principal.';
 
   @override
-  String get chatBlockUserBtn => 'Block 1:1 messages with this user';
+  String get chatBlockUserBtn => 'Block messages';
 
   @override
-  String get chatUnblockUserBtn => 'Unblock 1:1 messages';
+  String get chatUnblockUserBtn => 'Unblock';
 
   @override
-  String get chatBlockedThreadBanner =>
-      '1:1 messaging is paused due to a safety block. Mandatory pickup, attendance, and school notifications remain active.';
+  String get chatBlockedThreadBanner => 'Messaging paused. Attendance & pickup alerts remain active.';
 
   @override
   String get chatBlockUpdatedToast => 'Updated 1:1 conversation block status.';
@@ -2547,6 +2589,76 @@ class AppLocalizationsEn extends AppLocalizations {
   String chatStudentAllergyContext(String allergies) {
     return 'Allergy alert: $allergies';
   }
+
+  @override
+  String get chatQuickTemplatesTooltip => 'Quick replies';
+
+  @override
+  String get chatQuickCatCare => 'Meals & nap';
+
+  @override
+  String get chatQuickCatHealth => 'Health';
+
+  @override
+  String get chatQuickCatPickup => 'Pickup';
+
+  @override
+  String get chatQuickCatGeneral => 'General';
+
+  @override
+  String get chatQuickTeacherCare1 =>
+      'Today your child finished all meals, napped well, and played happily with classmates.';
+
+  @override
+  String get chatQuickTeacherCare2 => 'Lunch was a bit slower today, so we encouraged extra afternoon milk.';
+
+  @override
+  String get chatQuickTeacherHealth1 => 'We received your health note and will monitor your child closely today.';
+
+  @override
+  String get chatQuickTeacherHealth2 =>
+      'The weather is turning cooler — please pack a warm jacket in the backpack tomorrow.';
+
+  @override
+  String get chatQuickTeacherPickup1 =>
+      'We noted today\'s authorized picker. Please remind them to bring their ID card.';
+
+  @override
+  String get chatQuickTeacherPickup2 => 'No problem — we will stay with your child in class until you arrive.';
+
+  @override
+  String get chatQuickTeacherGeneral1 => 'Got your message — thank you for coordinating with us!';
+
+  @override
+  String get chatQuickTeacherGeneral2 => 'We just updated today\'s Care Book — feel free to check the details.';
+
+  @override
+  String get chatQuickParentCare1 =>
+      'Could you encourage our child to eat veggies and drink warm water today? Thank you!';
+
+  @override
+  String get chatQuickParentCare2 => 'How did lunch and nap time go for our child today?';
+
+  @override
+  String get chatQuickParentHealth1 =>
+      'Our child has a mild runny nose this morning — please keep an eye on them today.';
+
+  @override
+  String get chatQuickParentHealth2 =>
+      'Our child just returned after being sick — please help monitor their energy today.';
+
+  @override
+  String get chatQuickParentPickup1 =>
+      'We\'re stuck in traffic and may arrive 15 minutes late — thank you for watching our child.';
+
+  @override
+  String get chatQuickParentPickup2 => 'An authorized relative registered in the app will pick up our child today.';
+
+  @override
+  String get chatQuickParentGeneral1 => 'Received your message — thank you so much for taking care of our child!';
+
+  @override
+  String get chatQuickParentGeneral2 => 'We arrived home safely with our child — thank you teachers!';
 
   @override
   String get classroomsSwitchClass => 'Choose class';
@@ -3893,6 +4005,49 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dailyCareRecordedBadge => 'Recorded';
+
+  @override
+  String get dailyCareNoteSeverityLabel => 'Priority';
+
+  @override
+  String get dailyCareNoteSeverityMild => 'Normal';
+
+  @override
+  String get dailyCareNoteSeverityMedium => 'Watch';
+
+  @override
+  String get dailyCareNoteSeveritySevere => 'Urgent';
+
+  @override
+  String get dailyCareQuickPresetBtn => 'Quick fill';
+
+  @override
+  String get dailyCareQuickPresetTitle => 'Quick care notes';
+
+  @override
+  String get dailyCarePresetActivities1 => 'The class participated eagerly, behaved well, and played kindly together.';
+
+  @override
+  String get dailyCarePresetActivities2 => 'Everyone joined morning exercises and enjoyed crafts and play corners.';
+
+  @override
+  String get dailyCarePresetMeals1 => 'Children ate well, finished breakfast and lunch, and had afternoon milk.';
+
+  @override
+  String get dailyCarePresetMeals2 => 'Most children fed themselves neatly and enjoyed today\'s soup and fruit.';
+
+  @override
+  String get dailyCarePresetSleep1 => 'The class napped on time (11:30 – 14:00) soundly and peacefully.';
+
+  @override
+  String get dailyCarePresetSleep2 => 'Children settled smoothly, rested well, and woke up refreshed.';
+
+  @override
+  String get dailyCarePresetHealth1 => 'Class health was steady with clean handwashing before every meal.';
+
+  @override
+  String get dailyCarePresetHealth2 =>
+      'With changing weather, teachers reminded children to drink warm water regularly.';
 
   @override
   String get feedbackTitle => 'Feedback to school';
@@ -13959,57 +14114,56 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ptUpIdCardOnFileBadge => 'ID card on file';
 
   @override
-  String get ptUpQuickAddPickerBtn => 'Add authorized picker';
+  String get ptUpQuickAddPickerBtn => 'Add picker';
 
   @override
-  String get ptUpQuickAddPickerTitle => 'Register authorized picker';
+  String get ptUpQuickAddPickerTitle => 'Add picker';
 
   @override
-  String get ptUpQuickAddPickerSubtitle =>
-      'Submit an authorized relative for school approval (verified by ID card at pickup).';
+  String get ptUpQuickAddPickerSubtitle => 'Reviewed by school before pickup.';
 
   @override
-  String get ptUpPickerFullNameField => 'Picker full name';
+  String get ptUpPickerFullNameField => 'Full name';
 
   @override
-  String get ptUpPickerRelationField => 'Relationship';
+  String get ptUpPickerRelationField => 'Relation';
 
   @override
   String get ptUpPickerPhoneField => 'Phone number';
 
   @override
-  String get ptUpPickerIdCardField => 'ID card number (9/12 digits or last 4)';
+  String get ptUpPickerIdCardField => 'ID card (last 4 or full)';
 
   @override
-  String get ptUpPickerVehiclePlateField => 'License plate (optional)';
+  String get ptUpPickerVehiclePlateField => 'License plate';
 
   @override
   String get ptUpPickerSubmitBtn => 'Save & Submit picker';
 
   @override
-  String get ptUpPickerSavedSuccess => 'Submitted authorized picker for school approval.';
+  String get ptUpPickerSavedSuccess => 'Submitted picker to school.';
 
   @override
-  String get ptUpPickerErrNameRequired => 'Please enter a valid picker full name (up to 120 characters).';
+  String get ptUpPickerErrNameRequired => 'Enter picker name (max 120 chars).';
 
   @override
-  String get ptUpPickerErrPhoneInvalid => 'Phone number must contain 8 to 15 digits.';
+  String get ptUpPickerErrPhoneInvalid => 'Phone needs 8–15 digits.';
 
   @override
-  String get ptUpPickerErrIdCardInvalid => 'ID card must be 9 digits, 12 digits, or the last 4 digits.';
+  String get ptUpPickerErrIdCardInvalid => 'Enter last 4, 9, or 12 digits.';
 
   @override
-  String get ptUpHandoverSkipSnackTitle => 'Early pickup — skip afternoon snack';
+  String get ptUpHandoverSkipSnackTitle => 'Skip snack';
 
   @override
-  String get ptUpHandoverSkipSnackSubtitle => 'Automatically notifies the kitchen to reduce today\'s afternoon snack.';
+  String get ptUpHandoverSkipSnackSubtitle => 'Notifies kitchen to skip afternoon snack.';
 
   @override
-  String get ptUpStudentAttHistoryTooltip => '30-day attendance history';
+  String get ptUpStudentAttHistoryTooltip => '30-day attendance';
 
   @override
   String ptUpStudentAttHistoryTitle(String name) {
-    return '30-day attendance · $name';
+    return 'Last 30 days · $name';
   }
 
   @override
@@ -14035,7 +14189,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ptUpMealCancelSectionTitle => 'Class meal cancellation notices';
 
   @override
-  String get ptUpMealCancelOpenBtn => 'Cancel class meals (Party / Trip)';
+  String get ptUpMealCancelOpenBtn => 'Cancel class meals';
 
   @override
   String get ptUpMealCancelSheetTitle => 'Register class meal cancellation';
@@ -14102,6 +14256,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get ptUpTeacherLeaveAlertCrossCheckBtn => 'View & cross-check';
+
+  @override
+  String get ptUpPickerErrContactOrIdRequired => 'Enter phone or ID card to verify.';
+
+  @override
+  String get ptUpAttKitchenShortcut => 'Meals & kitchen';
 
   @override
   String get settingsRoleParent => 'Parent';
@@ -15317,6 +15477,15 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get homeWidgetPrivacyBadge => 'Updated';
+
+  @override
+  String get homeWidgetPrivacyOpenToView => 'Tap to view today';
+
+  @override
+  String get homeWidgetPrivacyProtectedNote => 'Private info hidden';
+
+  @override
   String get payrollTitle => 'Payslip';
 
   @override
@@ -16298,7 +16467,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'The Principal approves leave requests; view here to plan class attendance.';
 
   @override
-  String get teacherHomeDietaryLoadFailed => 'Could not load class allergy alerts. Please reload before mealtime.';
+  String get teacherHomeDietaryLoadFailed => 'Allergy alerts failed · Tap to reload';
 
   @override
   String teacherHomeDietaryLoadFailedWithError(String error) {
@@ -16327,6 +16496,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get teacherHomeOperationalOpenAction => 'Open';
+
+  @override
+  String teacherHomeDietaryHighDangerCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Severe allergy: $count students',
+      one: 'Severe allergy: 1 student',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get tuitionTitle => 'Tuition';

@@ -254,33 +254,24 @@ class _LeaveRequestList extends StatelessWidget {
         ),
         if (months.isNotEmpty) ...[
           const SizedBox(height: AppSpacing.xs),
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(
-              children: [
-                Padding(
-                  padding: const EdgeInsets.only(right: AppSpacing.xs),
-                  child: AppFilterChip(
-                    compact: true,
-                    label: l10n.rdLeaveFilterAllMonths,
-                    selected: state.monthFilter == null,
-                    onSelected: (_) =>
-                        context.read<LeaveRequestListBloc>().add(const LeaveRequestMonthFilterChanged(null)),
-                  ),
+          Wrap(
+            spacing: AppSpacing.xs,
+            runSpacing: AppSpacing.xxs,
+            children: [
+              AppFilterChip(
+                compact: true,
+                label: l10n.rdLeaveFilterAllMonths,
+                selected: state.monthFilter == null,
+                onSelected: (_) => context.read<LeaveRequestListBloc>().add(const LeaveRequestMonthFilterChanged(null)),
+              ),
+              for (final month in months)
+                AppFilterChip(
+                  compact: true,
+                  label: Formatters.period(month),
+                  selected: state.monthFilter == month,
+                  onSelected: (_) => context.read<LeaveRequestListBloc>().add(LeaveRequestMonthFilterChanged(month)),
                 ),
-                for (final month in months)
-                  Padding(
-                    padding: const EdgeInsets.only(right: AppSpacing.xs),
-                    child: AppFilterChip(
-                      compact: true,
-                      label: Formatters.period(month),
-                      selected: state.monthFilter == month,
-                      onSelected: (_) =>
-                          context.read<LeaveRequestListBloc>().add(LeaveRequestMonthFilterChanged(month)),
-                    ),
-                  ),
-              ],
-            ),
+            ],
           ),
         ],
         AppSectionHeader(title: l10n.leaveRequestsSubmittedHeader, topPadding: AppSpacing.sm),

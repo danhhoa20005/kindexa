@@ -109,23 +109,19 @@ class _NutritionMenuContentState extends State<NutritionMenuContent> {
           const SizedBox(height: AppSpacing.sm),
         ],
         if (state.menus.length > 1) ...[
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(
-              children: [
-                for (final item in state.menus)
-                  Padding(
-                    padding: const EdgeInsets.only(right: AppSpacing.xs),
-                    child: AppFilterChip(
-                      label: item.weekNumber > 0
-                          ? '${l10n.nutritionWeekLabel(item.weekNumber)}${item.className.isNotEmpty ? ' · ${item.className}' : ''}'
-                          : item.className,
-                      selected: item.id == menu.id,
-                      onSelected: (_) => context.read<NutritionBloc>().add(NutritionMenuSelected(item.id)),
-                    ),
-                  ),
-              ],
-            ),
+          Wrap(
+            spacing: AppSpacing.xs,
+            runSpacing: AppSpacing.xxs,
+            children: [
+              for (final item in state.menus)
+                AppFilterChip(
+                  label: item.weekNumber > 0
+                      ? '${l10n.nutritionWeekLabel(item.weekNumber)}${item.className.isNotEmpty ? ' · ${item.className}' : ''}'
+                      : item.className,
+                  selected: item.id == menu.id,
+                  onSelected: (_) => context.read<NutritionBloc>().add(NutritionMenuSelected(item.id)),
+                ),
+            ],
           ),
           const SizedBox(height: AppSpacing.sm),
         ],

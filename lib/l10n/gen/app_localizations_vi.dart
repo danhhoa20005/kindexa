@@ -2052,6 +2052,49 @@ class AppLocalizationsVi extends AppLocalizations {
   String get rdAnnFilterAllAnnouncements => 'Tất cả thông báo';
 
   @override
+  String get announcementsQuickTemplatesLabel => 'Mẫu soạn nhanh';
+
+  @override
+  String get announcementsTplSuppliesChip => 'Đồ dùng đầu tuần';
+
+  @override
+  String get announcementsTplSuppliesTitle => 'Dặn dò chuẩn bị đồ dùng cá nhân đầu tuần cho các con';
+
+  @override
+  String get announcementsTplSuppliesBody =>
+      'Kính gửi Quý Phụ huynh, đầu tuần mới nhờ bố mẹ chuẩn bị quần áo dự phòng, khăn mặt và bình nước cá nhân ghi tên bé trong ba lô giúp cô nhé. Trân trọng cảm ơn!';
+
+  @override
+  String get announcementsTplWarmthChip => 'Giữ ấm giao mùa';
+
+  @override
+  String get announcementsTplWarmthTitle => 'Lưu ý giữ ấm sức khỏe cho các con khi chuyển mùa';
+
+  @override
+  String get announcementsTplWarmthBody =>
+      'Kính gửi Quý Phụ huynh, thời tiết sáng sớm và chiều muộn chuyển lạnh, nhờ bố mẹ mặc thêm áo khoác mỏng và gửi kèm 1–2 bộ đồ dài tay trong cặp cho các con ạ.';
+
+  @override
+  String get announcementsTplGrowthChip => 'Lịch cân đo';
+
+  @override
+  String get announcementsTplGrowthTitle => 'Thông báo lịch cân đo & theo dõi sức khỏe định kỳ';
+
+  @override
+  String get announcementsTplGrowthBody =>
+      'Kính gửi Quý Phụ huynh, tuần này lớp tổ chức cân đo chiều cao, cân nặng định kỳ và cập nhật trên ứng dụng. Nhờ bố mẹ cho các con đi học đầy đủ, đúng giờ nhé ạ!';
+
+  @override
+  String get announcementsTplActivityChip => 'Trải nghiệm lớp';
+
+  @override
+  String get announcementsTplActivityTitle => 'Thông báo hoạt động trải nghiệm & vui chơi tập thể';
+
+  @override
+  String get announcementsTplActivityBody =>
+      'Kính gửi Quý Phụ huynh, lớp sẽ tổ chức hoạt động trải nghiệm kỹ năng cho các con. Nhờ bố mẹ cho bé mặc trang phục gọn gàng, thoải mái để con tham gia vui vẻ nhé!';
+
+  @override
   String get attendanceParentTitle => 'Chuyên cần';
 
   @override
@@ -2459,16 +2502,16 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get chatReportSafetyAction => 'Báo cáo vi phạm / Hướng dẫn an toàn';
+  String get chatReportSafetyAction => 'Báo cáo / An toàn';
 
   @override
-  String get chatSafetyCopyReportTemplate => 'Sao chép mẫu báo cáo (đã che PII)';
+  String get chatSafetyCopyReportTemplate => 'Sao chép phiếu báo trường';
 
   @override
-  String get chatSafetyReportTemplateCopied => 'Đã sao chép mẫu báo cáo an toàn (không chứa dữ liệu cá nhân).';
+  String get chatSafetyReportTemplateCopied => 'Đã sao chép phiếu báo an toàn.';
 
   @override
-  String get chatSafetyOpenSupportLink => 'Mở kênh hỗ trợ nhà trường';
+  String get chatSafetyOpenSupportLink => 'Kênh hỗ trợ trường';
 
   @override
   String get chatReportReasonLabel => 'Lý do báo cáo';
@@ -2495,14 +2538,13 @@ class AppLocalizationsVi extends AppLocalizations {
   String get chatReportSubmittedToast => 'Đã gửi báo cáo tin nhắn tới Ban Giám hiệu nhà trường.';
 
   @override
-  String get chatBlockUserBtn => 'Chặn tin nhắn 1:1 với người này';
+  String get chatBlockUserBtn => 'Chặn tin nhắn người này';
 
   @override
-  String get chatUnblockUserBtn => 'Bỏ chặn tin nhắn 1:1';
+  String get chatUnblockUserBtn => 'Bỏ chặn';
 
   @override
-  String get chatBlockedThreadBanner =>
-      'Hội thoại 1:1 đang tạm khóa gửi tin nhắn do thiết lập chặn an toàn. Các thông báo đón trả trẻ, điểm danh và thông báo trường vẫn hoạt động bình thường.';
+  String get chatBlockedThreadBanner => 'Đã tạm khóa nhắn tin. Thông báo điểm danh & đón trả vẫn gửi bình thường.';
 
   @override
   String get chatBlockUpdatedToast => 'Đã cập nhật trạng thái chặn hội thoại 1:1.';
@@ -2516,6 +2558,71 @@ class AppLocalizationsVi extends AppLocalizations {
   String chatStudentAllergyContext(String allergies) {
     return 'Lưu ý dị ứng: $allergies';
   }
+
+  @override
+  String get chatQuickTemplatesTooltip => 'Mẫu nhắn nhanh';
+
+  @override
+  String get chatQuickCatCare => 'Ăn ngủ';
+
+  @override
+  String get chatQuickCatHealth => 'Sức khỏe';
+
+  @override
+  String get chatQuickCatPickup => 'Đón trả';
+
+  @override
+  String get chatQuickCatGeneral => 'Phối hợp';
+
+  @override
+  String get chatQuickTeacherCare1 => 'Hôm nay con ăn hết suất, ngủ trưa ngoan và chơi vui cùng bạn ạ.';
+
+  @override
+  String get chatQuickTeacherCare2 => 'Trưa nay con ăn hơi chậm một chút, cô đã động viên con uống thêm sữa chiều ạ.';
+
+  @override
+  String get chatQuickTeacherHealth1 =>
+      'Dạ cô đã nhận lời dặn của gia đình, cô sẽ theo dõi sát sức khỏe con hôm nay ạ.';
+
+  @override
+  String get chatQuickTeacherHealth2 => 'Trời chuyển lạnh, mai nhờ bố/mẹ gửi thêm áo ấm trong ba lô cho con nhé ạ.';
+
+  @override
+  String get chatQuickTeacherPickup1 => 'Dạ cô đã ghi nhận người đón hôm nay. Nhờ gia đình nhắc mang CCCD đối chiếu ạ.';
+
+  @override
+  String get chatQuickTeacherPickup2 => 'Dạ không sao ạ, chiều nay cô sẽ trông con ở lớp chờ bố/mẹ tới đón ạ.';
+
+  @override
+  String get chatQuickTeacherGeneral1 => 'Dạ cô đã nhận thông tin ạ. Cảm ơn gia đình đã phối hợp cùng cô!';
+
+  @override
+  String get chatQuickTeacherGeneral2 => 'Cô vừa cập nhật Sổ chăm sóc hôm nay, nhờ bố/mẹ mở xem thêm nhé ạ.';
+
+  @override
+  String get chatQuickParentCare1 => 'Nhờ các cô hôm nay động viên con ăn thêm rau và uống đủ nước ấm giúp gia đình ạ.';
+
+  @override
+  String get chatQuickParentCare2 => 'Cho gia đình hỏi hôm nay ở lớp con ăn trưa và ngủ có ngoan không ạ?';
+
+  @override
+  String get chatQuickParentHealth1 => 'Sáng nay con hơi sổ mũi nhẹ, nhờ các cô để ý sức khỏe con giúp gia đình nhé ạ.';
+
+  @override
+  String get chatQuickParentHealth2 => 'Con mới đi học lại sau đợt ốm, nhờ các cô theo dõi thêm giúp bố/mẹ ạ.';
+
+  @override
+  String get chatQuickParentPickup1 =>
+      'Chiều nay bố/mẹ kẹt xe xin đón muộn khoảng 15 phút, nhờ cô trông giúp con nhé ạ.';
+
+  @override
+  String get chatQuickParentPickup2 => 'Hôm nay người thân đã đăng ký trên ứng dụng sẽ tới đón con thay bố mẹ ạ.';
+
+  @override
+  String get chatQuickParentGeneral1 => 'Dạ gia đình đã nhận được tin nhắn của cô ạ. Cảm ơn các cô rất nhiều!';
+
+  @override
+  String get chatQuickParentGeneral2 => 'Gia đình đã đón bé về nhà an toàn rồi ạ, cảm ơn các cô!';
 
   @override
   String get classroomsSwitchClass => 'Chọn lớp';
@@ -3851,6 +3958,48 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get dailyCareRecordedBadge => 'Đã ghi';
+
+  @override
+  String get dailyCareNoteSeverityLabel => 'Mức lưu ý';
+
+  @override
+  String get dailyCareNoteSeverityMild => 'Bình thường';
+
+  @override
+  String get dailyCareNoteSeverityMedium => 'Cần chú ý';
+
+  @override
+  String get dailyCareNoteSeveritySevere => 'Quan trọng';
+
+  @override
+  String get dailyCareQuickPresetBtn => 'Gợi ý nhanh';
+
+  @override
+  String get dailyCareQuickPresetTitle => 'Chọn nhanh nhận xét';
+
+  @override
+  String get dailyCarePresetActivities1 => 'Cả lớp học tập hào hứng, ngoan ngoãn và chơi đoàn kết cùng bạn.';
+
+  @override
+  String get dailyCarePresetActivities2 => 'Các con tập thể dục sáng đều, tích cực tham gia tạo hình và góc vui chơi.';
+
+  @override
+  String get dailyCarePresetMeals1 => 'Các con ăn ngon miệng, hết suất sáng – trưa và uống sữa xế đầy đủ.';
+
+  @override
+  String get dailyCarePresetMeals2 => 'Đa số các con tự xúc ăn giỏi, hào hứng với món canh và tráng miệng hôm nay.';
+
+  @override
+  String get dailyCarePresetSleep1 => 'Cả lớp ngủ trưa đúng giờ (11:30 – 14:00), giấc ngủ sâu và ngoan.';
+
+  @override
+  String get dailyCarePresetSleep2 => 'Các con tự giác lên giường, ngủ đủ giấc và dậy tỉnh táo.';
+
+  @override
+  String get dailyCarePresetHealth1 => 'Sức khỏe cả lớp ổn định, rửa tay và vệ sinh cá nhân sạch sẽ trước bữa ăn.';
+
+  @override
+  String get dailyCarePresetHealth2 => 'Thời tiết chuyển mùa, cô đã nhắc các con uống nước ấm đầy đủ trong ngày.';
 
   @override
   String get feedbackTitle => 'Góp ý nhà trường';
@@ -13886,57 +14035,56 @@ class AppLocalizationsVi extends AppLocalizations {
   String get ptUpIdCardOnFileBadge => 'Đã lưu CCCD';
 
   @override
-  String get ptUpQuickAddPickerBtn => 'Thêm người đón ủy quyền';
+  String get ptUpQuickAddPickerBtn => 'Thêm người đón';
 
   @override
-  String get ptUpQuickAddPickerTitle => 'Đăng ký người đón ủy quyền';
+  String get ptUpQuickAddPickerTitle => 'Thêm người đón';
 
   @override
-  String get ptUpQuickAddPickerSubtitle =>
-      'Gửi nhà trường duyệt danh sách người thân được phép đón bé (đối chiếu CCCD tại cổng/lớp).';
+  String get ptUpQuickAddPickerSubtitle => 'Nhà trường duyệt trước khi đón bé.';
 
   @override
-  String get ptUpPickerFullNameField => 'Họ và tên người đón';
+  String get ptUpPickerFullNameField => 'Họ tên';
 
   @override
-  String get ptUpPickerRelationField => 'Mối quan hệ với bé';
+  String get ptUpPickerRelationField => 'Quan hệ';
 
   @override
   String get ptUpPickerPhoneField => 'Số điện thoại';
 
   @override
-  String get ptUpPickerIdCardField => 'Số CCCD (9/12 số hoặc 4 số cuối)';
+  String get ptUpPickerIdCardField => 'Số CCCD (4 số cuối hoặc đủ số)';
 
   @override
-  String get ptUpPickerVehiclePlateField => 'Biển số xe (tùy chọn)';
+  String get ptUpPickerVehiclePlateField => 'Biển số xe';
 
   @override
   String get ptUpPickerSubmitBtn => 'Lưu & Gửi duyệt người đón';
 
   @override
-  String get ptUpPickerSavedSuccess => 'Đã gửi đăng ký người đón ủy quyền tới nhà trường.';
+  String get ptUpPickerSavedSuccess => 'Đã gửi người đón tới nhà trường.';
 
   @override
-  String get ptUpPickerErrNameRequired => 'Vui lòng nhập họ tên người đón (tối đa 120 ký tự).';
+  String get ptUpPickerErrNameRequired => 'Nhập họ tên người đón (tối đa 120 ký tự).';
 
   @override
-  String get ptUpPickerErrPhoneInvalid => 'Số điện thoại cần từ 8 đến 15 chữ số.';
+  String get ptUpPickerErrPhoneInvalid => 'SĐT cần 8–15 chữ số.';
 
   @override
-  String get ptUpPickerErrIdCardInvalid => 'Số CCCD chỉ gồm 9 số, 12 số hoặc 4 số cuối.';
+  String get ptUpPickerErrIdCardInvalid => 'Nhập 4 số cuối, 9 hoặc 12 số.';
 
   @override
-  String get ptUpHandoverSkipSnackTitle => 'Đón về sớm — cắt bữa xế chiều';
+  String get ptUpHandoverSkipSnackTitle => 'Cắt bữa xế';
 
   @override
-  String get ptUpHandoverSkipSnackSubtitle => 'Tự động báo Nhà bếp giảm suất ăn xế chiều hôm nay của bé.';
+  String get ptUpHandoverSkipSnackSubtitle => 'Tự báo Bếp giảm suất ăn xế hôm nay.';
 
   @override
-  String get ptUpStudentAttHistoryTooltip => 'Lịch sử chuyên cần 30 ngày';
+  String get ptUpStudentAttHistoryTooltip => 'Điểm danh 30 ngày';
 
   @override
   String ptUpStudentAttHistoryTitle(String name) {
-    return 'Chuyên cần 30 ngày · $name';
+    return '30 ngày gần đây · $name';
   }
 
   @override
@@ -13962,7 +14110,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get ptUpMealCancelSectionTitle => 'Phiếu báo cắt suất ăn lớp';
 
   @override
-  String get ptUpMealCancelOpenBtn => 'Báo cắt suất (Liên hoan / Dã ngoại)';
+  String get ptUpMealCancelOpenBtn => 'Báo cắt suất lớp';
 
   @override
   String get ptUpMealCancelSheetTitle => 'Báo cắt suất ăn lớp học';
@@ -14029,6 +14177,12 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get ptUpTeacherLeaveAlertCrossCheckBtn => 'Xem & đối chiếu';
+
+  @override
+  String get ptUpPickerErrContactOrIdRequired => 'Nhập SĐT hoặc CCCD để đối chiếu.';
+
+  @override
+  String get ptUpAttKitchenShortcut => 'Suất ăn & Báo bếp';
 
   @override
   String get settingsRoleParent => 'Phụ huynh';
@@ -15243,6 +15397,15 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
+  String get homeWidgetPrivacyBadge => 'Có tin mới';
+
+  @override
+  String get homeWidgetPrivacyOpenToView => 'Chạm để xem hôm nay';
+
+  @override
+  String get homeWidgetPrivacyProtectedNote => 'Đã ẩn thông tin riêng tư';
+
+  @override
   String get payrollTitle => 'Phiếu lương';
 
   @override
@@ -16208,7 +16371,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get teacherHomePendingLeavesNotice => 'Ban giám hiệu duyệt đơn. Giáo viên theo dõi sĩ số.';
 
   @override
-  String get teacherHomeDietaryLoadFailed => 'Không tải được cảnh báo dị ứng. Hãy tải lại trước giờ ăn.';
+  String get teacherHomeDietaryLoadFailed => 'Không tải được cảnh báo dị ứng · Chạm tải lại';
 
   @override
   String teacherHomeDietaryLoadFailedWithError(String error) {
@@ -16237,6 +16400,11 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get teacherHomeOperationalOpenAction => 'Mở xử lý';
+
+  @override
+  String teacherHomeDietaryHighDangerCount(int count) {
+    return 'Dị ứng nặng: $count học sinh cần lưu ý';
+  }
 
   @override
   String get tuitionTitle => 'Học phí';

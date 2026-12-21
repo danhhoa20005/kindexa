@@ -153,19 +153,20 @@ class _SendAnnouncementSheetState extends State<_SendAnnouncementSheet> {
   Future<void> _pickEventAt() async {
     final now = SchoolTime.now();
     final today = DateTime(now.year, now.month, now.day);
+    final currentSchool = _eventAt == null ? null : SchoolTime.toSchool(_eventAt!);
     final date = await pickAppDate(
       context,
-      initial: _eventAt ?? DateTime(today.year, today.month, today.day + 1),
+      initial: currentSchool ?? DateTime(today.year, today.month, today.day + 1),
       first: today,
       last: DateTime(today.year + 1, today.month, today.day),
     );
     if (date == null || !mounted) return;
     final time = await showTimePicker(
       context: context,
-      initialTime: TimeOfDay.fromDateTime(_eventAt ?? now.add(const Duration(hours: 2))),
+      initialTime: TimeOfDay.fromDateTime(currentSchool ?? now.add(const Duration(hours: 2))),
     );
     if (time == null || !mounted) return;
-    setState(() => _eventAt = DateTime(date.year, date.month, date.day, time.hour, time.minute));
+    setState(() => _eventAt = SchoolTime.fromSchoolWallClock(date.year, date.month, date.day, time.hour, time.minute));
   }
 
   void _submit() {
@@ -178,7 +179,8 @@ class _SendAnnouncementSheetState extends State<_SendAnnouncementSheet> {
       setState(() => _error = l10n.hrOpsSendAnnErrRoles);
       return;
     }
-    if (HrAnnouncementGuard.requiresEventAt(_category) && (_eventAt == null || !_eventAt!.isAfter(DateTime.now()))) {
+    if (HrAnnouncementGuard.requiresEventAt(_category) &&
+        (_eventAt == null || !_eventAt!.isAfter(DateTime.now().toUtc()))) {
       setState(() => _error = l10n.hrOpsSendAnnErrEventAt);
       return;
     }

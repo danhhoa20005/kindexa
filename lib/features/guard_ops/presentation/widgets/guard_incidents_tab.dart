@@ -96,46 +96,41 @@ class _GuardIncidentsTabState extends State<GuardIncidentsTab> {
               : () => showGuardCreateIncidentSheet(context, bloc: bloc),
         ),
         const SizedBox(height: AppSpacing.sm),
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: Row(
-            children: [
-              AppFilterChip(
-                label: l10n.guardFilterAll,
-                count: state.incidents.length,
-                selected: _filter == 'all',
-                onSelected: (_) => setState(() => _filter = 'all'),
-              ),
-              const SizedBox(width: AppSpacing.xs),
-              AppFilterChip(
-                label: l10n.guardSeverityEmergency,
-                count: emergencyCount,
-                selected: _filter == 'emergency',
-                onSelected: (_) => setState(() => _filter = 'emergency'),
-              ),
-              const SizedBox(width: AppSpacing.xs),
-              AppFilterChip(
-                label: l10n.guardSeveritySerious,
-                count: seriousCount,
-                selected: _filter == 'serious',
-                onSelected: (_) => setState(() => _filter = 'serious'),
-              ),
-              const SizedBox(width: AppSpacing.xs),
-              AppFilterChip(
-                label: l10n.guardSeverityNormal,
-                count: normalCount,
-                selected: _filter == 'normal',
-                onSelected: (_) => setState(() => _filter = 'normal'),
-              ),
-              const SizedBox(width: AppSpacing.xs),
-              AppFilterChip(
-                label: l10n.guardStatusOpen,
-                count: openCount,
-                selected: _filter == 'open',
-                onSelected: (_) => setState(() => _filter = 'open'),
-              ),
-            ],
-          ),
+        Wrap(
+          spacing: AppSpacing.xs,
+          runSpacing: AppSpacing.xxs,
+          children: [
+            AppFilterChip(
+              label: l10n.guardFilterAll,
+              count: state.incidents.length,
+              selected: _filter == 'all',
+              onSelected: (_) => setState(() => _filter = 'all'),
+            ),
+            AppFilterChip(
+              label: l10n.guardSeverityEmergency,
+              count: emergencyCount,
+              selected: _filter == 'emergency',
+              onSelected: (_) => setState(() => _filter = 'emergency'),
+            ),
+            AppFilterChip(
+              label: l10n.guardSeveritySerious,
+              count: seriousCount,
+              selected: _filter == 'serious',
+              onSelected: (_) => setState(() => _filter = 'serious'),
+            ),
+            AppFilterChip(
+              label: l10n.guardSeverityNormal,
+              count: normalCount,
+              selected: _filter == 'normal',
+              onSelected: (_) => setState(() => _filter = 'normal'),
+            ),
+            AppFilterChip(
+              label: l10n.guardStatusOpen,
+              count: openCount,
+              selected: _filter == 'open',
+              onSelected: (_) => setState(() => _filter = 'open'),
+            ),
+          ],
         ),
         const SizedBox(height: AppSpacing.sm),
         if (state.incidents.isEmpty)

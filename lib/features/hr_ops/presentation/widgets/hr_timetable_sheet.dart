@@ -123,20 +123,17 @@ class _HrTimetableSheet extends StatelessWidget {
                   message: l10n.hrOpsTimetableEmptyMsg,
                 )
               else ...[
-                SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  child: Row(
-                    children: [
-                      for (final day in report.days) ...[
-                        _DayPill(
-                          day: day,
-                          selected: day.date == selectedDay?.date,
-                          onTap: () => bloc.add(HrTimetableDaySelected(day.date)),
-                        ),
-                        const SizedBox(width: AppSpacing.xs),
-                      ],
-                    ],
-                  ),
+                Wrap(
+                  spacing: AppSpacing.xs,
+                  runSpacing: AppSpacing.xxs,
+                  children: [
+                    for (final day in report.days)
+                      _DayPill(
+                        day: day,
+                        selected: day.date == selectedDay?.date,
+                        onTap: () => bloc.add(HrTimetableDaySelected(day.date)),
+                      ),
+                  ],
                 ),
                 const SizedBox(height: AppSpacing.sm),
                 if (selectedDay != null) _TimetableDayDetails(day: selectedDay),

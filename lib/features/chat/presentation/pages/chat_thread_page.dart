@@ -20,6 +20,7 @@ import '../../../../core/widgets/app_responsive_frame.dart';
 import '../../../../core/widgets/app_skeleton.dart';
 import '../../../../core/widgets/app_states.dart';
 import '../../../../core/widgets/lucian_section_switcher.dart';
+import '../../../auth/domain/entities/auth_entities.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
 import '../../../notifications/presentation/bloc/push_notification_bloc.dart';
 import '../bloc/chat_thread_bloc.dart';
@@ -480,6 +481,8 @@ class _ChatThreadViewState extends State<ChatThreadView> {
                           sending: state.isSending || state.actionStatus == SubmitStatus.submitting,
                           editingMessageId: _editingItem?.message.id,
                           editingInitialBody: _editingItem?.message.body,
+                          enableQuickTemplates: true,
+                          isTeacher: context.select<AuthBloc, bool>((b) => b.state.role != UserRole.parent),
                           onCancelEdit: () => setState(() => _editingItem = null),
                           onSubmitEdit: (messageId, body) => bloc.add(ChatMessageEdited(messageId, body)),
                           onSubmit: (text) {

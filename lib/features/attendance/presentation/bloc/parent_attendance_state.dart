@@ -4,6 +4,7 @@ final class ParentAttendanceState extends Equatable {
   const ParentAttendanceState({
     this.studentId,
     this.month,
+    this.rollingDays,
     this.status = LoadStatus.initial,
     this.records = const [],
     this.failure,
@@ -14,6 +15,9 @@ final class ParentAttendanceState extends Equatable {
 
   /// Ngày 1 của tháng đang xem.
   final DateTime? month;
+
+  /// Cửa sổ ngày trượt (ví dụ `30` ngày gần nhất cho hồ sơ học sinh `PT-P2-01`).
+  final int? rollingDays;
   final LoadStatus status;
 
   /// Mới nhất trước.
@@ -35,6 +39,7 @@ final class ParentAttendanceState extends Equatable {
     return ParentAttendanceState(
       studentId: studentId,
       month: month,
+      rollingDays: rollingDays,
       status: status ?? this.status,
       records: records ?? this.records,
       failure: failure,
@@ -43,5 +48,5 @@ final class ParentAttendanceState extends Equatable {
   }
 
   @override
-  List<Object?> get props => [studentId, month, status, records, failure, lastUpdated];
+  List<Object?> get props => [studentId, month, rollingDays, status, records, failure, lastUpdated];
 }

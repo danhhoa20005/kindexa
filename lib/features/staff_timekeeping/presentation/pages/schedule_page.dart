@@ -178,28 +178,41 @@ class _ScheduleWeekHeader extends StatelessWidget {
                 nextBtn,
               ],
             ),
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(
-              children: [
+          Builder(
+            builder: (context) {
+              final dayChips = <Widget>[
                 for (var offset = 0; offset < 7; offset++)
                   Builder(
                     builder: (context) {
                       final day = DateTime(monday.year, monday.month, monday.day + offset);
                       final dayKey = SchoolTime.dateKey(day);
                       final dayLabel = '${shortDayFmt.format(day)} ${day.day}';
-                      return Padding(
-                        padding: const EdgeInsets.only(right: AppSpacing.xs),
-                        child: AppFilterChip(
-                          label: dayLabel,
-                          selected: dayKey == selectedKey,
-                          onSelected: (_) => onDateSelected(day),
-                        ),
+                      return AppFilterChip(
+                        compact: true,
+                        label: dayLabel,
+                        selected: dayKey == selectedKey,
+                        onSelected: (_) => onDateSelected(day),
                       );
                     },
                   ),
-              ],
-            ),
+              ];
+              final useCompactHorizontal =
+                  MediaQuery.sizeOf(context).height < 580 || MediaQuery.textScalerOf(context).scale(1) >= 1.6;
+              if (useCompactHorizontal) {
+                return SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
+                    children: [
+                      for (var i = 0; i < dayChips.length; i++) ...[
+                        if (i > 0) const SizedBox(width: AppSpacing.xs),
+                        dayChips[i],
+                      ],
+                    ],
+                  ),
+                );
+              }
+              return Wrap(spacing: AppSpacing.xs, runSpacing: AppSpacing.xxs, children: dayChips);
+            },
           ),
         ],
       ),

@@ -128,37 +128,18 @@ class _ChefAllergyDirectoryBodyState extends State<_ChefAllergyDirectoryBody> {
                   hint: l10n.kitchAllergyDirSearchHint,
                   onChanged: (v) => setState(() => _query = v),
                 ),
-                if (classes.isNotEmpty) ...[
-                  const SizedBox(height: AppSpacing.xs),
-                  SingleChildScrollView(
-                    scrollDirection: Axis.horizontal,
-                    child: Row(
-                      children: [
-                        AppFilterChip(
-                          label: l10n.kitchFilterAllCount(allEntries.length),
-                          selected: _selectedClassId == null,
-                          onSelected: (_) => setState(() => _selectedClassId = null),
-                        ),
-                        const SizedBox(width: AppSpacing.xs),
-                        for (final cls in classes) ...[
-                          AppFilterChip(
-                            label: state.isAllergyLoadFailedFor(cls.classroomId)
-                                ? '${cls.className} (!)'
-                                : cls.className,
-                            selected: _selectedClassId == cls.classroomId,
-                            onSelected: (_) => setState(() => _selectedClassId = cls.classroomId),
-                          ),
-                          const SizedBox(width: AppSpacing.xs),
-                        ],
-                      ],
-                    ),
-                  ),
-                ],
               ],
             ),
           ),
           Flexible(
-            child: _buildDirectoryList(context, state: state, filtered: filtered, hasFilter: hasFilter),
+            child: _buildDirectoryList(
+              context,
+              state: state,
+              classes: classes,
+              allCount: allEntries.length,
+              filtered: filtered,
+              hasFilter: hasFilter,
+            ),
           ),
         ],
       ),
@@ -168,10 +149,31 @@ class _ChefAllergyDirectoryBodyState extends State<_ChefAllergyDirectoryBody> {
   Widget _buildDirectoryList(
     BuildContext context, {
     required ChefDailyState state,
+    required List<ClassroomServingPlan> classes,
+    required int allCount,
     required List<_AllergyDirectoryEntry> filtered,
     required bool hasFilter,
   }) {
     final l10n = context.l10n;
+    final classChips = classes.isEmpty
+        ? null
+        : Wrap(
+            spacing: AppSpacing.xs,
+            runSpacing: AppSpacing.xxs,
+            children: [
+              AppFilterChip(
+                label: l10n.kitchFilterAllCount(allCount),
+                selected: _selectedClassId == null,
+                onSelected: (_) => setState(() => _selectedClassId = null),
+              ),
+              for (final cls in classes)
+                AppFilterChip(
+                  label: state.isAllergyLoadFailedFor(cls.classroomId) ? '${cls.className} (!)' : cls.className,
+                  selected: _selectedClassId == cls.classroomId,
+                  onSelected: (_) => setState(() => _selectedClassId = cls.classroomId),
+                ),
+            ],
+          );
     final alertBanner = state.allergyLoadFailed
         ? LucianInlineAlert(
             tone: LucianAlertTone.danger,
@@ -204,6 +206,7 @@ class _ChefAllergyDirectoryBodyState extends State<_ChefAllergyDirectoryBody> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            if (classChips != null) ...[classChips, const SizedBox(height: AppSpacing.sm)],
             if (alertBanner != null) ...[alertBanner, const SizedBox(height: AppSpacing.sm)],
             if (hasFilter)
               AppFilterEmptyState(
@@ -229,15 +232,15 @@ class _ChefAllergyDirectoryBodyState extends State<_ChefAllergyDirectoryBody> {
       );
     }
 
-    final hasBanner = alertBanner != null;
+    final headers = <Widget>[?classChips, ?alertBanner];
     return ListView.separated(
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
       padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.xs, AppSpacing.lg, AppSpacing.lg),
-      itemCount: filtered.length + (hasBanner ? 1 : 0),
-      separatorBuilder: (_, index) => SizedBox(height: hasBanner && index == 0 ? AppSpacing.sm : AppSpacing.xs),
+      itemCount: headers.length + filtered.length,
+      separatorBuilder: (_, index) => SizedBox(height: index < headers.length ? AppSpacing.sm : AppSpacing.xs),
       itemBuilder: (_, index) {
-        if (hasBanner && index == 0) return alertBanner;
-        return _AllergyDirectoryCard(entry: filtered[hasBanner ? index - 1 : index]);
+        if (index < headers.length) return headers[index];
+        return _AllergyDirectoryCard(entry: filtered[index - headers.length]);
       },
     );
   }

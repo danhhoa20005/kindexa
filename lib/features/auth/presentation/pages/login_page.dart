@@ -250,8 +250,11 @@ class _SignedOutBanner extends StatelessWidget {
             ),
           );
         }
+        if (MediaQuery.disableAnimationsOf(context)) {
+          return content;
+        }
         return AnimatedSize(
-          duration: context.motionDuration(AppDurations.emphasis),
+          duration: AppDurations.emphasis,
           curve: AppCurves.spatialStandard,
           alignment: Alignment.topCenter,
           child: content,

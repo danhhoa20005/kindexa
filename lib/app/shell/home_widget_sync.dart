@@ -23,10 +23,13 @@ import 'tenant_module_gate.dart';
 
 /// Dựng gói dữ liệu tiện ích màn hình chính an toàn cho Phụ huynh (`roleKind = 'parent'`).
 ///
-/// PRIVACY & HONESTY:
-/// - Chỉ báo `"Đã đón về"` khi `todayPickup?.status == 'confirmed'` hoặc `attendance?.checkOutTime != null`.
-/// - Không gán tên người đón dự kiến/đã hủy vào giờ ra về chưa xác nhận.
-/// - Chỉ lấy tóm tắt bữa ăn & giấc ngủ; tuyệt đối không xuất ghi chú y tế, dị ứng, lưu ý riêng hay mã OTP.
+/// PRIVACY & HONESTY (`PT-P0-02`, `PT-P0-03`, `AGENTS.md`):
+/// - Mặc định (`includePersonalDetails = false`) chỉ xuất tổng quan không định danh
+///   (`Kindexa • Có cập nhật mới • Mở ứng dụng để xem chi tiết`) để tuyệt đối không lưu
+///   danh tính trẻ, lớp học, người đón hay nội dung ăn/ngủ xuống bộ nhớ đĩa ngoài màn hình khóa.
+/// - Ngay cả khi chế độ chi tiết trong bộ nhớ được bật để kiểm thử định dạng, nếu `child.id != state.studentId`
+///   thì bắt buộc hạ về gói không định danh để chặn ghép nhầm dữ liệu giữa 2 bé, và không bao giờ lấy
+///   nhật ký lớp chung (`classCare`) thay cho dữ liệu riêng của bé (`personalCare`).
 HomeWidgetSnapshot buildParentHomeWidgetSnapshot({
   required AppLocalizations l10n,
   required String locale,
@@ -36,12 +39,38 @@ HomeWidgetSnapshot buildParentHomeWidgetSnapshot({
   required bool showAttendance,
   required bool showPickup,
   required bool showCare,
+  bool includePersonalDetails = false,
   DateTime? now,
 }) {
   final stamp = Formatters.time(now ?? state.lastUpdated ?? DateTime.now(), locale);
   final updatedLabel = l10n.homeWidgetUpdatedShort(stamp);
-  final title = (child?.fullName.trim().isNotEmpty ?? false) ? child!.fullName.trim() : l10n.authBrandShort;
-  final classPart = child?.className.trim() ?? '';
+  final action1Label = showPickup ? l10n.navPickup : (showAttendance ? l10n.brandKitModAttendance : null);
+  final action1Route = showPickup ? AppPaths.parentPickup : (showAttendance ? AttendancePaths.parent : null);
+  final action2Label = showCare ? l10n.navCareBook : null;
+  final action2Route = showCare ? AppPaths.parentCare : null;
+
+  final scopeMatched = child != null && state.studentId != null && child.id == state.studentId;
+  if (!includePersonalDetails || !scopeMatched) {
+    return HomeWidgetSnapshot(
+      roleKind: 'parent',
+      title: l10n.authBrandShort,
+      subtitle: l10n.settingsRoleParent,
+      badgeLabel: l10n.homeWidgetPrivacyBadge,
+      tone: HomeWidgetTone.neutral,
+      metricText: l10n.homeWidgetPrivacyBadge,
+      primaryLine: l10n.homeWidgetPrivacyOpenToView,
+      secondaryLine: l10n.homeWidgetPrivacyProtectedNote,
+      updatedLabel: updatedLabel,
+      cardRoute: AppPaths.parentHome,
+      action1Label: action1Label,
+      action1Route: action1Route,
+      action2Label: action2Label,
+      action2Route: action2Route,
+    );
+  }
+
+  final title = child.fullName.trim().isNotEmpty ? child.fullName.trim() : l10n.authBrandShort;
+  final classPart = child.className.trim();
   final schoolPart = schoolName.trim();
   final subtitle = [if (classPart.isNotEmpty) classPart, if (schoolPart.isNotEmpty) schoolPart].join(' · ');
 
@@ -111,10 +140,10 @@ HomeWidgetSnapshot buildParentHomeWidgetSnapshot({
     secondaryLine: secondaryLine,
     updatedLabel: updatedLabel,
     cardRoute: AppPaths.parentHome,
-    action1Label: showPickup ? l10n.navPickup : (showAttendance ? l10n.brandKitModAttendance : null),
-    action1Route: showPickup ? AppPaths.parentPickup : (showAttendance ? AttendancePaths.parent : null),
-    action2Label: showCare ? l10n.navCareBook : null,
-    action2Route: showCare ? AppPaths.parentCare : null,
+    action1Label: action1Label,
+    action1Route: action1Route,
+    action2Label: action2Label,
+    action2Route: action2Route,
   );
 }
 
@@ -125,11 +154,11 @@ String _buildSafeParentCareLine({
 }) {
   if (!showCare) return '';
   final personal = state.personalCare.data;
-  final classCare = state.classCare.data;
   final legacy = state.care.data;
 
-  final meals = _firstNonEmpty([personal?.meals, classCare?.meals, legacy?.meals]);
-  final sleep = _firstNonEmpty([personal?.sleep, classCare?.sleep, legacy?.sleep]);
+  // PT-P1-03: Chỉ lấy dữ liệu cá nhân của bé (hoặc legacy test fixture), không ghép nhật ký lớp chung.
+  final meals = _firstNonEmpty([personal?.meals, legacy?.meals]);
+  final sleep = _firstNonEmpty([personal?.sleep, legacy?.sleep]);
   final parts = <String>[
     if (meals.isNotEmpty) sanitizeHomeWidgetFreeText(meals, maxLength: 34),
     if (sleep.isNotEmpty) sanitizeHomeWidgetFreeText(sleep, maxLength: 30),
@@ -155,8 +184,8 @@ String _firstNonEmpty(List<String?> candidates) {
 
 /// Dựng gói dữ liệu tiện ích màn hình chính cho Giáo viên (`roleKind = 'teacher'`).
 ///
-/// PRIVACY:
-/// - Hiển thị sĩ số lớp, số bé chờ đón / đã về / vắng và trạng thái gửi sổ chăm sóc lớp.
+/// PRIVACY (`PT-P0-02`, `PT-P0-03`, `AGENTS.md`):
+/// - Mặc định (`includePersonalDetails = false`) chỉ xuất tổng quan không định danh kèm lối tắt xác thực.
 /// - Tuyệt đối không đưa tên học sinh dị ứng hay bệnh nền chi tiết ra ngoài màn hình chính.
 HomeWidgetSnapshot buildTeacherHomeWidgetSnapshot({
   required AppLocalizations l10n,
@@ -167,10 +196,36 @@ HomeWidgetSnapshot buildTeacherHomeWidgetSnapshot({
   required bool showAttendance,
   required bool showPickup,
   required bool showCare,
+  bool includePersonalDetails = false,
   DateTime? now,
 }) {
   final stamp = Formatters.time(now ?? state.lastUpdated ?? DateTime.now(), locale);
   final updatedLabel = l10n.homeWidgetUpdatedShort(stamp);
+  final action1Label = showAttendance ? l10n.brandKitModAttendance : null;
+  final action1Route = showAttendance ? AttendancePaths.teacher : null;
+  final action2Label = showPickup ? l10n.navPickup : (showCare ? l10n.navCare : null);
+  final action2Route = showPickup ? ClassroomsPaths.teacherPickups : (showCare ? AppPaths.teacherCare : null);
+
+  final scopeMatched = classroom == null || (state.classroomId != null && classroom.id == state.classroomId);
+  if (!includePersonalDetails || !scopeMatched) {
+    return HomeWidgetSnapshot(
+      roleKind: 'teacher',
+      title: l10n.authBrandShort,
+      subtitle: l10n.teacherHomeTitle,
+      badgeLabel: l10n.homeWidgetPrivacyBadge,
+      tone: HomeWidgetTone.neutral,
+      metricText: l10n.homeWidgetPrivacyBadge,
+      primaryLine: l10n.homeWidgetPrivacyOpenToView,
+      secondaryLine: l10n.homeWidgetPrivacyProtectedNote,
+      updatedLabel: updatedLabel,
+      cardRoute: AppPaths.teacherHome,
+      action1Label: action1Label,
+      action1Route: action1Route,
+      action2Label: action2Label,
+      action2Route: action2Route,
+    );
+  }
+
   final overview = state.classOverview.data;
   final pickup = state.pickup.data;
   final care = state.todayCare.data;
@@ -228,14 +283,14 @@ HomeWidgetSnapshot buildTeacherHomeWidgetSnapshot({
     secondaryLine: secondaryLine,
     updatedLabel: updatedLabel,
     cardRoute: AppPaths.teacherHome,
-    action1Label: showAttendance ? l10n.brandKitModAttendance : null,
-    action1Route: showAttendance ? AttendancePaths.teacher : null,
-    action2Label: showPickup ? l10n.navPickup : (showCare ? l10n.navCare : null),
-    action2Route: showPickup ? ClassroomsPaths.teacherPickups : (showCare ? AppPaths.teacherCare : null),
+    action1Label: action1Label,
+    action1Route: action1Route,
+    action2Label: action2Label,
+    action2Route: action2Route,
   );
 }
 
-/// Dựng gói dữ liệu gọn cho các vai trò nhân sự nội bộ khác (`principal`, `chef`, `accountant`, `hr`, `guard`).
+/// Dựng gói dữ liệu gọn không định danh cá nhân cho các vai trò nhân sự nội bộ khác.
 HomeWidgetSnapshot buildStaffHomeWidgetSnapshot({
   required AuthSession session,
   required AppLocalizations l10n,
@@ -246,13 +301,13 @@ HomeWidgetSnapshot buildStaffHomeWidgetSnapshot({
   final stamp = Formatters.time(now ?? DateTime.now(), locale);
   return HomeWidgetSnapshot(
     roleKind: 'staff',
-    title: session.user.displayName.trim().isNotEmpty ? session.user.displayName.trim() : l10n.authBrandShort,
-    subtitle: session.tenant.name.trim(),
+    title: l10n.authBrandShort,
+    subtitle: roleLabel,
     badgeLabel: roleLabel,
     tone: HomeWidgetTone.neutral,
     metricText: roleLabel,
     primaryLine: l10n.homeWidgetStaffReadyLine(roleLabel),
-    secondaryLine: '',
+    secondaryLine: l10n.homeWidgetPrivacyProtectedNote,
     updatedLabel: l10n.homeWidgetUpdatedShort(stamp),
     cardRoute: AppPaths.homeFor(session.user.role),
   );
@@ -281,12 +336,29 @@ class _ParentHomeWidgetSyncListenerState extends State<ParentHomeWidgetSyncListe
     if (!sl.isRegistered<HomeScreenWidgetService>()) return;
     final authState = context.read<AuthBloc>().state;
     if (authState.status != AuthStatus.authenticated || authState.role != UserRole.parent) return;
+
+    final childState = context.read<ChildSelectorBloc>().state;
+    final selectedChild = childState.selected;
+    if (selectedChild == null) {
+      if (childState.status == LoadStatus.empty || childState.status == LoadStatus.success) {
+        unawaited(sl<HomeScreenWidgetService>().clear());
+      }
+      return;
+    }
+
     final homeState = context.read<ParentHomeBloc>().state;
+    // PT-P0-02: Nếu người dùng vừa đổi bé mà ParentHomeBloc chưa chuyển sang đúng studentId mới,
+    // xóa ngay gói tiện ích cũ để tuyệt đối không tồn tại frame/snapshot lệch scope A/B.
+    if (homeState.studentId != selectedChild.id) {
+      unawaited(sl<HomeScreenWidgetService>().clear());
+      return;
+    }
+
     final attStatus = homeState.attendance.status;
     if (attStatus == LoadStatus.initial || (attStatus == LoadStatus.loading && homeState.attendance.data == null)) {
       return;
     }
-    final selectedChild = context.read<ChildSelectorBloc>().state.selected;
+
     final snapshot = buildParentHomeWidgetSnapshot(
       l10n: context.l10n,
       locale: Localizations.localeOf(context).languageCode,
@@ -315,7 +387,7 @@ class _ParentHomeWidgetSyncListenerState extends State<ParentHomeWidgetSyncListe
           listener: (_, _) => _syncIfReady(),
         ),
         BlocListener<ChildSelectorBloc, ChildSelectorState>(
-          listenWhen: (a, b) => a.selected != b.selected,
+          listenWhen: (a, b) => a.selectedId != b.selectedId || a.selected != b.selected || a.status != b.status,
           listener: (_, _) => _syncIfReady(),
         ),
       ],
@@ -343,9 +415,9 @@ class _TeacherHomeWidgetSyncListenerState extends State<TeacherHomeWidgetSyncLis
     });
   }
 
-  Classroom? _readSelectedClassroom() {
+  ClassSelectorBloc? _maybeClassBloc(BuildContext context) {
     try {
-      return context.read<ClassSelectorBloc>().state.selected;
+      return context.read<ClassSelectorBloc>();
     } on ProviderNotFoundException {
       return null;
     }
@@ -355,15 +427,29 @@ class _TeacherHomeWidgetSyncListenerState extends State<TeacherHomeWidgetSyncLis
     if (!sl.isRegistered<HomeScreenWidgetService>()) return;
     final authState = context.read<AuthBloc>().state;
     if (authState.status != AuthStatus.authenticated || authState.role != UserRole.teacher) return;
+
+    final classBloc = _maybeClassBloc(context);
+    final selectedClassroom = classBloc?.state.selected;
+    if (classBloc != null && selectedClassroom == null) {
+      if (classBloc.state.status == LoadStatus.empty || classBloc.state.status == LoadStatus.success) {
+        unawaited(sl<HomeScreenWidgetService>().clear());
+      }
+      return;
+    }
+
     final homeState = context.read<TeacherHomeBloc>().state;
-    if (homeState.classroomId == null) return;
+    if (homeState.classroomId == null || (selectedClassroom != null && homeState.classroomId != selectedClassroom.id)) {
+      unawaited(sl<HomeScreenWidgetService>().clear());
+      return;
+    }
+
     final hasAnyData = homeState.classOverview.hasData || homeState.pickup.hasData || homeState.todayCare.hasData;
     if (!hasAnyData) return;
 
     final snapshot = buildTeacherHomeWidgetSnapshot(
       l10n: context.l10n,
       locale: Localizations.localeOf(context).languageCode,
-      classroom: _readSelectedClassroom(),
+      classroom: selectedClassroom,
       schoolName: authState.session?.tenant.name ?? '',
       state: homeState,
       showAttendance: readTenantModuleEnabled(context, TenantModules.attendance),
@@ -375,13 +461,24 @@ class _TeacherHomeWidgetSyncListenerState extends State<TeacherHomeWidgetSyncLis
 
   @override
   Widget build(BuildContext context) {
-    return BlocListener<TeacherHomeBloc, TeacherHomeState>(
-      listenWhen: (a, b) =>
-          a.classroomId != b.classroomId ||
-          a.classOverview != b.classOverview ||
-          a.pickup != b.pickup ||
-          a.todayCare != b.todayCare,
-      listener: (_, _) => _syncIfReady(),
+    final classBloc = _maybeClassBloc(context);
+    return MultiBlocListener(
+      listeners: [
+        BlocListener<TeacherHomeBloc, TeacherHomeState>(
+          listenWhen: (a, b) =>
+              a.classroomId != b.classroomId ||
+              a.classOverview != b.classOverview ||
+              a.pickup != b.pickup ||
+              a.todayCare != b.todayCare,
+          listener: (_, _) => _syncIfReady(),
+        ),
+        if (classBloc != null)
+          BlocListener<ClassSelectorBloc, ClassSelectorState>(
+            bloc: classBloc,
+            listenWhen: (a, b) => a.selectedId != b.selectedId || a.selected != b.selected || a.status != b.status,
+            listener: (_, _) => _syncIfReady(),
+          ),
+      ],
       child: widget.child,
     );
   }

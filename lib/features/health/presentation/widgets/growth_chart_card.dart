@@ -84,17 +84,19 @@ class _GrowthChartCardState extends State<GrowthChartCard> {
             Semantics(
               label: l10n.healthGrowthChartSemantics(metricLabel, points.length, summary),
               excludeSemantics: true,
-              child: SizedBox(
-                height: chartHeight,
-                width: double.infinity,
-                child: CustomPaint(
-                  painter: GrowthChartPainter(
-                    points: points,
-                    lineColor: theme.colorScheme.primary,
-                    gridColor: theme.colorScheme.outlineVariant,
-                    labelColor: theme.colorScheme.onSurfaceVariant,
-                    surfaceColor: theme.colorScheme.surface,
-                    fontScale: fontScale,
+              child: RepaintBoundary(
+                child: SizedBox(
+                  height: chartHeight,
+                  width: double.infinity,
+                  child: CustomPaint(
+                    painter: GrowthChartPainter(
+                      points: points,
+                      lineColor: theme.colorScheme.primary,
+                      gridColor: theme.colorScheme.outlineVariant,
+                      labelColor: theme.colorScheme.onSurfaceVariant,
+                      surfaceColor: theme.colorScheme.surface,
+                      fontScale: fontScale,
+                    ),
                   ),
                 ),
               ),
@@ -113,11 +115,14 @@ class _GrowthChartCardState extends State<GrowthChartCard> {
               ),
             ],
             const SizedBox(height: AppSpacing.sm),
-            Text(
-              l10n.healthGrowthDataTableHeader,
-              style: theme.textTheme.labelMedium?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
-                fontWeight: FontWeight.w800,
+            Semantics(
+              header: true,
+              child: Text(
+                l10n.healthGrowthDataTableHeader,
+                style: theme.textTheme.labelMedium?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                  fontWeight: FontWeight.w800,
+                ),
               ),
             ),
             const SizedBox(height: AppSpacing.xxs),

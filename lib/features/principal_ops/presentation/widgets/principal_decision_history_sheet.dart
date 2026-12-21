@@ -137,20 +137,17 @@ class _DecisionHistoryBodyState extends State<_DecisionHistoryBody> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        SingleChildScrollView(
-                          scrollDirection: Axis.horizontal,
-                          child: Row(
-                            children: [
-                              for (final (key, label) in _typeOptions(l10n)) ...[
-                                AppFilterChip(
-                                  label: label,
-                                  selected: _selectedType == key,
-                                  onSelected: (_) => setState(() => _selectedType = key),
-                                ),
-                                const SizedBox(width: AppSpacing.xs),
-                              ],
-                            ],
-                          ),
+                        Wrap(
+                          spacing: AppSpacing.xs,
+                          runSpacing: AppSpacing.xxs,
+                          children: [
+                            for (final (key, label) in _typeOptions(l10n))
+                              AppFilterChip(
+                                label: label,
+                                selected: _selectedType == key,
+                                onSelected: (_) => setState(() => _selectedType = key),
+                              ),
+                          ],
                         ),
                         const SizedBox(height: AppSpacing.xs),
                         Wrap(

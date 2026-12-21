@@ -294,10 +294,11 @@ class _ConversationsViewState extends State<ConversationsView> {
                   ),
                   if (showFilterStrip)
                     AppResponsiveFrame(
-                      child: SingleChildScrollView(
-                        scrollDirection: Axis.horizontal,
+                      child: Padding(
                         padding: EdgeInsets.symmetric(horizontal: gutter, vertical: AppSpacing.xxs),
-                        child: Row(
+                        child: Wrap(
+                          spacing: AppSpacing.xs,
+                          runSpacing: AppSpacing.xxs,
                           children: [
                             AppFilterChip(
                               label: l10n.rdChatFilterInbox,
@@ -310,15 +311,12 @@ class _ConversationsViewState extends State<ConversationsView> {
                                 }
                               },
                             ),
-                            if (!state.showArchived && (unreadConvCount > 0 || state.unreadOnly)) ...[
-                              const SizedBox(width: AppSpacing.xs),
+                            if (!state.showArchived && (unreadConvCount > 0 || state.unreadOnly))
                               AppFilterChip(
                                 label: l10n.chatFilterUnread(unreadConvCount),
                                 selected: state.unreadOnly,
                                 onSelected: (_) => bloc.add(ConversationsUnreadOnlyChanged(!state.unreadOnly)),
                               ),
-                            ],
-                            const SizedBox(width: AppSpacing.xs),
                             AppFilterChip(
                               label: l10n.rdChatFilterArchived,
                               selected: state.showArchived,
@@ -330,27 +328,22 @@ class _ConversationsViewState extends State<ConversationsView> {
                     ),
                   if (role == UserRole.parent && childOptions.length > 1)
                     AppResponsiveFrame(
-                      child: SingleChildScrollView(
-                        scrollDirection: Axis.horizontal,
+                      child: Padding(
                         padding: EdgeInsets.symmetric(horizontal: gutter, vertical: AppSpacing.xxs),
-                        child: Row(
+                        child: Wrap(
+                          spacing: AppSpacing.xs,
+                          runSpacing: AppSpacing.xxs,
                           children: [
-                            Padding(
-                              padding: const EdgeInsets.only(right: AppSpacing.xs),
-                              child: AppFilterChip(
-                                label: l10n.rdChatFilterAllChildren,
-                                selected: state.studentFilter == null,
-                                onSelected: (_) => bloc.add(const ConversationsStudentFilterChanged(null)),
-                              ),
+                            AppFilterChip(
+                              label: l10n.rdChatFilterAllChildren,
+                              selected: state.studentFilter == null,
+                              onSelected: (_) => bloc.add(const ConversationsStudentFilterChanged(null)),
                             ),
                             for (final opt in childOptions)
-                              Padding(
-                                padding: const EdgeInsets.only(right: AppSpacing.xs),
-                                child: AppFilterChip(
-                                  label: opt.label,
-                                  selected: state.studentFilter == opt.filterKey,
-                                  onSelected: (_) => bloc.add(ConversationsStudentFilterChanged(opt.filterKey)),
-                                ),
+                              AppFilterChip(
+                                label: opt.label,
+                                selected: state.studentFilter == opt.filterKey,
+                                onSelected: (_) => bloc.add(ConversationsStudentFilterChanged(opt.filterKey)),
                               ),
                           ],
                         ),
@@ -358,27 +351,22 @@ class _ConversationsViewState extends State<ConversationsView> {
                     ),
                   if (role == UserRole.teacher && teacherClasses.isNotEmpty)
                     AppResponsiveFrame(
-                      child: SingleChildScrollView(
-                        scrollDirection: Axis.horizontal,
+                      child: Padding(
                         padding: EdgeInsets.symmetric(horizontal: gutter, vertical: AppSpacing.xxs),
-                        child: Row(
+                        child: Wrap(
+                          spacing: AppSpacing.xs,
+                          runSpacing: AppSpacing.xxs,
                           children: [
-                            Padding(
-                              padding: const EdgeInsets.only(right: AppSpacing.xs),
-                              child: AppFilterChip(
-                                label: l10n.rdChatFilterAllClasses,
-                                selected: state.classFilter == null,
-                                onSelected: (_) => bloc.add(const ConversationsClassFilterChanged(null)),
-                              ),
+                            AppFilterChip(
+                              label: l10n.rdChatFilterAllClasses,
+                              selected: state.classFilter == null,
+                              onSelected: (_) => bloc.add(const ConversationsClassFilterChanged(null)),
                             ),
                             for (final cls in teacherClasses)
-                              Padding(
-                                padding: const EdgeInsets.only(right: AppSpacing.xs),
-                                child: AppFilterChip(
-                                  label: cls,
-                                  selected: state.classFilter == cls,
-                                  onSelected: (_) => bloc.add(ConversationsClassFilterChanged(cls)),
-                                ),
+                              AppFilterChip(
+                                label: cls,
+                                selected: state.classFilter == cls,
+                                onSelected: (_) => bloc.add(ConversationsClassFilterChanged(cls)),
                               ),
                           ],
                         ),

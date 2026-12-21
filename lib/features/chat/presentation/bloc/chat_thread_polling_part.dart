@@ -172,7 +172,18 @@ extension _ChatThreadPollingHandlers on ChatThreadBloc {
       );
       if (scopeGen != _scopeGeneration || convId != state.conversationId || emit.isDone) return;
       res.fold(
-        (failure) => emit(state.copyWith(actionStatus: SubmitStatus.failure, actionFailure: failure)),
+        (failure) {
+          if (failure is ModuleUnavailableFailure) {
+            _blocksEndpointUnavailable = true;
+          }
+          emit(
+            state.copyWith(
+              actionStatus: SubmitStatus.failure,
+              actionFailure: failure,
+              moderationSupported: !_blocksEndpointUnavailable,
+            ),
+          );
+        },
         (isNowBlocked) => emit(
           state.copyWith(
             actionStatus: SubmitStatus.success,

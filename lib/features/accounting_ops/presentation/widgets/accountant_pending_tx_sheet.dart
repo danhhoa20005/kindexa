@@ -129,20 +129,17 @@ class _PendingTransactionsBodyState extends State<_PendingTransactionsBody> {
                   ),
                 ],
                 const SizedBox(height: AppSpacing.sm),
-                SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  child: Row(
-                    children: [
-                      for (final (kind, label) in _filters(context)) ...[
-                        AppFilterChip(
-                          label: label,
-                          selected: _filter == kind,
-                          onSelected: (_) => setState(() => _filter = kind),
-                        ),
-                        const SizedBox(width: AppSpacing.xs),
-                      ],
-                    ],
-                  ),
+                Wrap(
+                  spacing: AppSpacing.xs,
+                  runSpacing: AppSpacing.xxs,
+                  children: [
+                    for (final (kind, label) in _filters(context))
+                      AppFilterChip(
+                        label: label,
+                        selected: _filter == kind,
+                        onSelected: (_) => setState(() => _filter = kind),
+                      ),
+                  ],
                 ),
                 const SizedBox(height: AppSpacing.sm),
                 if (state.status == LoadStatus.loading || state.status == LoadStatus.initial)

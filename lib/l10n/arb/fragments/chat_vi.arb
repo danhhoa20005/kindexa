@@ -122,10 +122,10 @@
       }
     }
   },
-  "chatReportSafetyAction": "Báo cáo vi phạm / Hướng dẫn an toàn",
-  "chatSafetyCopyReportTemplate": "Sao chép mẫu báo cáo (đã che PII)",
-  "chatSafetyReportTemplateCopied": "Đã sao chép mẫu báo cáo an toàn (không chứa dữ liệu cá nhân).",
-  "chatSafetyOpenSupportLink": "Mở kênh hỗ trợ nhà trường",
+  "chatReportSafetyAction": "Báo cáo / An toàn",
+  "chatSafetyCopyReportTemplate": "Sao chép phiếu báo trường",
+  "chatSafetyReportTemplateCopied": "Đã sao chép phiếu báo an toàn.",
+  "chatSafetyOpenSupportLink": "Kênh hỗ trợ trường",
   "chatReportReasonLabel": "Lý do báo cáo",
   "chatReportReasonInappropriate": "Nội dung chưa phù hợp môi trường sư phạm",
   "chatReportReasonHarassment": "Quấy rối hoặc ngôn từ thiếu tôn trọng",
@@ -134,9 +134,9 @@
   "chatReportReasonPrivacy": "Chia sẻ thông tin cá nhân không phù hợp",
   "chatReportSubmitBtn": "Gửi Ban Giám hiệu",
   "chatReportSubmittedToast": "Đã gửi báo cáo tin nhắn tới Ban Giám hiệu nhà trường.",
-  "chatBlockUserBtn": "Chặn tin nhắn 1:1 với người này",
-  "chatUnblockUserBtn": "Bỏ chặn tin nhắn 1:1",
-  "chatBlockedThreadBanner": "Hội thoại 1:1 đang tạm khóa gửi tin nhắn do thiết lập chặn an toàn. Các thông báo đón trả trẻ, điểm danh và thông báo trường vẫn hoạt động bình thường.",
+  "chatBlockUserBtn": "Chặn tin nhắn người này",
+  "chatUnblockUserBtn": "Bỏ chặn",
+  "chatBlockedThreadBanner": "Đã tạm khóa nhắn tin. Thông báo điểm danh & đón trả vẫn gửi bình thường.",
   "chatBlockUpdatedToast": "Đã cập nhật trạng thái chặn hội thoại 1:1.",
   "chatYouPrefix": "Bạn: {message}",
   "@chatYouPrefix": {
@@ -153,5 +153,26 @@
         "type": "String"
       }
     }
-  }
+  },
+  "chatQuickTemplatesTooltip": "Mẫu nhắn nhanh",
+  "chatQuickCatCare": "Ăn ngủ",
+  "chatQuickCatHealth": "Sức khỏe",
+  "chatQuickCatPickup": "Đón trả",
+  "chatQuickCatGeneral": "Phối hợp",
+  "chatQuickTeacherCare1": "Hôm nay con ăn hết suất, ngủ trưa ngoan và chơi vui cùng bạn ạ.",
+  "chatQuickTeacherCare2": "Trưa nay con ăn hơi chậm một chút, cô đã động viên con uống thêm sữa chiều ạ.",
+  "chatQuickTeacherHealth1": "Dạ cô đã nhận lời dặn của gia đình, cô sẽ theo dõi sát sức khỏe con hôm nay ạ.",
+  "chatQuickTeacherHealth2": "Trời chuyển lạnh, mai nhờ bố/mẹ gửi thêm áo ấm trong ba lô cho con nhé ạ.",
+  "chatQuickTeacherPickup1": "Dạ cô đã ghi nhận người đón hôm nay. Nhờ gia đình nhắc mang CCCD đối chiếu ạ.",
+  "chatQuickTeacherPickup2": "Dạ không sao ạ, chiều nay cô sẽ trông con ở lớp chờ bố/mẹ tới đón ạ.",
+  "chatQuickTeacherGeneral1": "Dạ cô đã nhận thông tin ạ. Cảm ơn gia đình đã phối hợp cùng cô!",
+  "chatQuickTeacherGeneral2": "Cô vừa cập nhật Sổ chăm sóc hôm nay, nhờ bố/mẹ mở xem thêm nhé ạ.",
+  "chatQuickParentCare1": "Nhờ các cô hôm nay động viên con ăn thêm rau và uống đủ nước ấm giúp gia đình ạ.",
+  "chatQuickParentCare2": "Cho gia đình hỏi hôm nay ở lớp con ăn trưa và ngủ có ngoan không ạ?",
+  "chatQuickParentHealth1": "Sáng nay con hơi sổ mũi nhẹ, nhờ các cô để ý sức khỏe con giúp gia đình nhé ạ.",
+  "chatQuickParentHealth2": "Con mới đi học lại sau đợt ốm, nhờ các cô theo dõi thêm giúp bố/mẹ ạ.",
+  "chatQuickParentPickup1": "Chiều nay bố/mẹ kẹt xe xin đón muộn khoảng 15 phút, nhờ cô trông giúp con nhé ạ.",
+  "chatQuickParentPickup2": "Hôm nay người thân đã đăng ký trên ứng dụng sẽ tới đón con thay bố mẹ ạ.",
+  "chatQuickParentGeneral1": "Dạ gia đình đã nhận được tin nhắn của cô ạ. Cảm ơn các cô rất nhiều!",
+  "chatQuickParentGeneral2": "Gia đình đã đón bé về nhà an toàn rồi ạ, cảm ơn các cô!"
 }

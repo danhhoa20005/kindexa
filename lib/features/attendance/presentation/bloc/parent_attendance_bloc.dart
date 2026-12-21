@@ -36,26 +36,42 @@ class ParentAttendanceBloc extends Bloc<ParentAttendanceEvent, ParentAttendanceS
       return;
     }
     final now = SchoolTime.now(_clock());
-    final (studentId, month) = switch (event) {
-      ParentAttendanceStarted(:final studentId) => (studentId, state.month ?? DateTime(now.year, now.month)),
-      ParentAttendanceMonthChanged(:final month) => (state.studentId, DateTime(month.year, month.month)),
-      ParentAttendanceRefreshed() => (state.studentId, state.month ?? DateTime(now.year, now.month)),
-      ParentAttendanceCleared() => (null, null),
+    final (studentId, month, rollingDays) = switch (event) {
+      ParentAttendanceStarted(:final studentId, :final rollingDays) => (
+        studentId,
+        state.month ?? DateTime(now.year, now.month),
+        rollingDays,
+      ),
+      ParentAttendanceMonthChanged(:final month) => (state.studentId, DateTime(month.year, month.month), null),
+      ParentAttendanceRefreshed() => (state.studentId, state.month ?? DateTime(now.year, now.month), state.rollingDays),
+      ParentAttendanceCleared() => (null, null, null),
     };
     if (studentId == null || month == null) return;
-    final sameScope = studentId == state.studentId && month == state.month;
+    final sameScope = studentId == state.studentId && month == state.month && rollingDays == state.rollingDays;
     emit(
       sameScope && state.status.hasContent
           ? state.copyWith(status: LoadStatus.refreshing)
-          : ParentAttendanceState(studentId: studentId, month: month, status: LoadStatus.loading),
+          : ParentAttendanceState(
+              studentId: studentId,
+              month: month,
+              rollingDays: rollingDays,
+              status: LoadStatus.loading,
+            ),
     );
     _cancellation?.cancel();
     final cancellation = _cancellation = Cancellation();
     final generation = ++_generation;
+    final useRolling = rollingDays != null && rollingDays > 0;
+    final startDateKey = useRolling
+        ? SchoolTime.dateKey(DateTime(now.year, now.month, now.day - (rollingDays - 1)))
+        : SchoolTime.dateKey(month);
+    final endDateKey = useRolling
+        ? SchoolTime.dateKey(DateTime(now.year, now.month, now.day))
+        : SchoolTime.dateKey(DateTime(month.year, month.month + 1, 0));
     final result = await _getStudentAttendance(
       studentId,
-      startDateKey: SchoolTime.dateKey(month),
-      endDateKey: SchoolTime.dateKey(DateTime(month.year, month.month + 1, 0)),
+      startDateKey: startDateKey,
+      endDateKey: endDateKey,
       cancellation: cancellation,
     );
     if (cancellation.isCancelled ||
@@ -63,7 +79,8 @@ class ParentAttendanceBloc extends Bloc<ParentAttendanceEvent, ParentAttendanceS
         emit.isDone ||
         isClosed ||
         state.studentId != studentId ||
-        state.month != month) {
+        state.month != month ||
+        state.rollingDays != rollingDays) {
       return;
     }
     result.fold(

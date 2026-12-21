@@ -231,13 +231,20 @@ abstract final class TeacherHomeMapper {
     if (json.containsKey('disease') || json.containsKey('medicalNotes')) {
       AllergySafetyParser.hasStrictMedicalNote(json);
     }
+    final entries = AllergySafetyParser.parseStrictAllergyEntries(
+      json['allergies'],
+      fieldName: 'teacher dietary alert allergies',
+    );
     return StudentDietaryAlert(
       studentId: AllergySafetyParser.requireStudentId(json, context: 'teacher dietary alert'),
       studentName:
           AllergySafetyParser.strictOptionalString(json, 'studentName', context: 'teacher dietary alert') ?? '',
-      allergens: _parseAllergens(json['allergies']),
+      allergens: List<String>.unmodifiable([
+        for (final entry in entries) entry.note.isEmpty ? entry.allergen : '${entry.allergen} — ${entry.note}',
+      ]),
       medicalNote:
           AllergySafetyParser.strictOptionalString(json, 'medicalNote', context: 'teacher dietary alert') ?? '',
+      maxSeverity: _highestSeverity(entries),
     );
   }
 
@@ -259,10 +266,22 @@ abstract final class TeacherHomeMapper {
         .toList(growable: false);
   }
 
-  static List<String> _parseAllergens(Object? raw) {
-    final entries = AllergySafetyParser.parseStrictAllergyEntries(raw, fieldName: 'teacher dietary alert allergies');
-    return List<String>.unmodifiable([
-      for (final entry in entries) entry.note.isEmpty ? entry.allergen : '${entry.allergen} — ${entry.note}',
-    ]);
+  static String _highestSeverity(List<ParsedAllergyEntry> entries) {
+    if (entries.isEmpty) return 'moderate';
+    var bestRank = 0;
+    var best = 'mild';
+    for (final entry in entries) {
+      final rank = switch (entry.severity) {
+        'anaphylaxis' => 4,
+        'severe' => 3,
+        'moderate' => 2,
+        _ => 1,
+      };
+      if (rank > bestRank) {
+        bestRank = rank;
+        best = entry.severity;
+      }
+    }
+    return best;
   }
 }

@@ -7,6 +7,7 @@ import '../../../../core/bloc/load_status.dart';
 import '../../../../core/formatting/formatters.dart';
 import '../../../../core/localization/l10n.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/utils/care_note_severity.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_readable_text.dart';
@@ -176,12 +177,34 @@ class ParentTodayRibbonSection extends StatelessWidget {
                       ],
                       if (showCare) ...[
                         if (classData != null && classData.privateNote.isNotEmpty) ...[
-                          LucianInlineAlert(
-                            key: ValueKey('hn-note-${viewportWidth.round()}-$locale'),
-                            title: l10n.parentHomeCarePrivateNote,
-                            message: classData.privateNote,
-                            tone: LucianAlertTone.success,
-                            icon: Icons.favorite_outline_rounded,
+                          Builder(
+                            builder: (context) {
+                              final parsed = ParsedCareNote.parse(classData.privateNote);
+                              final (tone, icon, title) = switch (parsed.severity) {
+                                CareNoteSeverity.severe => (
+                                  LucianAlertTone.danger,
+                                  Icons.warning_amber_rounded,
+                                  '${l10n.parentHomeCarePrivateNote} · ${l10n.dailyCareNoteSeveritySevere}',
+                                ),
+                                CareNoteSeverity.medium => (
+                                  LucianAlertTone.warning,
+                                  Icons.info_outline_rounded,
+                                  '${l10n.parentHomeCarePrivateNote} · ${l10n.dailyCareNoteSeverityMedium}',
+                                ),
+                                CareNoteSeverity.mild => (
+                                  LucianAlertTone.success,
+                                  Icons.favorite_outline_rounded,
+                                  l10n.parentHomeCarePrivateNote,
+                                ),
+                              };
+                              return LucianInlineAlert(
+                                key: ValueKey('hn-note-${viewportWidth.round()}-$locale'),
+                                title: title,
+                                message: parsed.displayBody.isEmpty ? classData.privateNote.trim() : parsed.displayBody,
+                                tone: tone,
+                                icon: icon,
+                              );
+                            },
                           ),
                           const SizedBox(height: AppSpacing.sm),
                         ],

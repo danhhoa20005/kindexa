@@ -335,6 +335,64 @@ class TeacherPickupBloc extends Bloc<TeacherPickupEvent, TeacherPickupState> {
     final scopeGen = _generation;
     final pickupDate = state.classRoster?.pickupDate.isNotEmpty == true ? state.classRoster!.pickupDate : _today();
     final isScheduledConfirm = req.scheduledPickupId != null && req.scheduledPickupId!.isNotEmpty;
+
+    // PT-P0-05: Đối chiếu studentId, trạng thái đã bàn giao, lịch đặt trước và người đón ủy quyền
+    // ngay trên classRoster đang hoạt động trước khi ghi pendingWrite hoặc gọi API.
+    if (state.classRoster != null) {
+      final rosterStudent = state.findStudent(req.studentId);
+      if (rosterStudent == null) {
+        emit(
+          state.copyWith(
+            actionStatus: SubmitStatus.failure,
+            actionFailure: () => const ValidationFailure(code: 'PICKUP_STUDENT_OUT_OF_SCOPE'),
+            conflictReloaded: false,
+          ),
+        );
+        return;
+      }
+      if (rosterStudent.departed) {
+        emit(
+          state.copyWith(
+            actionStatus: SubmitStatus.failure,
+            actionFailure: () => const ConflictFailure(code: 'PICKUP_ALREADY_DEPARTED'),
+            conflictReloaded: true,
+          ),
+        );
+        if (!isClosed) add(const TeacherPickupRefreshed());
+        return;
+      }
+      if (isScheduledConfirm) {
+        final activeSched = rosterStudent.scheduledPickup;
+        if (activeSched != null && (activeSched.id != req.scheduledPickupId || !activeSched.isScheduled)) {
+          emit(
+            state.copyWith(
+              actionStatus: SubmitStatus.failure,
+              actionFailure: () => const ConflictFailure(code: 'PICKUP_SCHEDULE_STALE'),
+              conflictReloaded: true,
+            ),
+          );
+          if (!isClosed) add(const TeacherPickupRefreshed());
+          return;
+        }
+      } else {
+        final hasAuthorizedOption = rosterStudent.pickerOptions.any(
+          (opt) =>
+              (req.pickerKey.isNotEmpty && opt.key == req.pickerKey) ||
+              (req.pickerId.isNotEmpty && opt.pickerId == req.pickerId),
+        );
+        if (!hasAuthorizedOption) {
+          emit(
+            state.copyWith(
+              actionStatus: SubmitStatus.failure,
+              actionFailure: () => const ValidationFailure(code: 'PICKUP_PICKER_NOT_AUTHORIZED'),
+              conflictReloaded: false,
+            ),
+          );
+          return;
+        }
+      }
+    }
+
     final pending = TeacherPendingPickupWrite(
       kind: isScheduledConfirm ? TeacherPendingPickupKind.confirm : TeacherPendingPickupKind.direct,
       classroomId: classroomId,

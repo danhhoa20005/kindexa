@@ -7,6 +7,8 @@ final class ParentPickupState extends Equatable {
     this.todayKey = '',
     this.status = LoadStatus.initial,
     this.authorizedPickers = const [],
+    this.allAuthorizedPickers = const [],
+    this.hasVerifiedPickers = false,
     this.records = const [],
     this.pickersFailure,
     this.recordsFailure,
@@ -28,6 +30,8 @@ final class ParentPickupState extends Equatable {
   final String todayKey;
   final LoadStatus status;
   final List<AuthorizedPicker> authorizedPickers;
+  final List<AuthorizedPicker> allAuthorizedPickers;
+  final bool hasVerifiedPickers;
   final List<PickupRecord> records;
   final Failure? pickersFailure;
   final Failure? recordsFailure;
@@ -81,6 +85,8 @@ final class ParentPickupState extends Equatable {
     String? todayKey,
     LoadStatus? status,
     List<AuthorizedPicker>? authorizedPickers,
+    List<AuthorizedPicker>? allAuthorizedPickers,
+    bool? hasVerifiedPickers,
     List<PickupRecord>? records,
     Failure? Function()? pickersFailure,
     Failure? Function()? recordsFailure,
@@ -100,6 +106,8 @@ final class ParentPickupState extends Equatable {
       todayKey: todayKey ?? this.todayKey,
       status: status ?? this.status,
       authorizedPickers: authorizedPickers ?? this.authorizedPickers,
+      allAuthorizedPickers: allAuthorizedPickers ?? this.allAuthorizedPickers,
+      hasVerifiedPickers: hasVerifiedPickers ?? this.hasVerifiedPickers,
       records: records ?? this.records,
       pickersFailure: pickersFailure == null ? this.pickersFailure : pickersFailure(),
       recordsFailure: recordsFailure == null ? this.recordsFailure : recordsFailure(),
@@ -122,6 +130,8 @@ final class ParentPickupState extends Equatable {
     todayKey,
     status,
     authorizedPickers,
+    allAuthorizedPickers,
+    hasVerifiedPickers,
     records,
     pickersFailure,
     recordsFailure,

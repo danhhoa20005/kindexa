@@ -3,14 +3,17 @@ import 'dart:async';
 import 'package:equatable/equatable.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../../app/di/injector.dart';
 import '../../../../app/shell/selection_scope.dart';
+import '../../../../app/shell/tenant_module_gate.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/bloc/load_status.dart';
 import '../../../../core/formatting/formatters.dart';
 import '../../../../core/localization/l10n.dart';
+import '../../../../core/session/tenant_modules.dart';
 import '../../../../core/widgets/app_dialogs.dart';
 import '../../../../core/widgets/app_inputs.dart';
 import '../../../../core/widgets/app_readable_text.dart';
@@ -388,6 +391,12 @@ class _TeacherAttendanceViewState extends State<TeacherAttendanceView> with Widg
                               _dismissBulkUndoBanner();
                               bloc.add(const TeacherAttendanceBulkMarkUndone());
                             },
+                            onOpenKitchenMeals:
+                                state.dateKey == currentTodayKey &&
+                                    isTenantModuleEnabled(context, TenantModules.nutrition) &&
+                                    GoRouter.maybeOf(context) != null
+                                ? () => context.push('/teacher/menu')
+                                : null,
                             onSearchChanged: (q) => bloc.add(TeacherAttendanceSearchChanged(q)),
                             onFilterChanged: (f) => bloc.add(TeacherAttendanceFilterChanged(f)),
                           ),

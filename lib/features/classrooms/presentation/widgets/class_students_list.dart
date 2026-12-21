@@ -175,22 +175,31 @@ class ClassStudentsFilterBar extends StatelessWidget {
       (AttendanceStatusFilter.notRecorded, l10n.statusNotRecorded),
       (AttendanceStatusFilter.present, l10n.statusPresent),
     ];
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
-      child: Row(
-        children: [
-          for (final (filter, label) in items) ...[
-            AppFilterChip(
-              label: label,
-              selected: state.filter == filter,
-              count: state.status.hasContent ? state.countFor(filter) : null,
-              onSelected: (_) => bloc.add(ClassStudentsFilterChanged(filter)),
-            ),
-            const SizedBox(width: AppSpacing.xs),
+    final chips = [
+      for (final (filter, label) in items)
+        AppFilterChip(
+          label: label,
+          selected: state.filter == filter,
+          count: state.status.hasContent ? state.countFor(filter) : null,
+          onSelected: (_) => bloc.add(ClassStudentsFilterChanged(filter)),
+        ),
+    ];
+    final useCompactHorizontal =
+        MediaQuery.sizeOf(context).height < 580 || MediaQuery.textScalerOf(context).scale(1) >= 1.6;
+    if (useCompactHorizontal) {
+      return SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+        child: Row(
+          children: [
+            for (var i = 0; i < chips.length; i++) ...[if (i > 0) const SizedBox(width: AppSpacing.xs), chips[i]],
           ],
-        ],
-      ),
+        ),
+      );
+    }
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+      child: Wrap(spacing: AppSpacing.xs, runSpacing: AppSpacing.xxs, children: chips),
     );
   }
 }

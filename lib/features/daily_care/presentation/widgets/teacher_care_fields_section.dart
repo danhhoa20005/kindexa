@@ -12,6 +12,7 @@ import '../../../nutrition/domain/entities/nutrition_entities.dart';
 import '../../domain/entities/care_entities.dart';
 import 'care_allergy_callout.dart';
 import 'care_content_card.dart';
+import 'care_quick_preset_sheet.dart';
 import 'care_sent_banner.dart';
 
 /// Ngưỡng ký tự bắt đầu hiện bộ đếm `850/1000` để không gây nhiễu thị giác khi cô giáo mới gõ vài câu.
@@ -24,17 +25,6 @@ String careFieldPlaceholder(AppLocalizations l10n, CareField field) => switch (f
   CareField.sleep => l10n.dailyCareSleepHint,
   CareField.health => l10n.dailyCareHealthHint,
 };
-
-/// Cặp màu hoạt động chuẩn Kindexa cho từng mục Sổ chăm sóc.
-ActivityTone careFieldActivityTone(BuildContext context, CareField field) {
-  final act = context.activityColors;
-  return switch (field) {
-    CareField.activities => act.learning,
-    CareField.meals => act.meal,
-    CareField.sleep => act.sleep,
-    CareField.health => act.care,
-  };
-}
 
 /// Thanh trạng thái & tiến độ 4 mục sổ chăm sóc lớp gọn trên 1 thẻ tổng quan:
 /// hiển thị rõ trạng thái Chưa gửi / Đã gửi / Bản nháp chưa gửi + thanh tiến độ 4 sắc màu hoạt động + nút Hoàn tác.
@@ -185,7 +175,13 @@ class TeacherCareFieldsSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(l10n.dailyCareCommonSection, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
+        Semantics(
+          header: true,
+          child: Text(
+            l10n.dailyCareCommonSection,
+            style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
+          ),
+        ),
         const SizedBox(height: AppSpacing.xs),
         for (final field in CareField.values) ...[
           CareFieldComposerCard(
@@ -193,14 +189,31 @@ class TeacherCareFieldsSection extends StatelessWidget {
             controller: controllers[field]!,
             enabled: !submitting,
             onChanged: (v) => onFieldChanged(field, v),
-            headerTrailing: field == CareField.sleep
-                ? ActionChip(
+            headerTrailing: Wrap(
+              spacing: AppSpacing.xxs,
+              runSpacing: AppSpacing.xxs,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                TextButton.icon(
+                  key: ValueKey<String>('care.field.quickPreset.${field.name}'),
+                  style: TextButton.styleFrom(
+                    minimumSize: const Size(AppSizes.minTouch, AppSizes.minTouch),
+                    padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
+                    tapTargetSize: MaterialTapTargetSize.padded,
+                  ),
+                  icon: Icon(Icons.auto_awesome_outlined, size: 16, color: theme.colorScheme.primary),
+                  label: Text(l10n.dailyCareQuickPresetBtn),
+                  onPressed: submitting ? null : () => _pickQuickPreset(context, field),
+                ),
+                if (field == CareField.sleep)
+                  ActionChip(
                     materialTapTargetSize: MaterialTapTargetSize.padded,
                     avatar: Icon(Icons.schedule_rounded, size: 18, color: theme.colorScheme.primary),
                     label: Text(l10n.dailyCareSleepPickAction),
                     onPressed: submitting ? null : onPickSleepTime,
-                  )
-                : null,
+                  ),
+              ],
+            ),
             topNotice: field == CareField.meals && showMealCallout
                 ? CareAllergyCallout(
                     alerts: dietaryAlerts,
@@ -215,6 +228,20 @@ class TeacherCareFieldsSection extends StatelessWidget {
         ],
       ],
     );
+  }
+
+  Future<void> _pickQuickPreset(BuildContext context, CareField field) async {
+    final picked = await showCareQuickPresetSheet(context, field: field);
+    if (picked == null || !context.mounted) return;
+    final ctrl = controllers[field]!;
+    final current = ctrl.text.trim();
+    final next = current.isEmpty ? picked : '$current\n$picked';
+    if (next.length > kCareFieldMaxLength) return;
+    ctrl.value = TextEditingValue(
+      text: next,
+      selection: TextSelection.collapsed(offset: next.length),
+    );
+    onFieldChanged(field, next);
   }
 }
 
@@ -340,6 +367,8 @@ class _CareFieldComposerCardState extends State<CareFieldComposerCard> {
                   minLines: widget.minLines,
                   maxLines: widget.maxLines,
                   maxLength: kCareFieldMaxLength,
+                  keyboardType: TextInputType.multiline,
+                  textInputAction: TextInputAction.newline,
                   textCapitalization: TextCapitalization.sentences,
                   textAlignVertical: TextAlignVertical.top,
                   onChanged: widget.onChanged,

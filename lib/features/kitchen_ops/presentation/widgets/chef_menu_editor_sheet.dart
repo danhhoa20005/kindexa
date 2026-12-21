@@ -311,20 +311,17 @@ class _MenuEditorBodyState extends State<_MenuEditorBody> {
                       },
               ),
               const SizedBox(height: AppSpacing.sm),
-              SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: Row(
-                  children: [
-                    for (final day in _weekdays) ...[
-                      AppFilterChip(
-                        label: KitchenMenuDay.dayLabel(day),
-                        selected: _activeDay == day,
-                        onSelected: (_) => setState(() => _activeDay = day),
-                      ),
-                      const SizedBox(width: AppSpacing.xs),
-                    ],
-                  ],
-                ),
+              Wrap(
+                spacing: AppSpacing.xs,
+                runSpacing: AppSpacing.xxs,
+                children: [
+                  for (final day in _weekdays)
+                    AppFilterChip(
+                      label: KitchenMenuDay.dayLabel(day),
+                      selected: _activeDay == day,
+                      onSelected: (_) => setState(() => _activeDay = day),
+                    ),
+                ],
               ),
               const SizedBox(height: AppSpacing.sm),
               _DishDropdown(

@@ -256,21 +256,23 @@ class _LucianNotchedNavBarState extends State<LucianNotchedNavBar> with SingleTi
                       clipBehavior: Clip.none,
                       children: [
                         Positioned.fill(
-                          child: CustomPaint(
-                            painter: _WaterDropNotchedBarPainter(
-                              centerX: centerX,
-                              outerMarginH: outerMarginH,
-                              barTop: _kDropLift,
-                              barHeight: effectiveBarHeight,
-                              dropCenterY: _kDropCenterY,
-                              progress: isAnimating ? rawT : 1.0,
-                              direction: direction,
-                              barFill: barFill,
-                              barBorder: barBorder,
-                              dropShellFill: dropShellFill,
-                              dropCoreStart: dropCoreStart,
-                              dropCoreEnd: dropCoreEnd,
-                              isDark: isDark,
+                          child: RepaintBoundary(
+                            child: CustomPaint(
+                              painter: _WaterDropNotchedBarPainter(
+                                centerX: centerX,
+                                outerMarginH: outerMarginH,
+                                barTop: _kDropLift,
+                                barHeight: effectiveBarHeight,
+                                dropCenterY: _kDropCenterY,
+                                progress: isAnimating ? rawT : 1.0,
+                                direction: direction,
+                                barFill: barFill,
+                                barBorder: barBorder,
+                                dropShellFill: dropShellFill,
+                                dropCoreStart: dropCoreStart,
+                                dropCoreEnd: dropCoreEnd,
+                                isDark: isDark,
+                              ),
                             ),
                           ),
                         ),

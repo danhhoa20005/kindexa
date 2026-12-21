@@ -122,10 +122,10 @@
       }
     }
   },
-  "chatReportSafetyAction": "Report concern / Safety guidance",
-  "chatSafetyCopyReportTemplate": "Copy redacted report template",
-  "chatSafetyReportTemplateCopied": "Copied safety report template (no personal data included).",
-  "chatSafetyOpenSupportLink": "Open school support center",
+  "chatReportSafetyAction": "Report / Safety",
+  "chatSafetyCopyReportTemplate": "Copy school report note",
+  "chatSafetyReportTemplateCopied": "Copied safety report note.",
+  "chatSafetyOpenSupportLink": "School support",
   "chatReportReasonLabel": "Reason for report",
   "chatReportReasonInappropriate": "Inappropriate content for school communication",
   "chatReportReasonHarassment": "Harassment or disrespectful language",
@@ -134,9 +134,9 @@
   "chatReportReasonPrivacy": "Inappropriate sharing of personal data",
   "chatReportSubmitBtn": "Send to school leadership",
   "chatReportSubmittedToast": "Message report submitted to the school Principal.",
-  "chatBlockUserBtn": "Block 1:1 messages with this user",
-  "chatUnblockUserBtn": "Unblock 1:1 messages",
-  "chatBlockedThreadBanner": "1:1 messaging is paused due to a safety block. Mandatory pickup, attendance, and school notifications remain active.",
+  "chatBlockUserBtn": "Block messages",
+  "chatUnblockUserBtn": "Unblock",
+  "chatBlockedThreadBanner": "Messaging paused. Attendance & pickup alerts remain active.",
   "chatBlockUpdatedToast": "Updated 1:1 conversation block status.",
   "chatYouPrefix": "You: {message}",
   "@chatYouPrefix": {
@@ -153,5 +153,26 @@
         "type": "String"
       }
     }
-  }
+  },
+  "chatQuickTemplatesTooltip": "Quick replies",
+  "chatQuickCatCare": "Meals & nap",
+  "chatQuickCatHealth": "Health",
+  "chatQuickCatPickup": "Pickup",
+  "chatQuickCatGeneral": "General",
+  "chatQuickTeacherCare1": "Today your child finished all meals, napped well, and played happily with classmates.",
+  "chatQuickTeacherCare2": "Lunch was a bit slower today, so we encouraged extra afternoon milk.",
+  "chatQuickTeacherHealth1": "We received your health note and will monitor your child closely today.",
+  "chatQuickTeacherHealth2": "The weather is turning cooler — please pack a warm jacket in the backpack tomorrow.",
+  "chatQuickTeacherPickup1": "We noted today's authorized picker. Please remind them to bring their ID card.",
+  "chatQuickTeacherPickup2": "No problem — we will stay with your child in class until you arrive.",
+  "chatQuickTeacherGeneral1": "Got your message — thank you for coordinating with us!",
+  "chatQuickTeacherGeneral2": "We just updated today's Care Book — feel free to check the details.",
+  "chatQuickParentCare1": "Could you encourage our child to eat veggies and drink warm water today? Thank you!",
+  "chatQuickParentCare2": "How did lunch and nap time go for our child today?",
+  "chatQuickParentHealth1": "Our child has a mild runny nose this morning — please keep an eye on them today.",
+  "chatQuickParentHealth2": "Our child just returned after being sick — please help monitor their energy today.",
+  "chatQuickParentPickup1": "We're stuck in traffic and may arrive 15 minutes late — thank you for watching our child.",
+  "chatQuickParentPickup2": "An authorized relative registered in the app will pick up our child today.",
+  "chatQuickParentGeneral1": "Received your message — thank you so much for taking care of our child!",
+  "chatQuickParentGeneral2": "We arrived home safely with our child — thank you teachers!"
 }

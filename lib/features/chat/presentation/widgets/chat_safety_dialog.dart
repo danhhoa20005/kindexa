@@ -83,8 +83,11 @@ class _ChatSafetyDialogContentState extends State<_ChatSafetyDialogContent> {
     final scheme = theme.colorScheme;
     final supportUrl = widget.config?.supportUrl?.trim();
     final hasSupportUrl = supportUrl != null && supportUrl.isNotEmpty;
-    final canReportMessage = widget.bloc != null && (widget.targetMessageId?.isNotEmpty ?? false);
-    final canToggleBlock = widget.bloc != null && (widget.counterpartUserId?.isNotEmpty ?? false);
+    final moderationSupported = widget.bloc?.state.moderationSupported ?? true;
+    final canReportMessage =
+        moderationSupported && widget.bloc != null && (widget.targetMessageId?.isNotEmpty ?? false);
+    final canToggleBlock =
+        moderationSupported && widget.bloc != null && (widget.counterpartUserId?.isNotEmpty ?? false);
 
     final reasons = <(String, String)>[
       ('inappropriate_content', l10n.chatReportReasonInappropriate),

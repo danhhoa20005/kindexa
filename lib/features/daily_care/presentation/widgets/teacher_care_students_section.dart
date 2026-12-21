@@ -6,6 +6,7 @@ import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/errors/failure.dart';
 import '../../../../core/localization/l10n.dart';
+import '../../../../core/utils/care_note_severity.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_inputs.dart';
 import '../../../../core/widgets/app_readable_text.dart';
@@ -605,18 +606,41 @@ class StudentCareTile extends StatelessWidget {
               ],
               if (hasNote) ...[
                 const SizedBox(height: AppSpacing.xs),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.xs),
-                  decoration: BoxDecoration(
-                    color: semantic.warningContainer.withValues(alpha: 0.72),
-                    borderRadius: AppRadius.input,
-                    border: Border(left: BorderSide(color: semantic.warning, width: 3)),
-                  ),
-                  child: AppReadableText(
-                    trimmedNote,
-                    preferSingleLine: false,
-                    style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurface),
-                  ),
+                Builder(
+                  builder: (context) {
+                    final parsed = ParsedCareNote.parse(trimmedNote);
+                    final isSevere = parsed.severity == CareNoteSeverity.severe;
+                    final isMedium = parsed.severity == CareNoteSeverity.medium;
+                    final noteBg = isSevere ? semantic.dangerContainer : semantic.warningContainer;
+                    final noteAccent = isSevere ? semantic.danger : semantic.warning;
+                    final bodyText = parsed.displayBody.isEmpty ? trimmedNote : parsed.displayBody;
+                    return Container(
+                      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.xs),
+                      decoration: BoxDecoration(
+                        color: noteBg.withValues(alpha: 0.72),
+                        borderRadius: AppRadius.input,
+                        border: Border(left: BorderSide(color: noteAccent, width: 3)),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          if (isSevere || isMedium) ...[
+                            AppStatusChip(
+                              label: isSevere ? l10n.dailyCareNoteSeveritySevere : l10n.dailyCareNoteSeverityMedium,
+                              tone: isSevere ? StatusTone.danger : StatusTone.warning,
+                              dense: true,
+                            ),
+                            const SizedBox(height: AppSpacing.xxs),
+                          ],
+                          AppReadableText(
+                            bodyText,
+                            preferSingleLine: false,
+                            style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurface),
+                          ),
+                        ],
+                      ),
+                    );
+                  },
                 ),
               ],
             ],

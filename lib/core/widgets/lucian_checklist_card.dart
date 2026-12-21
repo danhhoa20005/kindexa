@@ -76,9 +76,12 @@ class LucianChecklistCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      title,
-                      style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800, letterSpacing: -0.3),
+                    Semantics(
+                      header: true,
+                      child: Text(
+                        title,
+                        style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800, letterSpacing: -0.3),
+                      ),
                     ),
                     const SizedBox(height: 3),
                     AnimatedSwitcher(
@@ -169,16 +172,18 @@ class _ProgressRing extends StatelessWidget {
         child: Stack(
           alignment: Alignment.center,
           children: [
-            TweenAnimationBuilder<double>(
-              tween: Tween(end: progress.clamp(0.0, 1.0)),
-              duration: reducedMotion ? Duration.zero : AppDurations.success,
-              curve: LucianChecklistCard._spring,
-              builder: (_, val, _) => CustomPaint(
-                size: const Size.square(48),
-                painter: LucianProgressRingPainter(
-                  progress: val,
-                  trackColor: track,
-                  fillColor: allDone ? success : scheme.primary,
+            RepaintBoundary(
+              child: TweenAnimationBuilder<double>(
+                tween: Tween(end: progress.clamp(0.0, 1.0)),
+                duration: reducedMotion ? Duration.zero : AppDurations.success,
+                curve: LucianChecklistCard._spring,
+                builder: (_, val, _) => CustomPaint(
+                  size: const Size.square(48),
+                  painter: LucianProgressRingPainter(
+                    progress: val,
+                    trackColor: track,
+                    fillColor: allDone ? success : scheme.primary,
+                  ),
                 ),
               ),
             ),

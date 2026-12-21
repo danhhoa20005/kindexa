@@ -53,26 +53,22 @@ class _ChefDishesTabState extends State<ChefDishesTab> {
           onChanged: (q) => bloc.add(ChefDishesFiltered(search: q, category: widget.state.dishCategory)),
         ),
         const SizedBox(height: AppSpacing.xs),
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: Row(
-            children: [
+        Wrap(
+          spacing: AppSpacing.xs,
+          runSpacing: AppSpacing.xxs,
+          children: [
+            AppFilterChip(
+              label: l10n.kitchFilterAll,
+              selected: widget.state.dishCategory == null,
+              onSelected: (_) => bloc.add(ChefDishesFiltered(search: _searchCtrl.text)),
+            ),
+            for (final code in KitchenDishCategoryCatalog.codes)
               AppFilterChip(
-                label: l10n.kitchFilterAll,
-                selected: widget.state.dishCategory == null,
-                onSelected: (_) => bloc.add(ChefDishesFiltered(search: _searchCtrl.text)),
+                label: KitchenDishCategoryCatalog.label(code),
+                selected: widget.state.dishCategory == code,
+                onSelected: (_) => bloc.add(ChefDishesFiltered(search: _searchCtrl.text, category: code)),
               ),
-              const SizedBox(width: AppSpacing.xs),
-              for (final code in KitchenDishCategoryCatalog.codes) ...[
-                AppFilterChip(
-                  label: KitchenDishCategoryCatalog.label(code),
-                  selected: widget.state.dishCategory == code,
-                  onSelected: (_) => bloc.add(ChefDishesFiltered(search: _searchCtrl.text, category: code)),
-                ),
-                const SizedBox(width: AppSpacing.xs),
-              ],
-            ],
-          ),
+          ],
         ),
         const SizedBox(height: AppSpacing.sm),
         if (!widget.isKitchenHelper) ...[

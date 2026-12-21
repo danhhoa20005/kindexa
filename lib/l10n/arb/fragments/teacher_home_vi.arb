@@ -72,7 +72,7 @@
   "teacherHomeQuickWorkSchedule": "Lịch làm việc",
   "teacherHomePickupVerifyHint": "Đối chiếu danh tính trước khi bàn giao",
   "teacherHomePendingLeavesNotice": "Ban giám hiệu duyệt đơn. Giáo viên theo dõi sĩ số.",
-  "teacherHomeDietaryLoadFailed": "Không tải được cảnh báo dị ứng. Hãy tải lại trước giờ ăn.",
+  "teacherHomeDietaryLoadFailed": "Không tải được cảnh báo dị ứng · Chạm tải lại",
   "teacherHomeDietaryLoadFailedWithError": "{error} Cần tải lại trước giờ ăn của bé.",
   "@teacherHomeDietaryLoadFailedWithError": {"placeholders": {"error": {"type": "String"}}},
   "teacherHomeNoDietaryAlertsSubtitle": "Không có cảnh báo dị ứng đang ghi nhận",
@@ -82,5 +82,7 @@
   "teacherHomeDietaryDetailsLabel": "Danh sách bé dị ứng",
   "teacherHomeOperationalFallbackTitle": "Nhắc việc vận hành",
   "teacherHomeOperationalFallbackBody": "Kiểm tra tiến độ công việc lớp hôm nay.",
-  "teacherHomeOperationalOpenAction": "Mở xử lý"
+  "teacherHomeOperationalOpenAction": "Mở xử lý",
+  "teacherHomeDietaryHighDangerCount": "Dị ứng nặng: {count} học sinh cần lưu ý",
+  "@teacherHomeDietaryHighDangerCount": {"placeholders": {"count": {"type": "int"}}}
 }

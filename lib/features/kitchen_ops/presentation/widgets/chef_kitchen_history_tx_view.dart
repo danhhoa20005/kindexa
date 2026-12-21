@@ -36,26 +36,23 @@ class KitchenHistoryTransactionsView extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: Row(
-            children: [
-              for (final (code, label) in typeOptions) ...[
-                AppFilterChip(
-                  label: label,
-                  selected: state.txTypeFilter == code,
-                  onSelected: (_) => bloc.add(
-                    ChefKitchenHistoryTransactionsLoaded(
-                      type: code,
-                      startDate: state.txStartDate,
-                      endDate: state.txEndDate,
-                    ),
+        Wrap(
+          spacing: AppSpacing.xs,
+          runSpacing: AppSpacing.xxs,
+          children: [
+            for (final (code, label) in typeOptions)
+              AppFilterChip(
+                label: label,
+                selected: state.txTypeFilter == code,
+                onSelected: (_) => bloc.add(
+                  ChefKitchenHistoryTransactionsLoaded(
+                    type: code,
+                    startDate: state.txStartDate,
+                    endDate: state.txEndDate,
                   ),
                 ),
-                const SizedBox(width: AppSpacing.xs),
-              ],
-            ],
-          ),
+              ),
+          ],
         ),
         const SizedBox(height: AppSpacing.xs),
         Wrap(

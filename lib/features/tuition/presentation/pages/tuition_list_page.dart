@@ -253,31 +253,24 @@ class _InvoiceListState extends State<_InvoiceList> {
         LastUpdatedLabel(time: state.lastUpdated),
         if (periods.isNotEmpty) ...[
           const SizedBox(height: AppSpacing.xs),
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(
-              children: [
-                Padding(
-                  padding: const EdgeInsets.only(right: AppSpacing.xs),
-                  child: AppFilterChip(
-                    compact: true,
-                    label: l10n.ptUpTuitionAllPeriods,
-                    selected: _selectedPeriod == null,
-                    onSelected: (_) => _selectPeriod(null),
-                  ),
+          Wrap(
+            spacing: AppSpacing.xs,
+            runSpacing: AppSpacing.xxs,
+            children: [
+              AppFilterChip(
+                compact: true,
+                label: l10n.ptUpTuitionAllPeriods,
+                selected: _selectedPeriod == null,
+                onSelected: (_) => _selectPeriod(null),
+              ),
+              for (final period in periods)
+                AppFilterChip(
+                  compact: true,
+                  label: Formatters.period(period),
+                  selected: _selectedPeriod == period,
+                  onSelected: (_) => _selectPeriod(period),
                 ),
-                for (final period in periods)
-                  Padding(
-                    padding: const EdgeInsets.only(right: AppSpacing.xs),
-                    child: AppFilterChip(
-                      compact: true,
-                      label: Formatters.period(period),
-                      selected: _selectedPeriod == period,
-                      onSelected: (_) => _selectPeriod(period),
-                    ),
-                  ),
-              ],
-            ),
+            ],
           ),
         ],
         const SizedBox(height: AppSpacing.xs),

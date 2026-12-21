@@ -21,7 +21,6 @@ import '../../domain/entities/care_entities.dart';
 import '../bloc/teacher_care_bloc.dart';
 import '../widgets/care_content_card.dart';
 import '../widgets/care_sent_banner.dart';
-import '../widgets/teacher_care_fields_section.dart';
 
 /// Màn lịch sử sổ chăm sóc đã gửi (`/teacher/care/history`).
 class TeacherCareHistoryPage extends StatelessWidget {

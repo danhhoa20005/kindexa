@@ -198,23 +198,19 @@ class _ParentMenuBodyState extends State<ParentMenuBody> {
         ),
         const SizedBox(height: AppSpacing.sm),
         if (publishedMenus.length > 1) ...[
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(
-              children: [
-                for (final m in publishedMenus)
-                  Padding(
-                    padding: const EdgeInsets.only(right: AppSpacing.xs),
-                    child: AppFilterChip(
-                      label: m.weekNumber > 0
-                          ? '${l10n.nutritionWeekLabel(m.weekNumber)}${m.className.isNotEmpty ? ' · ${m.className}' : ''}'
-                          : m.className,
-                      selected: m.id == menu.id,
-                      onSelected: (_) => context.read<NutritionBloc>().add(NutritionMenuSelected(m.id)),
-                    ),
-                  ),
-              ],
-            ),
+          Wrap(
+            spacing: AppSpacing.xs,
+            runSpacing: AppSpacing.xxs,
+            children: [
+              for (final m in publishedMenus)
+                AppFilterChip(
+                  label: m.weekNumber > 0
+                      ? '${l10n.nutritionWeekLabel(m.weekNumber)}${m.className.isNotEmpty ? ' · ${m.className}' : ''}'
+                      : m.className,
+                  selected: m.id == menu.id,
+                  onSelected: (_) => context.read<NutritionBloc>().add(NutritionMenuSelected(m.id)),
+                ),
+            ],
           ),
           const SizedBox(height: AppSpacing.sm),
         ],

@@ -497,5 +497,8 @@
         "type": "String"
       }
     }
-  }
+  },
+  "homeWidgetPrivacyBadge": "Updated",
+  "homeWidgetPrivacyOpenToView": "Tap to view today",
+  "homeWidgetPrivacyProtectedNote": "Private info hidden"
 }

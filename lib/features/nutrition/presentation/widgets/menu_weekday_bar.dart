@@ -94,31 +94,24 @@ class MenuWeekdayBar extends StatelessWidget {
         NutritionDayHelpers.isMenuCoveringToday(menu, todayKey) ||
         (menu.startDate == null && menu.endDate == null && todayWeekday.isNotEmpty);
 
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      child: Row(
-        children: [
-          Padding(
-            padding: const EdgeInsets.only(right: AppSpacing.xs),
-            child: AppFilterChip(
-              label: l10n.rdNutrAllDays,
-              selected: selectedDayOfWeek == null,
-              onSelected: (_) => onSelected(null),
-            ),
+    return Wrap(
+      spacing: AppSpacing.xs,
+      runSpacing: AppSpacing.xxs,
+      children: [
+        AppFilterChip(
+          label: l10n.rdNutrAllDays,
+          selected: selectedDayOfWeek == null,
+          onSelected: (_) => onSelected(null),
+        ),
+        for (final dayKey in NutritionDayHelpers.orderedWeekdays)
+          AppFilterChip(
+            label: (menuHasToday && dayKey == todayWeekday)
+                ? '${NutritionDayHelpers.dayLabel(context, dayKey)} · ${l10n.rdNutrTodayBadge}'
+                : NutritionDayHelpers.dayLabel(context, dayKey),
+            selected: selectedDayOfWeek == dayKey,
+            onSelected: (_) => onSelected(selectedDayOfWeek == dayKey ? null : dayKey),
           ),
-          for (final dayKey in NutritionDayHelpers.orderedWeekdays)
-            Padding(
-              padding: const EdgeInsets.only(right: AppSpacing.xs),
-              child: AppFilterChip(
-                label: (menuHasToday && dayKey == todayWeekday)
-                    ? '${NutritionDayHelpers.dayLabel(context, dayKey)} · ${l10n.rdNutrTodayBadge}'
-                    : NutritionDayHelpers.dayLabel(context, dayKey),
-                selected: selectedDayOfWeek == dayKey,
-                onSelected: (_) => onSelected(selectedDayOfWeek == dayKey ? null : dayKey),
-              ),
-            ),
-        ],
-      ),
+      ],
     );
   }
 }

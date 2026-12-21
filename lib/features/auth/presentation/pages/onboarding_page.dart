@@ -92,6 +92,16 @@ class _OnboardingPageState extends State<OnboardingPage> {
     }
   }
 
+  void _goToSlide(int index) {
+    if (index == _page || index < 0 || index >= _slideCount) return;
+    AppHaptics.selection();
+    if (context.shouldReduceMotion) {
+      _pageController.jumpToPage(index);
+    } else {
+      _pageController.animateToPage(index, duration: AppDurations.page, curve: AppCurves.spatialPush);
+    }
+  }
+
   void _next() {
     AppHaptics.selection();
     if (_page >= _slideCount - 1) {
@@ -170,15 +180,21 @@ class _OnboardingPageState extends State<OnboardingPage> {
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               for (var i = 0; i < slides.length; i++)
-                                AnimatedContainer(
-                                  duration: reducedMotion ? AppDurations.reducedMotion : AppDurations.standard,
-                                  curve: Curves.easeOutCubic,
-                                  margin: const EdgeInsets.symmetric(horizontal: 3),
-                                  width: i == _page ? 22 : 7,
-                                  height: 7,
-                                  decoration: BoxDecoration(
-                                    borderRadius: AppRadius.chip,
-                                    color: i == _page ? Colors.white : Colors.white.withValues(alpha: 0.62),
+                                ExcludeSemantics(
+                                  child: GestureDetector(
+                                    behavior: HitTestBehavior.opaque,
+                                    onTap: () => _goToSlide(i),
+                                    child: AnimatedContainer(
+                                      duration: reducedMotion ? AppDurations.reducedMotion : AppDurations.standard,
+                                      curve: Curves.easeOutCubic,
+                                      margin: const EdgeInsets.symmetric(horizontal: 3),
+                                      width: i == _page ? 22 : 7,
+                                      height: 7,
+                                      decoration: BoxDecoration(
+                                        borderRadius: AppRadius.chip,
+                                        color: i == _page ? Colors.white : Colors.white.withValues(alpha: 0.62),
+                                      ),
+                                    ),
                                   ),
                                 ),
                             ],

@@ -65,6 +65,7 @@ final class ChatThreadState extends Equatable {
     this.initialFirstUnreadId,
     this.isConversationBlocked = false,
     this.isBlockedByMe = false,
+    this.moderationSupported = true,
     this.reportSubmittedTick = 0,
     this.blockUpdatedTick = 0,
   });
@@ -99,6 +100,9 @@ final class ChatThreadState extends Equatable {
 
   /// `true` khi chính người dùng hiện tại chặn người đối diện (chỉ khi đó mới được bấm "Bỏ chặn").
   final bool isBlockedByMe;
+
+  /// `false` khi máy chủ báo `501 MODULE_NOT_IMPLEMENTED` cho `/chat/blocks` hoặc `/chat/reports` (`PT-P0-08`, `PT-P1-06`).
+  final bool moderationSupported;
   final int reportSubmittedTick;
   final int blockUpdatedTick;
 
@@ -144,6 +148,7 @@ final class ChatThreadState extends Equatable {
     bool clearInitialFirstUnreadId = false,
     bool? isConversationBlocked,
     bool? isBlockedByMe,
+    bool? moderationSupported,
     int? reportSubmittedTick,
     int? blockUpdatedTick,
   }) {
@@ -166,6 +171,7 @@ final class ChatThreadState extends Equatable {
       initialFirstUnreadId: clearInitialFirstUnreadId ? null : (initialFirstUnreadId ?? this.initialFirstUnreadId),
       isConversationBlocked: isConversationBlocked ?? this.isConversationBlocked,
       isBlockedByMe: isBlockedByMe ?? this.isBlockedByMe,
+      moderationSupported: moderationSupported ?? this.moderationSupported,
       reportSubmittedTick: reportSubmittedTick ?? this.reportSubmittedTick,
       blockUpdatedTick: blockUpdatedTick ?? this.blockUpdatedTick,
     );
@@ -191,6 +197,7 @@ final class ChatThreadState extends Equatable {
     initialFirstUnreadId,
     isConversationBlocked,
     isBlockedByMe,
+    moderationSupported,
     reportSubmittedTick,
     blockUpdatedTick,
   ];

@@ -101,26 +101,22 @@ class OpsClassesSection extends StatelessWidget {
         AppSectionHeader(title: l10n.prinStudentListHeader(students.length), topPadding: AppSpacing.md),
         AppSearchBar(controller: searchController, hint: l10n.prinStudentSearchHint, onChanged: onSearchChanged),
         const SizedBox(height: AppSpacing.xs),
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: Row(
-            children: [
+        Wrap(
+          spacing: AppSpacing.xs,
+          runSpacing: AppSpacing.xxs,
+          children: [
+            AppFilterChip(
+              label: l10n.prinAllClassesChip,
+              selected: selectedClassroomId == null,
+              onSelected: (_) => onSelectClassroomFilter(null),
+            ),
+            for (final cls in classrooms)
               AppFilterChip(
-                label: l10n.prinAllClassesChip,
-                selected: selectedClassroomId == null,
-                onSelected: (_) => onSelectClassroomFilter(null),
+                label: cls.name,
+                selected: selectedClassroomId == cls.id,
+                onSelected: (_) => onSelectClassroomFilter(cls.id),
               ),
-              const SizedBox(width: AppSpacing.xs),
-              for (final cls in classrooms) ...[
-                AppFilterChip(
-                  label: cls.name,
-                  selected: selectedClassroomId == cls.id,
-                  onSelected: (_) => onSelectClassroomFilter(cls.id),
-                ),
-                const SizedBox(width: AppSpacing.xs),
-              ],
-            ],
-          ),
+          ],
         ),
         const SizedBox(height: AppSpacing.xs),
         if (students.isEmpty &&

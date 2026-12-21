@@ -6,6 +6,7 @@ import '../../../../core/widgets/app_readable_text.dart';
 import '../../../../core/widgets/lucian_send_button.dart';
 import '../../domain/usecases/chat_usecases.dart';
 import '../bloc/chat_draft_memory.dart';
+import 'chat_quick_templates_bar.dart';
 
 /// Ô nhập và gửi tin nhắn ở đáy luồng trò chuyện: hỗ trợ lưu nháp trong RAM theo phiên,
 /// chỉnh sửa trực tiếp và bộ đếm ký tự.
@@ -19,6 +20,8 @@ class ChatComposer extends StatefulWidget {
     this.editingInitialBody,
     this.onSubmitEdit,
     this.onCancelEdit,
+    this.enableQuickTemplates = false,
+    this.isTeacher = false,
   });
 
   final bool sending;
@@ -28,6 +31,8 @@ class ChatComposer extends StatefulWidget {
   final String? editingInitialBody;
   final void Function(String messageId, String body)? onSubmitEdit;
   final VoidCallback? onCancelEdit;
+  final bool enableQuickTemplates;
+  final bool isTeacher;
 
   @override
   State<ChatComposer> createState() => _ChatComposerState();
@@ -37,6 +42,7 @@ class _ChatComposerState extends State<ChatComposer> {
   late final TextEditingController _controller;
   final FocusNode _focusNode = FocusNode();
   late int _draftGeneration;
+  bool _showTemplates = false;
 
   bool get _isEditing => widget.editingMessageId != null && widget.editingMessageId!.isNotEmpty;
 
@@ -53,6 +59,7 @@ class _ChatComposerState extends State<ChatComposer> {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.editingMessageId != widget.editingMessageId) {
       if (_isEditing) {
+        _showTemplates = false;
         final next = widget.editingInitialBody ?? '';
         _controller.value = TextEditingValue(
           text: next,
@@ -89,6 +96,17 @@ class _ChatComposerState extends State<ChatComposer> {
     setState(() {});
   }
 
+  void _applyTemplate(String sample) {
+    if (_isEditing || widget.sending) return;
+    _controller.value = TextEditingValue(
+      text: sample,
+      selection: TextSelection.collapsed(offset: sample.length),
+    );
+    ChatDraftMemory.write(widget.conversationId, sample, expectedGeneration: _draftGeneration);
+    setState(() => _showTemplates = false);
+    _focusNode.requestFocus();
+  }
+
   void _send() {
     final text = _controller.text;
     if (!ChatRules.isValidBody(text) || widget.sending) return;
@@ -104,7 +122,7 @@ class _ChatComposerState extends State<ChatComposer> {
     widget.onSubmit(text);
     ChatDraftMemory.remove(widget.conversationId);
     _controller.clear();
-    setState(() {});
+    setState(() => _showTemplates = false);
   }
 
   @override
@@ -154,34 +172,58 @@ class _ChatComposerState extends State<ChatComposer> {
                     ],
                   ),
                 ),
+              if (!_isEditing && widget.enableQuickTemplates && _showTemplates)
+                ChatQuickTemplatesBar(
+                  isTeacher: widget.isTeacher,
+                  onSelectTemplate: _applyTemplate,
+                  onClose: () => setState(() => _showTemplates = false),
+                ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(AppSpacing.xs, AppSpacing.xs, AppSpacing.xs, AppSpacing.xs),
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
+                    if (!_isEditing && widget.enableQuickTemplates) ...[
+                      IconButton(
+                        key: const ValueKey<String>('chat.composer.quickTemplatesToggle'),
+                        tooltip: l10n.chatQuickTemplatesTooltip,
+                        constraints: const BoxConstraints(minWidth: AppSizes.minTouch, minHeight: AppSizes.minTouch),
+                        style: IconButton.styleFrom(
+                          backgroundColor: _showTemplates ? scheme.primaryContainer : null,
+                          foregroundColor: _showTemplates ? scheme.onPrimaryContainer : scheme.primary,
+                        ),
+                        onPressed: widget.sending ? null : () => setState(() => _showTemplates = !_showTemplates),
+                        icon: Icon(_showTemplates ? Icons.keyboard_arrow_down_rounded : Icons.bolt_rounded),
+                      ),
+                      const SizedBox(width: 2),
+                    ],
                     Expanded(
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         crossAxisAlignment: CrossAxisAlignment.end,
                         children: [
-                          TextField(
-                            controller: _controller,
-                            focusNode: _focusNode,
-                            minLines: 1,
-                            maxLines: 4,
-                            maxLength: ChatRules.maxBody,
-                            textInputAction: TextInputAction.newline,
-                            textCapitalization: TextCapitalization.sentences,
-                            textAlignVertical: TextAlignVertical.center,
-                            onChanged: _onTextChanged,
-                            decoration: InputDecoration(
-                              hintText: l10n.chatInputHint,
-                              counterText: '',
-                              isDense: true,
-                              constraints: const BoxConstraints(minHeight: AppSizes.minTouch),
-                              contentPadding: const EdgeInsets.symmetric(
-                                horizontal: AppSpacing.md,
-                                vertical: AppSpacing.sm,
+                          Semantics(
+                            label: l10n.chatInputHint,
+                            child: TextField(
+                              controller: _controller,
+                              focusNode: _focusNode,
+                              minLines: 1,
+                              maxLines: 4,
+                              maxLength: ChatRules.maxBody,
+                              keyboardType: TextInputType.multiline,
+                              textInputAction: TextInputAction.newline,
+                              textCapitalization: TextCapitalization.sentences,
+                              textAlignVertical: TextAlignVertical.center,
+                              onChanged: _onTextChanged,
+                              decoration: InputDecoration(
+                                hintText: l10n.chatInputHint,
+                                counterText: '',
+                                isDense: true,
+                                constraints: const BoxConstraints(minHeight: AppSizes.minTouch),
+                                contentPadding: const EdgeInsets.symmetric(
+                                  horizontal: AppSpacing.md,
+                                  vertical: AppSpacing.sm,
+                                ),
                               ),
                             ),
                           ),

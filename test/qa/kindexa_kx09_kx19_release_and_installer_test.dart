@@ -12,14 +12,14 @@ File _resolveRepoFile(String mobileRelative, String repoRootRelative) {
 }
 
 void main() {
-  test('KX-12 (AT-33..AT-34): Phiên bản dòng ứng dụng mới vn.kindexa.app được nâng lên 0.3.4+12 đồng bộ 100%', () {
-    expect(AppBuildInfo.appVersion, '0.3.4');
-    expect(AppBuildInfo.buildNumber, 12);
-    expect(AppBuildInfo.fullVersion, '0.3.4+12');
-    expect(AppBuildInfo.displayVersion, 'v0.3.4');
+  test('KX-12 (AT-33..AT-34): Phiên bản dòng ứng dụng mới vn.kindexa.app được nâng lên 1.0.0+13 đồng bộ 100%', () {
+    expect(AppBuildInfo.appVersion, '1.0.0');
+    expect(AppBuildInfo.buildNumber, 13);
+    expect(AppBuildInfo.fullVersion, '1.0.0+13');
+    expect(AppBuildInfo.displayVersion, 'v1.0.0');
 
     final pubspec = File('pubspec.yaml').readAsStringSync();
-    expect(pubspec, contains('version: 0.3.4+12'));
+    expect(pubspec, contains('version: 1.0.0+13'));
 
     final gradle = File('android/app/build.gradle.kts').readAsStringSync();
     expect(gradle, contains('applicationId = "vn.kindexa.app"'));

@@ -84,11 +84,11 @@ class SceneDelegate: FlutterSceneDelegate {
     options connectionOptions: UIScene.ConnectionOptions
   ) {
     super.scene(scene, willConnectTo: session, options: connectionOptions)
-    handleWidgetURLContexts(connectionOptions.urlContexts)
+    handleWidgetURLContexts(connectionOptions.urlContexts, dispatchImmediately: false)
   }
 
   override func scene(_ scene: UIScene, openURLContexts URLContexts: Set<UIOpenURLContext>) {
-    handleWidgetURLContexts(URLContexts)
+    handleWidgetURLContexts(URLContexts, dispatchImmediately: true)
   }
 
   override func sceneWillResignActive(_ scene: UIScene) {
@@ -101,7 +101,7 @@ class SceneDelegate: FlutterSceneDelegate {
     NativePrivacyShieldManager.shared.hideCover(in: window)
   }
 
-  private func handleWidgetURLContexts(_ contexts: Set<UIOpenURLContext>) {
+  private func handleWidgetURLContexts(_ contexts: Set<UIOpenURLContext>, dispatchImmediately: Bool) {
     for ctx in contexts {
       let url = ctx.url
       guard url.scheme?.lowercased() == "kindexa",
@@ -110,7 +110,10 @@ class SceneDelegate: FlutterSceneDelegate {
             let route = comps.queryItems?.first(where: { $0.name == "route" })?.value else {
         continue
       }
-      NativeSystemNotificationManager.shared.dispatchValidatedRoute(route)
+      NativeSystemNotificationManager.shared.dispatchValidatedRoute(
+        route,
+        dispatchImmediately: dispatchImmediately
+      )
     }
   }
 }

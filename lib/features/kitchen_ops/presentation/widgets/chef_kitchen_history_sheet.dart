@@ -105,23 +105,20 @@ class _ChefKitchenHistoryBodyState extends State<_ChefKitchenHistoryBody> {
                   style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                 ),
                 const SizedBox(height: AppSpacing.sm),
-                SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  child: Row(
-                    children: [
-                      for (final t in KitchenHistoryTab.values) ...[
-                        AppFilterChip(
-                          label: t.label,
-                          selected: _tab == t,
-                          onSelected: (_) {
-                            setState(() => _tab = t);
-                            _ensureLoaded(t);
-                          },
-                        ),
-                        const SizedBox(width: AppSpacing.xs),
-                      ],
-                    ],
-                  ),
+                Wrap(
+                  spacing: AppSpacing.xs,
+                  runSpacing: AppSpacing.xxs,
+                  children: [
+                    for (final t in KitchenHistoryTab.values)
+                      AppFilterChip(
+                        label: t.label,
+                        selected: _tab == t,
+                        onSelected: (_) {
+                          setState(() => _tab = t);
+                          _ensureLoaded(t);
+                        },
+                      ),
+                  ],
                 ),
               ],
             ),

@@ -179,28 +179,44 @@ class _RequestListState extends State<_RequestList> {
     ];
 
     final gutter = AppSpacing.screenGutter(MediaQuery.sizeOf(context).width);
+    final chipWidgets = [
+      for (var i = 0; i < chips.length; i++)
+        AppFilterChip(
+          key: ValueKey(chips[i].$4),
+          label: chips[i].$2,
+          count: chips[i].$3,
+          selected: _statusFilter == chips[i].$1,
+          onSelected: (_) => setState(() => _statusFilter = chips[i].$1),
+        ),
+    ];
+    final useCompactHorizontal =
+        MediaQuery.sizeOf(context).height < 580 || MediaQuery.textScalerOf(context).scale(1) >= 1.6;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Center(
-          child: SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            padding: EdgeInsets.fromLTRB(gutter, 0, gutter, AppSpacing.xs),
-            child: Row(
-              children: [
-                for (var i = 0; i < chips.length; i++) ...[
-                  if (i > 0) const SizedBox(width: AppSpacing.xs),
-                  AppFilterChip(
-                    key: ValueKey(chips[i].$4),
-                    label: chips[i].$2,
-                    count: chips[i].$3,
-                    selected: _statusFilter == chips[i].$1,
-                    onSelected: (_) => setState(() => _statusFilter = chips[i].$1),
+          child: useCompactHorizontal
+              ? SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  padding: EdgeInsets.fromLTRB(gutter, 0, gutter, AppSpacing.xs),
+                  child: Row(
+                    children: [
+                      for (var i = 0; i < chipWidgets.length; i++) ...[
+                        if (i > 0) const SizedBox(width: AppSpacing.xs),
+                        chipWidgets[i],
+                      ],
+                    ],
                   ),
-                ],
-              ],
-            ),
-          ),
+                )
+              : Padding(
+                  padding: EdgeInsets.fromLTRB(gutter, 0, gutter, AppSpacing.xs),
+                  child: Wrap(
+                    alignment: WrapAlignment.center,
+                    spacing: AppSpacing.xs,
+                    runSpacing: AppSpacing.xxs,
+                    children: chipWidgets,
+                  ),
+                ),
         ),
         const Divider(height: 1),
         Expanded(

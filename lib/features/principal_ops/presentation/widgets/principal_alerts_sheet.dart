@@ -176,20 +176,17 @@ class _PrincipalAlertsSheetContentState extends State<PrincipalAlertsSheetConten
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: Row(
-            children: [
-              for (final (cat, label) in cats) ...[
-                AppFilterChip(
-                  label: label,
-                  selected: _category == cat,
-                  onSelected: (_) => setState(() => _category = cat),
-                ),
-                const SizedBox(width: AppSpacing.xs),
-              ],
-            ],
-          ),
+        Wrap(
+          spacing: AppSpacing.xs,
+          runSpacing: AppSpacing.xxs,
+          children: [
+            for (final (cat, label) in cats)
+              AppFilterChip(
+                label: label,
+                selected: _category == cat,
+                onSelected: (_) => setState(() => _category = cat),
+              ),
+          ],
         ),
         const SizedBox(height: AppSpacing.xs),
         Wrap(

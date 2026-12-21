@@ -132,20 +132,17 @@ class PrincipalReportsView extends StatelessWidget {
                               ],
                             )
                           else
-                            SingleChildScrollView(
-                              scrollDirection: Axis.horizontal,
-                              child: Row(
-                                children: [
-                                  for (final (seg, label) in execSegments) ...[
-                                    AppFilterChip(
-                                      label: label,
-                                      selected: state.executiveSegment == seg,
-                                      onSelected: (_) => bloc.add(ExecutiveReportSegmentChanged(seg)),
-                                    ),
-                                    const SizedBox(width: AppSpacing.xs),
-                                  ],
-                                ],
-                              ),
+                            Wrap(
+                              spacing: AppSpacing.xs,
+                              runSpacing: AppSpacing.xxs,
+                              children: [
+                                for (final (seg, label) in execSegments)
+                                  AppFilterChip(
+                                    label: label,
+                                    selected: state.executiveSegment == seg,
+                                    onSelected: (_) => bloc.add(ExecutiveReportSegmentChanged(seg)),
+                                  ),
+                              ],
                             ),
                           if (state.partialFailure != null) ...[
                             const SizedBox(height: AppSpacing.sm),

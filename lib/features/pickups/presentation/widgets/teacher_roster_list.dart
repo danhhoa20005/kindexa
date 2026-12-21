@@ -125,53 +125,46 @@ class TeacherRosterList extends StatelessWidget {
           ],
         ),
         const SizedBox(height: AppSpacing.md),
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: Row(
-            children: [
-              AppFilterChip(
-                label: l10n.classroomsFilterAll,
-                count: state.totalCount,
-                selected: state.filter == PickupRosterFilter.all,
-                onSelected: (_) =>
-                    context.read<TeacherPickupBloc>().add(const TeacherPickupFilterChanged(PickupRosterFilter.all)),
-              ),
-              const SizedBox(width: AppSpacing.xs),
-              AppFilterChip(
-                label: l10n.pickupsFilterWaiting,
-                count: state.waitingCount,
-                selected: state.filter == PickupRosterFilter.waiting,
-                onSelected: (_) =>
-                    context.read<TeacherPickupBloc>().add(const TeacherPickupFilterChanged(PickupRosterFilter.waiting)),
-              ),
-              const SizedBox(width: AppSpacing.xs),
-              AppFilterChip(
-                label: l10n.pickupsFilterUnmarked,
-                count: state.unmarkedCount,
-                selected: state.filter == PickupRosterFilter.unmarked,
-                onSelected: (_) => context.read<TeacherPickupBloc>().add(
-                  const TeacherPickupFilterChanged(PickupRosterFilter.unmarked),
-                ),
-              ),
-              const SizedBox(width: AppSpacing.xs),
-              AppFilterChip(
-                label: l10n.pickupsFilterDeparted,
-                count: state.departedCount,
-                selected: state.filter == PickupRosterFilter.departed,
-                onSelected: (_) => context.read<TeacherPickupBloc>().add(
-                  const TeacherPickupFilterChanged(PickupRosterFilter.departed),
-                ),
-              ),
-              const SizedBox(width: AppSpacing.xs),
-              AppFilterChip(
-                label: l10n.pickupsFilterAbsent,
-                count: state.absentCount,
-                selected: state.filter == PickupRosterFilter.absent,
-                onSelected: (_) =>
-                    context.read<TeacherPickupBloc>().add(const TeacherPickupFilterChanged(PickupRosterFilter.absent)),
-              ),
-            ],
-          ),
+        Wrap(
+          spacing: AppSpacing.xs,
+          runSpacing: AppSpacing.xxs,
+          children: [
+            AppFilterChip(
+              label: l10n.classroomsFilterAll,
+              count: state.totalCount,
+              selected: state.filter == PickupRosterFilter.all,
+              onSelected: (_) =>
+                  context.read<TeacherPickupBloc>().add(const TeacherPickupFilterChanged(PickupRosterFilter.all)),
+            ),
+            AppFilterChip(
+              label: l10n.pickupsFilterWaiting,
+              count: state.waitingCount,
+              selected: state.filter == PickupRosterFilter.waiting,
+              onSelected: (_) =>
+                  context.read<TeacherPickupBloc>().add(const TeacherPickupFilterChanged(PickupRosterFilter.waiting)),
+            ),
+            AppFilterChip(
+              label: l10n.pickupsFilterUnmarked,
+              count: state.unmarkedCount,
+              selected: state.filter == PickupRosterFilter.unmarked,
+              onSelected: (_) =>
+                  context.read<TeacherPickupBloc>().add(const TeacherPickupFilterChanged(PickupRosterFilter.unmarked)),
+            ),
+            AppFilterChip(
+              label: l10n.pickupsFilterDeparted,
+              count: state.departedCount,
+              selected: state.filter == PickupRosterFilter.departed,
+              onSelected: (_) =>
+                  context.read<TeacherPickupBloc>().add(const TeacherPickupFilterChanged(PickupRosterFilter.departed)),
+            ),
+            AppFilterChip(
+              label: l10n.pickupsFilterAbsent,
+              count: state.absentCount,
+              selected: state.filter == PickupRosterFilter.absent,
+              onSelected: (_) =>
+                  context.read<TeacherPickupBloc>().add(const TeacherPickupFilterChanged(PickupRosterFilter.absent)),
+            ),
+          ],
         ),
         const SizedBox(height: AppSpacing.sm),
         AppSearchBar(

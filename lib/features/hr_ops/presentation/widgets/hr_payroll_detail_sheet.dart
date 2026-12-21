@@ -94,20 +94,17 @@ class _HrPayrollDetailSheetState extends State<_HrPayrollDetailSheet> {
           ),
           if (widget.flaggedEntries.length > 1) ...[
             const SizedBox(height: AppSpacing.xs),
-            SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: Row(
-                children: [
-                  for (final item in widget.flaggedEntries) ...[
-                    AppFilterChip(
-                      label: item.employeeName,
-                      selected: item.id == _entry.id,
-                      onSelected: (_) => setState(() => _entry = item),
-                    ),
-                    const SizedBox(width: AppSpacing.xs),
-                  ],
-                ],
-              ),
+            Wrap(
+              spacing: AppSpacing.xs,
+              runSpacing: AppSpacing.xxs,
+              children: [
+                for (final item in widget.flaggedEntries)
+                  AppFilterChip(
+                    label: item.employeeName,
+                    selected: item.id == _entry.id,
+                    onSelected: (_) => setState(() => _entry = item),
+                  ),
+              ],
             ),
           ],
           const SizedBox(height: AppSpacing.sm),

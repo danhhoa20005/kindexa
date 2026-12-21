@@ -142,26 +142,23 @@ class _HrDailyAttendanceTabState extends State<HrDailyAttendanceTab> {
           onChanged: (v) => setState(() => _query = v),
         ),
         const SizedBox(height: AppSpacing.xs),
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: Row(
-            children: [
-              for (final opt in [
-                ('all', l10n.hrOpsAll),
-                ('complete', l10n.hrOpsCompletePunch),
-                ('missing', l10n.hrOpsMissingPunch),
-                ('late', l10n.hrOpsLateLabel),
-                ('no_punch', l10n.hrOpsNoPunch),
-              ]) ...[
-                AppFilterChip(
-                  label: opt.$2,
-                  selected: _statusFilter == opt.$1,
-                  onSelected: (_) => setState(() => _statusFilter = opt.$1),
-                ),
-                const SizedBox(width: AppSpacing.xs),
-              ],
-            ],
-          ),
+        Wrap(
+          spacing: AppSpacing.xs,
+          runSpacing: AppSpacing.xxs,
+          children: [
+            for (final opt in [
+              ('all', l10n.hrOpsAll),
+              ('complete', l10n.hrOpsCompletePunch),
+              ('missing', l10n.hrOpsMissingPunch),
+              ('late', l10n.hrOpsLateLabel),
+              ('no_punch', l10n.hrOpsNoPunch),
+            ])
+              AppFilterChip(
+                label: opt.$2,
+                selected: _statusFilter == opt.$1,
+                onSelected: (_) => setState(() => _statusFilter = opt.$1),
+              ),
+          ],
         ),
         if (hasQuery && rows.isEmpty && corrections.isEmpty && liveEvents.isEmpty) ...[
           const SizedBox(height: AppSpacing.sm),

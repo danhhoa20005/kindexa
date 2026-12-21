@@ -131,20 +131,17 @@ class _GuardPickupRosterTabState extends State<GuardPickupRosterTab> {
                 if (state.classrooms.isEmpty)
                   AppCard(child: Text(l10n.guardNoActiveClassrooms))
                 else ...[
-                  SingleChildScrollView(
-                    scrollDirection: Axis.horizontal,
-                    child: Row(
-                      children: [
-                        for (final cls in state.classrooms) ...[
-                          AppFilterChip(
-                            label: cls.name,
-                            selected: cls.id == state.selectedClassroomId,
-                            onSelected: (_) => bloc.add(GuardGateClassroomSelected(cls.id)),
-                          ),
-                          const SizedBox(width: AppSpacing.xs),
-                        ],
-                      ],
-                    ),
+                  Wrap(
+                    spacing: AppSpacing.xs,
+                    runSpacing: AppSpacing.xxs,
+                    children: [
+                      for (final cls in state.classrooms)
+                        AppFilterChip(
+                          label: cls.name,
+                          selected: cls.id == state.selectedClassroomId,
+                          onSelected: (_) => bloc.add(GuardGateClassroomSelected(cls.id)),
+                        ),
+                    ],
                   ),
                   const SizedBox(height: AppSpacing.sm),
                   if (state.rosterLoading)
@@ -179,46 +176,41 @@ class _GuardPickupRosterTabState extends State<GuardPickupRosterTab> {
                           onChanged: (value) => setState(() => _query = value),
                         ),
                         const SizedBox(height: AppSpacing.xs),
-                        SingleChildScrollView(
-                          scrollDirection: Axis.horizontal,
-                          child: Row(
-                            children: [
-                              AppFilterChip(
-                                label: l10n.guardFilterAll,
-                                count: items.length,
-                                selected: _statusFilter == _RosterStatusFilter.all,
-                                onSelected: (_) => setState(() => _statusFilter = _RosterStatusFilter.all),
-                              ),
-                              const SizedBox(width: AppSpacing.xs),
-                              AppFilterChip(
-                                label: l10n.guardStatusWaitingPickup,
-                                count: waitingCount,
-                                selected: _statusFilter == _RosterStatusFilter.waiting,
-                                onSelected: (_) => setState(() => _statusFilter = _RosterStatusFilter.waiting),
-                              ),
-                              const SizedBox(width: AppSpacing.xs),
-                              AppFilterChip(
-                                label: l10n.statusScheduled,
-                                count: scheduledCount,
-                                selected: _statusFilter == _RosterStatusFilter.scheduled,
-                                onSelected: (_) => setState(() => _statusFilter = _RosterStatusFilter.scheduled),
-                              ),
-                              const SizedBox(width: AppSpacing.xs),
-                              AppFilterChip(
-                                label: l10n.statusConfirmed,
-                                count: departedCount,
-                                selected: _statusFilter == _RosterStatusFilter.departed,
-                                onSelected: (_) => setState(() => _statusFilter = _RosterStatusFilter.departed),
-                              ),
-                              const SizedBox(width: AppSpacing.xs),
-                              AppFilterChip(
-                                label: l10n.guardStatusAbsent,
-                                count: absentCount,
-                                selected: _statusFilter == _RosterStatusFilter.absent,
-                                onSelected: (_) => setState(() => _statusFilter = _RosterStatusFilter.absent),
-                              ),
-                            ],
-                          ),
+                        Wrap(
+                          spacing: AppSpacing.xs,
+                          runSpacing: AppSpacing.xxs,
+                          children: [
+                            AppFilterChip(
+                              label: l10n.guardFilterAll,
+                              count: items.length,
+                              selected: _statusFilter == _RosterStatusFilter.all,
+                              onSelected: (_) => setState(() => _statusFilter = _RosterStatusFilter.all),
+                            ),
+                            AppFilterChip(
+                              label: l10n.guardStatusWaitingPickup,
+                              count: waitingCount,
+                              selected: _statusFilter == _RosterStatusFilter.waiting,
+                              onSelected: (_) => setState(() => _statusFilter = _RosterStatusFilter.waiting),
+                            ),
+                            AppFilterChip(
+                              label: l10n.statusScheduled,
+                              count: scheduledCount,
+                              selected: _statusFilter == _RosterStatusFilter.scheduled,
+                              onSelected: (_) => setState(() => _statusFilter = _RosterStatusFilter.scheduled),
+                            ),
+                            AppFilterChip(
+                              label: l10n.statusConfirmed,
+                              count: departedCount,
+                              selected: _statusFilter == _RosterStatusFilter.departed,
+                              onSelected: (_) => setState(() => _statusFilter = _RosterStatusFilter.departed),
+                            ),
+                            AppFilterChip(
+                              label: l10n.guardStatusAbsent,
+                              count: absentCount,
+                              selected: _statusFilter == _RosterStatusFilter.absent,
+                              onSelected: (_) => setState(() => _statusFilter = _RosterStatusFilter.absent),
+                            ),
+                          ],
                         ),
                       ],
                       if (scheduledOnly.isNotEmpty) ...[

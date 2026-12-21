@@ -318,17 +318,17 @@ class _ParentScopeBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final bloc = context.read<AnnouncementsBloc>();
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
+    return Padding(
       padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.xs, AppSpacing.md, AppSpacing.xs),
-      child: Row(
+      child: Wrap(
+        spacing: AppSpacing.xs,
+        runSpacing: AppSpacing.xxs,
         children: [
           AppFilterChip(
             label: l10n.rdAnnFilterMyChildClass,
             selected: filterByChildClass,
             onSelected: (_) => bloc.add(const AnnouncementsParentFilterModeChanged(filterByChildClass: true)),
           ),
-          const SizedBox(width: AppSpacing.xs),
           AppFilterChip(
             label: l10n.rdAnnFilterAllAnnouncements,
             selected: !filterByChildClass,
@@ -349,38 +349,43 @@ class _PrincipalScopeBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bloc = context.read<AnnouncementsBloc>();
+    final useCompactHorizontal =
+        MediaQuery.sizeOf(context).height < 580 || MediaQuery.textScalerOf(context).scale(1) >= 1.6;
     return BlocBuilder<ClassSelectorBloc, ClassSelectorState>(
       builder: (context, classState) {
-        return SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.xs, AppSpacing.md, AppSpacing.xs),
-          child: Row(
-            children: [
-              Padding(
-                padding: const EdgeInsets.only(right: AppSpacing.xs),
-                child: AppFilterChip(
-                  label: context.l10n.announcementsAllClasses,
-                  selected: selectedClassroomId == null,
-                  onSelected: (_) => bloc.add(const AnnouncementsClassroomChanged(null)),
-                ),
-              ),
-              for (final room in classState.classrooms)
-                Padding(
-                  padding: const EdgeInsets.only(right: AppSpacing.xs),
-                  child: AppFilterChip(
-                    label: room.name,
-                    selected: selectedClassroomId == room.id,
-                    onSelected: (_) {
-                      // Đồng bộ lớp đang xem với ClassSelectorBloc để nút tạo thông báo gửi đúng lớp.
-                      if (classState.selectedId != room.id) {
-                        context.read<ClassSelectorBloc>().add(ClassSelected(room.id));
-                      }
-                      bloc.add(AnnouncementsClassroomChanged(room.id));
-                    },
-                  ),
-                ),
-            ],
+        final chips = <Widget>[
+          AppFilterChip(
+            label: context.l10n.announcementsAllClasses,
+            selected: selectedClassroomId == null,
+            onSelected: (_) => bloc.add(const AnnouncementsClassroomChanged(null)),
           ),
+          for (final room in classState.classrooms)
+            AppFilterChip(
+              label: room.name,
+              selected: selectedClassroomId == room.id,
+              onSelected: (_) {
+                // Đồng bộ lớp đang xem với ClassSelectorBloc để nút tạo thông báo gửi đúng lớp.
+                if (classState.selectedId != room.id) {
+                  context.read<ClassSelectorBloc>().add(ClassSelected(room.id));
+                }
+                bloc.add(AnnouncementsClassroomChanged(room.id));
+              },
+            ),
+        ];
+        if (useCompactHorizontal) {
+          return SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.xs, AppSpacing.md, AppSpacing.xs),
+            child: Row(
+              children: [
+                for (var i = 0; i < chips.length; i++) ...[if (i > 0) const SizedBox(width: AppSpacing.xs), chips[i]],
+              ],
+            ),
+          );
+        }
+        return Padding(
+          padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.xs, AppSpacing.md, AppSpacing.xs),
+          child: Wrap(spacing: AppSpacing.xs, runSpacing: AppSpacing.xxs, children: chips),
         );
       },
     );

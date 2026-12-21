@@ -21,7 +21,7 @@ Future<void> showStudentAttendanceHistorySheet(BuildContext context, {required S
     context,
     showCloseButton: true,
     builder: (_) => BlocProvider(
-      create: (_) => sl<ParentAttendanceBloc>()..add(ParentAttendanceStarted(student.id)),
+      create: (_) => sl<ParentAttendanceBloc>()..add(ParentAttendanceStarted(student.id, rollingDays: 30)),
       child: StudentAttendanceHistorySheet(student: student),
     ),
   );
@@ -44,9 +44,17 @@ class StudentAttendanceHistorySheet extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(
-              l10n.ptUpStudentAttHistoryTitle(student.fullName),
-              style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
+            Row(
+              children: [
+                Icon(Icons.event_available_rounded, size: 22, color: theme.colorScheme.primary),
+                const SizedBox(width: AppSpacing.xs),
+                Expanded(
+                  child: Text(
+                    l10n.ptUpStudentAttHistoryTitle(student.fullName),
+                    style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
+                  ),
+                ),
+              ],
             ),
             if (student.studentCode.isNotEmpty) ...[
               const SizedBox(height: AppSpacing.xxs),
@@ -99,11 +107,17 @@ class StudentAttendanceHistorySheet extends StatelessWidget {
                       ),
                       const SizedBox(height: AppSpacing.sm),
                       Flexible(
-                        child: ListView.separated(
-                          shrinkWrap: true,
-                          itemCount: recent.length,
-                          separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.xs),
-                          itemBuilder: (_, index) => AttendanceRecordTile(record: recent[index]),
+                        child: SingleChildScrollView(
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              for (var index = 0; index < recent.length; index++) ...[
+                                if (index > 0) const SizedBox(height: AppSpacing.xs),
+                                AttendanceRecordTile(record: recent[index]),
+                              ],
+                            ],
+                          ),
                         ),
                       ),
                     ],

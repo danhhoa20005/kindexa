@@ -35,6 +35,11 @@ class TeacherTodayBentoGrid extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        if (isTenantModuleEnabled(context, TenantModules.nutrition) &&
+            (state.dietaryAlerts.failure != null || (state.dietaryAlerts.data?.count ?? 0) > 0)) ...[
+          _DietaryNotice(slice: state.dietaryAlerts),
+          const SizedBox(height: AppSpacing.xs + 2),
+        ],
         if (showOverview) ...[
           _AttendanceHeroAndMeter(
             slice: state.classOverview,
@@ -43,11 +48,6 @@ class TeacherTodayBentoGrid extends StatelessWidget {
             onRetry: onRetryOverview,
           ),
           const SizedBox(height: AppSpacing.xs + 2),
-        ],
-        if (isTenantModuleEnabled(context, TenantModules.nutrition) &&
-            (state.dietaryAlerts.failure != null || (state.dietaryAlerts.data?.count ?? 0) > 0)) ...[
-          _DietaryNotice(slice: state.dietaryAlerts),
-          const SizedBox(height: AppSpacing.xs),
         ],
         const _TeacherHeroQuickPills(),
         const SizedBox(height: AppSpacing.sm),
@@ -64,15 +64,21 @@ class _DietaryNotice extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final failed = slice.failure != null;
+    final highDanger = !failed && (slice.data?.hasHighDanger ?? false);
+    final isUrgent = failed || highDanger;
     final sem = context.semantic;
     return HomeQuickAction(
       key: const ValueKey('teacher_dietary_notice'),
       label: failed
           ? context.l10n.teacherHomeDietaryLoadFailed
-          : context.l10n.teacherHomeDietaryAlertsCount(slice.data!.count),
-      icon: failed ? Icons.refresh_rounded : Icons.medical_services_outlined,
-      bg: sem.warningContainer,
-      fg: sem.warning,
+          : (highDanger
+                ? context.l10n.teacherHomeDietaryHighDangerCount(slice.data!.count)
+                : context.l10n.teacherHomeDietaryAlertsCount(slice.data!.count)),
+      icon: failed
+          ? Icons.refresh_rounded
+          : (highDanger ? Icons.warning_amber_rounded : Icons.medical_services_outlined),
+      bg: isUrgent ? sem.dangerContainer : sem.warningContainer,
+      fg: isUrgent ? sem.danger : sem.warning,
       onTap: failed
           ? () => context.read<TeacherHomeBloc>().add(const TeacherHomeSectionRetried(TeacherHomeSection.dietaryAlerts))
           : () => pushFromTeacherHome(context, TeacherHomePaths.menu),

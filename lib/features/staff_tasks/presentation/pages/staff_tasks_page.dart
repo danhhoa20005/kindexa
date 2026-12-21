@@ -150,7 +150,9 @@ class _StaffTasksViewState extends State<StaffTasksView> {
       ('urgent', l10n.rdTaskPriorityUrgent),
     ];
 
-    final scrollStatuses = teacherView;
+    final useCompactHorizontal =
+        MediaQuery.sizeOf(context).height < 580 || MediaQuery.textScalerOf(context).scale(1) >= 1.6;
+    final scrollStatuses = useCompactHorizontal;
     final statuses = Wrap(
       spacing: AppSpacing.xs,
       runSpacing: AppSpacing.xs,
@@ -232,35 +234,59 @@ class _StaffTasksViewState extends State<StaffTasksView> {
                       AppResponsiveFrame(
                         child: Padding(
                           padding: EdgeInsets.fromLTRB(gutter, 0, gutter, AppSpacing.xs),
-                          child: SingleChildScrollView(
-                            scrollDirection: Axis.horizontal,
-                            child: Row(
-                              children: [
-                                if (showInternalNotices)
-                                  Padding(
-                                    padding: const EdgeInsets.only(right: AppSpacing.xs),
-                                    child: OutlinedButton.icon(
-                                      style: OutlinedButton.styleFrom(
-                                        minimumSize: const Size(AppSizes.minTouch, AppSizes.minTouch),
-                                        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+                          child: useCompactHorizontal
+                              ? SingleChildScrollView(
+                                  scrollDirection: Axis.horizontal,
+                                  child: Row(
+                                    children: [
+                                      if (showInternalNotices)
+                                        Padding(
+                                          padding: const EdgeInsets.only(right: AppSpacing.xs),
+                                          child: OutlinedButton.icon(
+                                            style: OutlinedButton.styleFrom(
+                                              minimumSize: const Size(AppSizes.minTouch, AppSizes.minTouch),
+                                              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+                                            ),
+                                            onPressed: () => _openInternalNotices(context),
+                                            icon: const Icon(Icons.campaign_outlined, size: AppSizes.iconSm),
+                                            label: Text(l10n.rdTaskOpenInternalNotices),
+                                          ),
+                                        ),
+                                      for (final (code, label) in priorityOptions)
+                                        Padding(
+                                          padding: const EdgeInsets.only(right: AppSpacing.xs),
+                                          child: AppFilterChip(
+                                            label: label,
+                                            selected: _priorityFilter == code,
+                                            onSelected: (_) => _selectPriority(code),
+                                          ),
+                                        ),
+                                    ],
+                                  ),
+                                )
+                              : Wrap(
+                                  spacing: AppSpacing.xs,
+                                  runSpacing: AppSpacing.xxs,
+                                  crossAxisAlignment: WrapCrossAlignment.center,
+                                  children: [
+                                    if (showInternalNotices)
+                                      OutlinedButton.icon(
+                                        style: OutlinedButton.styleFrom(
+                                          minimumSize: const Size(AppSizes.minTouch, AppSizes.minTouch),
+                                          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+                                        ),
+                                        onPressed: () => _openInternalNotices(context),
+                                        icon: const Icon(Icons.campaign_outlined, size: AppSizes.iconSm),
+                                        label: Text(l10n.rdTaskOpenInternalNotices),
                                       ),
-                                      onPressed: () => _openInternalNotices(context),
-                                      icon: const Icon(Icons.campaign_outlined, size: AppSizes.iconSm),
-                                      label: Text(l10n.rdTaskOpenInternalNotices),
-                                    ),
-                                  ),
-                                for (final (code, label) in priorityOptions)
-                                  Padding(
-                                    padding: const EdgeInsets.only(right: AppSpacing.xs),
-                                    child: AppFilterChip(
-                                      label: label,
-                                      selected: _priorityFilter == code,
-                                      onSelected: (_) => _selectPriority(code),
-                                    ),
-                                  ),
-                              ],
-                            ),
-                          ),
+                                    for (final (code, label) in priorityOptions)
+                                      AppFilterChip(
+                                        label: label,
+                                        selected: _priorityFilter == code,
+                                        onSelected: (_) => _selectPriority(code),
+                                      ),
+                                  ],
+                                ),
                         ),
                       ),
                       if (state.hasUnknownWrite)
@@ -329,28 +355,21 @@ class _StaffTasksViewState extends State<StaffTasksView> {
                                         ),
                                       StaffTasksSummarySection(tasks: state.tasks, showTotals: !teacherView),
                                       const SizedBox(height: AppSpacing.sm),
-                                      SingleChildScrollView(
-                                        scrollDirection: Axis.horizontal,
-                                        child: Row(
-                                          children: [
-                                            for (final (qf, label) in [
-                                              (_TaskQuickFilter.all, l10n.staffTasksFilterAllCount(state.tasks.length)),
-                                              (_TaskQuickFilter.today, l10n.staffTasksFilterTodayCount(todayCount)),
-                                              (
-                                                _TaskQuickFilter.overdue,
-                                                l10n.staffTasksFilterOverdueCount(overdueCount),
-                                              ),
-                                            ])
-                                              Padding(
-                                                padding: const EdgeInsets.only(right: AppSpacing.xs),
-                                                child: AppFilterChip(
-                                                  label: label,
-                                                  selected: _quickFilter == qf,
-                                                  onSelected: (_) => setState(() => _quickFilter = qf),
-                                                ),
-                                              ),
-                                          ],
-                                        ),
+                                      Wrap(
+                                        spacing: AppSpacing.xs,
+                                        runSpacing: AppSpacing.xxs,
+                                        children: [
+                                          for (final (qf, label) in [
+                                            (_TaskQuickFilter.all, l10n.staffTasksFilterAllCount(state.tasks.length)),
+                                            (_TaskQuickFilter.today, l10n.staffTasksFilterTodayCount(todayCount)),
+                                            (_TaskQuickFilter.overdue, l10n.staffTasksFilterOverdueCount(overdueCount)),
+                                          ])
+                                            AppFilterChip(
+                                              label: label,
+                                              selected: _quickFilter == qf,
+                                              onSelected: (_) => setState(() => _quickFilter = qf),
+                                            ),
+                                        ],
                                       ),
                                       if (visibleTasks.isEmpty) ...[
                                         const SizedBox(height: AppSpacing.sm),

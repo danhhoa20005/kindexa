@@ -257,24 +257,21 @@ class _HrApprovalHistorySheet extends StatelessWidget {
                 style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
               ),
               const SizedBox(height: AppSpacing.xs),
-              SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: Row(
-                  children: [
-                    for (final opt in [
-                      (null, l10n.hrOpsApprovalsFilter),
-                      ('leave', l10n.hrOpsLeaveTab),
-                      ('timekeeping', l10n.hrOpsAttendanceTab),
-                    ]) ...[
-                      AppFilterChip(
-                        label: opt.$2,
-                        selected: state.historyCategory == opt.$1,
-                        onSelected: (_) => bloc.add(HrAuditHistoryRequested(category: opt.$1)),
-                      ),
-                      const SizedBox(width: AppSpacing.xs),
-                    ],
-                  ],
-                ),
+              Wrap(
+                spacing: AppSpacing.xs,
+                runSpacing: AppSpacing.xxs,
+                children: [
+                  for (final opt in [
+                    (null, l10n.hrOpsApprovalsFilter),
+                    ('leave', l10n.hrOpsLeaveTab),
+                    ('timekeeping', l10n.hrOpsAttendanceTab),
+                  ])
+                    AppFilterChip(
+                      label: opt.$2,
+                      selected: state.historyCategory == opt.$1,
+                      onSelected: (_) => bloc.add(HrAuditHistoryRequested(category: opt.$1)),
+                    ),
+                ],
               ),
               const SizedBox(height: AppSpacing.sm),
               if (state.historyStatus == LoadStatus.loading)

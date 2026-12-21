@@ -115,7 +115,8 @@ final class NativeHomeWidgetManager: NSObject {
       let fileUrl = container.appendingPathComponent(Self.fileName)
       try? jsonData.write(to: fileUrl, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
     }
-    UserDefaults(suiteName: Self.appGroupId)?.set(jsonData, forKey: Self.defaultsKey)
+    // PT-P0-03: Không nhân bản snapshot sang UserDefaults không mã hóa; dọn khóa cũ nếu còn tồn tại.
+    UserDefaults(suiteName: Self.appGroupId)?.removeObject(forKey: Self.defaultsKey)
     reloadTimelines()
   }
 
@@ -177,8 +178,10 @@ final class NativeSystemNotificationManager: NSObject, UNUserNotificationCenterD
   private static let privateCategoryId = "KINDEXA_PRIVATE"
   private var channel: FlutterMethodChannel?
   private var pendingInitialRoute: String?
+  private var dartListenerReady = false
 
   func register(messenger: FlutterBinaryMessenger) {
+    dartListenerReady = false
     let privateCategory = UNNotificationCategory(
       identifier: Self.privateCategoryId,
       actions: [],
@@ -249,6 +252,7 @@ final class NativeSystemNotificationManager: NSObject, UNUserNotificationCenterD
         result(nil)
       }
     case "consumeInitialRoute":
+      dartListenerReady = true
       let route = pendingInitialRoute
       pendingInitialRoute = nil
       result(route)
@@ -340,7 +344,9 @@ final class NativeSystemNotificationManager: NSObject, UNUserNotificationCenterD
   }
 
   /// Chuyển đường dẫn nội bộ từ WidgetKit (`kindexa://widget?route=...`) hoặc thông báo hệ thống lên Dart router.
-  func dispatchValidatedRoute(_ rawRoute: String) {
+  /// Chỉ đẩy ngay qua MethodChannel khi Dart đã gọi `consumeInitialRoute` (chứng tỏ handler phía Dart đã sẵn sàng),
+  /// tránh mất route mở app lúc cold-start.
+  func dispatchValidatedRoute(_ rawRoute: String, dispatchImmediately: Bool = true) {
     let trimmed = rawRoute.trimmingCharacters(in: .whitespacesAndNewlines)
     guard trimmed.hasPrefix("/"),
           !trimmed.hasPrefix("//"),
@@ -352,7 +358,7 @@ final class NativeSystemNotificationManager: NSObject, UNUserNotificationCenterD
           !trimmed.lowercased().hasPrefix("/superadmin") else {
       return
     }
-    if let methodChannel = channel {
+    if dispatchImmediately, dartListenerReady, let methodChannel = channel {
       DispatchQueue.main.async {
         methodChannel.invokeMethod("onNotificationTap", arguments: ["route": trimmed])
       }

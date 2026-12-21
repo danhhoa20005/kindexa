@@ -80,48 +80,41 @@ class _HrEmployeesTabState extends State<HrEmployeesTab> {
           onChanged: (q) => bloc.add(HrDirectorySearchChanged(q)),
         ),
         const SizedBox(height: AppSpacing.xs),
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: Row(
-            children: [
-              for (final opt in [
-                ('all', l10n.hrOpsAll),
-                ('active', l10n.hrOpsActiveShort),
-                ('on_leave', l10n.hrOpsOnLeave),
-                ('resigned', l10n.hrOpsResignedShort),
-              ]) ...[
-                AppFilterChip(
-                  label: opt.$2,
-                  selected: state.statusFilter == opt.$1,
-                  onSelected: (_) => bloc.add(HrDirectoryStatusFilterChanged(opt.$1)),
-                ),
-                const SizedBox(width: AppSpacing.xs),
-              ],
-            ],
-          ),
+        Wrap(
+          spacing: AppSpacing.xs,
+          runSpacing: AppSpacing.xxs,
+          children: [
+            for (final opt in [
+              ('all', l10n.hrOpsAll),
+              ('active', l10n.hrOpsActiveShort),
+              ('on_leave', l10n.hrOpsOnLeave),
+              ('resigned', l10n.hrOpsResignedShort),
+            ])
+              AppFilterChip(
+                label: opt.$2,
+                selected: state.statusFilter == opt.$1,
+                onSelected: (_) => bloc.add(HrDirectoryStatusFilterChanged(opt.$1)),
+              ),
+          ],
         ),
         if (state.departments.isNotEmpty) ...[
           const SizedBox(height: AppSpacing.xxs),
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(
-              children: [
+          Wrap(
+            spacing: AppSpacing.xs,
+            runSpacing: AppSpacing.xxs,
+            children: [
+              AppFilterChip(
+                label: l10n.hrOpsEmpAllDepts,
+                selected: state.departmentFilter == null,
+                onSelected: (_) => bloc.add(const HrDirectoryDepartmentFilterChanged(null)),
+              ),
+              for (final d in state.departments)
                 AppFilterChip(
-                  label: l10n.hrOpsEmpAllDepts,
-                  selected: state.departmentFilter == null,
-                  onSelected: (_) => bloc.add(const HrDirectoryDepartmentFilterChanged(null)),
+                  label: d.name,
+                  selected: state.departmentFilter == d.id,
+                  onSelected: (_) => bloc.add(HrDirectoryDepartmentFilterChanged(d.id)),
                 ),
-                const SizedBox(width: AppSpacing.xs),
-                for (final d in state.departments) ...[
-                  AppFilterChip(
-                    label: d.name,
-                    selected: state.departmentFilter == d.id,
-                    onSelected: (_) => bloc.add(HrDirectoryDepartmentFilterChanged(d.id)),
-                  ),
-                  const SizedBox(width: AppSpacing.xs),
-                ],
-              ],
-            ),
+            ],
           ),
         ],
         const SizedBox(height: AppSpacing.sm),

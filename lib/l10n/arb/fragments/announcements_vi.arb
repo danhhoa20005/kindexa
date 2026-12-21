@@ -36,5 +36,18 @@
   "rdAnnMessageTeacher": "Trao đổi với giáo viên",
   "rdAnnLoadMore": "Xem thêm hoạt động cũ hơn",
   "rdAnnFilterMyChildClass": "Theo lớp của bé",
-  "rdAnnFilterAllAnnouncements": "Tất cả thông báo"
+  "rdAnnFilterAllAnnouncements": "Tất cả thông báo",
+  "announcementsQuickTemplatesLabel": "Mẫu soạn nhanh",
+  "announcementsTplSuppliesChip": "Đồ dùng đầu tuần",
+  "announcementsTplSuppliesTitle": "Dặn dò chuẩn bị đồ dùng cá nhân đầu tuần cho các con",
+  "announcementsTplSuppliesBody": "Kính gửi Quý Phụ huynh, đầu tuần mới nhờ bố mẹ chuẩn bị quần áo dự phòng, khăn mặt và bình nước cá nhân ghi tên bé trong ba lô giúp cô nhé. Trân trọng cảm ơn!",
+  "announcementsTplWarmthChip": "Giữ ấm giao mùa",
+  "announcementsTplWarmthTitle": "Lưu ý giữ ấm sức khỏe cho các con khi chuyển mùa",
+  "announcementsTplWarmthBody": "Kính gửi Quý Phụ huynh, thời tiết sáng sớm và chiều muộn chuyển lạnh, nhờ bố mẹ mặc thêm áo khoác mỏng và gửi kèm 1–2 bộ đồ dài tay trong cặp cho các con ạ.",
+  "announcementsTplGrowthChip": "Lịch cân đo",
+  "announcementsTplGrowthTitle": "Thông báo lịch cân đo & theo dõi sức khỏe định kỳ",
+  "announcementsTplGrowthBody": "Kính gửi Quý Phụ huynh, tuần này lớp tổ chức cân đo chiều cao, cân nặng định kỳ và cập nhật trên ứng dụng. Nhờ bố mẹ cho các con đi học đầy đủ, đúng giờ nhé ạ!",
+  "announcementsTplActivityChip": "Trải nghiệm lớp",
+  "announcementsTplActivityTitle": "Thông báo hoạt động trải nghiệm & vui chơi tập thể",
+  "announcementsTplActivityBody": "Kính gửi Quý Phụ huynh, lớp sẽ tổ chức hoạt động trải nghiệm kỹ năng cho các con. Nhờ bố mẹ cho bé mặc trang phục gọn gàng, thoải mái để con tham gia vui vẻ nhé!"
 }

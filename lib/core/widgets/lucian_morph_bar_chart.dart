@@ -102,9 +102,15 @@ class _LucianMorphBarChartState extends State<LucianMorphBarChart> {
             runSpacing: 2,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              Text(
-                headerLabel,
-                style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant, fontWeight: FontWeight.w700),
+              Semantics(
+                header: true,
+                child: Text(
+                  headerLabel,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: scheme.onSurfaceVariant,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
               ),
               if (headerDelta != null && headerDelta.isNotEmpty)
                 Text(
@@ -176,9 +182,11 @@ class _LucianMorphBarChartState extends State<LucianMorphBarChart> {
                       child: Row(
                         children: [
                           Expanded(
-                            child: CustomPaint(
-                              size: const Size(double.infinity, 1.5),
-                              painter: _DashedLinePainter(color: scheme.primary.withValues(alpha: 0.7)),
+                            child: RepaintBoundary(
+                              child: CustomPaint(
+                                size: const Size(double.infinity, 1.5),
+                                painter: _DashedLinePainter(color: scheme.primary.withValues(alpha: 0.7)),
+                              ),
                             ),
                           ),
                           const SizedBox(width: AppSpacing.xxs),

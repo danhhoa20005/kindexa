@@ -158,6 +158,22 @@ void main() {
         ),
       );
 
+      // Mặc định (includePersonalDetails = false): không ghi bất kỳ PII trẻ/lớp/người đón xuống đĩa.
+      final redactedSnap = buildParentHomeWidgetSnapshot(
+        l10n: l10n,
+        locale: 'vi',
+        child: child,
+        schoolName: 'Mầm non Kindexa',
+        state: stateScheduled,
+        showAttendance: true,
+        showPickup: true,
+        showCare: true,
+        now: DateTime.utc(2026, 12, 19, 2, 0),
+      );
+      expect(redactedSnap.title, 'Kindexa');
+      expect(redactedSnap.toChannelMap().values.join(' '), isNot(contains('Bé Minh Anh')));
+      expect(redactedSnap.toChannelMap().values.join(' '), isNot(contains('Ông Nội')));
+
       final snap = buildParentHomeWidgetSnapshot(
         l10n: l10n,
         locale: 'vi',
@@ -167,6 +183,7 @@ void main() {
         showAttendance: true,
         showPickup: true,
         showCare: true,
+        includePersonalDetails: true,
         now: DateTime.utc(2026, 12, 19, 2, 0),
       );
 
@@ -200,6 +217,7 @@ void main() {
         showAttendance: true,
         showPickup: true,
         showCare: true,
+        includePersonalDetails: true,
         now: DateTime.utc(2026, 12, 19, 9, 45),
       );
       expect(checkoutSnap.badgeLabel, l10n.ptUpHandoverConfirmedTitle);
@@ -247,6 +265,20 @@ void main() {
         ),
       );
 
+      final redactedTeacher = buildTeacherHomeWidgetSnapshot(
+        l10n: l10nEn,
+        locale: 'en',
+        classroom: room,
+        schoolName: 'Kindexa Preschool',
+        state: teacherState,
+        showAttendance: true,
+        showPickup: true,
+        showCare: true,
+        now: DateTime.utc(2026, 12, 19, 3, 15),
+      );
+      expect(redactedTeacher.title, 'Kindexa');
+      expect(redactedTeacher.toChannelMap().values.join(' '), isNot(contains('Class Sprout 1')));
+
       final snap = buildTeacherHomeWidgetSnapshot(
         l10n: l10nEn,
         locale: 'en',
@@ -256,6 +288,7 @@ void main() {
         showAttendance: true,
         showPickup: true,
         showCare: true,
+        includePersonalDetails: true,
         now: DateTime.utc(2026, 12, 19, 3, 15),
       );
 

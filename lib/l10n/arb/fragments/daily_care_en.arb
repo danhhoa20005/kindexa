@@ -203,5 +203,19 @@
   "dailyCareNoMatchingStudent": "No matching students found.",
   "dailyCareSleepQuickRangesLabel": "Quick nap schedules",
   "dailyCareFooterEmptyHint": "Enter at least 1 general section or 1 private note to send",
-  "dailyCareRecordedBadge": "Recorded"
+  "dailyCareRecordedBadge": "Recorded",
+  "dailyCareNoteSeverityLabel": "Priority",
+  "dailyCareNoteSeverityMild": "Normal",
+  "dailyCareNoteSeverityMedium": "Watch",
+  "dailyCareNoteSeveritySevere": "Urgent",
+  "dailyCareQuickPresetBtn": "Quick fill",
+  "dailyCareQuickPresetTitle": "Quick care notes",
+  "dailyCarePresetActivities1": "The class participated eagerly, behaved well, and played kindly together.",
+  "dailyCarePresetActivities2": "Everyone joined morning exercises and enjoyed crafts and play corners.",
+  "dailyCarePresetMeals1": "Children ate well, finished breakfast and lunch, and had afternoon milk.",
+  "dailyCarePresetMeals2": "Most children fed themselves neatly and enjoyed today's soup and fruit.",
+  "dailyCarePresetSleep1": "The class napped on time (11:30 – 14:00) soundly and peacefully.",
+  "dailyCarePresetSleep2": "Children settled smoothly, rested well, and woke up refreshed.",
+  "dailyCarePresetHealth1": "Class health was steady with clean handwashing before every meal.",
+  "dailyCarePresetHealth2": "With changing weather, teachers reminded children to drink warm water regularly."
 }

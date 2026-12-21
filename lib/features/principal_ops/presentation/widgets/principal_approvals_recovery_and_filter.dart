@@ -290,16 +290,13 @@ class PrincipalApprovalsSubFilterBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final opts = _options(context.l10n);
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      child: Row(
-        children: [
-          for (final (key, label) in opts) ...[
-            AppFilterChip(label: label, selected: selected == key, onSelected: (_) => onChanged(key)),
-            const SizedBox(width: AppSpacing.xs),
-          ],
-        ],
-      ),
+    return Wrap(
+      spacing: AppSpacing.xs,
+      runSpacing: AppSpacing.xxs,
+      children: [
+        for (final (key, label) in opts)
+          AppFilterChip(label: label, selected: selected == key, onSelected: (_) => onChanged(key)),
+      ],
     );
   }
 }

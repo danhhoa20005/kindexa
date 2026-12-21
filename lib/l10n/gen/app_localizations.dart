@@ -3656,6 +3656,84 @@ abstract class AppLocalizations {
   /// **'Tất cả thông báo'**
   String get rdAnnFilterAllAnnouncements;
 
+  /// No description provided for @announcementsQuickTemplatesLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mẫu soạn nhanh'**
+  String get announcementsQuickTemplatesLabel;
+
+  /// No description provided for @announcementsTplSuppliesChip.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đồ dùng đầu tuần'**
+  String get announcementsTplSuppliesChip;
+
+  /// No description provided for @announcementsTplSuppliesTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Dặn dò chuẩn bị đồ dùng cá nhân đầu tuần cho các con'**
+  String get announcementsTplSuppliesTitle;
+
+  /// No description provided for @announcementsTplSuppliesBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Kính gửi Quý Phụ huynh, đầu tuần mới nhờ bố mẹ chuẩn bị quần áo dự phòng, khăn mặt và bình nước cá nhân ghi tên bé trong ba lô giúp cô nhé. Trân trọng cảm ơn!'**
+  String get announcementsTplSuppliesBody;
+
+  /// No description provided for @announcementsTplWarmthChip.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giữ ấm giao mùa'**
+  String get announcementsTplWarmthChip;
+
+  /// No description provided for @announcementsTplWarmthTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lưu ý giữ ấm sức khỏe cho các con khi chuyển mùa'**
+  String get announcementsTplWarmthTitle;
+
+  /// No description provided for @announcementsTplWarmthBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Kính gửi Quý Phụ huynh, thời tiết sáng sớm và chiều muộn chuyển lạnh, nhờ bố mẹ mặc thêm áo khoác mỏng và gửi kèm 1–2 bộ đồ dài tay trong cặp cho các con ạ.'**
+  String get announcementsTplWarmthBody;
+
+  /// No description provided for @announcementsTplGrowthChip.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lịch cân đo'**
+  String get announcementsTplGrowthChip;
+
+  /// No description provided for @announcementsTplGrowthTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thông báo lịch cân đo & theo dõi sức khỏe định kỳ'**
+  String get announcementsTplGrowthTitle;
+
+  /// No description provided for @announcementsTplGrowthBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Kính gửi Quý Phụ huynh, tuần này lớp tổ chức cân đo chiều cao, cân nặng định kỳ và cập nhật trên ứng dụng. Nhờ bố mẹ cho các con đi học đầy đủ, đúng giờ nhé ạ!'**
+  String get announcementsTplGrowthBody;
+
+  /// No description provided for @announcementsTplActivityChip.
+  ///
+  /// In vi, this message translates to:
+  /// **'Trải nghiệm lớp'**
+  String get announcementsTplActivityChip;
+
+  /// No description provided for @announcementsTplActivityTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thông báo hoạt động trải nghiệm & vui chơi tập thể'**
+  String get announcementsTplActivityTitle;
+
+  /// No description provided for @announcementsTplActivityBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Kính gửi Quý Phụ huynh, lớp sẽ tổ chức hoạt động trải nghiệm kỹ năng cho các con. Nhờ bố mẹ cho bé mặc trang phục gọn gàng, thoải mái để con tham gia vui vẻ nhé!'**
+  String get announcementsTplActivityBody;
+
   /// No description provided for @attendanceParentTitle.
   ///
   /// In vi, this message translates to:
@@ -4373,25 +4451,25 @@ abstract class AppLocalizations {
   /// No description provided for @chatReportSafetyAction.
   ///
   /// In vi, this message translates to:
-  /// **'Báo cáo vi phạm / Hướng dẫn an toàn'**
+  /// **'Báo cáo / An toàn'**
   String get chatReportSafetyAction;
 
   /// No description provided for @chatSafetyCopyReportTemplate.
   ///
   /// In vi, this message translates to:
-  /// **'Sao chép mẫu báo cáo (đã che PII)'**
+  /// **'Sao chép phiếu báo trường'**
   String get chatSafetyCopyReportTemplate;
 
   /// No description provided for @chatSafetyReportTemplateCopied.
   ///
   /// In vi, this message translates to:
-  /// **'Đã sao chép mẫu báo cáo an toàn (không chứa dữ liệu cá nhân).'**
+  /// **'Đã sao chép phiếu báo an toàn.'**
   String get chatSafetyReportTemplateCopied;
 
   /// No description provided for @chatSafetyOpenSupportLink.
   ///
   /// In vi, this message translates to:
-  /// **'Mở kênh hỗ trợ nhà trường'**
+  /// **'Kênh hỗ trợ trường'**
   String get chatSafetyOpenSupportLink;
 
   /// No description provided for @chatReportReasonLabel.
@@ -4445,19 +4523,19 @@ abstract class AppLocalizations {
   /// No description provided for @chatBlockUserBtn.
   ///
   /// In vi, this message translates to:
-  /// **'Chặn tin nhắn 1:1 với người này'**
+  /// **'Chặn tin nhắn người này'**
   String get chatBlockUserBtn;
 
   /// No description provided for @chatUnblockUserBtn.
   ///
   /// In vi, this message translates to:
-  /// **'Bỏ chặn tin nhắn 1:1'**
+  /// **'Bỏ chặn'**
   String get chatUnblockUserBtn;
 
   /// No description provided for @chatBlockedThreadBanner.
   ///
   /// In vi, this message translates to:
-  /// **'Hội thoại 1:1 đang tạm khóa gửi tin nhắn do thiết lập chặn an toàn. Các thông báo đón trả trẻ, điểm danh và thông báo trường vẫn hoạt động bình thường.'**
+  /// **'Đã tạm khóa nhắn tin. Thông báo điểm danh & đón trả vẫn gửi bình thường.'**
   String get chatBlockedThreadBanner;
 
   /// No description provided for @chatBlockUpdatedToast.
@@ -4477,6 +4555,132 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Lưu ý dị ứng: {allergies}'**
   String chatStudentAllergyContext(String allergies);
+
+  /// No description provided for @chatQuickTemplatesTooltip.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mẫu nhắn nhanh'**
+  String get chatQuickTemplatesTooltip;
+
+  /// No description provided for @chatQuickCatCare.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ăn ngủ'**
+  String get chatQuickCatCare;
+
+  /// No description provided for @chatQuickCatHealth.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sức khỏe'**
+  String get chatQuickCatHealth;
+
+  /// No description provided for @chatQuickCatPickup.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đón trả'**
+  String get chatQuickCatPickup;
+
+  /// No description provided for @chatQuickCatGeneral.
+  ///
+  /// In vi, this message translates to:
+  /// **'Phối hợp'**
+  String get chatQuickCatGeneral;
+
+  /// No description provided for @chatQuickTeacherCare1.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hôm nay con ăn hết suất, ngủ trưa ngoan và chơi vui cùng bạn ạ.'**
+  String get chatQuickTeacherCare1;
+
+  /// No description provided for @chatQuickTeacherCare2.
+  ///
+  /// In vi, this message translates to:
+  /// **'Trưa nay con ăn hơi chậm một chút, cô đã động viên con uống thêm sữa chiều ạ.'**
+  String get chatQuickTeacherCare2;
+
+  /// No description provided for @chatQuickTeacherHealth1.
+  ///
+  /// In vi, this message translates to:
+  /// **'Dạ cô đã nhận lời dặn của gia đình, cô sẽ theo dõi sát sức khỏe con hôm nay ạ.'**
+  String get chatQuickTeacherHealth1;
+
+  /// No description provided for @chatQuickTeacherHealth2.
+  ///
+  /// In vi, this message translates to:
+  /// **'Trời chuyển lạnh, mai nhờ bố/mẹ gửi thêm áo ấm trong ba lô cho con nhé ạ.'**
+  String get chatQuickTeacherHealth2;
+
+  /// No description provided for @chatQuickTeacherPickup1.
+  ///
+  /// In vi, this message translates to:
+  /// **'Dạ cô đã ghi nhận người đón hôm nay. Nhờ gia đình nhắc mang CCCD đối chiếu ạ.'**
+  String get chatQuickTeacherPickup1;
+
+  /// No description provided for @chatQuickTeacherPickup2.
+  ///
+  /// In vi, this message translates to:
+  /// **'Dạ không sao ạ, chiều nay cô sẽ trông con ở lớp chờ bố/mẹ tới đón ạ.'**
+  String get chatQuickTeacherPickup2;
+
+  /// No description provided for @chatQuickTeacherGeneral1.
+  ///
+  /// In vi, this message translates to:
+  /// **'Dạ cô đã nhận thông tin ạ. Cảm ơn gia đình đã phối hợp cùng cô!'**
+  String get chatQuickTeacherGeneral1;
+
+  /// No description provided for @chatQuickTeacherGeneral2.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cô vừa cập nhật Sổ chăm sóc hôm nay, nhờ bố/mẹ mở xem thêm nhé ạ.'**
+  String get chatQuickTeacherGeneral2;
+
+  /// No description provided for @chatQuickParentCare1.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhờ các cô hôm nay động viên con ăn thêm rau và uống đủ nước ấm giúp gia đình ạ.'**
+  String get chatQuickParentCare1;
+
+  /// No description provided for @chatQuickParentCare2.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cho gia đình hỏi hôm nay ở lớp con ăn trưa và ngủ có ngoan không ạ?'**
+  String get chatQuickParentCare2;
+
+  /// No description provided for @chatQuickParentHealth1.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sáng nay con hơi sổ mũi nhẹ, nhờ các cô để ý sức khỏe con giúp gia đình nhé ạ.'**
+  String get chatQuickParentHealth1;
+
+  /// No description provided for @chatQuickParentHealth2.
+  ///
+  /// In vi, this message translates to:
+  /// **'Con mới đi học lại sau đợt ốm, nhờ các cô theo dõi thêm giúp bố/mẹ ạ.'**
+  String get chatQuickParentHealth2;
+
+  /// No description provided for @chatQuickParentPickup1.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chiều nay bố/mẹ kẹt xe xin đón muộn khoảng 15 phút, nhờ cô trông giúp con nhé ạ.'**
+  String get chatQuickParentPickup1;
+
+  /// No description provided for @chatQuickParentPickup2.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hôm nay người thân đã đăng ký trên ứng dụng sẽ tới đón con thay bố mẹ ạ.'**
+  String get chatQuickParentPickup2;
+
+  /// No description provided for @chatQuickParentGeneral1.
+  ///
+  /// In vi, this message translates to:
+  /// **'Dạ gia đình đã nhận được tin nhắn của cô ạ. Cảm ơn các cô rất nhiều!'**
+  String get chatQuickParentGeneral1;
+
+  /// No description provided for @chatQuickParentGeneral2.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gia đình đã đón bé về nhà an toàn rồi ạ, cảm ơn các cô!'**
+  String get chatQuickParentGeneral2;
 
   /// No description provided for @classroomsSwitchClass.
   ///
@@ -6979,6 +7183,90 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Đã ghi'**
   String get dailyCareRecordedBadge;
+
+  /// No description provided for @dailyCareNoteSeverityLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mức lưu ý'**
+  String get dailyCareNoteSeverityLabel;
+
+  /// No description provided for @dailyCareNoteSeverityMild.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bình thường'**
+  String get dailyCareNoteSeverityMild;
+
+  /// No description provided for @dailyCareNoteSeverityMedium.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cần chú ý'**
+  String get dailyCareNoteSeverityMedium;
+
+  /// No description provided for @dailyCareNoteSeveritySevere.
+  ///
+  /// In vi, this message translates to:
+  /// **'Quan trọng'**
+  String get dailyCareNoteSeveritySevere;
+
+  /// No description provided for @dailyCareQuickPresetBtn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gợi ý nhanh'**
+  String get dailyCareQuickPresetBtn;
+
+  /// No description provided for @dailyCareQuickPresetTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chọn nhanh nhận xét'**
+  String get dailyCareQuickPresetTitle;
+
+  /// No description provided for @dailyCarePresetActivities1.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cả lớp học tập hào hứng, ngoan ngoãn và chơi đoàn kết cùng bạn.'**
+  String get dailyCarePresetActivities1;
+
+  /// No description provided for @dailyCarePresetActivities2.
+  ///
+  /// In vi, this message translates to:
+  /// **'Các con tập thể dục sáng đều, tích cực tham gia tạo hình và góc vui chơi.'**
+  String get dailyCarePresetActivities2;
+
+  /// No description provided for @dailyCarePresetMeals1.
+  ///
+  /// In vi, this message translates to:
+  /// **'Các con ăn ngon miệng, hết suất sáng – trưa và uống sữa xế đầy đủ.'**
+  String get dailyCarePresetMeals1;
+
+  /// No description provided for @dailyCarePresetMeals2.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đa số các con tự xúc ăn giỏi, hào hứng với món canh và tráng miệng hôm nay.'**
+  String get dailyCarePresetMeals2;
+
+  /// No description provided for @dailyCarePresetSleep1.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cả lớp ngủ trưa đúng giờ (11:30 – 14:00), giấc ngủ sâu và ngoan.'**
+  String get dailyCarePresetSleep1;
+
+  /// No description provided for @dailyCarePresetSleep2.
+  ///
+  /// In vi, this message translates to:
+  /// **'Các con tự giác lên giường, ngủ đủ giấc và dậy tỉnh táo.'**
+  String get dailyCarePresetSleep2;
+
+  /// No description provided for @dailyCarePresetHealth1.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sức khỏe cả lớp ổn định, rửa tay và vệ sinh cá nhân sạch sẽ trước bữa ăn.'**
+  String get dailyCarePresetHealth1;
+
+  /// No description provided for @dailyCarePresetHealth2.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thời tiết chuyển mùa, cô đã nhắc các con uống nước ấm đầy đủ trong ngày.'**
+  String get dailyCarePresetHealth2;
 
   /// No description provided for @feedbackTitle.
   ///
@@ -24377,31 +24665,31 @@ abstract class AppLocalizations {
   /// No description provided for @ptUpQuickAddPickerBtn.
   ///
   /// In vi, this message translates to:
-  /// **'Thêm người đón ủy quyền'**
+  /// **'Thêm người đón'**
   String get ptUpQuickAddPickerBtn;
 
   /// No description provided for @ptUpQuickAddPickerTitle.
   ///
   /// In vi, this message translates to:
-  /// **'Đăng ký người đón ủy quyền'**
+  /// **'Thêm người đón'**
   String get ptUpQuickAddPickerTitle;
 
   /// No description provided for @ptUpQuickAddPickerSubtitle.
   ///
   /// In vi, this message translates to:
-  /// **'Gửi nhà trường duyệt danh sách người thân được phép đón bé (đối chiếu CCCD tại cổng/lớp).'**
+  /// **'Nhà trường duyệt trước khi đón bé.'**
   String get ptUpQuickAddPickerSubtitle;
 
   /// No description provided for @ptUpPickerFullNameField.
   ///
   /// In vi, this message translates to:
-  /// **'Họ và tên người đón'**
+  /// **'Họ tên'**
   String get ptUpPickerFullNameField;
 
   /// No description provided for @ptUpPickerRelationField.
   ///
   /// In vi, this message translates to:
-  /// **'Mối quan hệ với bé'**
+  /// **'Quan hệ'**
   String get ptUpPickerRelationField;
 
   /// No description provided for @ptUpPickerPhoneField.
@@ -24413,13 +24701,13 @@ abstract class AppLocalizations {
   /// No description provided for @ptUpPickerIdCardField.
   ///
   /// In vi, this message translates to:
-  /// **'Số CCCD (9/12 số hoặc 4 số cuối)'**
+  /// **'Số CCCD (4 số cuối hoặc đủ số)'**
   String get ptUpPickerIdCardField;
 
   /// No description provided for @ptUpPickerVehiclePlateField.
   ///
   /// In vi, this message translates to:
-  /// **'Biển số xe (tùy chọn)'**
+  /// **'Biển số xe'**
   String get ptUpPickerVehiclePlateField;
 
   /// No description provided for @ptUpPickerSubmitBtn.
@@ -24431,49 +24719,49 @@ abstract class AppLocalizations {
   /// No description provided for @ptUpPickerSavedSuccess.
   ///
   /// In vi, this message translates to:
-  /// **'Đã gửi đăng ký người đón ủy quyền tới nhà trường.'**
+  /// **'Đã gửi người đón tới nhà trường.'**
   String get ptUpPickerSavedSuccess;
 
   /// No description provided for @ptUpPickerErrNameRequired.
   ///
   /// In vi, this message translates to:
-  /// **'Vui lòng nhập họ tên người đón (tối đa 120 ký tự).'**
+  /// **'Nhập họ tên người đón (tối đa 120 ký tự).'**
   String get ptUpPickerErrNameRequired;
 
   /// No description provided for @ptUpPickerErrPhoneInvalid.
   ///
   /// In vi, this message translates to:
-  /// **'Số điện thoại cần từ 8 đến 15 chữ số.'**
+  /// **'SĐT cần 8–15 chữ số.'**
   String get ptUpPickerErrPhoneInvalid;
 
   /// No description provided for @ptUpPickerErrIdCardInvalid.
   ///
   /// In vi, this message translates to:
-  /// **'Số CCCD chỉ gồm 9 số, 12 số hoặc 4 số cuối.'**
+  /// **'Nhập 4 số cuối, 9 hoặc 12 số.'**
   String get ptUpPickerErrIdCardInvalid;
 
   /// No description provided for @ptUpHandoverSkipSnackTitle.
   ///
   /// In vi, this message translates to:
-  /// **'Đón về sớm — cắt bữa xế chiều'**
+  /// **'Cắt bữa xế'**
   String get ptUpHandoverSkipSnackTitle;
 
   /// No description provided for @ptUpHandoverSkipSnackSubtitle.
   ///
   /// In vi, this message translates to:
-  /// **'Tự động báo Nhà bếp giảm suất ăn xế chiều hôm nay của bé.'**
+  /// **'Tự báo Bếp giảm suất ăn xế hôm nay.'**
   String get ptUpHandoverSkipSnackSubtitle;
 
   /// No description provided for @ptUpStudentAttHistoryTooltip.
   ///
   /// In vi, this message translates to:
-  /// **'Lịch sử chuyên cần 30 ngày'**
+  /// **'Điểm danh 30 ngày'**
   String get ptUpStudentAttHistoryTooltip;
 
   /// No description provided for @ptUpStudentAttHistoryTitle.
   ///
   /// In vi, this message translates to:
-  /// **'Chuyên cần 30 ngày · {name}'**
+  /// **'30 ngày gần đây · {name}'**
   String ptUpStudentAttHistoryTitle(String name);
 
   /// No description provided for @ptUpStudentAttHistorySummary.
@@ -24515,7 +24803,7 @@ abstract class AppLocalizations {
   /// No description provided for @ptUpMealCancelOpenBtn.
   ///
   /// In vi, this message translates to:
-  /// **'Báo cắt suất (Liên hoan / Dã ngoại)'**
+  /// **'Báo cắt suất lớp'**
   String get ptUpMealCancelOpenBtn;
 
   /// No description provided for @ptUpMealCancelSheetTitle.
@@ -24643,6 +24931,18 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Xem & đối chiếu'**
   String get ptUpTeacherLeaveAlertCrossCheckBtn;
+
+  /// No description provided for @ptUpPickerErrContactOrIdRequired.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhập SĐT hoặc CCCD để đối chiếu.'**
+  String get ptUpPickerErrContactOrIdRequired;
+
+  /// No description provided for @ptUpAttKitchenShortcut.
+  ///
+  /// In vi, this message translates to:
+  /// **'Suất ăn & Báo bếp'**
+  String get ptUpAttKitchenShortcut;
 
   /// No description provided for @settingsRoleParent.
   ///
@@ -26936,6 +27236,24 @@ abstract class AppLocalizations {
   /// **'Cập nhật {time}'**
   String homeWidgetUpdatedShort(String time);
 
+  /// No description provided for @homeWidgetPrivacyBadge.
+  ///
+  /// In vi, this message translates to:
+  /// **'Có tin mới'**
+  String get homeWidgetPrivacyBadge;
+
+  /// No description provided for @homeWidgetPrivacyOpenToView.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chạm để xem hôm nay'**
+  String get homeWidgetPrivacyOpenToView;
+
+  /// No description provided for @homeWidgetPrivacyProtectedNote.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã ẩn thông tin riêng tư'**
+  String get homeWidgetPrivacyProtectedNote;
+
   /// No description provided for @payrollTitle.
   ///
   /// In vi, this message translates to:
@@ -28685,7 +29003,7 @@ abstract class AppLocalizations {
   /// No description provided for @teacherHomeDietaryLoadFailed.
   ///
   /// In vi, this message translates to:
-  /// **'Không tải được cảnh báo dị ứng. Hãy tải lại trước giờ ăn.'**
+  /// **'Không tải được cảnh báo dị ứng · Chạm tải lại'**
   String get teacherHomeDietaryLoadFailed;
 
   /// No description provided for @teacherHomeDietaryLoadFailedWithError.
@@ -28735,6 +29053,12 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Mở xử lý'**
   String get teacherHomeOperationalOpenAction;
+
+  /// No description provided for @teacherHomeDietaryHighDangerCount.
+  ///
+  /// In vi, this message translates to:
+  /// **'Dị ứng nặng: {count} học sinh cần lưu ý'**
+  String teacherHomeDietaryHighDangerCount(int count);
 
   /// No description provided for @tuitionTitle.
   ///

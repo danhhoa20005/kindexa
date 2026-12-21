@@ -80,43 +80,36 @@ class TuitionInvoicesTab extends StatelessWidget {
         AppSearchBar(controller: searchController, hint: l10n.acctInvoiceSearchHint, onChanged: onSearchChanged),
         const SizedBox(height: AppSpacing.sm),
         if (state.classrooms.isNotEmpty) ...[
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(
-              children: [
+          Wrap(
+            spacing: AppSpacing.xs,
+            runSpacing: AppSpacing.xxs,
+            children: [
+              AppFilterChip(
+                label: l10n.acctAllClassesFilter,
+                selected: state.classroomFilter == null,
+                onSelected: (_) => onClassroomChanged(null),
+              ),
+              for (final cls in state.classrooms)
                 AppFilterChip(
-                  label: l10n.acctAllClassesFilter,
-                  selected: state.classroomFilter == null,
-                  onSelected: (_) => onClassroomChanged(null),
+                  label: cls.name,
+                  selected: state.classroomFilter == cls.id,
+                  onSelected: (_) => onClassroomChanged(cls.id),
                 ),
-                const SizedBox(width: AppSpacing.xs),
-                for (final cls in state.classrooms) ...[
-                  AppFilterChip(
-                    label: cls.name,
-                    selected: state.classroomFilter == cls.id,
-                    onSelected: (_) => onClassroomChanged(cls.id),
-                  ),
-                  const SizedBox(width: AppSpacing.xs),
-                ],
-              ],
-            ),
+            ],
           ),
           const SizedBox(height: AppSpacing.xs),
         ],
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: Row(
-            children: [
-              for (final (code, label) in _statusChoices(context)) ...[
-                AppFilterChip(
-                  label: label,
-                  selected: state.statusFilter == code,
-                  onSelected: (_) => onStatusChanged(code),
-                ),
-                const SizedBox(width: AppSpacing.xs),
-              ],
-            ],
-          ),
+        Wrap(
+          spacing: AppSpacing.xs,
+          runSpacing: AppSpacing.xxs,
+          children: [
+            for (final (code, label) in _statusChoices(context))
+              AppFilterChip(
+                label: label,
+                selected: state.statusFilter == code,
+                onSelected: (_) => onStatusChanged(code),
+              ),
+          ],
         ),
         const SizedBox(height: AppSpacing.sm),
         if (state.invoices.isEmpty && state.hasActiveFilters)

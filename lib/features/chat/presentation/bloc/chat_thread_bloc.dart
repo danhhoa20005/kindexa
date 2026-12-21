@@ -75,6 +75,7 @@ class ChatThreadBloc extends Bloc<ChatThreadEvent, ChatThreadState> {
   String? _confirmedMarkReadId;
   String? _inflightMarkReadId;
   String? _queuedMarkReadId;
+  bool _blocksEndpointUnavailable = false;
 
   /// Phục vụ kiểm thử: xác nhận timer polling đã dừng khi ẩn màn hình hoặc đóng BLoC.
   @visibleForTesting
@@ -96,10 +97,16 @@ class ChatThreadBloc extends Bloc<ChatThreadEvent, ChatThreadState> {
 
     final convFuture = _getConversation(event.conversationId, cancellation: cancellation);
     final msgFuture = _getMessages(event.conversationId, cancellation: cancellation);
-    final blockedFuture = _chatRepository?.getBlockedUserIdsOrEmpty(cancellation: cancellation);
+    final blockedFuture = _blocksEndpointUnavailable
+        ? null
+        : _chatRepository?.getBlockedUserIdsOrEmpty(cancellation: cancellation);
     final convResult = await convFuture;
     final msgResult = await msgFuture;
-    final blockedIds = (await blockedFuture)?.valueOrNull ?? const <String>{};
+    final blockedRes = await blockedFuture;
+    if (blockedRes?.failureOrNull is ModuleUnavailableFailure) {
+      _blocksEndpointUnavailable = true;
+    }
+    final blockedIds = blockedRes?.valueOrNull ?? const <String>{};
     if (cancellation.isCancelled || generation != _generation || emit.isDone) return;
 
     final conversation = convResult.valueOrNull;
@@ -144,6 +151,7 @@ class ChatThreadBloc extends Bloc<ChatThreadEvent, ChatThreadState> {
             clearInitialFirstUnreadId: firstUnreadId == null,
             isConversationBlocked: isBlocked,
             isBlockedByMe: isBlocked,
+            moderationSupported: !_blocksEndpointUnavailable,
             clearFailure: true,
           ),
         );
@@ -180,9 +188,14 @@ class ChatThreadBloc extends Bloc<ChatThreadEvent, ChatThreadState> {
       conversation = convRes.valueOrNull;
     }
 
-    final blockedFuture = _chatRepository?.getBlockedUserIdsOrEmpty(cancellation: cancellation);
+    final blockedFuture = _blocksEndpointUnavailable
+        ? null
+        : _chatRepository?.getBlockedUserIdsOrEmpty(cancellation: cancellation);
     final result = await _getMessages(state.conversationId, cancellation: cancellation);
     final blockedResult = await blockedFuture;
+    if (blockedResult?.failureOrNull is ModuleUnavailableFailure) {
+      _blocksEndpointUnavailable = true;
+    }
     if (cancellation.isCancelled || generation != _generation || emit.isDone) return;
 
     // Làm mới trạng thái chặn: chỉ cập nhật khi đọc danh sách chặn thành công.
@@ -228,6 +241,7 @@ class ChatThreadBloc extends Bloc<ChatThreadEvent, ChatThreadState> {
             lastUpdated: DateTime.now(),
             isConversationBlocked: conversationBlocked,
             isBlockedByMe: blockedByMe,
+            moderationSupported: !_blocksEndpointUnavailable,
             clearFailure: true,
           ),
         );
@@ -387,7 +401,18 @@ class ChatThreadBloc extends Bloc<ChatThreadEvent, ChatThreadState> {
         );
         if (scopeGen != _scopeGeneration || convId != state.conversationId || emit.isDone) return;
         reportRes.fold(
-          (failure) => emit(state.copyWith(actionStatus: SubmitStatus.failure, actionFailure: failure)),
+          (failure) {
+            if (failure is ModuleUnavailableFailure) {
+              _blocksEndpointUnavailable = true;
+            }
+            emit(
+              state.copyWith(
+                actionStatus: SubmitStatus.failure,
+                actionFailure: failure,
+                moderationSupported: !_blocksEndpointUnavailable,
+              ),
+            );
+          },
           (acknowledged) => emit(
             acknowledged
                 ? state.copyWith(actionStatus: SubmitStatus.success, reportSubmittedTick: state.reportSubmittedTick + 1)

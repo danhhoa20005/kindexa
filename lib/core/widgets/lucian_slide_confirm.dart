@@ -299,7 +299,9 @@ class _LucianSlideConfirmState extends State<LucianSlideConfirm> with SingleTick
                                       ],
                               ),
                               child: Icon(
-                                _confirmed ? Icons.check_rounded : Icons.double_arrow_rounded,
+                                _confirmed
+                                    ? Icons.check_rounded
+                                    : (_armedByTap ? Icons.touch_app_rounded : Icons.double_arrow_rounded),
                                 color: _confirmed ? confirmedFg : (widget.enabled ? accentFg : tactile.onDisabledFace),
                                 size: 23,
                               ),
@@ -314,12 +316,12 @@ class _LucianSlideConfirmState extends State<LucianSlideConfirm> with SingleTick
             ),
           ),
           if (canInteract)
-            GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTap: _handleSinglePointerTap,
-              child: Padding(
-                padding: const EdgeInsets.only(top: AppSpacing.xxs),
-                child: ExcludeSemantics(
+            ExcludeSemantics(
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: _handleSinglePointerTap,
+                child: Padding(
+                  padding: const EdgeInsets.only(top: AppSpacing.xxs),
                   child: Text(
                     PureL10n.pCoreSlideConfirmDualHint(locale),
                     textAlign: TextAlign.center,

@@ -13,6 +13,7 @@ import '../../../../core/formatting/formatters.dart';
 import '../../../../core/localization/l10n.dart';
 import '../../../../core/session/tenant_modules.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/utils/care_note_severity.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_inputs.dart';
@@ -489,7 +490,8 @@ class _CareBookList extends StatelessWidget {
     final per = day.personal;
     final hasPersonal = per != null && !per.content.isEmpty;
     final hasClass = cls != null && !cls.content.isEmpty;
-    final hasPrivateNote = day.privateNote != null && day.privateNote!.note.trim().isNotEmpty;
+    final parsedPrivate = day.privateNote == null ? null : ParsedCareNote.parse(day.privateNote!.note);
+    final hasPrivateNote = parsedPrivate != null && parsedPrivate.displayBody.isNotEmpty;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -500,10 +502,22 @@ class _CareBookList extends StatelessWidget {
         ),
         if (hasPrivateNote) ...[
           LucianInlineAlert(
-            title: l.dailyCarePrivateNote,
-            message: day.privateNote!.note,
-            tone: LucianAlertTone.info,
-            icon: Icons.favorite_outline_rounded,
+            title: switch (parsedPrivate.severity) {
+              CareNoteSeverity.severe => '${l.dailyCarePrivateNote} · ${l.dailyCareNoteSeveritySevere}',
+              CareNoteSeverity.medium => '${l.dailyCarePrivateNote} · ${l.dailyCareNoteSeverityMedium}',
+              CareNoteSeverity.mild => l.dailyCarePrivateNote,
+            },
+            message: parsedPrivate.displayBody,
+            tone: switch (parsedPrivate.severity) {
+              CareNoteSeverity.severe => LucianAlertTone.danger,
+              CareNoteSeverity.medium => LucianAlertTone.warning,
+              CareNoteSeverity.mild => LucianAlertTone.info,
+            },
+            icon: switch (parsedPrivate.severity) {
+              CareNoteSeverity.severe => Icons.warning_amber_rounded,
+              CareNoteSeverity.medium => Icons.error_outline_rounded,
+              CareNoteSeverity.mild => Icons.favorite_outline_rounded,
+            },
           ),
           if (hasPersonal || hasClass) const SizedBox(height: AppSpacing.xs),
         ],

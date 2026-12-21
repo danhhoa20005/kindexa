@@ -86,6 +86,7 @@ class AppFilterChip extends StatefulWidget {
     required this.selected,
     required this.onSelected,
     this.count,
+    this.icon,
     this.compact = false,
   });
 
@@ -93,6 +94,7 @@ class AppFilterChip extends StatefulWidget {
   final bool selected;
   final ValueChanged<bool>? onSelected;
   final int? count;
+  final IconData? icon;
   final bool compact;
 
   @override
@@ -114,6 +116,7 @@ class _AppFilterChipState extends State<AppFilterChip> {
         duration: reduced ? Duration.zero : const Duration(milliseconds: 220),
         curve: const Cubic(0.34, 1.45, 0.64, 1.0),
         child: FilterChip(
+          avatar: (widget.icon != null && !widget.selected) ? Icon(widget.icon, size: 16) : null,
           padding: widget.compact ? EdgeInsets.zero : null,
           labelPadding: widget.compact ? const EdgeInsets.symmetric(horizontal: AppSpacing.xxs) : null,
           label: Text(widget.count == null ? widget.label : '${widget.label} (${widget.count})'),

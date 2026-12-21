@@ -91,62 +91,64 @@ class _LucianSendButtonState extends State<LucianSendButton> with SingleTickerPr
             width: AppSizes.minTouch,
             height: AppSizes.minTouch,
             child: Center(
-              child: AnimatedBuilder(
-                animation: _flight,
-                builder: (context, _) {
-                  final v = _flight.isAnimating ? _flight.value : 0.0;
-                  final isFlying = v > 0.0 && v < 0.55;
-                  final isReturning = v >= 0.55 && v < 1.0;
+              child: RepaintBoundary(
+                child: AnimatedBuilder(
+                  animation: _flight,
+                  builder: (context, _) {
+                    final v = _flight.isAnimating ? _flight.value : 0.0;
+                    final isFlying = v > 0.0 && v < 0.55;
+                    final isReturning = v >= 0.55 && v < 1.0;
 
-                  final bg = !canTap && !widget.sending && v == 0.0 ? tactile.disabledFace : activeBg;
-                  final fg = !canTap && !widget.sending && v == 0.0 ? tactile.onDisabledFace : activeFg;
-                  final lip = !canTap && !widget.sending && v == 0.0 ? tactile.outlineSubtle : activeDepth;
+                    final bg = !canTap && !widget.sending && v == 0.0 ? tactile.disabledFace : activeBg;
+                    final fg = !canTap && !widget.sending && v == 0.0 ? tactile.onDisabledFace : activeFg;
+                    final lip = !canTap && !widget.sending && v == 0.0 ? tactile.outlineSubtle : activeDepth;
 
-                  return AnimatedScale(
-                    scale: _pressed ? 0.90 : 1.0,
-                    duration: reduced ? Duration.zero : AppDurations.settled,
-                    curve: _spring,
-                    child: SizedBox.square(
-                      dimension: 42,
-                      child: Stack(
-                        clipBehavior: Clip.none,
-                        alignment: Alignment.center,
-                        children: [
-                          AnimatedContainer(
-                            duration: reduced ? Duration.zero : AppDurations.navigation,
-                            width: 42,
-                            height: 42,
-                            decoration: BoxDecoration(
-                              color: bg,
-                              shape: BoxShape.circle,
-                              boxShadow: canTap || v > 0
-                                  ? [BoxShadow(color: lip, offset: Offset(0, _pressed ? 1 : 2.5))]
-                                  : null,
+                    return AnimatedScale(
+                      scale: _pressed ? 0.90 : 1.0,
+                      duration: reduced ? Duration.zero : AppDurations.settled,
+                      curve: _spring,
+                      child: SizedBox.square(
+                        dimension: 42,
+                        child: Stack(
+                          clipBehavior: Clip.none,
+                          alignment: Alignment.center,
+                          children: [
+                            AnimatedContainer(
+                              duration: reduced ? Duration.zero : AppDurations.navigation,
+                              width: 42,
+                              height: 42,
+                              decoration: BoxDecoration(
+                                color: bg,
+                                shape: BoxShape.circle,
+                                boxShadow: canTap || v > 0
+                                    ? [BoxShadow(color: lip, offset: Offset(0, _pressed ? 1 : 2.5))]
+                                    : null,
+                              ),
                             ),
-                          ),
-                          if (isFlying)
-                            CustomPaint(
-                              size: const Size.square(AppSizes.minTouch),
-                              painter: _FlightRingPainter(progress: _flyCurve.transform(v / 0.55), color: activeBg),
-                            ),
-                          if (widget.sending)
-                            SizedBox.square(
-                              dimension: 18,
-                              child: CircularProgressIndicator(strokeWidth: 2.2, color: fg),
-                            )
-                          else
-                            _buildPlane(
-                              color: fg,
-                              isFlying: isFlying,
-                              isReturning: isReturning,
-                              flyT: isFlying ? _flyCurve.transform(v / 0.55) : 0.0,
-                              retT: isReturning ? _returnCurve.transform(((v - 0.55) / 0.45).clamp(0.0, 1.0)) : 1.0,
-                            ),
-                        ],
+                            if (isFlying)
+                              CustomPaint(
+                                size: const Size.square(AppSizes.minTouch),
+                                painter: _FlightRingPainter(progress: _flyCurve.transform(v / 0.55), color: activeBg),
+                              ),
+                            if (widget.sending)
+                              SizedBox.square(
+                                dimension: 18,
+                                child: CircularProgressIndicator(strokeWidth: 2.2, color: fg),
+                              )
+                            else
+                              _buildPlane(
+                                color: fg,
+                                isFlying: isFlying,
+                                isReturning: isReturning,
+                                flyT: isFlying ? _flyCurve.transform(v / 0.55) : 0.0,
+                                retT: isReturning ? _returnCurve.transform(((v - 0.55) / 0.45).clamp(0.0, 1.0)) : 1.0,
+                              ),
+                          ],
+                        ),
                       ),
-                    ),
-                  );
-                },
+                    );
+                  },
+                ),
               ),
             ),
           ),

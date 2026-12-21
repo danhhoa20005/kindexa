@@ -141,15 +141,22 @@ class StudentDietaryAlert extends Equatable {
     required this.studentName,
     this.allergens = const [],
     this.medicalNote = '',
+    this.maxSeverity = 'moderate',
   });
 
   final String studentId;
   final String studentName;
   final List<String> allergens;
   final String medicalNote;
+  final String maxSeverity;
+
+  bool get hasHighDanger {
+    final normalized = maxSeverity.trim().toLowerCase();
+    return normalized == 'severe' || normalized == 'anaphylaxis';
+  }
 
   @override
-  List<Object?> get props => [studentId, studentName, allergens, medicalNote];
+  List<Object?> get props => [studentId, studentName, allergens, medicalNote, maxSeverity];
 }
 
 /// (d) Tổng hợp cảnh báo dị ứng của lớp (`/nutrition/classrooms/:id/dietary-alerts`).
@@ -165,6 +172,8 @@ class DietaryAlertsOverview extends Equatable {
   final int count;
   final List<String> blockedAllergens;
   final List<StudentDietaryAlert> alerts;
+
+  bool get hasHighDanger => alerts.any((a) => a.hasHighDanger);
 
   @override
   List<Object?> get props => [classroomName, count, blockedAllergens, alerts];

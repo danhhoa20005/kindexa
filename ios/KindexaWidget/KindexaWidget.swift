@@ -72,12 +72,6 @@ struct KindexaWidgetPayload: Codable {
         return decoded
       }
     }
-    if let defaults = UserDefaults(suiteName: kWidgetAppGroupId),
-       let data = defaults.data(forKey: kWidgetDefaultsKey),
-       let decoded = try? JSONDecoder().decode(KindexaWidgetPayload.self, from: data),
-       decoded.hasSession {
-      return decoded
-    }
     return unauthenticatedDefault()
   }
 }
@@ -203,6 +197,7 @@ struct KindexaTodayWidgetView: View {
             .lineLimit(1)
         }
       }
+      .privacySensitive()
 
       Spacer(minLength: 0)
 
@@ -280,6 +275,7 @@ struct KindexaCompactWidgetView: View {
         .font(.system(size: 11, weight: .medium, design: .rounded))
         .foregroundColor(KindexaWidgetTheme.textSecondary)
         .lineLimit(2)
+        .privacySensitive()
 
       Spacer(minLength: 0)
 

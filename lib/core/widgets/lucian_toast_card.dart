@@ -281,13 +281,16 @@ class _LucianToastCardState extends State<LucianToastCard> with TickerProviderSt
                             ),
                             const SizedBox(width: AppSpacing.xs),
                             Expanded(
-                              child: AppReadableText(
-                                displayMessage,
-                                style: theme.textTheme.bodyMedium?.copyWith(
-                                  fontWeight: FontWeight.w700,
-                                  color: scheme.onSurface,
+                              child: Semantics(
+                                liveRegion: !isBack,
+                                child: AppReadableText(
+                                  displayMessage,
+                                  style: theme.textTheme.bodyMedium?.copyWith(
+                                    fontWeight: FontWeight.w700,
+                                    color: scheme.onSurface,
+                                  ),
+                                  preferSingleLine: false,
                                 ),
-                                preferSingleLine: false,
                               ),
                             ),
                             if (widget.item.actionLabel != null && !widget.item.undone) ...[

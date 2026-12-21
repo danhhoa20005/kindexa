@@ -83,7 +83,7 @@ class TeacherAttendanceBloc extends Bloc<TeacherAttendanceEvent, TeacherAttendan
         : const <String, AttendanceRow>{};
     emit(
       sameScope && state.status.hasContent
-          ? state.copyWith(status: LoadStatus.refreshing)
+          ? state.copyWith(status: LoadStatus.refreshing, clearFailure: true)
           : TeacherAttendanceState(classroomId: classroomId, dateKey: safeKey, status: LoadStatus.loading),
     );
     if (!sameScope) {
@@ -120,6 +120,7 @@ class TeacherAttendanceBloc extends Bloc<TeacherAttendanceEvent, TeacherAttendan
             rowResults: const {},
             clearBulkUndoSnapshot: true,
             clearOutcome: true,
+            clearFailure: true,
             lastUpdated: _clock(),
           ),
         );
@@ -184,7 +185,7 @@ class TeacherAttendanceBloc extends Bloc<TeacherAttendanceEvent, TeacherAttendan
     final submitGen = _generation;
     _submitCancellation?.cancel();
     final submitCancel = _submitCancellation = Cancellation();
-    emit(state.copyWith(submitStatus: SubmitStatus.submitting, rowResults: const {}));
+    emit(state.copyWith(submitStatus: SubmitStatus.submitting, rowResults: const {}, clearFailure: true));
     final outcome = await _save(
       classroomId: classroomId,
       dateKey: dateKey,
@@ -232,10 +233,12 @@ class TeacherAttendanceBloc extends Bloc<TeacherAttendanceEvent, TeacherAttendan
       rowResults: {for (final r in outcome.rows.where((r) => !r.isOk)) r.studentId: r},
     );
     reload.fold(
-      (failure) => emit(next.copyWith(failure: failure is CancelledFailure ? null : failure)),
+      (failure) =>
+          emit(failure is CancelledFailure ? next.copyWith(clearFailure: true) : next.copyWith(failure: failure)),
       (rows) => emit(
         next.copyWith(
           status: _statusFor(rows),
+          clearFailure: true,
           lastUpdated: _clock(),
           // Giữ bản nháp cho dòng lỗi rõ ràng, dòng chưa gửi hoặc dòng unknown chưa được server phản ánh để không mất dữ liệu nhập.
           rows: [

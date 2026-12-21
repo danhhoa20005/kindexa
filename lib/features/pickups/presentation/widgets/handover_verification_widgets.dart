@@ -78,11 +78,12 @@ class HandoverAbsentBanner extends StatelessWidget {
 }
 
 /// Khối hiển thị ảnh người đón đã đăng ký để giáo viên đối chiếu trực tiếp,
-/// hoặc thông báo đối chiếu giấy tờ tùy thân khi hồ sơ chưa có ảnh hợp lệ.
-class HandoverPickerPhotoCard extends StatelessWidget {
-  const HandoverPickerPhotoCard({super.key, required this.photoUrl});
+/// hoặc thông báo đối chiếu giấy tờ tùy thân kèm nút thử tải lại khi ảnh mạng lỗi (`PT-P0-05`).
+class HandoverPickerPhotoCard extends StatefulWidget {
+  const HandoverPickerPhotoCard({super.key, required this.photoUrl, this.onPhotoRetry});
 
   final String? photoUrl;
+  final VoidCallback? onPhotoRetry;
 
   static bool _isValidHttpsPhotoUrl(String raw) {
     final uri = Uri.tryParse(raw);
@@ -90,11 +91,35 @@ class HandoverPickerPhotoCard extends StatelessWidget {
   }
 
   @override
+  State<HandoverPickerPhotoCard> createState() => _HandoverPickerPhotoCardState();
+}
+
+class _HandoverPickerPhotoCardState extends State<HandoverPickerPhotoCard> {
+  int _reloadAttempt = 0;
+
+  @override
+  void didUpdateWidget(covariant HandoverPickerPhotoCard oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.photoUrl != widget.photoUrl) {
+      _reloadAttempt = 0;
+    }
+  }
+
+  void _retryLoad() {
+    final url = widget.photoUrl?.trim();
+    if (url != null && url.isNotEmpty) {
+      PaintingBinding.instance.imageCache.evict(NetworkImage(url));
+    }
+    setState(() => _reloadAttempt++);
+    widget.onPhotoRetry?.call();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final url = photoUrl?.trim();
+    final url = widget.photoUrl?.trim();
 
     if (url == null || url.isEmpty) {
       return Row(
@@ -111,7 +136,7 @@ class HandoverPickerPhotoCard extends StatelessWidget {
       );
     }
 
-    final isSafeHttps = _isValidHttpsPhotoUrl(url);
+    final isSafeHttps = HandoverPickerPhotoCard._isValidHttpsPhotoUrl(url);
     return Container(
       padding: const EdgeInsets.all(AppSpacing.sm),
       decoration: BoxDecoration(
@@ -135,6 +160,7 @@ class HandoverPickerPhotoCard extends StatelessWidget {
             child: isSafeHttps
                 ? Image.network(
                     url,
+                    key: ValueKey('picker-photo-$url-$_reloadAttempt'),
                     fit: BoxFit.cover,
                     height: 140,
                     width: double.infinity,
@@ -150,7 +176,7 @@ class HandoverPickerPhotoCard extends StatelessWidget {
                       );
                     },
                     errorBuilder: (context, error, stackTrace) =>
-                        _PhotoErrorFallback(message: l10n.pickupsPickerPhotoFailed),
+                        _PhotoErrorFallback(message: l10n.pickupsPickerPhotoFailed, onRetry: _retryLoad),
                   )
                 : _PhotoErrorFallback(message: l10n.pickupsPickerPhotoFailed),
           ),
@@ -161,9 +187,10 @@ class HandoverPickerPhotoCard extends StatelessWidget {
 }
 
 class _PhotoErrorFallback extends StatelessWidget {
-  const _PhotoErrorFallback({required this.message});
+  const _PhotoErrorFallback({required this.message, this.onRetry});
 
   final String message;
+  final VoidCallback? onRetry;
 
   @override
   Widget build(BuildContext context) {
@@ -180,6 +207,14 @@ class _PhotoErrorFallback extends StatelessWidget {
           Expanded(
             child: Text(message, style: theme.textTheme.bodySmall?.copyWith(color: semantic.warning)),
           ),
+          if (onRetry != null)
+            IconButton(
+              key: const ValueKey('handover_photo_retry_button'),
+              tooltip: context.l10n.commonRetry,
+              constraints: const BoxConstraints(minWidth: AppSizes.minTouch, minHeight: AppSizes.minTouch),
+              onPressed: onRetry,
+              icon: Icon(Icons.refresh_rounded, color: semantic.warning, size: 20),
+            ),
         ],
       ),
     );

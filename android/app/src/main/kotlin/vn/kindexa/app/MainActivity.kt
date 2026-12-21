@@ -46,6 +46,7 @@ class MainActivity : FlutterActivity() {
   private var appInstallerChannel: MethodChannel? = null
   private var pendingPermissionResult: MethodChannel.Result? = null
   private var pendingInitialRoute: String? = null
+  private var dartNotificationListenerReady: Boolean = false
   private var pendingInstallRequest: PendingInstallRequest? = null
   @Volatile private var installVerificationEpoch: Int = 0
   @Volatile private var apkVerificationInFlight: Boolean = false
@@ -167,6 +168,8 @@ class MainActivity : FlutterActivity() {
     pendingInstallRequest = null
     apkVerificationInFlight = false
     appInstallerChannel = null
+    notificationsChannel = null
+    dartNotificationListenerReady = false
     apkVerifyExecutor.shutdownNow()
     super.onDestroy()
   }
@@ -191,6 +194,7 @@ class MainActivity : FlutterActivity() {
         }
       }
 
+    dartNotificationListenerReady = false
     notificationsChannel =
       MethodChannel(flutterEngine.dartExecutor.binaryMessenger, notificationsChannelName).also { ch ->
         ch.setMethodCallHandler { call, result -> handleNotificationCall(call, result) }
@@ -549,6 +553,7 @@ class MainActivity : FlutterActivity() {
         result.success(null)
       }
       "consumeInitialRoute" -> {
+        dartNotificationListenerReady = true
         val route = pendingInitialRoute
         pendingInitialRoute = null
         result.success(route)
@@ -724,12 +729,24 @@ class MainActivity : FlutterActivity() {
     }
   }
 
+  private fun isSafeInternalRoute(route: String): Boolean {
+    if (!route.startsWith("/") || route.startsWith("//") || route.contains("://") || route.contains("..")) {
+      return false
+    }
+    val lower = route.lowercase()
+    return !lower.contains("%2e") &&
+      !lower.contains("%2f") &&
+      !lower.startsWith("/admin") &&
+      !lower.startsWith("/superadmin")
+  }
+
   private fun captureRouteFromIntent(incoming: Intent?, dispatchImmediately: Boolean) {
     val route = incoming?.getStringExtra(EXTRA_ROUTE)?.trim()
     if (route.isNullOrEmpty()) return
     incoming.removeExtra(EXTRA_ROUTE)
+    if (!isSafeInternalRoute(route)) return
     val channel = notificationsChannel
-    if (dispatchImmediately && channel != null) {
+    if (dispatchImmediately && dartNotificationListenerReady && channel != null) {
       runOnUiThread { channel.invokeMethod("onNotificationTap", mapOf("route" to route)) }
     } else {
       pendingInitialRoute = route

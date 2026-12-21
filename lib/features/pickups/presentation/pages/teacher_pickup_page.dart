@@ -445,15 +445,12 @@ class _TeacherPickupViewState extends State<TeacherPickupView> with WidgetsBindi
     final isToday = !state.isReadOnlyDate(todayKey);
     final isStaleDefaultToday = state.selectedDate.isEmpty && state.isStaleRosterDate(todayKey);
     final canMutate = (state.classroomId == null || state.classroomId == room.id) && state.canMutate(todayKey);
-    Widget chip(PickupRosterFilter f, String label, int count) => Padding(
-      padding: const EdgeInsets.only(right: AppSpacing.xs),
-      child: AppFilterChip(
-        compact: true,
-        label: label,
-        count: count,
-        selected: state.filter == f,
-        onSelected: (_) => ctx.read<TeacherPickupBloc>().add(TeacherPickupFilterChanged(f)),
-      ),
+    Widget chip(PickupRosterFilter f, String label, int count) => AppFilterChip(
+      compact: true,
+      label: label,
+      count: count,
+      selected: state.filter == f,
+      onSelected: (_) => ctx.read<TeacherPickupBloc>().add(TeacherPickupFilterChanged(f)),
     );
 
     return ListView(
@@ -474,34 +471,19 @@ class _TeacherPickupViewState extends State<TeacherPickupView> with WidgetsBindi
           const SizedBox(height: AppSpacing.xs),
         ],
         if (state.hasPendingWrite) ...[_buildSafetyAlert(ctx), const SizedBox(height: AppSpacing.xs)],
-        if (MediaQuery.textScalerOf(ctx).scale(1) < 1.35)
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(
-              children: [
-                chip(PickupRosterFilter.all, l10n.classroomsFilterAll, state.totalCount),
-                chip(PickupRosterFilter.waiting, l10n.pickupsFilterWaiting, state.waitingCount),
-                chip(PickupRosterFilter.departed, l10n.pickupsFilterDeparted, state.departedCount),
-                if (state.unmarkedCount > 0 || state.filter == PickupRosterFilter.unmarked)
-                  chip(PickupRosterFilter.unmarked, l10n.pickupsFilterUnmarked, state.unmarkedCount),
-                if (state.absentCount > 0 || state.filter == PickupRosterFilter.absent)
-                  chip(PickupRosterFilter.absent, l10n.pickupsFilterAbsent, state.absentCount),
-              ],
-            ),
-          )
-        else
-          Wrap(
-            runSpacing: AppSpacing.xxs,
-            children: [
-              chip(PickupRosterFilter.all, l10n.classroomsFilterAll, state.totalCount),
-              chip(PickupRosterFilter.waiting, l10n.pickupsFilterWaiting, state.waitingCount),
-              chip(PickupRosterFilter.departed, l10n.pickupsFilterDeparted, state.departedCount),
-              if (state.unmarkedCount > 0 || state.filter == PickupRosterFilter.unmarked)
-                chip(PickupRosterFilter.unmarked, l10n.pickupsFilterUnmarked, state.unmarkedCount),
-              if (state.absentCount > 0 || state.filter == PickupRosterFilter.absent)
-                chip(PickupRosterFilter.absent, l10n.pickupsFilterAbsent, state.absentCount),
-            ],
-          ),
+        Wrap(
+          spacing: AppSpacing.xs,
+          runSpacing: AppSpacing.xxs,
+          children: [
+            chip(PickupRosterFilter.all, l10n.classroomsFilterAll, state.totalCount),
+            chip(PickupRosterFilter.waiting, l10n.pickupsFilterWaiting, state.waitingCount),
+            chip(PickupRosterFilter.departed, l10n.pickupsFilterDeparted, state.departedCount),
+            if (state.unmarkedCount > 0 || state.filter == PickupRosterFilter.unmarked)
+              chip(PickupRosterFilter.unmarked, l10n.pickupsFilterUnmarked, state.unmarkedCount),
+            if (state.absentCount > 0 || state.filter == PickupRosterFilter.absent)
+              chip(PickupRosterFilter.absent, l10n.pickupsFilterAbsent, state.absentCount),
+          ],
+        ),
         AppExpandableBar(
           expanded: _showSearch || state.searchQuery.trim().isNotEmpty,
           padding: const EdgeInsets.only(top: AppSpacing.xs),

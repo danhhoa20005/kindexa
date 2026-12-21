@@ -11,6 +11,7 @@ import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_states.dart';
 import '../../../../core/widgets/app_status_chip.dart';
 import '../../../../core/widgets/async_content.dart';
+import '../../../../core/widgets/lucian_jelly_tabs.dart';
 import '../../../students/domain/entities/student.dart';
 import '../bloc/parent_care_bloc.dart';
 import 'care_content_card.dart';
@@ -45,52 +46,37 @@ class CareDateFilterStrip extends StatelessWidget {
         ? l10n.ptUpCareFilterPickDate
         : '${l10n.ptUpCareFilterPickDate}: ${Formatters.date(customDate, locale)}';
 
-    final filters = [
-      AppFilterChip(
-        compact: true,
-        key: const ValueKey('care_filter_today'),
-        label: l10n.ptUpCareFilterToday,
-        selected: selectedDateKey == todayKey,
-        onSelected: (_) => onSelected(todayKey),
-      ),
-      AppFilterChip(
-        compact: true,
-        key: const ValueKey('care_filter_yesterday'),
-        label: l10n.ptUpCareFilterYesterday,
-        selected: selectedDateKey == yesterdayKey,
-        onSelected: (_) => onSelected(yesterdayKey),
-      ),
-      AppFilterChip(
-        compact: true,
-        key: const ValueKey('care_filter_pick_date'),
-        label: pickLabel,
-        selected: isCustomDate,
-        onSelected: (_) => onPickDate(),
-      ),
-      AppFilterChip(
-        compact: true,
-        key: const ValueKey('care_filter_history'),
-        label: l10n.ptUpCareFilterHistory,
-        selected: selectedDateKey == null,
-        onSelected: (_) => onSelected(null),
-      ),
-    ];
+    final selectedIdx = selectedDateKey == todayKey
+        ? 0
+        : selectedDateKey == yesterdayKey
+        ? 1
+        : isCustomDate
+        ? 2
+        : 3;
+
     return Padding(
       padding: const EdgeInsets.fromLTRB(AppSpacing.md, 0, AppSpacing.md, AppSpacing.xs),
-      child: MediaQuery.sizeOf(context).height < 600 || MediaQuery.textScalerOf(context).scale(16) > 22
-          ? SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: Row(
-                children: [
-                  for (final filter in filters)
-                    Padding(
-                      padding: const EdgeInsets.only(right: AppSpacing.xs),
-                      child: filter,
-                    ),
-                ],
-              ),
-            )
-          : Wrap(spacing: AppSpacing.xxs, runSpacing: AppSpacing.xxs, children: filters),
+      child: LucianJellyTabs(
+        selectedIndex: selectedIdx,
+        onSelected: (idx) {
+          switch (idx) {
+            case 0:
+              onSelected(todayKey);
+            case 1:
+              onSelected(yesterdayKey);
+            case 2:
+              onPickDate();
+            default:
+              onSelected(null);
+          }
+        },
+        items: [
+          LucianJellyTabItem(label: l10n.ptUpCareFilterToday, itemKey: const ValueKey('care_filter_today')),
+          LucianJellyTabItem(label: l10n.ptUpCareFilterYesterday, itemKey: const ValueKey('care_filter_yesterday')),
+          LucianJellyTabItem(label: pickLabel, itemKey: const ValueKey('care_filter_pick_date')),
+          LucianJellyTabItem(label: l10n.ptUpCareFilterHistory, itemKey: const ValueKey('care_filter_history')),
+        ],
+      ),
     );
   }
 }

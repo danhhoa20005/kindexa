@@ -147,7 +147,7 @@ class _StatusFilterBar extends StatelessWidget {
         ),
     ];
     final useHorizontalScroll =
-        MediaQuery.sizeOf(context).height < 560 || MediaQuery.textScalerOf(context).scale(16) > 22;
+        MediaQuery.sizeOf(context).height < 580 || MediaQuery.textScalerOf(context).scale(1) >= 1.6;
     if (useHorizontalScroll) {
       return SingleChildScrollView(
         scrollDirection: Axis.horizontal,
@@ -176,32 +176,37 @@ class _MonthFilterBar extends StatelessWidget {
     final l10n = context.l10n;
     final bloc = context.read<LeaveRequestListBloc>();
     final months = state.availableMonths;
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      padding: const EdgeInsets.fromLTRB(AppSpacing.md, 0, AppSpacing.md, AppSpacing.xs),
-      child: Row(
-        children: [
-          Padding(
-            padding: const EdgeInsets.only(right: AppSpacing.xs),
-            child: AppFilterChip(
-              compact: true,
-              label: l10n.rdLeaveFilterAllMonths,
-              selected: state.monthFilter == null,
-              onSelected: (_) => bloc.add(const LeaveRequestMonthFilterChanged(null)),
-            ),
-          ),
-          for (final month in months)
-            Padding(
-              padding: const EdgeInsets.only(right: AppSpacing.xs),
-              child: AppFilterChip(
-                compact: true,
-                label: Formatters.period(month),
-                selected: state.monthFilter == month,
-                onSelected: (_) => bloc.add(LeaveRequestMonthFilterChanged(month)),
-              ),
-            ),
-        ],
+    final chips = [
+      AppFilterChip(
+        compact: true,
+        label: l10n.rdLeaveFilterAllMonths,
+        selected: state.monthFilter == null,
+        onSelected: (_) => bloc.add(const LeaveRequestMonthFilterChanged(null)),
       ),
+      for (final month in months)
+        AppFilterChip(
+          compact: true,
+          label: Formatters.period(month),
+          selected: state.monthFilter == month,
+          onSelected: (_) => bloc.add(LeaveRequestMonthFilterChanged(month)),
+        ),
+    ];
+    final useHorizontalScroll =
+        MediaQuery.sizeOf(context).height < 580 || MediaQuery.textScalerOf(context).scale(1) >= 1.6;
+    if (useHorizontalScroll) {
+      return SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.fromLTRB(AppSpacing.md, 0, AppSpacing.md, AppSpacing.xs),
+        child: Row(
+          children: [
+            for (var i = 0; i < chips.length; i++) ...[if (i > 0) const SizedBox(width: AppSpacing.xs), chips[i]],
+          ],
+        ),
+      );
+    }
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(AppSpacing.md, 0, AppSpacing.md, AppSpacing.xs),
+      child: Wrap(spacing: AppSpacing.xs, runSpacing: AppSpacing.xxs, children: chips),
     );
   }
 }

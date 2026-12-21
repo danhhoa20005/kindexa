@@ -51,20 +51,17 @@ class ChefWeeklyMenusTab extends StatelessWidget {
         ),
         const SizedBox(height: AppSpacing.sm),
         if (state.classrooms.isNotEmpty) ...[
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(
-              children: [
-                for (final cls in state.classrooms) ...[
-                  AppFilterChip(
-                    label: cls.name,
-                    selected: cls.id == state.selectedClassroomId,
-                    onSelected: (_) => bloc.add(ChefMenusClassroomSelected(cls.id)),
-                  ),
-                  const SizedBox(width: AppSpacing.xs),
-                ],
-              ],
-            ),
+          Wrap(
+            spacing: AppSpacing.xs,
+            runSpacing: AppSpacing.xxs,
+            children: [
+              for (final cls in state.classrooms)
+                AppFilterChip(
+                  label: cls.name,
+                  selected: cls.id == state.selectedClassroomId,
+                  onSelected: (_) => bloc.add(ChefMenusClassroomSelected(cls.id)),
+                ),
+            ],
           ),
           const SizedBox(height: AppSpacing.sm),
         ],

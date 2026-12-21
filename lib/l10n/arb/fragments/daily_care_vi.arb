@@ -203,5 +203,19 @@
   "dailyCareNoMatchingStudent": "Không tìm thấy học sinh phù hợp.",
   "dailyCareSleepQuickRangesLabel": "Chọn nhanh khung giờ ngủ trưa",
   "dailyCareFooterEmptyHint": "Nhập ít nhất 1 mục nhận xét chung hoặc 1 lưu ý riêng để gửi sổ",
-  "dailyCareRecordedBadge": "Đã ghi"
+  "dailyCareRecordedBadge": "Đã ghi",
+  "dailyCareNoteSeverityLabel": "Mức lưu ý",
+  "dailyCareNoteSeverityMild": "Bình thường",
+  "dailyCareNoteSeverityMedium": "Cần chú ý",
+  "dailyCareNoteSeveritySevere": "Quan trọng",
+  "dailyCareQuickPresetBtn": "Gợi ý nhanh",
+  "dailyCareQuickPresetTitle": "Chọn nhanh nhận xét",
+  "dailyCarePresetActivities1": "Cả lớp học tập hào hứng, ngoan ngoãn và chơi đoàn kết cùng bạn.",
+  "dailyCarePresetActivities2": "Các con tập thể dục sáng đều, tích cực tham gia tạo hình và góc vui chơi.",
+  "dailyCarePresetMeals1": "Các con ăn ngon miệng, hết suất sáng – trưa và uống sữa xế đầy đủ.",
+  "dailyCarePresetMeals2": "Đa số các con tự xúc ăn giỏi, hào hứng với món canh và tráng miệng hôm nay.",
+  "dailyCarePresetSleep1": "Cả lớp ngủ trưa đúng giờ (11:30 – 14:00), giấc ngủ sâu và ngoan.",
+  "dailyCarePresetSleep2": "Các con tự giác lên giường, ngủ đủ giấc và dậy tỉnh táo.",
+  "dailyCarePresetHealth1": "Sức khỏe cả lớp ổn định, rửa tay và vệ sinh cá nhân sạch sẽ trước bữa ăn.",
+  "dailyCarePresetHealth2": "Thời tiết chuyển mùa, cô đã nhắc các con uống nước ấm đầy đủ trong ngày."
 }

@@ -7,6 +7,7 @@ import '../../../../core/assets/app_svg.dart';
 import '../../../../core/errors/failure.dart';
 import '../../../../core/formatting/formatters.dart';
 import '../../../../core/localization/l10n.dart';
+import '../../../../core/utils/care_note_severity.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_readable_text.dart';
 import '../../../../core/widgets/app_status_chip.dart';
@@ -41,6 +42,17 @@ String careFieldSvgAsset(CareField field) => switch (field) {
   CareField.sleep => AppAssets.careSleep,
   CareField.health => AppAssets.careHealth,
 };
+
+/// Cặp màu hoạt động chuẩn Kindexa cho từng mục Sổ chăm sóc.
+ActivityTone careFieldActivityTone(BuildContext context, CareField field) {
+  final act = context.activityColors;
+  return switch (field) {
+    CareField.activities => act.learning,
+    CareField.meals => act.meal,
+    CareField.sleep => act.sleep,
+    CareField.health => act.care,
+  };
+}
 
 /// Thẻ hiển thị 4 mục nội dung chăm sóc (Hoạt động / Ăn uống / Giấc ngủ / Sức khỏe).
 ///
@@ -182,34 +194,45 @@ class CarePrivateNoteBox extends StatelessWidget {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final semantic = context.semantic;
+    final parsed = ParsedCareNote.parse(note.note);
+    final isSevere = parsed.severity == CareNoteSeverity.severe;
+    final isMedium = parsed.severity == CareNoteSeverity.medium;
+    final bg = isSevere ? semantic.dangerContainer : semantic.warningContainer;
+    final fg = isSevere ? semantic.danger : semantic.warning;
+    final icon = isSevere ? Icons.warning_amber_rounded : Icons.sticky_note_2_outlined;
+    final cleanText = parsed.displayBody.isEmpty ? note.note.trim() : parsed.displayBody;
+
     return Semantics(
-      label: '${l10n.dailyCarePrivateNote}: ${note.note}',
+      label: '${l10n.dailyCarePrivateNote}: $cleanText',
       excludeSemantics: true,
       child: Container(
         width: double.infinity,
         padding: const EdgeInsets.all(AppSpacing.sm),
         decoration: BoxDecoration(
-          color: semantic.warningContainer,
+          color: bg,
           borderRadius: AppRadius.input,
-          border: Border.all(color: semantic.warning.withValues(alpha: 0.35)),
+          border: Border.all(color: fg.withValues(alpha: 0.35)),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
               children: [
-                Icon(Icons.sticky_note_2_outlined, size: AppSizes.iconSm, color: semantic.warning),
+                Icon(icon, size: AppSizes.iconSm, color: fg),
                 const SizedBox(width: AppSpacing.xs),
                 Expanded(
-                  child: Text(
-                    l10n.dailyCarePrivateNote,
-                    style: theme.textTheme.labelLarge?.copyWith(color: semantic.warning),
-                  ),
+                  child: Text(l10n.dailyCarePrivateNote, style: theme.textTheme.labelLarge?.copyWith(color: fg)),
                 ),
+                if (isSevere || isMedium)
+                  AppStatusChip(
+                    label: isSevere ? l10n.dailyCareNoteSeveritySevere : l10n.dailyCareNoteSeverityMedium,
+                    tone: isSevere ? StatusTone.danger : StatusTone.warning,
+                    dense: true,
+                  ),
               ],
             ),
             const SizedBox(height: AppSpacing.xxs),
-            Text(note.note.trim(), style: theme.textTheme.bodyMedium),
+            Text(cleanText, style: theme.textTheme.bodyMedium),
           ],
         ),
       ),

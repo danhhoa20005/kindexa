@@ -221,7 +221,7 @@ void main() {
     await tester.pumpAndSettle();
     final mainScrollable = find
         .descendant(of: find.byType(SingleChildScrollView), matching: find.byType(Scrollable))
-        .at(1);
+        .last;
     await tester.scrollUntilVisible(find.text('Lưu đầy đủ mẫu 24h theo quy định'), 200, scrollable: mainScrollable);
     await tester.ensureVisible(find.text('Lưu đầy đủ mẫu 24h theo quy định'));
     await tester.pumpAndSettle();

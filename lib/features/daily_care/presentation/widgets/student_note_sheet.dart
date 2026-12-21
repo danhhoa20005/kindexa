@@ -3,9 +3,11 @@ import 'package:flutter/material.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/localization/l10n.dart';
+import '../../../../core/utils/care_note_severity.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_dialogs.dart';
 import '../../../../core/widgets/app_text_field.dart';
+import '../../../../core/widgets/lucian_jelly_tabs.dart';
 import '../../domain/entities/care_entities.dart';
 
 /// Mở bottom sheet nhập/sửa lưu ý riêng cho MỘT trẻ (trả chuỗi mới, rỗng = xóa,
@@ -28,7 +30,9 @@ class _StudentNoteSheet extends StatefulWidget {
 }
 
 class _StudentNoteSheetState extends State<_StudentNoteSheet> {
-  late final TextEditingController _controller = TextEditingController(text: widget.initialNote);
+  late final ParsedCareNote _initialParsed = ParsedCareNote.parse(widget.initialNote);
+  late final TextEditingController _controller = TextEditingController(text: _initialParsed.body);
+  late CareNoteSeverity _severity = _initialParsed.severity;
 
   @override
   void dispose() {
@@ -36,12 +40,17 @@ class _StudentNoteSheetState extends State<_StudentNoteSheet> {
     super.dispose();
   }
 
+  String _serializedResult() =>
+      ParsedCareNote.serialize(severity: _severity, body: _controller.text, maxLength: kCareFieldMaxLength);
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final semantic = context.semantic;
-    final tooLong = _controller.text.trim().length > kCareFieldMaxLength;
+    final rawClean = ParsedCareNote.parse(_controller.text).body;
+    final prefixLen = ParsedCareNote.wirePrefixLength(_severity);
+    final tooLong = rawClean.isNotEmpty && (rawClean.length + prefixLen) > kCareFieldMaxLength;
 
     return SafeArea(
       child: SingleChildScrollView(
@@ -86,6 +95,42 @@ class _StudentNoteSheetState extends State<_StudentNoteSheet> {
               ],
             ),
             const SizedBox(height: AppSpacing.sm),
+            Text(
+              l10n.dailyCareNoteSeverityLabel,
+              style: theme.textTheme.labelMedium?.copyWith(fontWeight: FontWeight.w700),
+            ),
+            const SizedBox(height: AppSpacing.xxs),
+            LucianJellyTabs(
+              selectedIndex: _severity.index,
+              onSelected: (idx) => setState(() => _severity = CareNoteSeverity.values[idx]),
+              items: [
+                LucianJellyTabItem(
+                  itemKey: const ValueKey<String>('care.note.severity.mild'),
+                  icon: Icons.check_circle_outline_rounded,
+                  label: l10n.dailyCareNoteSeverityMild,
+                  activeThumbColor: semantic.successContainer,
+                  activeForegroundColor: semantic.success,
+                  activeBorderColor: semantic.success,
+                ),
+                LucianJellyTabItem(
+                  itemKey: const ValueKey<String>('care.note.severity.medium'),
+                  icon: Icons.info_outline_rounded,
+                  label: l10n.dailyCareNoteSeverityMedium,
+                  activeThumbColor: semantic.warningContainer,
+                  activeForegroundColor: semantic.warning,
+                  activeBorderColor: semantic.warning,
+                ),
+                LucianJellyTabItem(
+                  itemKey: const ValueKey<String>('care.note.severity.severe'),
+                  icon: Icons.warning_amber_rounded,
+                  label: l10n.dailyCareNoteSeveritySevere,
+                  activeThumbColor: theme.colorScheme.errorContainer,
+                  activeForegroundColor: theme.colorScheme.error,
+                  activeBorderColor: theme.colorScheme.error,
+                ),
+              ],
+            ),
+            const SizedBox(height: AppSpacing.sm),
             AppTextField(
               label: l10n.dailyCarePrivateNote,
               controller: _controller,
@@ -116,7 +161,7 @@ class _StudentNoteSheetState extends State<_StudentNoteSheet> {
                   child: AppButton(
                     label: l10n.commonSave,
                     icon: Icons.check_rounded,
-                    onPressed: tooLong ? null : () => Navigator.of(context).pop(_controller.text.trim()),
+                    onPressed: tooLong ? null : () => Navigator.of(context).pop(_serializedResult()),
                   ),
                 ),
               ],

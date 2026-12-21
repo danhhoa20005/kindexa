@@ -127,9 +127,12 @@ class ParentPickupBloc extends Bloc<ParentPickupEvent, ParentPickupState> {
     final recordsFailure = pickupsOutcome.failure;
     if (pickersFailure is CancelledFailure || pickupsOutcome.cancelled) return;
 
+    final allPickers = detailResult.valueOrNull?.authorizedPickers ?? state.allAuthorizedPickers;
     final pickers =
         detailResult.valueOrNull?.authorizedPickers.where((p) => p.isActive).toList(growable: false) ??
         state.authorizedPickers;
+    final hasVerifiedPickers =
+        (pickersFailure == null && detailResult.isSuccess) || (state.hasVerifiedPickers && pickersFailure == null);
     final records = pickupsOutcome.records ?? state.records;
     final bothFailed = pickersFailure != null && recordsFailure != null;
     final clearUnknownCancel = state.hasUnknownCancel && recordsFailure == null;
@@ -137,6 +140,8 @@ class ParentPickupBloc extends Bloc<ParentPickupEvent, ParentPickupState> {
     final next = state.copyWith(
       todayKey: _today(),
       authorizedPickers: pickers,
+      allAuthorizedPickers: allPickers,
+      hasVerifiedPickers: hasVerifiedPickers,
       records: records,
       pickersFailure: () => pickersFailure,
       recordsFailure: () => recordsFailure,
@@ -302,11 +307,56 @@ class ParentPickupBloc extends Bloc<ParentPickupEvent, ParentPickupState> {
     final saver = _saveAuthorizedPickers;
     final studentId = state.studentId;
     if (saver == null || studentId == null || state.isCancelLocked) return;
+
+    // PT-P0-06: Tuyệt đối không ghi đè danh sách người đón trên server khi hồ sơ trẻ chưa tải thành công.
+    final canVerifyExisting =
+        state.pickersFailure == null &&
+        (state.hasVerifiedPickers || state.authorizedPickers.isNotEmpty || state.allAuthorizedPickers.isNotEmpty);
+    if (!canVerifyExisting) {
+      emit(
+        state.copyWith(
+          pickerSaveStatus: SubmitStatus.failure,
+          pickerSaveFailure: () => state.pickersFailure ?? const ValidationFailure(code: 'PICKERS_NOT_VERIFIED'),
+        ),
+      );
+      return;
+    }
+
+    final sourcePickers = state.allAuthorizedPickers.isNotEmpty ? state.allAuthorizedPickers : state.authorizedPickers;
+    if (sourcePickers.length >= 10) {
+      emit(
+        state.copyWith(
+          pickerSaveStatus: SubmitStatus.failure,
+          pickerSaveFailure: () => const ValidationFailure(code: 'PICKER_LIMIT_EXCEEDED'),
+        ),
+      );
+      return;
+    }
+
+    final candidateName = _normalizePickerName(event.picker.fullName);
+    final candidatePhone = _digitsOnly(event.picker.phone);
+    final isDuplicateActive = sourcePickers.any((existing) {
+      if (!existing.isActive) return false;
+      if (_normalizePickerName(existing.fullName) != candidateName) return false;
+      final existingPhone = _digitsOnly(existing.phone);
+      return candidatePhone.isEmpty || existingPhone.isEmpty || existingPhone == candidatePhone;
+    });
+    if (isDuplicateActive) {
+      emit(
+        state.copyWith(
+          pickerSaveStatus: SubmitStatus.failure,
+          pickerSaveFailure: () => const ConflictFailure(code: 'DUPLICATE_AUTHORIZED_PICKER'),
+        ),
+      );
+      return;
+    }
+
     final scopeGen = _generation;
 
-    // Giữ nguyên danh sách người đón đã có (không kèm CCCD thô để backend tự bảo toàn) + thêm người đón mới.
+    // Bảo toàn toàn bộ bản ghi cũ (bao gồm cả bản ghi đã thu hồi isActive=false, không tự kích hoạt lại,
+    // và không kèm CCCD thô để backend tự giữ nguyên) + thêm người đón mới.
     final merged = <AuthorizedPickerDraftItem>[
-      for (final existing in state.authorizedPickers)
+      for (final existing in sourcePickers)
         AuthorizedPickerDraftItem(
           id: existing.id,
           fullName: existing.fullName,
@@ -348,4 +398,8 @@ class ParentPickupBloc extends Bloc<ParentPickupEvent, ParentPickupState> {
     _cancellation?.cancel();
     return super.close();
   }
+
+  static String _normalizePickerName(String raw) => raw.trim().toLowerCase().replaceAll(RegExp(r'\s+'), ' ');
+
+  static String _digitsOnly(String raw) => raw.replaceAll(RegExp(r'\D'), '');
 }

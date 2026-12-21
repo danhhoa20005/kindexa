@@ -72,7 +72,7 @@
   "teacherHomeQuickWorkSchedule": "Schedule",
   "teacherHomePickupVerifyHint": "Verify the picker's identity before handover",
   "teacherHomePendingLeavesNotice": "The Principal approves leave requests; view here to plan class attendance.",
-  "teacherHomeDietaryLoadFailed": "Could not load class allergy alerts. Please reload before mealtime.",
+  "teacherHomeDietaryLoadFailed": "Allergy alerts failed · Tap to reload",
   "teacherHomeDietaryLoadFailedWithError": "{error} Please reload before mealtime.",
   "@teacherHomeDietaryLoadFailedWithError": {"placeholders": {"error": {"type": "String"}}},
   "teacherHomeNoDietaryAlertsSubtitle": "No active allergy alerts recorded",
@@ -82,5 +82,7 @@
   "teacherHomeDietaryDetailsLabel": "Affected students",
   "teacherHomeOperationalFallbackTitle": "Operational reminder",
   "teacherHomeOperationalFallbackBody": "Review today's classroom tasks.",
-  "teacherHomeOperationalOpenAction": "Open"
+  "teacherHomeOperationalOpenAction": "Open",
+  "teacherHomeDietaryHighDangerCount": "{count, plural, =1{Severe allergy: 1 student} other{Severe allergy: {count} students}}",
+  "@teacherHomeDietaryHighDangerCount": {"placeholders": {"count": {"type": "int"}}}
 }

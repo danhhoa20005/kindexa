@@ -7,12 +7,14 @@ import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/bloc/load_status.dart';
 import '../../../../core/errors/failure.dart';
 import '../../../../core/localization/l10n.dart';
+import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_dialogs.dart';
 import '../../../../core/widgets/app_responsive_frame.dart';
 import '../../../../core/widgets/app_states.dart';
 import '../../../../core/widgets/app_text_field.dart';
+import '../../../../core/widgets/lucian_sliding_frame_picker.dart';
 import '../../../classrooms/presentation/bloc/class_selector_bloc.dart';
 import '../../../classrooms/presentation/widgets/class_switcher.dart';
 import '../../domain/usecases/announcements_usecases.dart';
@@ -54,6 +56,40 @@ class _AnnouncementFormViewState extends State<AnnouncementFormView> {
 
   void _onFieldChanged() {
     if (mounted) setState(() {});
+  }
+
+  Future<void> _openQuickTemplatesSheet() async {
+    final picked = await showAppBottomSheet<({String title, String body})>(
+      context,
+      builder: (_) => const _AnnouncementQuickTemplateSheet(),
+    );
+    if (picked == null || !mounted) return;
+    await _applyQuickTemplate(title: picked.title, body: picked.body);
+  }
+
+  Future<void> _applyQuickTemplate({required String title, required String body}) async {
+    if (_isDirty && (_titleController.text.trim() != title || _contentController.text.trim() != body)) {
+      final l10n = context.l10n;
+      final replace = await showAppConfirmDialog(
+        context,
+        title: l10n.commonDiscardTitle,
+        message: l10n.commonDiscardMessage,
+        confirmLabel: l10n.commonConfirm,
+      );
+      if (!replace || !mounted) return;
+    }
+    _titleController.value = TextEditingValue(
+      text: title,
+      selection: TextSelection.collapsed(offset: title.length),
+    );
+    _contentController.value = TextEditingValue(
+      text: body,
+      selection: TextSelection.collapsed(offset: body.length),
+    );
+    setState(() {
+      _titleError = null;
+      _contentError = null;
+    });
   }
 
   @override
@@ -167,10 +203,32 @@ class _AnnouncementFormViewState extends State<AnnouncementFormView> {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text(
-                                  l10n.announcementsTargetClass,
-                                  style: Theme.of(context).textTheme.labelMedium
-                                      ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
+                                SizedBox(
+                                  width: double.infinity,
+                                  child: Wrap(
+                                    alignment: WrapAlignment.spaceBetween,
+                                    crossAxisAlignment: WrapCrossAlignment.center,
+                                    spacing: AppSpacing.xs,
+                                    runSpacing: AppSpacing.xxs,
+                                    children: [
+                                      Text(
+                                        l10n.announcementsTargetClass,
+                                        style: Theme.of(context).textTheme.labelMedium
+                                            ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
+                                      ),
+                                      TextButton.icon(
+                                        key: const ValueKey<String>('announcement.quickTemplatesBtn'),
+                                        style: TextButton.styleFrom(
+                                          minimumSize: const Size(AppSizes.minTouch, AppSizes.minTouch),
+                                          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
+                                          tapTargetSize: MaterialTapTargetSize.padded,
+                                        ),
+                                        onPressed: (submitting || isUnknownWrite) ? null : _openQuickTemplatesSheet,
+                                        icon: const Icon(Icons.auto_awesome_outlined, size: 16),
+                                        label: Text(l10n.announcementsQuickTemplatesLabel),
+                                      ),
+                                    ],
+                                  ),
                                 ),
                                 const SizedBox(height: AppSpacing.xxs),
                                 if (hasClass) ...[
@@ -269,6 +327,85 @@ class _AnnouncementFormViewState extends State<AnnouncementFormView> {
               ),
             );
           },
+        ),
+      ),
+    );
+  }
+}
+
+class _AnnouncementQuickTemplateSheet extends StatelessWidget {
+  const _AnnouncementQuickTemplateSheet();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    final act = context.activityColors;
+    final templates = [
+      (
+        'supplies',
+        Icons.backpack_outlined,
+        act.learning,
+        l10n.announcementsTplSuppliesChip,
+        l10n.announcementsTplSuppliesTitle,
+        l10n.announcementsTplSuppliesBody,
+      ),
+      (
+        'warmth',
+        Icons.checkroom_outlined,
+        act.care,
+        l10n.announcementsTplWarmthChip,
+        l10n.announcementsTplWarmthTitle,
+        l10n.announcementsTplWarmthBody,
+      ),
+      (
+        'growth',
+        Icons.straighten_rounded,
+        act.meal,
+        l10n.announcementsTplGrowthChip,
+        l10n.announcementsTplGrowthTitle,
+        l10n.announcementsTplGrowthBody,
+      ),
+      (
+        'activity',
+        Icons.palette_outlined,
+        act.sleep,
+        l10n.announcementsTplActivityChip,
+        l10n.announcementsTplActivityTitle,
+        l10n.announcementsTplActivityBody,
+      ),
+    ];
+
+    return SafeArea(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(AppSpacing.md, 0, AppSpacing.md, AppSpacing.md),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              l10n.announcementsQuickTemplatesLabel,
+              style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            LucianSlidingFramePicker(
+              options: [
+                for (final (keyId, icon, tone, chipLabel, tplTitle, _) in templates)
+                  LucianFrameOption(
+                    optionKey: ValueKey<String>('announcement.tpl.$keyId'),
+                    title: chipLabel,
+                    subtitle: tplTitle,
+                    icon: icon,
+                    accentColor: tone.foreground,
+                    accentContainerColor: tone.container,
+                  ),
+              ],
+              onSelected: (idx) {
+                final picked = templates[idx];
+                Navigator.of(context).pop((title: picked.$5, body: picked.$6));
+              },
+            ),
+          ],
         ),
       ),
     );

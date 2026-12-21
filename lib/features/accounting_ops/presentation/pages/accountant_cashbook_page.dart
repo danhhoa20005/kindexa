@@ -157,35 +157,32 @@ class AccountantCashbookView extends StatelessWidget {
                             ],
                           ),
                           const SizedBox(height: AppSpacing.xs),
-                          SingleChildScrollView(
-                            scrollDirection: Axis.horizontal,
-                            child: Row(
-                              children: [
-                                AppButton(
-                                  label: l10n.acctPendingTxButton,
-                                  icon: Icons.pending_actions_rounded,
-                                  variant: AppButtonVariant.tonal,
-                                  expand: false,
-                                  onPressed: () => showAccountantPendingTransactionsSheet(context, month: state.month),
-                                ),
-                                const SizedBox(width: AppSpacing.xs),
-                                AppButton(
-                                  label: l10n.acctAlertsTitle,
-                                  icon: Icons.warning_amber_rounded,
-                                  variant: AppButtonVariant.outlined,
-                                  expand: false,
-                                  onPressed: () => showAccountantFinancialAlertsSheet(context, month: state.month),
-                                ),
-                                const SizedBox(width: AppSpacing.xs),
-                                AppButton(
-                                  label: l10n.acctQuickReportTitle,
-                                  icon: Icons.bar_chart_rounded,
-                                  variant: AppButtonVariant.outlined,
-                                  expand: false,
-                                  onPressed: () => showAccountantQuickReportSheet(context, month: state.month),
-                                ),
-                              ],
-                            ),
+                          Wrap(
+                            spacing: AppSpacing.xs,
+                            runSpacing: AppSpacing.xs,
+                            children: [
+                              AppButton(
+                                label: l10n.acctPendingTxButton,
+                                icon: Icons.pending_actions_rounded,
+                                variant: AppButtonVariant.tonal,
+                                expand: false,
+                                onPressed: () => showAccountantPendingTransactionsSheet(context, month: state.month),
+                              ),
+                              AppButton(
+                                label: l10n.acctAlertsTitle,
+                                icon: Icons.warning_amber_rounded,
+                                variant: AppButtonVariant.outlined,
+                                expand: false,
+                                onPressed: () => showAccountantFinancialAlertsSheet(context, month: state.month),
+                              ),
+                              AppButton(
+                                label: l10n.acctQuickReportTitle,
+                                icon: Icons.bar_chart_rounded,
+                                variant: AppButtonVariant.outlined,
+                                expand: false,
+                                onPressed: () => showAccountantQuickReportSheet(context, month: state.month),
+                              ),
+                            ],
                           ),
                           const SizedBox(height: AppSpacing.sm),
                           HnSegmentedTabs<CashbookSegment>(

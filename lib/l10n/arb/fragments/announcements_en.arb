@@ -36,5 +36,18 @@
   "rdAnnMessageTeacher": "Message teacher",
   "rdAnnLoadMore": "Load older activities",
   "rdAnnFilterMyChildClass": "Child's class",
-  "rdAnnFilterAllAnnouncements": "All announcements"
+  "rdAnnFilterAllAnnouncements": "All announcements",
+  "announcementsQuickTemplatesLabel": "Quick templates",
+  "announcementsTplSuppliesChip": "Weekly supplies",
+  "announcementsTplSuppliesTitle": "Weekly personal supplies reminder",
+  "announcementsTplSuppliesBody": "Dear Parents, for the new week please pack spare clothes, a face towel, and a labeled water bottle in your child's backpack. Thank you!",
+  "announcementsTplWarmthChip": "Keep warm",
+  "announcementsTplWarmthTitle": "Seasonal weather & warm clothing reminder",
+  "announcementsTplWarmthBody": "Dear Parents, mornings and late afternoons are getting cooler. Please add a light jacket and 1–2 long-sleeve outfits in your child's bag.",
+  "announcementsTplGrowthChip": "Growth check",
+  "announcementsTplGrowthTitle": "Scheduled height & weight checkup",
+  "announcementsTplGrowthBody": "Dear Parents, this week our class will conduct routine height and weight checks and update results in the app. Please bring your child on time!",
+  "announcementsTplActivityChip": "Class activity",
+  "announcementsTplActivityTitle": "Upcoming hands-on class activity",
+  "announcementsTplActivityBody": "Dear Parents, our class will host a hands-on group activity. Please dress your child in comfortable clothes so everyone can enjoy!"
 }

@@ -41,43 +41,38 @@ class _HrAuditTabState extends State<HrAuditTab> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: Row(
-            children: [
+        Wrap(
+          spacing: AppSpacing.xs,
+          runSpacing: AppSpacing.xxs,
+          children: [
+            AppFilterChip(
+              label: l10n.hrOpsAuditAllGroups,
+              selected: !_approvalsPresetActive && state.selectedAuditCategory == null,
+              onSelected: (_) {
+                setState(() => _approvalsPresetActive = false);
+                bloc.add(const HrAuditCategoryChanged(null));
+              },
+            ),
+            AppFilterChip(
+              label: l10n.hrOpsApprovalsFilter,
+              selected: _approvalsPresetActive,
+              onSelected: (_) {
+                setState(() => _approvalsPresetActive = true);
+                if (state.selectedAuditCategory != null) {
+                  bloc.add(const HrAuditCategoryChanged(null));
+                }
+              },
+            ),
+            for (final opt in state.auditOptions)
               AppFilterChip(
-                label: l10n.hrOpsAuditAllGroups,
-                selected: !_approvalsPresetActive && state.selectedAuditCategory == null,
+                label: AppLocale.serverMessageOr(opt.label, HrStatusDisplay.auditCategoryLabel(opt.value)),
+                selected: !_approvalsPresetActive && state.selectedAuditCategory == opt.value,
                 onSelected: (_) {
                   setState(() => _approvalsPresetActive = false);
-                  bloc.add(const HrAuditCategoryChanged(null));
+                  bloc.add(HrAuditCategoryChanged(opt.value));
                 },
               ),
-              const SizedBox(width: AppSpacing.xs),
-              AppFilterChip(
-                label: l10n.hrOpsApprovalsFilter,
-                selected: _approvalsPresetActive,
-                onSelected: (_) {
-                  setState(() => _approvalsPresetActive = true);
-                  if (state.selectedAuditCategory != null) {
-                    bloc.add(const HrAuditCategoryChanged(null));
-                  }
-                },
-              ),
-              const SizedBox(width: AppSpacing.xs),
-              for (final opt in state.auditOptions) ...[
-                AppFilterChip(
-                  label: AppLocale.serverMessageOr(opt.label, HrStatusDisplay.auditCategoryLabel(opt.value)),
-                  selected: !_approvalsPresetActive && state.selectedAuditCategory == opt.value,
-                  onSelected: (_) {
-                    setState(() => _approvalsPresetActive = false);
-                    bloc.add(HrAuditCategoryChanged(opt.value));
-                  },
-                ),
-                const SizedBox(width: AppSpacing.xs),
-              ],
-            ],
-          ),
+          ],
         ),
         const SizedBox(height: AppSpacing.sm),
         if (visibleRows.isEmpty && !state.loadingMoreAudit) ...[

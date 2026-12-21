@@ -7,6 +7,7 @@ import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_inputs.dart';
 import '../../../../core/widgets/app_responsive_frame.dart';
 import '../../../../core/widgets/hn_card_grid.dart';
+import '../../../../core/widgets/lucian_live_capsule.dart';
 import '../../domain/entities/attendance_entities.dart';
 import '../bloc/teacher_attendance_bloc.dart';
 
@@ -19,6 +20,7 @@ class TeacherAttendanceOverview extends StatelessWidget {
     required this.onUndoBulkDraft,
     required this.onSearchChanged,
     required this.onFilterChanged,
+    this.onOpenKitchenMeals,
     this.showSearch = false,
     this.searchController,
   });
@@ -28,6 +30,7 @@ class TeacherAttendanceOverview extends StatelessWidget {
   final VoidCallback onUndoBulkDraft;
   final ValueChanged<String> onSearchChanged;
   final ValueChanged<TeacherAttendanceFilter> onFilterChanged;
+  final VoidCallback? onOpenKitchenMeals;
   final bool showSearch;
   final TextEditingController? searchController;
 
@@ -129,6 +132,17 @@ class TeacherAttendanceOverview extends StatelessWidget {
                   onPressed: !state.isSubmitting ? onUndoBulkDraft : null,
                 ),
             ],
+          ),
+        ],
+        if (onOpenKitchenMeals != null) ...[
+          const SizedBox(height: AppSpacing.xs),
+          LucianLiveCapsule(
+            progress: total <= 0 ? 0.0 : (total - state.unmarkedCount) / total,
+            primaryMetric: '${l10n.statusPresent} $arrivedAll/$total',
+            expandedDetail: '${l10n.statusAbsent}: $absentAll · ${l10n.ptUpAttFilterUnmarked(state.unmarkedCount)}',
+            actionLabel: l10n.ptUpAttKitchenShortcut,
+            actionKey: const ValueKey<String>('teacher_att_open_kitchen_meals'),
+            onActionPressed: !state.isSubmitting ? onOpenKitchenMeals : null,
           ),
         ],
       ],
