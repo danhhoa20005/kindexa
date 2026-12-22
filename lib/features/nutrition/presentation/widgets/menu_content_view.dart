@@ -6,6 +6,7 @@ import '../../../../core/bloc/load_status.dart';
 import '../../../../core/formatting/formatters.dart';
 import '../../../../core/localization/l10n.dart';
 import '../../../../core/widgets/app_card.dart';
+import '../../../../core/widgets/app_states.dart';
 import '../../../../core/widgets/app_status_chip.dart';
 import '../../../../core/widgets/async_content.dart';
 import '../../domain/entities/nutrition_entities.dart';
@@ -80,13 +81,24 @@ class _NutritionMenuContentState extends State<NutritionMenuContent> {
           ),
           const SizedBox(height: AppSpacing.sm),
         ],
+        if (isTeacher && state.hasUnknownKitchenAction) ...[
+          AppUnknownWriteState(
+            title: l10n.acctUnknownWriteTitle,
+            message: l10n.acctUnknownWriteFallback,
+            reconcileLabel: l10n.attendanceReloadStatus,
+            onReconcile: () => context.read<NutritionBloc>()
+              ..add(NutritionMealServingRefreshed(dateKey: state.selectedServingDateKey))
+              ..add(const NutritionMealCancellationsLoaded()),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+        ],
         if (showServing) ...[
           MealServingCard(
             servingStatus: state.servingStatus,
             record: state.mealServing,
             plannedServings: state.plannedServings,
             mealCancellations: state.mealCancellations,
-            kitchenActionBusy: state.kitchenActionStatus == SubmitStatus.submitting,
+            kitchenActionBusy: state.kitchenActionStatus == SubmitStatus.submitting || state.hasUnknownKitchenAction,
             failure: state.servingFailure,
             todayKey: todayKey,
             selectedDateKey: state.selectedServingDateKey ?? todayKey,
@@ -98,7 +110,11 @@ class _NutritionMenuContentState extends State<NutritionMenuContent> {
                 ? null
                 : () async {
                     final bloc = context.read<NutritionBloc>();
-                    final params = await showClassMealCancellationSheet(context, classroomId: state.classroomId!);
+                    final params = await showClassMealCancellationSheet(
+                      context,
+                      classroomId: state.classroomId!,
+                      bloc: bloc,
+                    );
                     if (params != null && context.mounted) {
                       bloc.add(NutritionMealCancellationCreated(params));
                     }

@@ -96,7 +96,7 @@ class DietaryAlertsSection extends StatelessWidget {
         : l10n.teacherHomeDietaryAvoid(blockedLocalized.join(', '));
     final detailsLines = [
       for (final student in data.alerts)
-        '• ${student.studentName}: ${[...student.allergens.map((a) => PreschoolEnums.allergenLabel(a, locale)), if (student.medicalNote.isNotEmpty) student.medicalNote].join(', ')}',
+        '• ${student.hasHighDanger ? '${student.studentName} (${PreschoolEnums.allergySeverityLabel(student.maxSeverity, locale)})' : student.studentName}: ${[...student.allergens.map((a) => PreschoolEnums.allergenEntryLabel(a, locale)), if (student.medicalNote.isNotEmpty) student.medicalNote].join(', ')}',
     ];
 
     return LucianInlineAlert(

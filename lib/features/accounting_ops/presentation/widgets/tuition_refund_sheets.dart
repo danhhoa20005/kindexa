@@ -17,6 +17,8 @@ import '../../domain/entities/accounting_inputs.dart';
 import '../../domain/entities/tuition_ops_entities.dart';
 import '../bloc/accountant_tuition_bloc.dart';
 import 'accounting_status_helpers.dart';
+import 'accounting_write_recovery_banner.dart';
+import 'tuition_payment_sheets.dart';
 
 /// Bottom sheet tạo đề nghị hoàn học phí (`POST /finance/refund-requests`).
 Future<CreateRefundInput?> showCreateRefundSheet(
@@ -137,6 +139,12 @@ Future<PayRefundInput?> showPayRefundSheet(
   String? pinnedIdempotencyKey,
 }) {
   final resolvedBloc = bloc ?? _tryReadTuitionBloc(context);
+  if (resolvedBloc != null &&
+      (resolvedBloc.state.pendingRefund != null ||
+          resolvedBloc.state.pendingPayment != null ||
+          resolvedBloc.state.restoredPendingMarker != null)) {
+    return showPendingTuitionPaymentSheet(context, bloc: resolvedBloc).then((_) => null);
+  }
   return showAppBottomSheet<PayRefundInput>(
     context,
     builder: (_) => _PayRefundForm(refund: refund, bloc: resolvedBloc, pinnedIdempotencyKey: pinnedIdempotencyKey),
@@ -200,6 +208,7 @@ class _PayRefundFormState extends State<_PayRefundForm> {
   }
 
   void _submit() {
+    if (widget.bloc?.state.canMutate == false) return;
     final l10n = context.l10n;
     if (SchoolTime.parseDateKey(_dateCtrl.text.trim()) == null) {
       return _failValidation(l10n.acctErrPaidDateFormat);
@@ -228,7 +237,12 @@ class _PayRefundFormState extends State<_PayRefundForm> {
     }
   }
 
-  Widget _buildBody(BuildContext context, {bool submitting = false, bool locked = false}) {
+  Widget _buildBody(
+    BuildContext context, {
+    bool submitting = false,
+    bool locked = false,
+    AccountantTuitionState? state,
+  }) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final disabled = submitting || locked;
@@ -255,6 +269,24 @@ class _PayRefundFormState extends State<_PayRefundForm> {
                 style: theme.textTheme.bodySmall,
               ),
               const SizedBox(height: AppSpacing.sm),
+              if (state?.writeRecoveryFailure != null && widget.bloc != null) ...[
+                AccountingWriteRecoveryBanner(
+                  failure: state!.writeRecoveryFailure,
+                  onReload: () => widget.bloc!.add(const AccountantTuitionRefreshed()),
+                ),
+                if (state.pendingRefund != null) ...[
+                  const SizedBox(height: AppSpacing.xs),
+                  AppButton(
+                    key: const ValueKey<String>('accounting.retryPendingRefundInline'),
+                    label: l10n.acctRetryPendingPayment,
+                    loading: submitting,
+                    onPressed: state.pendingRefundReadSucceeded && !submitting
+                        ? () => widget.bloc!.add(const AccountantTuitionPendingRefundRetried())
+                        : null,
+                  ),
+                ],
+                const SizedBox(height: AppSpacing.sm),
+              ],
               LucianInlineAlert(
                 tone: LucianAlertTone.warning,
                 icon: Icons.currency_exchange_rounded,
@@ -314,13 +346,13 @@ class _PayRefundFormState extends State<_PayRefundForm> {
 
   @override
   Widget build(BuildContext context) {
-    _hasSubmittedOnce = true;
     final bloc = widget.bloc;
     if (bloc == null) return _buildBody(context);
     return BlocConsumer<AccountantTuitionBloc, AccountantTuitionState>(
       bloc: bloc,
       listenWhen: (a, b) =>
           a.submitStatus != b.submitStatus ||
+          a.writeRecoveryFailure != b.writeRecoveryFailure ||
           (b.submitStatus == SubmitStatus.failure && a.submitFailure != b.submitFailure),
       listener: (context, state) {
         if (state.submitStatus == SubmitStatus.success && mounted) {
@@ -336,11 +368,8 @@ class _PayRefundFormState extends State<_PayRefundForm> {
       builder: (context, state) => _buildBody(
         context,
         submitting: state.submitStatus == SubmitStatus.submitting,
-        locked:
-            (state.periodInfo?.isClosed ?? false) ||
-            state.pendingPayment != null ||
-            state.restoredPendingMarker != null ||
-            (state.writeRecoveryFailure != null && !_hasSubmittedOnce),
+        locked: !state.canMutate || (_hasSubmittedOnce && state.writeRecoveryFailure != null),
+        state: state,
       ),
     );
   }

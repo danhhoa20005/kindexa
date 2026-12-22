@@ -1,5 +1,6 @@
 import 'package:equatable/equatable.dart';
 
+import '../../../../core/constants/preschool_enums.dart';
 import '../../../students/domain/entities/student.dart';
 
 part 'profile_change_diff.dart';
@@ -58,7 +59,11 @@ String _formatChangeDisplayValue(Object? value) {
   if (value is num || value is bool) return value.toString();
   if (value is List<Object?>) {
     if (value.isEmpty) return '—';
-    final parts = value.map(_formatChangeItem).where((s) => s.isNotEmpty).toList(growable: false);
+    final parts = value
+        .where((item) => !(item is Map<String, Object?> && item['isActive'] == false))
+        .map(_formatChangeItem)
+        .where((s) => s.isNotEmpty)
+        .toList(growable: false);
     return parts.isEmpty ? '—' : parts.join('; ');
   }
   if (value is Map<String, Object?>) {
@@ -69,28 +74,38 @@ String _formatChangeDisplayValue(Object? value) {
 }
 
 String _formatChangeItem(Object? item) {
-  if (item is String) return item.trim();
+  if (item is String) return PreschoolEnums.allergenEntryLabel(item);
   if (item is Map<String, Object?>) return _formatChangeMap(item);
   return item?.toString() ?? '';
 }
 
 String _formatChangeMap(Map<String, Object?> map) {
-  const preferredKeys = [
-    'fullName',
-    'allergen',
-    'name',
-    'relationship',
-    'phone',
-    'vehicleType',
-    'vehiclePlate',
-    'description',
-    'medication',
-    'note',
-  ];
+  if (map['isActive'] == false) return '';
+  String strOf(String key) => map[key] is String ? (map[key]! as String).trim() : '';
+  final rawAllergen = strOf('allergen');
+  if (rawAllergen.isNotEmpty) {
+    final rawSeverity = strOf('severity');
+    final head = PreschoolEnums.formatAllergyDisplay(
+      allergen: rawAllergen,
+      severity: rawSeverity,
+      includeAllSeverities: rawSeverity.isNotEmpty,
+    );
+    final note = strOf('note');
+    return [head, if (note.isNotEmpty) note].where((s) => s.isNotEmpty).join(' · ');
+  }
+  final relation = strOf('relationship');
+  final vehicleType = strOf('vehicleType');
   final preferred = <String>[
-    for (final k in preferredKeys)
-      if (map[k] is String && (map[k]! as String).trim().isNotEmpty) (map[k]! as String).trim(),
-  ];
+    strOf('fullName'),
+    strOf('name'),
+    if (relation.isNotEmpty) PreschoolEnums.pickerRelationLabel(relation),
+    strOf('phone'),
+    if (vehicleType.isNotEmpty) PreschoolEnums.vehicleTypeLabel(vehicleType),
+    strOf('vehiclePlate'),
+    strOf('description'),
+    strOf('medication'),
+    strOf('note'),
+  ].where((s) => s.isNotEmpty).toList(growable: false);
   if (preferred.isNotEmpty) return preferred.join(' · ');
 
   final fallback = map.entries

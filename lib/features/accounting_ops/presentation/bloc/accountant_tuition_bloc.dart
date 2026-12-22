@@ -92,7 +92,12 @@ class AccountantTuitionBloc extends Bloc<AccountantTuitionEvent, AccountantTuiti
     if (_hydratedMarker) return;
     _hydratedMarker = true;
     final tracker = _pendingTracker;
-    if (tracker == null || state.pendingPayment != null || state.restoredPendingMarker != null) return;
+    if (tracker == null ||
+        state.pendingPayment != null ||
+        state.pendingRefund != null ||
+        state.restoredPendingMarker != null) {
+      return;
+    }
     final marker = await tracker.read(PendingWriteDomain.tuition);
     if (marker == null || emit.isDone) return;
     emit(
@@ -241,6 +246,7 @@ class AccountantTuitionBloc extends Bloc<AccountantTuitionEvent, AccountantTuiti
     final c = _loadCancel = Cancellation();
     final requestedScope = (month: month, classroomId: state.classroomFilter);
     final pendingPayment = state.pendingPayment;
+    final pendingRefund = state.pendingRefund;
     final recoveryAtRequest = state.writeRecoveryFailure;
     final apiStatus = state.statusFilter == 'overdue' ? null : state.statusFilter;
     final futures = await (
@@ -310,9 +316,24 @@ class AccountantTuitionBloc extends Bloc<AccountantTuitionEvent, AccountantTuiti
       }
     }
 
+    var clearPendingRefund = false;
+    bool? nextPendingRefundReadOk;
+    if (pendingRefund != null && identical(pendingRefund, state.pendingRefund) && refundRes.isSuccess) {
+      final alreadyPaid =
+          refundRes.valueOrNull?.any((r) => r.id == pendingRefund.refundId && r.status == 'paid') ?? false;
+      if (alreadyPaid) {
+        clearPendingRefund = true;
+        nextPendingRefundReadOk = false;
+      } else if (failures.isEmpty) {
+        nextPendingRefundReadOk = true;
+      }
+    }
+
     final reconciled =
         clearRestored ||
+        clearPendingRefund ||
         (pendingPayment == null &&
+            pendingRefund == null &&
             restoredAtRequest == null &&
             recoveryAtRequest != null &&
             identical(recoveryAtRequest, state.writeRecoveryFailure) &&
@@ -364,6 +385,8 @@ class AccountantTuitionBloc extends Bloc<AccountantTuitionEvent, AccountantTuiti
         clearFailure: true,
         clearWriteRecoveryFailure: reconciled,
         clearPendingPayment: reconciled && pendingPayment == null,
+        clearPendingRefund: clearPendingRefund,
+        pendingRefundReadSucceeded: nextPendingRefundReadOk,
         clearRestoredPendingMarker: clearRestored,
         restoredMarkerReadSucceeded: nextRestoredReadOk,
         partialFailure: partial,
@@ -509,6 +532,7 @@ class AccountantTuitionBloc extends Bloc<AccountantTuitionEvent, AccountantTuiti
     Future<Result<T>> Function() action,
     String msg, {
     RecordPaymentInput? paymentInput,
+    PayRefundInput? refundInput,
     String operationKind = 'tuition_write',
     String targetId = '',
     String idempotencyKey = '',
@@ -518,6 +542,7 @@ class AccountantTuitionBloc extends Bloc<AccountantTuitionEvent, AccountantTuiti
       emit,
       () async => (await action()).map((_) => msg),
       paymentInput: paymentInput,
+      refundInput: refundInput,
       operationKind: operationKind,
       targetId: targetId,
       idempotencyKey: idempotencyKey,
@@ -530,6 +555,7 @@ class AccountantTuitionBloc extends Bloc<AccountantTuitionEvent, AccountantTuiti
     Future<Result<String>> Function() action, {
     bool clearPreview = false,
     RecordPaymentInput? paymentInput,
+    PayRefundInput? refundInput,
     String operationKind = 'tuition_write',
     String targetId = '',
     String idempotencyKey = '',
@@ -541,24 +567,32 @@ class AccountantTuitionBloc extends Bloc<AccountantTuitionEvent, AccountantTuiti
             identical(paymentInput, state.pendingPayment) &&
             state.pendingPaymentReadSucceeded &&
             paymentInput.idempotencyKey?.trim().isNotEmpty == true) ||
+        (replayPending &&
+            refundInput != null &&
+            identical(refundInput, state.pendingRefund) &&
+            state.pendingRefundReadSucceeded &&
+            refundInput.idempotencyKey?.trim().isNotEmpty == true) ||
         (paymentInput == null &&
+            refundInput == null &&
             idempotencyKey.trim().isNotEmpty &&
             idempotencyKey == _pinnedWriteIdempotencyKey &&
             state.pendingPayment == null &&
+            state.pendingRefund == null &&
             state.restoredPendingMarker == null);
     if (_writeInFlight || (!state.canMutate && !allowedReplay)) return;
     _writeInFlight = true;
-    _pinnedWriteIdempotencyKey = idempotencyKey.trim().isNotEmpty ? idempotencyKey : null;
+    final effectiveKey = paymentInput?.idempotencyKey ?? refundInput?.idempotencyKey ?? idempotencyKey;
+    _pinnedWriteIdempotencyKey = effectiveKey.trim().isNotEmpty ? effectiveKey : null;
     _loadCancel?.cancel();
     _invoicesCancel?.cancel();
     _debtsCancel?.cancel();
     _pendingWriteScope = (month: state.month, classroomId: state.classroomFilter);
     await _pendingTracker?.record(
       domain: PendingWriteDomain.tuition,
-      operationKind: paymentInput != null ? 'record_payment' : operationKind,
-      targetId: paymentInput?.invoiceId ?? targetId,
+      operationKind: paymentInput != null ? 'record_payment' : (refundInput != null ? 'pay_refund' : operationKind),
+      targetId: paymentInput?.invoiceId ?? refundInput?.refundId ?? targetId,
       scopeKey: state.month.monthKey,
-      idempotencyKey: paymentInput?.idempotencyKey ?? idempotencyKey,
+      idempotencyKey: effectiveKey,
     );
     if (emit.isDone) {
       _writeInFlight = false;
@@ -571,6 +605,9 @@ class AccountantTuitionBloc extends Bloc<AccountantTuitionEvent, AccountantTuiti
         pendingPayment: paymentInput,
         pendingPaymentReadSucceeded: false,
         clearPendingPayment: paymentInput == null,
+        pendingRefund: refundInput,
+        pendingRefundReadSucceeded: false,
+        clearPendingRefund: refundInput == null,
         clearFeedback: true,
       ),
     );
@@ -593,11 +630,13 @@ class AccountantTuitionBloc extends Bloc<AccountantTuitionEvent, AccountantTuiti
               writeRecoveryFailure: isRecovery ? f : null,
               clearWriteRecoveryFailure: !isRecovery,
               clearPendingPayment: !isUnknown,
+              clearPendingRefund: !isUnknown,
             ),
           );
         },
         (msg) async {
           _pendingWriteScope = null;
+          _pinnedWriteIdempotencyKey = null;
           await _pendingTracker?.clear(PendingWriteDomain.tuition);
           if (emit.isDone) return;
           emit(
@@ -606,9 +645,11 @@ class AccountantTuitionBloc extends Bloc<AccountantTuitionEvent, AccountantTuiti
               feedbackMessage: msg,
               clearBulkPreview: clearPreview,
               clearPendingPayment: true,
+              clearPendingRefund: true,
               clearRestoredPendingMarker: true,
               clearWriteRecoveryFailure: true,
               pendingPaymentReadSucceeded: false,
+              pendingRefundReadSucceeded: false,
               restoredMarkerReadSucceeded: false,
             ),
           );
@@ -654,7 +695,7 @@ class AccountantTuitionBloc extends Bloc<AccountantTuitionEvent, AccountantTuiti
           state.copyWith(
             clearRestoredPendingMarker: true,
             restoredMarkerReadSucceeded: false,
-            clearWriteRecoveryFailure: state.pendingPayment == null,
+            clearWriteRecoveryFailure: state.pendingPayment == null && state.pendingRefund == null,
             clearSubmitFailure: true,
           ),
         );
@@ -735,10 +776,24 @@ class AccountantTuitionBloc extends Bloc<AccountantTuitionEvent, AccountantTuiti
         emit,
         () => _repo.payRefundRequest(input),
         PureL10n.pAcctRefundPaidSuccess(),
+        refundInput: input,
         operationKind: 'pay_refund',
         targetId: input.refundId,
         idempotencyKey: input.idempotencyKey ?? '',
       ),
+      AccountantTuitionPendingRefundRetried() =>
+        state.pendingRefund == null
+            ? Future<void>.value()
+            : _runOk(
+                emit,
+                () => _repo.payRefundRequest(state.pendingRefund!),
+                PureL10n.pAcctRefundPaidSuccess(),
+                refundInput: state.pendingRefund,
+                operationKind: 'pay_refund',
+                targetId: state.pendingRefund!.refundId,
+                idempotencyKey: state.pendingRefund!.idempotencyKey ?? '',
+                replayPending: true,
+              ),
     };
   }
 

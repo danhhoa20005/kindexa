@@ -12,8 +12,29 @@ on:
   workflow_dispatch:
     inputs:
       api_base_url:
-        description: 'HTTPS Production API Base URL (ví dụ https://chaosin3d.io.vn/api/v1)'
-        required: true
+        description: 'HTTPS Production API Base URL (để trống để lấy vars.PROD_API_BASE_URL)'
+        required: false
+        default: ''
+        type: string
+      privacy_policy_url:
+        description: 'HTTPS Public Privacy Policy URL (để trống để lấy vars.PRIVACY_POLICY_URL)'
+        required: false
+        default: ''
+        type: string
+      terms_url:
+        description: 'HTTPS Public Terms of Use URL (để trống để lấy vars.TERMS_URL)'
+        required: false
+        default: ''
+        type: string
+      support_url:
+        description: 'HTTPS Public Support Center URL (để trống để lấy vars.SUPPORT_URL)'
+        required: false
+        default: ''
+        type: string
+      account_deletion_url:
+        description: 'HTTPS Public Account Deletion URL (để trống để lấy vars.ACCOUNT_DELETION_URL)'
+        required: false
+        default: ''
         type: string
       enable_remote_push:
         description: 'Bật FCM + APNs remote push production (yêu cầu secrets cấu hình Firebase & APNs)'
@@ -117,11 +138,14 @@ jobs:
           REF_NAME: ${{ github.ref_name }}
           REF_TYPE: ${{ github.ref_type }}
           API_URL: ${{ github.event.inputs.api_base_url || vars.PROD_API_BASE_URL }}
-          PRIVACY_URL: ${{ vars.PRIVACY_POLICY_URL }}
-          TERMS_URL: ${{ vars.TERMS_URL }}
-          SUPPORT_URL: ${{ vars.SUPPORT_URL }}
-          ACCOUNT_DELETION_URL: ${{ vars.ACCOUNT_DELETION_URL }}
+          PRIVACY_URL: ${{ github.event.inputs.privacy_policy_url || vars.PRIVACY_POLICY_URL }}
+          TERMS_URL: ${{ github.event.inputs.terms_url || vars.TERMS_URL }}
+          SUPPORT_URL: ${{ github.event.inputs.support_url || vars.SUPPORT_URL }}
+          ACCOUNT_DELETION_URL: ${{ github.event.inputs.account_deletion_url || vars.ACCOUNT_DELETION_URL }}
         run: |
+          if [[ -z "$PRIVACY_URL" || -z "$TERMS_URL" || -z "$SUPPORT_URL" || -z "$ACCOUNT_DELETION_URL" ]]; then
+            echo "BLOCKED_EXTERNAL (P0-02): Missing required Store production URL(s) in GitHub Environment 'production-mobile-release' (PRIVACY_POLICY_URL, TERMS_URL, SUPPORT_URL, ACCOUNT_DELETION_URL). Configure official approved HTTPS URLs before building Store artifacts."
+          fi
           python3 tools/scan_secrets.py --self-test
           python3 tools/scan_secrets.py
           python3 tools/verify_supply_chain.py --self-test
@@ -162,10 +186,10 @@ jobs:
           REF_NAME: ${{ github.ref_name }}
           REF_TYPE: ${{ github.ref_type }}
           API_URL: ${{ github.event.inputs.api_base_url || vars.PROD_API_BASE_URL }}
-          PRIVACY_URL: ${{ vars.PRIVACY_POLICY_URL }}
-          TERMS_URL: ${{ vars.TERMS_URL }}
-          SUPPORT_URL: ${{ vars.SUPPORT_URL }}
-          ACCOUNT_DELETION_URL: ${{ vars.ACCOUNT_DELETION_URL }}
+          PRIVACY_URL: ${{ github.event.inputs.privacy_policy_url || vars.PRIVACY_POLICY_URL }}
+          TERMS_URL: ${{ github.event.inputs.terms_url || vars.TERMS_URL }}
+          SUPPORT_URL: ${{ github.event.inputs.support_url || vars.SUPPORT_URL }}
+          ACCOUNT_DELETION_URL: ${{ github.event.inputs.account_deletion_url || vars.ACCOUNT_DELETION_URL }}
           FCM_ENABLED: ${{ steps.push_cfg.outputs.fcm_enabled }}
           FCM_APPROVED: ${{ steps.push_cfg.outputs.fcm_approved }}
           KEYSTORE_PATH: ${{ runner.temp }}/release-keystore.jks
@@ -229,7 +253,6 @@ jobs:
   verify-ios-compile-smoke:
     name: Verify iOS Release Compile Smoke (--no-codesign, macOS 26 / Xcode 26)
     runs-on: macos-26
-    environment: production-mobile-release
     timeout-minutes: 35
     steps:
       - name: Checkout immutable tag/commit
@@ -261,33 +284,32 @@ jobs:
         env:
           REF_NAME: ${{ github.ref_name }}
           REF_TYPE: ${{ github.ref_type }}
-          API_URL: ${{ github.event.inputs.api_base_url || vars.PROD_API_BASE_URL }}
-          PRIVACY_URL: ${{ vars.PRIVACY_POLICY_URL }}
-          TERMS_URL: ${{ vars.TERMS_URL }}
-          SUPPORT_URL: ${{ vars.SUPPORT_URL }}
-          ACCOUNT_DELETION_URL: ${{ vars.ACCOUNT_DELETION_URL }}
+          COMPILE_SMOKE_API_URL: ${{ github.event.inputs.api_base_url || 'https://chaosin3d.io.vn/api/v1' }}
         run: |
           xcodebuild -version
           python3 tools/scan_secrets.py
           python3 tools/verify_supply_chain.py
-          plutil -lint ios/Runner/Info.plist ios/Runner/PrivacyInfo.xcprivacy
+          plutil -lint ios/Runner/Info.plist ios/Runner/PrivacyInfo.xcprivacy ios/KindexaWidget/Info.plist ios/KindexaWidget/PrivacyInfo.xcprivacy
           grep -q "ITSAppUsesNonExemptEncryption" ios/Runner/Info.plist
           flutter pub get --enforce-lockfile
+          # P0-04: Tách kiểm chứng biên dịch unsigned (--no-codesign) độc lập với chứng chỉ ký và metadata Store
+          # của môi trường phát hành; các job đóng gói Store ký thật (.aab / .ipa) vẫn bắt buộc fail-closed.
           flutter build ios --release --no-codesign \
             --dart-define=APP_ENV=prod \
             --dart-define=APP_CHANNEL=store \
-            --dart-define=REQUIRE_STORE_URLS=true \
+            --dart-define=REQUIRE_STORE_URLS=false \
             --dart-define=APP_GIT_SHA="$GITHUB_SHA" \
             --dart-define=ENABLE_GITHUB_SELF_UPDATE=false \
             --dart-define=FCM_ENABLED=false \
             --dart-define=FCM_PROD_APPROVED=false \
-            --dart-define=API_BASE_URL="$API_URL" \
-            --dart-define=PRIVACY_POLICY_URL="$PRIVACY_URL" \
-            --dart-define=TERMS_URL="$TERMS_URL" \
-            --dart-define=SUPPORT_URL="$SUPPORT_URL" \
-            --dart-define=ACCOUNT_DELETION_URL="$ACCOUNT_DELETION_URL"
+            --dart-define=API_BASE_URL="$COMPILE_SMOKE_API_URL"
           test -f build/ios/iphoneos/Runner.app/PrivacyInfo.xcprivacy
-          plutil -lint build/ios/iphoneos/Runner.app/PrivacyInfo.xcprivacy build/ios/iphoneos/Runner.app/Info.plist
+          test -f build/ios/iphoneos/Runner.app/PlugIns/KindexaWidgetExtension.appex/PrivacyInfo.xcprivacy
+          plutil -lint \
+            build/ios/iphoneos/Runner.app/PrivacyInfo.xcprivacy \
+            build/ios/iphoneos/Runner.app/Info.plist \
+            build/ios/iphoneos/Runner.app/PlugIns/KindexaWidgetExtension.appex/PrivacyInfo.xcprivacy \
+            build/ios/iphoneos/Runner.app/PlugIns/KindexaWidgetExtension.appex/Info.plist
           TAG_ARGS=()
           if [[ "$REF_TYPE" == "tag" ]]; then
             TAG_ARGS=(--git-tag "$REF_NAME")
@@ -297,13 +319,8 @@ jobs:
             --git-sha "$GITHUB_SHA" \
             --channel store \
             --artifact-kind unsigned-ios-bundle \
-            --require-store-urls \
-            --api-url "$API_URL" \
-            --privacy-url "$PRIVACY_URL" \
-            --terms-url "$TERMS_URL" \
-            --support-url "$SUPPORT_URL" \
-            --account-deletion-url "$ACCOUNT_DELETION_URL" \
             --artifact build/ios/iphoneos/Runner.app/Info.plist \
+            --artifact build/ios/iphoneos/Runner.app/PlugIns/KindexaWidgetExtension.appex/Info.plist \
             --emit-manifest build/ios/iphoneos/ios-compile-smoke-provenance.json
 
       - name: Upload unsigned iOS compile smoke provenance
@@ -336,21 +353,39 @@ jobs:
           echo "mobile_prefix=${MOBILE_PREFIX}" >> "$GITHUB_OUTPUT"
           echo "MOBILE_DIR=${MOBILE_DIR}" >> "$GITHUB_ENV"
 
-      - name: Validate Apple Distribution Signing Secrets & Optional APNs/Firebase Config (KX-09, KX-10)
+      - name: Validate Apple Distribution Signing Secrets, Store URLs & Optional APNs/Firebase Config (KX-09, KX-10, P0-02, P0-04)
         id: ios_signing
         working-directory: ${{ steps.layout.outputs.mobile_dir }}
         env:
+          API_URL: ${{ github.event.inputs.api_base_url || vars.PROD_API_BASE_URL }}
+          PRIVACY_URL: ${{ github.event.inputs.privacy_policy_url || vars.PRIVACY_POLICY_URL }}
+          TERMS_URL: ${{ github.event.inputs.terms_url || vars.TERMS_URL }}
+          SUPPORT_URL: ${{ github.event.inputs.support_url || vars.SUPPORT_URL }}
+          ACCOUNT_DELETION_URL: ${{ github.event.inputs.account_deletion_url || vars.ACCOUNT_DELETION_URL }}
           APPLE_TEAM_ID: ${{ secrets.APPLE_DISTRIBUTION_TEAM_ID }}
           CERT_P12_B64: ${{ secrets.APPLE_DISTRIBUTION_CERT_P12_BASE64 }}
           CERT_PASSWORD: ${{ secrets.APPLE_DISTRIBUTION_CERT_PASSWORD }}
           PROFILE_B64: ${{ secrets.APPLE_PROVISIONING_PROFILE_BASE64 }}
+          WIDGET_PROFILE_B64: ${{ secrets.APPLE_WIDGET_PROVISIONING_PROFILE_BASE64 }}
           KEYCHAIN_PASSWORD: ${{ secrets.APPLE_TEMP_KEYCHAIN_PASSWORD || secrets.APPLE_DISTRIBUTION_CERT_PASSWORD }}
           RAW_PUSH_ENABLE: ${{ github.event.inputs.enable_remote_push || vars.PROD_FCM_ENABLED || 'false' }}
           RAW_PUSH_APPROVED: ${{ vars.PROD_FCM_APPROVED || github.event.inputs.enable_remote_push || 'false' }}
           IOS_FIREBASE_PLIST_B64: ${{ secrets.IOS_GOOGLE_SERVICE_INFO_PLIST_BASE64 }}
         run: |
-          if [[ -z "$APPLE_TEAM_ID" || -z "$CERT_P12_B64" || -z "$CERT_PASSWORD" || -z "$PROFILE_B64" ]]; then
-            echo "BLOCKED_EXTERNAL (KX-09): Missing APPLE_DISTRIBUTION_TEAM_ID, APPLE_DISTRIBUTION_CERT_P12_BASE64, APPLE_DISTRIBUTION_CERT_PASSWORD, or APPLE_PROVISIONING_PROFILE_BASE64."
+          if [[ -z "$PRIVACY_URL" || -z "$TERMS_URL" || -z "$SUPPORT_URL" || -z "$ACCOUNT_DELETION_URL" ]]; then
+            echo "BLOCKED_EXTERNAL (P0-02): Missing required Store production URL(s) in GitHub Environment 'production-mobile-release' (PRIVACY_POLICY_URL, TERMS_URL, SUPPORT_URL, ACCOUNT_DELETION_URL)."
+            exit 1
+          fi
+          python3 tools/verify_version_provenance.py \
+            --channel store \
+            --require-store-urls \
+            --api-url "$API_URL" \
+            --privacy-url "$PRIVACY_URL" \
+            --terms-url "$TERMS_URL" \
+            --support-url "$SUPPORT_URL" \
+            --account-deletion-url "$ACCOUNT_DELETION_URL"
+          if [[ -z "$APPLE_TEAM_ID" || -z "$CERT_P12_B64" || -z "$CERT_PASSWORD" || -z "$PROFILE_B64" || -z "$WIDGET_PROFILE_B64" ]]; then
+            echo "BLOCKED_EXTERNAL (KX-09 / P0-04): Missing APPLE_DISTRIBUTION_TEAM_ID, APPLE_DISTRIBUTION_CERT_P12_BASE64, APPLE_DISTRIBUTION_CERT_PASSWORD, APPLE_PROVISIONING_PROFILE_BASE64, or APPLE_WIDGET_PROVISIONING_PROFILE_BASE64."
             exit 1
           fi
           if [[ "$APPLE_TEAM_ID" == "8PH76Z79P7" ]]; then
@@ -360,9 +395,11 @@ jobs:
           KEYCHAIN_PATH="$RUNNER_TEMP/kindexa-release.keychain-db"
           CERT_PATH="$RUNNER_TEMP/distribution.p12"
           RAW_PROFILE_PATH="$RUNNER_TEMP/distribution.mobileprovision"
+          RAW_WIDGET_PROFILE_PATH="$RUNNER_TEMP/widget-distribution.mobileprovision"
           echo "$CERT_P12_B64" | base64 -d > "$CERT_PATH"
           echo "$PROFILE_B64" | base64 -d > "$RAW_PROFILE_PATH"
-          chmod 600 "$CERT_PATH" "$RAW_PROFILE_PATH"
+          echo "$WIDGET_PROFILE_B64" | base64 -d > "$RAW_WIDGET_PROFILE_PATH"
+          chmod 600 "$CERT_PATH" "$RAW_PROFILE_PATH" "$RAW_WIDGET_PROFILE_PATH"
 
           security create-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN_PATH"
           security set-keychain-settings -lut 21600 "$KEYCHAIN_PATH"
@@ -372,7 +409,9 @@ jobs:
           security list-keychains -d user -s "$KEYCHAIN_PATH" login.keychain-db
 
           PROFILE_PLIST="$RUNNER_TEMP/profile.plist"
+          WIDGET_PROFILE_PLIST="$RUNNER_TEMP/widget-profile.plist"
           security cms -D -i "$RAW_PROFILE_PATH" > "$PROFILE_PLIST"
+          security cms -D -i "$RAW_WIDGET_PROFILE_PATH" > "$WIDGET_PROFILE_PLIST"
           PROFILE_UUID="$(/usr/libexec/PlistBuddy -c 'Print :UUID' "$PROFILE_PLIST")"
           PROFILE_NAME="$(/usr/libexec/PlistBuddy -c 'Print :Name' "$PROFILE_PLIST")"
           APP_ID_ENT="$(/usr/libexec/PlistBuddy -c 'Print :Entitlements:application-identifier' "$PROFILE_PLIST")"
@@ -380,8 +419,16 @@ jobs:
             echo "ERROR (KX-09): Provisioning profile application-identifier '$APP_ID_ENT' does not match '${APPLE_TEAM_ID}.vn.kindexa.app'."
             exit 1
           fi
+          WIDGET_PROFILE_UUID="$(/usr/libexec/PlistBuddy -c 'Print :UUID' "$WIDGET_PROFILE_PLIST")"
+          WIDGET_PROFILE_NAME="$(/usr/libexec/PlistBuddy -c 'Print :Name' "$WIDGET_PROFILE_PLIST")"
+          WIDGET_APP_ID_ENT="$(/usr/libexec/PlistBuddy -c 'Print :Entitlements:application-identifier' "$WIDGET_PROFILE_PLIST")"
+          if [[ "$WIDGET_APP_ID_ENT" != "${APPLE_TEAM_ID}.vn.kindexa.app.KindexaWidget" ]]; then
+            echo "ERROR (P0-04): Widget provisioning profile application-identifier '$WIDGET_APP_ID_ENT' does not match '${APPLE_TEAM_ID}.vn.kindexa.app.KindexaWidget'."
+            exit 1
+          fi
           mkdir -p "$HOME/Library/MobileDevice/Provisioning Profiles"
           cp "$RAW_PROFILE_PATH" "$HOME/Library/MobileDevice/Provisioning Profiles/${PROFILE_UUID}.mobileprovision"
+          cp "$RAW_WIDGET_PROFILE_PATH" "$HOME/Library/MobileDevice/Provisioning Profiles/${WIDGET_PROFILE_UUID}.mobileprovision"
 
           FCM_ENABLED="false"
           FCM_APPROVED="false"
@@ -402,20 +449,43 @@ jobs:
               echo "ERROR (KX-10): GoogleService-Info.plist BUNDLE_ID '$PLIST_BUNDLE_ID' != 'vn.kindexa.app'."
               exit 1
             fi
-            cat > ios/Runner/Runner.entitlements <<'PLIST'
-          <?xml version="1.0" encoding="UTF-8"?>
-          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-          <plist version="1.0">
-          <dict>
-            <key>aps-environment</key>
-            <string>production</string>
-          </dict>
-          </plist>
-          PLIST
-            plutil -lint ios/Runner/Runner.entitlements
             FCM_ENABLED="true"
             FCM_APPROVED="true"
           fi
+
+          python3 - "$PROFILE_PLIST" "$WIDGET_PROFILE_PLIST" "$FCM_ENABLED" "$RUNNER_TEMP/project.pbxproj.bak" "$APPLE_TEAM_ID" <<'PY'
+          import pathlib, plistlib, sys
+          runner_prof = plistlib.loads(pathlib.Path(sys.argv[1]).read_bytes())
+          widget_prof = plistlib.loads(pathlib.Path(sys.argv[2]).read_bytes())
+          fcm_on = sys.argv[3] == "true"
+          runner_ent = {}
+          runner_groups = runner_prof.get("Entitlements", {}).get("com.apple.security.application-groups") or []
+          if runner_groups:
+              runner_ent["com.apple.security.application-groups"] = list(runner_groups)
+          if fcm_on:
+              runner_ent["aps-environment"] = "production"
+          pathlib.Path("ios/Runner/Runner.entitlements").write_bytes(plistlib.dumps(runner_ent))
+          widget_ent = {}
+          widget_groups = widget_prof.get("Entitlements", {}).get("com.apple.security.application-groups") or []
+          if widget_groups:
+              widget_ent["com.apple.security.application-groups"] = list(widget_groups)
+          pathlib.Path("ios/KindexaWidget/KindexaWidget.entitlements").write_bytes(plistlib.dumps(widget_ent))
+          pbx_path = pathlib.Path("ios/Runner.xcodeproj/project.pbxproj")
+          pbx_backup = pathlib.Path(sys.argv[4])
+          pbx_text = pbx_path.read_text(encoding="utf-8")
+          pbx_backup.write_text(pbx_text, encoding="utf-8")
+          pbx_text = pbx_text.replace("DEVELOPMENT_TEAM = 8PH76Z79P7;", f"DEVELOPMENT_TEAM = {sys.argv[5]};")
+          pbx_text = pbx_text.replace(
+              '"CODE_SIGN_ENTITLEMENTS[sdk=iphonesimulator*]" = Runner/RunnerSimulator.entitlements;',
+              '"CODE_SIGN_ENTITLEMENTS[sdk=iphonesimulator*]" = Runner/RunnerSimulator.entitlements;\n\t\t\t\t"CODE_SIGN_ENTITLEMENTS[sdk=iphoneos*]" = Runner/Runner.entitlements;',
+          )
+          pbx_text = pbx_text.replace(
+              '"CODE_SIGN_ENTITLEMENTS[sdk=iphonesimulator*]" = KindexaWidget/KindexaWidgetSimulator.entitlements;',
+              '"CODE_SIGN_ENTITLEMENTS[sdk=iphonesimulator*]" = KindexaWidget/KindexaWidgetSimulator.entitlements;\n\t\t\t\t"CODE_SIGN_ENTITLEMENTS[sdk=iphoneos*]" = KindexaWidget/KindexaWidget.entitlements;',
+          )
+          pbx_path.write_text(pbx_text, encoding="utf-8")
+          PY
+          plutil -lint ios/Runner/Runner.entitlements ios/KindexaWidget/KindexaWidget.entitlements
 
           EXPORT_PLIST="$RUNNER_TEMP/ExportOptions.plist"
           cat > "$EXPORT_PLIST" <<PLIST
@@ -437,6 +507,8 @@ jobs:
             <dict>
               <key>vn.kindexa.app</key>
               <string>${PROFILE_NAME}</string>
+              <key>vn.kindexa.app.KindexaWidget</key>
+              <string>${WIDGET_PROFILE_NAME}</string>
             </dict>
           </dict>
           </plist>
@@ -444,6 +516,7 @@ jobs:
           plutil -lint "$EXPORT_PLIST"
           echo "export_plist=${EXPORT_PLIST}" >> "$GITHUB_OUTPUT"
           echo "profile_uuid=${PROFILE_UUID}" >> "$GITHUB_OUTPUT"
+          echo "widget_profile_uuid=${WIDGET_PROFILE_UUID}" >> "$GITHUB_OUTPUT"
           echo "fcm_enabled=${FCM_ENABLED}" >> "$GITHUB_OUTPUT"
           echo "fcm_approved=${FCM_APPROVED}" >> "$GITHUB_OUTPUT"
 
@@ -460,10 +533,10 @@ jobs:
           REF_NAME: ${{ github.ref_name }}
           REF_TYPE: ${{ github.ref_type }}
           API_URL: ${{ github.event.inputs.api_base_url || vars.PROD_API_BASE_URL }}
-          PRIVACY_URL: ${{ vars.PRIVACY_POLICY_URL }}
-          TERMS_URL: ${{ vars.TERMS_URL }}
-          SUPPORT_URL: ${{ vars.SUPPORT_URL }}
-          ACCOUNT_DELETION_URL: ${{ vars.ACCOUNT_DELETION_URL }}
+          PRIVACY_URL: ${{ github.event.inputs.privacy_policy_url || vars.PRIVACY_POLICY_URL }}
+          TERMS_URL: ${{ github.event.inputs.terms_url || vars.TERMS_URL }}
+          SUPPORT_URL: ${{ github.event.inputs.support_url || vars.SUPPORT_URL }}
+          ACCOUNT_DELETION_URL: ${{ github.event.inputs.account_deletion_url || vars.ACCOUNT_DELETION_URL }}
           EXPORT_PLIST: ${{ steps.ios_signing.outputs.export_plist }}
           FCM_ENABLED: ${{ steps.ios_signing.outputs.fcm_enabled }}
           FCM_APPROVED: ${{ steps.ios_signing.outputs.fcm_approved }}
@@ -518,13 +591,20 @@ jobs:
         working-directory: ${{ steps.layout.outputs.mobile_dir }}
         env:
           PROFILE_UUID: ${{ steps.ios_signing.outputs.profile_uuid }}
+          WIDGET_PROFILE_UUID: ${{ steps.ios_signing.outputs.widget_profile_uuid }}
         run: |
           security delete-keychain "$RUNNER_TEMP/kindexa-release.keychain-db" 2>/dev/null || true
-          rm -f "$RUNNER_TEMP/distribution.p12" "$RUNNER_TEMP/distribution.mobileprovision" "$RUNNER_TEMP/profile.plist" "$RUNNER_TEMP/ExportOptions.plist"
+          rm -f "$RUNNER_TEMP/distribution.p12" "$RUNNER_TEMP/distribution.mobileprovision" "$RUNNER_TEMP/widget-distribution.mobileprovision" "$RUNNER_TEMP/profile.plist" "$RUNNER_TEMP/widget-profile.plist" "$RUNNER_TEMP/ExportOptions.plist"
           if [[ -n "$PROFILE_UUID" ]]; then
             rm -f "$HOME/Library/MobileDevice/Provisioning Profiles/${PROFILE_UUID}.mobileprovision"
           fi
-          rm -f ios/Runner/GoogleService-Info.plist ios/Runner/Runner.entitlements
+          if [[ -n "$WIDGET_PROFILE_UUID" ]]; then
+            rm -f "$HOME/Library/MobileDevice/Provisioning Profiles/${WIDGET_PROFILE_UUID}.mobileprovision"
+          fi
+          if [[ -f "$RUNNER_TEMP/project.pbxproj.bak" ]]; then
+            mv "$RUNNER_TEMP/project.pbxproj.bak" ios/Runner.xcodeproj/project.pbxproj
+          fi
+          rm -f ios/Runner/GoogleService-Info.plist ios/Runner/Runner.entitlements ios/KindexaWidget/KindexaWidget.entitlements
 
       - name: Upload signed iOS IPA, dSYM & SHA-256 provenance
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6

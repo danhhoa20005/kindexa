@@ -163,7 +163,17 @@ class _ProfileBody extends StatelessWidget {
     final (statusLabel, statusTone) = _studentEnrollmentStatus(l10n, summary.status);
     final allergySummary = detail.resolvedAllergyItems.isEmpty
         ? l10n.healthAllergiesEmpty
-        : detail.resolvedAllergyItems.map((e) => e.displayLabel).where((s) => s.isNotEmpty).join('; ');
+        : detail.resolvedAllergyItems
+              .map(
+                (e) => PreschoolEnums.formatAllergyDisplay(
+                  allergen: e.allergen,
+                  severity: e.severity,
+                  note: e.note,
+                  locale: locale,
+                ),
+              )
+              .where((s) => s.isNotEmpty)
+              .join('; ');
     final diseaseSummary = detail.diseaseNote.trim().isEmpty ? l10n.healthConditionsEmpty : detail.diseaseNote.trim();
     final hasEmergencyContact =
         detail.emergencyContactName.trim().isNotEmpty ||

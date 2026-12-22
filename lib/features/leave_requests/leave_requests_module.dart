@@ -22,5 +22,5 @@ void registerLeaveRequestsModule(GetIt sl) {
         canCancelPendingLeave: false,
       ),
     )
-    ..registerFactory(() => LeaveRequestFormBloc(sl()));
+    ..registerFactory(() => LeaveRequestFormBloc(sl(), getLeaveRequests: sl()));
 }

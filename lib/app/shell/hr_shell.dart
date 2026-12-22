@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/localization/l10n.dart';
-import '../../core/session/tenant_modules.dart';
 import '../../features/auth/domain/entities/auth_entities.dart';
 import '../../features/hr_ops/presentation/pages/hr_attendance_biometrics_page.dart';
 import '../../features/hr_ops/presentation/pages/hr_home_page.dart';
@@ -40,8 +39,11 @@ StatefulShellRoute hrShellRoute() {
         AppPaths.hrAttendance,
         const TenantModuleGate(anyOf: RoleNavRegistry.hrAttendanceModules, child: HrAttendanceBiometricsPage()),
       ),
-      // HN-027-M3: Tab Lương & Nội bộ HR yêu cầu module `hr` (khớp `/hr/internal` trên backend).
-      _branch(AppPaths.hrPayroll, const TenantModuleGate(module: TenantModules.hr, child: HrPayrollCommsPage())),
+      // HN-027-M3: Tab Bảng công & Nội bộ mở khi trường bật `hr` hoặc `timekeeping` (đồng bộ RoleNavRegistry).
+      _branch(
+        AppPaths.hrPayroll,
+        const TenantModuleGate(anyOf: RoleNavRegistry.hrPayrollModules, child: HrPayrollCommsPage()),
+      ),
       _branch(AppPaths.hrAccount, const AccountPage()),
     ],
   );

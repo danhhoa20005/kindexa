@@ -61,6 +61,7 @@ Future<String?> showAppReasonDialog(
   required String label,
   String? message,
   String? confirmLabel,
+  String? initialValue,
   bool required = true,
   int maxLength = 500,
 }) {
@@ -71,6 +72,7 @@ Future<String?> showAppReasonDialog(
       label: label,
       message: message,
       confirmLabel: confirmLabel,
+      initialValue: initialValue,
       required: required,
       maxLength: maxLength,
     ),

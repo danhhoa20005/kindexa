@@ -15,7 +15,7 @@ import '../../../nutrition/domain/entities/nutrition_entities.dart';
 AppStatusChip buildStudentAllergyBadge(StudentDietaryAlert alert, [String? locale]) {
   final hasSevere = alert.allergies.any((a) => a.isHighDanger);
   final allergens = alert.allergies
-      .map((a) => PreschoolEnums.allergenLabel(a.allergen, locale))
+      .map((a) => PreschoolEnums.allergenEntryLabel(a.allergen, locale))
       .where((e) => e.trim().isNotEmpty)
       .toList();
   final label = allergens.isNotEmpty
@@ -152,6 +152,8 @@ class ChildDietaryAlertCallout extends StatelessWidget {
     if (hasAlert) {
       final theme = Theme.of(context);
       final semantic = context.semantic;
+      final locale = Localizations.localeOf(context).languageCode;
+      final hasAnaphylaxis = data.allergies.any((a) => a.severity.trim().toLowerCase() == 'anaphylaxis');
       return Container(
         padding: const EdgeInsets.all(AppSpacing.sm),
         decoration: BoxDecoration(
@@ -169,7 +171,14 @@ class ChildDietaryAlertCallout extends StatelessWidget {
               children: [
                 Icon(Icons.warning_amber_rounded, color: theme.colorScheme.error, size: 18),
                 Text(studentName, style: theme.textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w800)),
-                buildStudentAllergyBadge(data, Localizations.localeOf(context).languageCode),
+                buildStudentAllergyBadge(data, locale),
+                if (hasAnaphylaxis)
+                  AppStatusChip(
+                    label: PreschoolEnums.allergySeverityLabel('anaphylaxis', locale),
+                    tone: StatusTone.danger,
+                    icon: Icons.medical_services_outlined,
+                    dense: true,
+                  ),
               ],
             ),
             if (data.medicalNote.trim().isNotEmpty) ...[
@@ -256,6 +265,8 @@ class _AllergyItemRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final locale = Localizations.localeOf(context).languageCode;
+    final hasAnaphylaxis = alert.allergies.any((a) => a.severity.trim().toLowerCase() == 'anaphylaxis');
     final direct = alert.studentName.trim();
     final fallback = fallbackName?.trim() ?? '';
     final displayName = direct.isNotEmpty ? direct : (fallback.isNotEmpty ? fallback : alert.studentId);
@@ -268,7 +279,14 @@ class _AllergyItemRow extends StatelessWidget {
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
             Text(displayName, style: theme.textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w700)),
-            buildStudentAllergyBadge(alert, Localizations.localeOf(context).languageCode),
+            buildStudentAllergyBadge(alert, locale),
+            if (hasAnaphylaxis)
+              AppStatusChip(
+                label: PreschoolEnums.allergySeverityLabel('anaphylaxis', locale),
+                tone: StatusTone.danger,
+                icon: Icons.medical_services_outlined,
+                dense: true,
+              ),
           ],
         ),
         if (alert.medicalNote.isNotEmpty) ...[

@@ -24938,6 +24938,24 @@ abstract class AppLocalizations {
   /// **'Nhập SĐT hoặc CCCD để đối chiếu.'**
   String get ptUpPickerErrContactOrIdRequired;
 
+  /// No description provided for @ptUpPickerErrNotVerified.
+  ///
+  /// In vi, this message translates to:
+  /// **'Danh sách người đón ủy quyền chưa được nhà trường xác minh.'**
+  String get ptUpPickerErrNotVerified;
+
+  /// No description provided for @ptUpPickerErrLimitExceeded.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã đạt giới hạn tối đa người đón ủy quyền cho học sinh.'**
+  String get ptUpPickerErrLimitExceeded;
+
+  /// No description provided for @ptUpPickerErrDuplicate.
+  ///
+  /// In vi, this message translates to:
+  /// **'Người đón này đã tồn tại trong danh sách ủy quyền.'**
+  String get ptUpPickerErrDuplicate;
+
   /// No description provided for @ptUpAttKitchenShortcut.
   ///
   /// In vi, this message translates to:

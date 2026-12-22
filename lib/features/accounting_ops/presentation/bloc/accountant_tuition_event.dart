@@ -195,6 +195,11 @@ final class AccountantTuitionRefundPaid extends AccountantTuitionRefundWriteEven
   List<Object?> get props => [input];
 }
 
+/// Người dùng xác nhận gửi lại đúng yêu cầu chi hoàn học phí đã ghim `Idempotency-Key` sau GET đối soát.
+final class AccountantTuitionPendingRefundRetried extends AccountantTuitionRefundWriteEvent {
+  const AccountantTuitionPendingRefundRetried();
+}
+
 final class AccountantTuitionPaymentsLoaded extends AccountantTuitionEvent {
   const AccountantTuitionPaymentsLoaded(this.invoiceId);
 

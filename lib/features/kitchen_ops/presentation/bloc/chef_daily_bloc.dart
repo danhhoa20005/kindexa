@@ -47,6 +47,7 @@ class ChefDailyBloc extends Bloc<ChefDailyEvent, ChefDailyState> {
   final DateTime Function() _clock;
   final bool _isKitchenHelper;
   int _loadEpoch = 0;
+  String? _unknownWriteOpKey;
   Cancellation? _loadCancel;
   Cancellation? _allergyCancel;
 
@@ -152,6 +153,9 @@ class ChefDailyBloc extends Bloc<ChefDailyEvent, ChefDailyState> {
     if (emit.isDone || epoch != _loadEpoch || cancellation.isCancelled) return;
 
     final (activeMenu, todayMenuDay) = menuPair;
+    if (!opsFailed && recRes.isSuccess) {
+      _unknownWriteOpKey = null;
+    }
     emit(
       state.copyWith(
         status: plan.classBreakdown.isEmpty ? LoadStatus.empty : LoadStatus.success,
@@ -216,8 +220,9 @@ class ChefDailyBloc extends Bloc<ChefDailyEvent, ChefDailyState> {
     }
   }
 
-  void _emitMutationFailure(Emitter<ChefDailyState> emit, Failure f) {
+  void _emitMutationFailure(Emitter<ChefDailyState> emit, Failure f, String opKey) {
     final isRecovery = f is TimeoutFailure || f is NetworkFailure || f is MalformedResponseFailure;
+    _unknownWriteOpKey = isRecovery ? opKey : null;
     emit(
       state.copyWith(
         submitStatus: SubmitStatus.failure,
@@ -229,7 +234,11 @@ class ChefDailyBloc extends Bloc<ChefDailyEvent, ChefDailyState> {
   }
 
   Future<void> _onCooked(ChefDailyCookedRecorded event, Emitter<ChefDailyState> emit) async {
-    if (state.submitStatus == SubmitStatus.submitting) return;
+    final opKey = 'cooked:${event.classroomId}';
+    if (state.submitStatus == SubmitStatus.submitting ||
+        (state.writeRecoveryFailure != null && _unknownWriteOpKey == opKey)) {
+      return;
+    }
     final dateKey = state.dateKey.isNotEmpty ? state.dateKey : SchoolTime.todayKey(_clock());
     emit(
       state.copyWith(
@@ -246,7 +255,8 @@ class ChefDailyBloc extends Bloc<ChefDailyEvent, ChefDailyState> {
       note: event.note,
     );
     if (emit.isDone) return;
-    await res.fold((f) async => _emitMutationFailure(emit, f), (_) async {
+    await res.fold((f) async => _emitMutationFailure(emit, f, opKey), (_) async {
+      _unknownWriteOpKey = null;
       emit(
         state.copyWith(
           submitStatus: SubmitStatus.success,
@@ -260,7 +270,11 @@ class ChefDailyBloc extends Bloc<ChefDailyEvent, ChefDailyState> {
   }
 
   Future<void> _onDelivered(ChefDailyDeliveredRecorded event, Emitter<ChefDailyState> emit) async {
-    if (state.submitStatus == SubmitStatus.submitting) return;
+    final opKey = 'delivered:${event.classroomId}';
+    if (state.submitStatus == SubmitStatus.submitting ||
+        (state.writeRecoveryFailure != null && _unknownWriteOpKey == opKey)) {
+      return;
+    }
     final dateKey = state.dateKey.isNotEmpty ? state.dateKey : SchoolTime.todayKey(_clock());
     emit(
       state.copyWith(
@@ -277,7 +291,8 @@ class ChefDailyBloc extends Bloc<ChefDailyEvent, ChefDailyState> {
       note: event.note,
     );
     if (emit.isDone) return;
-    await res.fold((f) async => _emitMutationFailure(emit, f), (_) async {
+    await res.fold((f) async => _emitMutationFailure(emit, f, opKey), (_) async {
+      _unknownWriteOpKey = null;
       emit(
         state.copyWith(
           submitStatus: SubmitStatus.success,
@@ -291,12 +306,16 @@ class ChefDailyBloc extends Bloc<ChefDailyEvent, ChefDailyState> {
   }
 
   Future<void> _onCloseReconciliation(ChefDailyReconciliationClosed event, Emitter<ChefDailyState> emit) async {
-    if (state.submitStatus == SubmitStatus.submitting) return;
+    final dateKey = state.dateKey.isNotEmpty ? state.dateKey : SchoolTime.todayKey(_clock());
+    final opKey = 'close:$dateKey';
+    if (state.submitStatus == SubmitStatus.submitting ||
+        (state.writeRecoveryFailure != null && _unknownWriteOpKey == opKey)) {
+      return;
+    }
     if (_isKitchenHelper) {
       emit(state.copyWith(submitStatus: SubmitStatus.failure, submitFailure: const ForbiddenFailure()));
       return;
     }
-    final dateKey = state.dateKey.isNotEmpty ? state.dateKey : SchoolTime.todayKey(_clock());
     emit(
       state.copyWith(
         submitStatus: SubmitStatus.submitting,
@@ -312,7 +331,8 @@ class ChefDailyBloc extends Bloc<ChefDailyEvent, ChefDailyState> {
       note: event.note,
     );
     if (emit.isDone) return;
-    await res.fold((f) async => _emitMutationFailure(emit, f), (_) async {
+    await res.fold((f) async => _emitMutationFailure(emit, f, opKey), (_) async {
+      _unknownWriteOpKey = null;
       emit(
         state.copyWith(submitStatus: SubmitStatus.success, feedbackMessage: PureL10n.pKitchMsgReconciliationClosed()),
       );

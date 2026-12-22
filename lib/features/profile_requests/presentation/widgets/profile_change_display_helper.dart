@@ -58,7 +58,19 @@ abstract final class ProfileChangeDisplayHelper {
                   ? PrivacyMask.code(student.healthInsuranceCode.trim(), revealed: false)
                   : student.healthInsuranceCode.trim()),
       'bloodType' => student.bloodType.trim(),
-      'allergies' => student.resolvedAllergyItems.map((a) => a.displayLabel).where((s) => s.isNotEmpty).join('; '),
+      'allergies' =>
+        student.resolvedAllergyItems
+            .map(
+              (a) => PreschoolEnums.formatAllergyDisplay(
+                allergen: a.allergen,
+                severity: a.severity,
+                note: a.note,
+                locale: locale,
+                includeAllSeverities: true,
+              ),
+            )
+            .where((s) => s.isNotEmpty)
+            .join('; '),
       'disease' => student.resolvedDiseaseInfo?.summaryText ?? student.diseaseNote.trim(),
       'emergencyContact' => [
         student.emergencyContactName.trim(),
@@ -158,6 +170,7 @@ abstract final class ProfileChangeDisplayHelper {
     if (value is List<Object?>) {
       if (value.isEmpty) return '—';
       final parts = value
+          .where((item) => !(item is Map<String, Object?> && item['isActive'] == false))
           .map((item) => _formatRawItem(item, locale))
           .where((s) => s.isNotEmpty)
           .toList(growable: false);
@@ -178,11 +191,23 @@ abstract final class ProfileChangeDisplayHelper {
 
   static String _formatRawMap(Map<String, Object?> map, String locale) {
     String strOf(String key) => (map[key] as String?)?.trim() ?? '';
+    if (map['isActive'] == false) return '';
+    final rawAllergen = strOf('allergen');
+    if (rawAllergen.isNotEmpty) {
+      final rawSeverity = strOf('severity');
+      final formattedHead = PreschoolEnums.formatAllergyDisplay(
+        allergen: rawAllergen,
+        severity: rawSeverity,
+        locale: locale,
+        includeAllSeverities: rawSeverity.isNotEmpty,
+      );
+      final rawNote = strOf('note');
+      return [formattedHead, if (rawNote.isNotEmpty) rawNote].where((s) => s.isNotEmpty).join(' · ');
+    }
     final relation = strOf('relationship');
     final vehicleType = strOf('vehicleType');
     final preferred = [
       strOf('fullName'),
-      strOf('allergen'),
       strOf('name'),
       if (relation.isNotEmpty) PreschoolEnums.pickerRelationLabel(relation, locale),
       strOf('phone'),

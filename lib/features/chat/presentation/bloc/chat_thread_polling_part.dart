@@ -219,9 +219,13 @@ extension _ChatThreadPollingHandlers on ChatThreadBloc {
                 className: currentConv.className,
                 lastMessageText: currentConv.lastMessageText,
                 lastMessageAt: currentConv.lastMessageAt,
+                lastMessageByMe: currentConv.lastMessageByMe,
                 unreadCount: currentConv.unreadCount,
                 archived: event.archived,
                 isHomeroom: currentConv.isHomeroom,
+                otherRelationLabel: currentConv.otherRelationLabel,
+                studentCode: currentConv.studentCode,
+                studentAllergies: currentConv.studentAllergies,
               );
         if (event.archived) {
           _stopPolling();

@@ -185,12 +185,6 @@ class _AnnouncementFormViewState extends State<AnnouncementFormView> {
                         reconcileLabel: l10n.attendanceReloadStatus,
                         onReconcile: () {
                           context.read<AnnouncementFormBloc>().add(const AnnouncementFormUnknownCleared());
-                          final router = GoRouter.maybeOf(context);
-                          if (router != null && router.canPop()) {
-                            router.pop(true);
-                          } else if (Navigator.of(context).canPop()) {
-                            Navigator.of(context).pop(true);
-                          }
                         },
                       ),
                       const SizedBox(height: AppSpacing.md),

@@ -38,7 +38,7 @@ class TeacherTodayBentoGrid extends StatelessWidget {
         if (isTenantModuleEnabled(context, TenantModules.nutrition) &&
             (state.dietaryAlerts.failure != null || (state.dietaryAlerts.data?.count ?? 0) > 0)) ...[
           _DietaryNotice(slice: state.dietaryAlerts),
-          const SizedBox(height: AppSpacing.xs + 2),
+          const SizedBox(height: AppSpacing.xs),
         ],
         if (showOverview) ...[
           _AttendanceHeroAndMeter(

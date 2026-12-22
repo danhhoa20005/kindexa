@@ -47,6 +47,7 @@ class ParentPickupView extends StatefulWidget {
 
 class _ParentPickupViewState extends State<ParentPickupView> {
   static const _profileRequestNewPath = '/parent/profile-requests/new?section=pickers';
+  final Map<String, String> _cancelReasonDrafts = {};
 
   @override
   void initState() {
@@ -82,17 +83,20 @@ class _ParentPickupViewState extends State<ParentPickupView> {
       message: l10n.pickupsCancelMessage,
       label: l10n.pickupsCancelReasonLabel,
       confirmLabel: l10n.pickupsCancelAction,
+      initialValue: _cancelReasonDrafts[pickupId],
     );
     if (reason != null && mounted) {
+      _cancelReasonDrafts[pickupId] = reason;
       context.read<ParentPickupBloc>().add(ParentPickupCancelRequested(pickupId: pickupId, reason: reason));
     }
   }
 
   Future<void> _openQuickAddPicker() async {
-    if (context.read<ParentPickupBloc>().state.isCancelLocked) return;
-    final draft = await showQuickAddAuthorizedPickerSheet(context);
+    final bloc = context.read<ParentPickupBloc>();
+    if (bloc.state.isCancelLocked) return;
+    final draft = await showQuickAddAuthorizedPickerSheet(context, bloc: bloc);
     if (draft != null && mounted) {
-      context.read<ParentPickupBloc>().add(ParentPickupAuthorizedPickerAdded(draft));
+      bloc.add(ParentPickupAuthorizedPickerAdded(draft));
     }
   }
 
@@ -128,6 +132,7 @@ class _ParentPickupViewState extends State<ParentPickupView> {
           listenWhen: (a, b) => a.cancelStatus != b.cancelStatus,
           listener: (ctx, state) {
             if (state.cancelStatus == SubmitStatus.success) {
+              _cancelReasonDrafts.clear();
               showLucianPopupToast(ctx, message: state.cancelMessage ?? ctx.l10n.pickupsCancelSuccess);
             } else if (state.cancelStatus == SubmitStatus.failure &&
                 state.cancelFailure != null &&

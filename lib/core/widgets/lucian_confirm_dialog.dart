@@ -227,12 +227,14 @@ class LucianReasonDialog extends StatefulWidget {
     required this.maxLength,
     this.message,
     this.confirmLabel,
+    this.initialValue,
   });
 
   final String title;
   final String label;
   final String? message;
   final String? confirmLabel;
+  final String? initialValue;
   final bool required;
   final int maxLength;
 
@@ -241,7 +243,7 @@ class LucianReasonDialog extends StatefulWidget {
 }
 
 class _LucianReasonDialogState extends State<LucianReasonDialog> {
-  final _controller = TextEditingController();
+  late final _controller = TextEditingController(text: widget.initialValue ?? '');
 
   @override
   void dispose() {

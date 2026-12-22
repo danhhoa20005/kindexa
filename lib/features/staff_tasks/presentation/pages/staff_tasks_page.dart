@@ -58,6 +58,8 @@ class _StaffTasksViewState extends State<StaffTasksView> {
   PrincipalTaskStatus? _filter;
   String? _priorityFilter;
   _TaskQuickFilter _quickFilter = _TaskQuickFilter.all;
+  final Map<String, String> _completeDrafts = {};
+  final Map<String, String> _reviewDrafts = {};
 
   void _selectFilter(PrincipalTaskStatus? next) {
     setState(() => _filter = next);
@@ -110,11 +112,14 @@ class _StaffTasksViewState extends State<StaffTasksView> {
       label: l10n.staffTasksCompleteResultLabel,
       message: task.title,
       confirmLabel: l10n.staffTasksCompleteConfirmAction,
+      initialValue: _completeDrafts[task.id],
       required: true,
     );
     if (result != null && result.trim().isNotEmpty && context.mounted) {
+      final trimmed = result.trim();
+      _completeDrafts[task.id] = trimmed;
       context.read<StaffTasksBloc>().add(
-        StaffTaskStatusUpdated(taskId: task.id, status: PrincipalTaskStatus.completed, resultNote: result.trim()),
+        StaffTaskStatusUpdated(taskId: task.id, status: PrincipalTaskStatus.completed, resultNote: trimmed),
       );
     }
   }
@@ -129,10 +134,13 @@ class _StaffTasksViewState extends State<StaffTasksView> {
       label: l10n.staffTasksReviewNoteLabel,
       message: task.title,
       confirmLabel: l10n.staffTasksReviewSendAction,
+      initialValue: _reviewDrafts[task.id],
     );
     if (note != null && note.trim().isNotEmpty && context.mounted) {
+      final trimmed = note.trim();
+      _reviewDrafts[task.id] = trimmed;
       context.read<StaffTasksBloc>().add(
-        StaffTaskStatusUpdated(taskId: task.id, status: PrincipalTaskStatus.needsReview, note: note.trim()),
+        StaffTaskStatusUpdated(taskId: task.id, status: PrincipalTaskStatus.needsReview, note: trimmed),
       );
     }
   }
@@ -178,6 +186,8 @@ class _StaffTasksViewState extends State<StaffTasksView> {
           listenWhen: (a, b) => a.submitStatus != b.submitStatus,
           listener: (context, state) {
             if (state.submitStatus == SubmitStatus.success && state.feedbackMessage != null) {
+              _completeDrafts.clear();
+              _reviewDrafts.clear();
               showLucianPopupToast(context, message: state.feedbackMessage!, tone: LucianToastTone.success);
             } else if (state.submitStatus == SubmitStatus.failure && state.submitFailure != null) {
               if (state.hasUnknownWrite) return;

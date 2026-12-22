@@ -357,9 +357,13 @@ class ChatThreadBloc extends Bloc<ChatThreadEvent, ChatThreadState> {
                 className: currentConv.className,
                 lastMessageText: sent.body,
                 lastMessageAt: sent.createdAt ?? currentConv.lastMessageAt,
+                lastMessageByMe: true,
                 unreadCount: currentConv.unreadCount,
                 archived: false,
                 isHomeroom: currentConv.isHomeroom,
+                otherRelationLabel: currentConv.otherRelationLabel,
+                studentCode: currentConv.studentCode,
+                studentAllergies: currentConv.studentAllergies,
               )
             : currentConv;
         emit(

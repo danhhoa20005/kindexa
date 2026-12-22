@@ -256,10 +256,73 @@ abstract final class PreschoolEnums {
   static String allergenCsvLabel(String rawCsv, [String? locale]) {
     final parts = rawCsv
         .split(',')
-        .map((e) => allergenLabel(e, locale))
+        .map((e) => allergenEntryLabel(e, locale))
         .where((e) => e.isNotEmpty)
         .toList(growable: false);
     return parts.join(', ');
+  }
+
+  /// Dịch mã mức độ dị ứng chuẩn backend (`mild` | `moderate` | `severe` | `anaphylaxis`).
+  static String allergySeverityLabel(String raw, [String? locale]) {
+    final trimmed = raw.trim();
+    return switch (trimmed.toLowerCase()) {
+      'anaphylaxis' => PureL10n.pKitchSeverityAnaphylaxis(locale),
+      'severe' => PureL10n.pKitchSeveritySevere(locale),
+      'moderate' || '' => PureL10n.pKitchSeverityModerate(locale),
+      'mild' => PureL10n.pKitchSeverityMild(locale),
+      _ => trimmed,
+    };
+  }
+
+  /// Dịch một chuỗi mục dị ứng có thể chứa thẻ mức độ `[anaphylaxis]`/`[severe]` và hậu tố ghi chú `' — note'`.
+  static String allergenEntryLabel(String raw, [String? locale]) {
+    final trimmed = raw.trim();
+    if (trimmed.isEmpty) return '';
+    final sepIndex = trimmed.indexOf(' — ');
+    final rawHead = sepIndex <= 0 ? trimmed : trimmed.substring(0, sepIndex).trim();
+    final tail = sepIndex <= 0 ? '' : trimmed.substring(sepIndex + 3).trim();
+
+    String? taggedSeverity;
+    var cleanCode = rawHead;
+    final tagMatch = RegExp(
+      r'^(.*?)\s*\[(anaphylaxis|severe|moderate|mild)\]$',
+      caseSensitive: false,
+    ).firstMatch(rawHead);
+    if (tagMatch != null) {
+      cleanCode = (tagMatch.group(1) ?? '').trim();
+      taggedSeverity = (tagMatch.group(2) ?? '').toLowerCase();
+    }
+
+    final translatedName = allergenLabel(cleanCode, locale);
+    final sevLabel = taggedSeverity == null ? '' : allergySeverityLabel(taggedSeverity, locale);
+    final noteHasSeverity = sevLabel.isNotEmpty && tail.toLowerCase().contains(sevLabel.toLowerCase());
+    final head = (sevLabel.isNotEmpty && !noteHasSeverity && translatedName.isNotEmpty)
+        ? '$translatedName ($sevLabel)'
+        : translatedName;
+    return tail.isEmpty ? head : '$head — $tail';
+  }
+
+  /// Định dạng dị nguyên kèm mức độ cảnh báo (`anaphylaxis` / `severe` hoặc khi [includeAllSeverities] bật) và ghi chú.
+  static String formatAllergyDisplay({
+    required String allergen,
+    String severity = 'moderate',
+    String note = '',
+    String? locale,
+    bool includeAllSeverities = false,
+  }) {
+    final name = allergenEntryLabel(allergen, locale);
+    final cleanNote = note.trim();
+    final sevCode = severity.trim().toLowerCase();
+    final isHighDanger = sevCode == 'anaphylaxis' || sevCode == 'severe';
+    final showSeverity = (includeAllSeverities && sevCode.isNotEmpty) || isHighDanger;
+    final sevLabel = showSeverity ? allergySeverityLabel(sevCode, locale) : '';
+    final noteContainsSeverity = sevLabel.isNotEmpty && cleanNote.toLowerCase().contains(sevLabel.toLowerCase());
+    final headWithSeverity = (sevLabel.isNotEmpty && !noteContainsSeverity && name.isNotEmpty)
+        ? '$name ($sevLabel)'
+        : (name.isNotEmpty ? name : sevLabel);
+    if (cleanNote.isEmpty) return headWithSeverity;
+    if (headWithSeverity.isEmpty) return cleanNote;
+    return '$headWithSeverity — $cleanNote';
   }
 
   /// Dịch mã độ thô / kết cấu khẩu phần ăn của bé (`porridge`, `minced`, `pureed`, `soft`).

@@ -47,6 +47,7 @@ class MainActivity : FlutterActivity() {
   private var pendingPermissionResult: MethodChannel.Result? = null
   private var pendingInitialRoute: String? = null
   private var dartNotificationListenerReady: Boolean = false
+  @Volatile private var isPrivacyProtected: Boolean = false
   private var pendingInstallRequest: PendingInstallRequest? = null
   @Volatile private var installVerificationEpoch: Int = 0
   @Volatile private var apkVerificationInFlight: Boolean = false
@@ -94,8 +95,14 @@ class MainActivity : FlutterActivity() {
     captureRouteFromIntent(intent, dispatchImmediately = true)
   }
 
+  override fun onPause() {
+    applyPrivacyWindowProtection(inBackground = true)
+    super.onPause()
+  }
+
   override fun onResume() {
     super.onResume()
+    applyPrivacyWindowProtection(inBackground = false)
     if (!BuildConfig.SELF_UPDATE_INSTALLER_ENABLED) {
       pendingInstallRequest = null
       return
@@ -181,12 +188,8 @@ class MainActivity : FlutterActivity() {
         if (call.method == "setProtected") {
           val enabled = call.argument<Boolean>("protected") ?: false
           runOnUiThread {
-            // Không bật FLAG_SECURE để cho phép chiếu màn hình qua scrcpy và chụp mã QR đón trẻ / biên lai;
-            // trên Android 13+ vẫn ẩn ảnh thu nhỏ màn đa nhiệm (Recents) qua setRecentsScreenshotEnabled.
-            window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-              setRecentsScreenshotEnabled(!enabled)
-            }
+            isPrivacyProtected = enabled
+            applyPrivacyWindowProtection(inBackground = false)
             result.success(null)
           }
         } else {
@@ -249,6 +252,26 @@ class MainActivity : FlutterActivity() {
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, appInstallerChannelName).also { ch ->
           ch.setMethodCallHandler { call, result -> handleAppInstallerCall(call, result) }
         }
+    }
+  }
+
+  private fun applyPrivacyWindowProtection(inBackground: Boolean) {
+    if (!isPrivacyProtected) {
+      window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
+      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+        setRecentsScreenshotEnabled(true)
+      }
+      return
+    }
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+      setRecentsScreenshotEnabled(false)
+    }
+    // Kênh Store bật FLAG_SECURE xuyên suốt phiên đăng nhập; kênh internal/dev chỉ bật FLAG_SECURE
+    // khi rời foreground (onPause) để vẫn che ảnh chụp Recents trên Android 7-12 mà không chặn scrcpy.
+    if (BuildConfig.DISTRIBUTION_CHANNEL == "store" || inBackground) {
+      window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+    } else {
+      window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
     }
   }
 

@@ -113,7 +113,9 @@ Future<RecordPaymentInput?> showRecordPaymentSheet(
 }) {
   final resolvedBloc = bloc ?? _tryReadTuitionBloc(context);
   if (resolvedBloc != null &&
-      (resolvedBloc.state.pendingPayment != null || resolvedBloc.state.restoredPendingMarker != null)) {
+      (resolvedBloc.state.pendingPayment != null ||
+          resolvedBloc.state.pendingRefund != null ||
+          resolvedBloc.state.restoredPendingMarker != null)) {
     return showPendingTuitionPaymentSheet(context, bloc: resolvedBloc);
   }
   return showAppBottomSheet<RecordPaymentInput>(
@@ -128,16 +130,21 @@ Future<RecordPaymentInput?> showPendingTuitionPaymentSheet(
   BuildContext context, {
   required AccountantTuitionBloc bloc,
 }) {
-  if (bloc.state.pendingPayment == null && bloc.state.restoredPendingMarker == null) return Future.value();
+  if (bloc.state.pendingPayment == null &&
+      bloc.state.pendingRefund == null &&
+      bloc.state.restoredPendingMarker == null) {
+    return Future.value();
+  }
   return showAppBottomSheet<RecordPaymentInput>(
     context,
     builder: (_) => BlocConsumer<AccountantTuitionBloc, AccountantTuitionState>(
       bloc: bloc,
       listenWhen: (previous, current) =>
           (previous.pendingPayment != null && current.pendingPayment == null) ||
+          (previous.pendingRefund != null && current.pendingRefund == null) ||
           (previous.restoredPendingMarker != null && current.restoredPendingMarker == null),
       listener: (context, state) {
-        if (state.pendingPayment == null && state.restoredPendingMarker == null) {
+        if (state.pendingPayment == null && state.pendingRefund == null && state.restoredPendingMarker == null) {
           Navigator.of(context).pop();
         }
       },
@@ -170,17 +177,23 @@ class PendingTuitionPaymentCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final pending = state.pendingPayment;
+    final pendingRefund = state.pendingRefund;
     final restored = state.restoredPendingMarker;
-    if (pending == null && restored == null) return const SizedBox.shrink();
+    if (pending == null && pendingRefund == null && restored == null) return const SizedBox.shrink();
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final submitting = state.submitStatus == SubmitStatus.submitting;
     final loading = state.paymentsStatus == LoadStatus.loading || state.status.isBusy;
-    final canRetry =
+    final canRetryPayment =
         pending != null &&
         state.pendingPaymentReadSucceeded &&
         !submitting &&
         pending.idempotencyKey?.isNotEmpty == true;
+    final canRetryRefund =
+        pendingRefund != null &&
+        state.pendingRefundReadSucceeded &&
+        !submitting &&
+        pendingRefund.idempotencyKey?.isNotEmpty == true;
     final restoredInvoiceId =
         restored != null && restored.operationKind == 'record_payment' && restored.targetId.isNotEmpty
         ? restored.targetId
@@ -203,6 +216,18 @@ class PendingTuitionPaymentCard extends StatelessWidget {
               if (pending.txnRef.isNotEmpty) Text('${l10n.acctTransactionRefLabel}: ${pending.txnRef}'),
               if (pending.note.isNotEmpty) Text(l10n.acctNoteWithText(pending.note)),
             ],
+          ] else if (pendingRefund != null) ...[
+            Text(l10n.acctPayTuitionRefundTitle, style: theme.textTheme.titleSmall),
+            const SizedBox(height: AppSpacing.xs),
+            Text(l10n.acctPendingPaymentFixedIntent, style: theme.textTheme.bodyMedium),
+            const SizedBox(height: AppSpacing.xs),
+            Text('${l10n.acctMethodLabel}: ${AccountingStatusHelpers.paymentMethodLabel(pendingRefund.method)}'),
+            if (detailed) ...[
+              Text('${l10n.acctActualPaidDateField}: ${pendingRefund.paidDate}'),
+              Text('${l10n.acctExpenseVoucherRequiredField}: ${pendingRefund.documentNumber}'),
+              if (pendingRefund.transactionRef.isNotEmpty)
+                Text('${l10n.acctTransactionRefLabel}: ${pendingRefund.transactionRef}'),
+            ],
           ] else if (restored != null) ...[
             Text(
               l10n.acctRestoredPendingWriteNotice(
@@ -221,7 +246,7 @@ class PendingTuitionPaymentCard extends StatelessWidget {
                 ? null
                 : () {
                     final targetInv = pending?.invoiceId ?? restoredInvoiceId;
-                    if (targetInv != null) {
+                    if (targetInv != null && pendingRefund == null) {
                       bloc.add(AccountantTuitionPaymentsLoaded(targetInv));
                     } else {
                       bloc.add(const AccountantTuitionRefreshed());
@@ -234,7 +259,15 @@ class PendingTuitionPaymentCard extends StatelessWidget {
               key: const ValueKey<String>('accounting.retryPendingPayment'),
               label: l10n.acctRetryPendingPayment,
               loading: submitting,
-              onPressed: canRetry ? () => bloc.add(const AccountantTuitionPendingPaymentRetried()) : null,
+              onPressed: canRetryPayment ? () => bloc.add(const AccountantTuitionPendingPaymentRetried()) : null,
+            ),
+          ] else if (pendingRefund != null) ...[
+            const SizedBox(height: AppSpacing.xs),
+            AppButton(
+              key: const ValueKey<String>('accounting.retryPendingRefund'),
+              label: l10n.acctRetryPendingPayment,
+              loading: submitting,
+              onPressed: canRetryRefund ? () => bloc.add(const AccountantTuitionPendingRefundRetried()) : null,
             ),
           ] else if (restored != null && !restored.storageCorrupted) ...[
             const SizedBox(height: AppSpacing.xs),

@@ -498,8 +498,12 @@ class _TeacherPickupOtpSheetState extends State<TeacherPickupOtpSheet> {
               label: l10n.attendanceReloadStatus,
               icon: Icons.refresh_rounded,
               onPressed: () {
-                widget.onReconcile?.call();
-                Navigator.of(context).pop();
+                if (widget.onReconcile != null) {
+                  widget.onReconcile!.call();
+                  context.read<TeacherPickupOtpBloc>().add(const TeacherPickupOtpUnknownCleared());
+                } else {
+                  Navigator.of(context).pop();
+                }
               },
             )
           else

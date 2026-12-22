@@ -156,5 +156,8 @@
   "ptUpTeacherLeaveAlertCrossCheckMsg": "Principal reviews leave requests — open the list to cross-check class attendance and meal counts.",
   "ptUpTeacherLeaveAlertCrossCheckBtn": "View & cross-check",
   "ptUpPickerErrContactOrIdRequired": "Enter phone or ID card to verify.",
+  "ptUpPickerErrNotVerified": "Authorized pickers have not been verified by the school yet.",
+  "ptUpPickerErrLimitExceeded": "Reached the maximum number of authorized pickers for this child.",
+  "ptUpPickerErrDuplicate": "This picker already exists in the authorized list.",
   "ptUpAttKitchenShortcut": "Meals & kitchen"
 }

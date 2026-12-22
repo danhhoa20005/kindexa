@@ -94,7 +94,9 @@ class NutritionMenuView extends StatelessWidget {
               ScaffoldMessenger.of(ctx)
                 ..hideCurrentSnackBar()
                 ..showSnackBar(SnackBar(content: Text(s.kitchenActionMessage ?? l10n.ptUpMealReportMorningSuccess)));
-            } else if (s.kitchenActionStatus == SubmitStatus.failure && s.kitchenActionFailure != null) {
+            } else if (s.kitchenActionStatus == SubmitStatus.failure &&
+                s.kitchenActionFailure != null &&
+                !s.hasUnknownKitchenAction) {
               ScaffoldMessenger.of(ctx)
                 ..hideCurrentSnackBar()
                 ..showSnackBar(SnackBar(content: Text(failureMessage(l10n, s.kitchenActionFailure!))));
@@ -225,13 +227,24 @@ class NutritionMenuView extends StatelessWidget {
             ),
             const SizedBox(height: AppSpacing.sm),
           ],
+          if (state.hasUnknownKitchenAction) ...[
+            AppUnknownWriteState(
+              title: context.l10n.acctUnknownWriteTitle,
+              message: context.l10n.acctUnknownWriteFallback,
+              reconcileLabel: context.l10n.attendanceReloadStatus,
+              onReconcile: () => context.read<NutritionBloc>()
+                ..add(NutritionMealServingRefreshed(dateKey: state.selectedServingDateKey))
+                ..add(const NutritionMealCancellationsLoaded()),
+            ),
+            const SizedBox(height: AppSpacing.sm),
+          ],
           if (state.servingStatus != LoadStatus.initial || state.mealServing != null) ...[
             MealServingCard(
               servingStatus: state.servingStatus,
               record: state.mealServing,
               plannedServings: state.plannedServings,
               mealCancellations: state.mealCancellations,
-              kitchenActionBusy: state.kitchenActionStatus == SubmitStatus.submitting,
+              kitchenActionBusy: state.kitchenActionStatus == SubmitStatus.submitting || state.hasUnknownKitchenAction,
               failure: state.servingFailure,
               todayKey: todayKey,
               selectedDateKey: state.selectedServingDateKey ?? todayKey,
@@ -243,7 +256,11 @@ class NutritionMenuView extends StatelessWidget {
                   ? null
                   : () async {
                       final bloc = context.read<NutritionBloc>();
-                      final params = await showClassMealCancellationSheet(context, classroomId: state.classroomId!);
+                      final params = await showClassMealCancellationSheet(
+                        context,
+                        classroomId: state.classroomId!,
+                        bloc: bloc,
+                      );
                       if (params != null && context.mounted) {
                         bloc.add(NutritionMealCancellationCreated(params));
                       }

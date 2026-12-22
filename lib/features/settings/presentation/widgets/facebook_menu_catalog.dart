@@ -187,7 +187,7 @@ abstract final class FacebookQuickRailCatalog {
           AppPalette.brandGreen,
           AppPaths.principalHome,
         ),
-        if (hasAny(RoleNavRegistry.principalApprovalsModules))
+        if (hasAny(RoleNavRegistry.approvalsModulesFor(user: user)))
           goTab(
             l.navApprovals,
             l.menuGroupQuickAction,

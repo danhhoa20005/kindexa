@@ -242,8 +242,9 @@ class KitchenFoodSample extends Equatable {
     return remaining.isNegative ? Duration.zero : remaining;
   }
 
-  /// Backend chặn `disposed_normal` nếu chưa đủ 24 giờ kể từ `storedAt`.
-  bool canDisposeNormal([DateTime? now]) => isActiveForAction && remainingUntil24h(now) == Duration.zero;
+  /// Backend chặn `disposed_normal` nếu chưa đủ 24 giờ kể từ `storedAt` (fail-closed nếu thiếu `storedAt`).
+  bool canDisposeNormal([DateTime? now]) =>
+      isActiveForAction && storedAt != null && remainingUntil24h(now) == Duration.zero;
 
   String get statusLabel => switch (status) {
     'stored' => PureL10n.pKitchSampleStored(),

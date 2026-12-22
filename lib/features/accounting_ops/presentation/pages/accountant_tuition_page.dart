@@ -176,7 +176,10 @@ class _AccountantTuitionViewState extends State<AccountantTuitionView> {
                 return AsyncContent(
                   // Keep the frozen payment and its recovery actions reachable
                   // even when refreshing unrelated dashboard data has failed.
-                  status: (state.pendingPayment != null || state.restoredPendingMarker != null)
+                  status:
+                      (state.pendingPayment != null ||
+                          state.pendingRefund != null ||
+                          state.restoredPendingMarker != null)
                       ? LoadStatus.success
                       : state.status,
                   failure: state.failure,
@@ -197,7 +200,9 @@ class _AccountantTuitionViewState extends State<AccountantTuitionView> {
                               failure: state.writeRecoveryFailure,
                               onReload: () => bloc.add(const AccountantTuitionRefreshed()),
                             ),
-                          if (state.pendingPayment != null || state.restoredPendingMarker != null) ...[
+                          if (state.pendingPayment != null ||
+                              state.pendingRefund != null ||
+                              state.restoredPendingMarker != null) ...[
                             PendingTuitionPaymentCard(bloc: bloc, state: state),
                             const SizedBox(height: AppSpacing.sm),
                           ],

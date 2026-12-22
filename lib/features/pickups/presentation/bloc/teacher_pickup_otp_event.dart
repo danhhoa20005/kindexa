@@ -62,6 +62,11 @@ final class TeacherPickupOtpReset extends TeacherPickupOtpEvent {
   const TeacherPickupOtpReset();
 }
 
+/// Mở khóa bước yêu cầu OTP (`challenge == null`) sau khi đối soát mà không làm mất thông tin người đón đã nhập.
+final class TeacherPickupOtpUnknownCleared extends TeacherPickupOtpEvent {
+  const TeacherPickupOtpUnknownCleared();
+}
+
 /// Khôi phục yêu cầu OTP 6 số đang còn hiệu lực trong phiên làm việc (`S-19`) khi mở lại sheet.
 final class TeacherPickupOtpChallengeRestored extends TeacherPickupOtpEvent {
   const TeacherPickupOtpChallengeRestored({required this.student, required this.challenge});

@@ -48,10 +48,12 @@ class StudentHealthAlertCard extends StatelessWidget {
     final locale = Localizations.localeOf(context).languageCode;
     final allergyLabels = [
       for (final item in detail.resolvedAllergyItems)
-        [
-          PreschoolEnums.allergenLabel(item.allergen, locale),
-          if (item.note.trim().isNotEmpty) item.note.trim(),
-        ].join(' — '),
+        PreschoolEnums.formatAllergyDisplay(
+          allergen: item.allergen,
+          severity: item.severity,
+          note: item.note,
+          locale: locale,
+        ),
     ];
     final diseaseText = detail.diseaseNote.trim().isNotEmpty
         ? detail.diseaseNote.trim()

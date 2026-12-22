@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../app/theme/app_tokens.dart';
+import '../../../../core/constants/preschool_enums.dart';
 import '../../../../core/localization/l10n.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_text_field.dart';
@@ -93,7 +94,13 @@ class _AllergiesEditorSectionState extends State<AllergiesEditorSection> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(widget.items[i].allergen, style: theme.textTheme.titleSmall),
+                            Text(
+                              PreschoolEnums.allergenLabel(
+                                widget.items[i].allergen,
+                                Localizations.localeOf(context).languageCode,
+                              ),
+                              style: theme.textTheme.titleSmall,
+                            ),
                             if (widget.items[i].note.isNotEmpty)
                               Text(
                                 widget.items[i].note,

@@ -51,6 +51,7 @@ class _PersonalProfileEditPageState extends State<PersonalProfileEditPage> {
   late String _emergencyRelation = widget.initial.familyInfo.emergencyContactRelation;
   late String _bankName = widget.initial.employee?.bankAccount.bankName ?? '';
   String? _initialTenantId;
+  UpdatePersonalProfileInput? _lastSubmittedInput;
   bool _syncingForm = false;
   bool _dirty = false;
 
@@ -163,37 +164,57 @@ class _PersonalProfileEditPageState extends State<PersonalProfileEditPage> {
   void _submit() {
     FocusScope.of(context).unfocus();
     final hasEmployee = widget.initial.employee != null;
-    context.read<PersonalProfileBloc>().add(
-      PersonalProfileSubmitted(
-        UpdatePersonalProfileInput(
-          fullName: _fullName.text,
-          phone: _phone.text,
-          email: _email.text,
-          gender: _gender,
-          birthDateKey: _birthDateKey,
-          address: _address.text,
-          hometown: _hometown.text,
-          ethnicity: _ethnicity,
-          familyInfo: PersonalFamilyInfo(
-            maritalStatus: _maritalStatus,
-            spouseName: _spouseName.text,
-            spousePhone: _spousePhone.text,
-            childrenCount: widget.initial.familyInfo.childrenCount,
-            emergencyContactName: _emergencyName.text,
-            emergencyContactRelation: _emergencyRelation,
-            emergencyContactPhone: _emergencyPhone.text,
-            familyNote: widget.initial.familyInfo.familyNote,
-          ),
-          bankAccount: hasEmployee
-              ? PersonalBankAccount(
-                  bankName: _bankName,
-                  accountNumber: _bankNumber.text,
-                  accountHolder: _bankHolder.text,
-                )
-              : null,
-        ),
+    final input = UpdatePersonalProfileInput(
+      fullName: _fullName.text,
+      phone: _phone.text,
+      email: _email.text,
+      gender: _gender,
+      birthDateKey: _birthDateKey,
+      address: _address.text,
+      hometown: _hometown.text,
+      ethnicity: _ethnicity,
+      familyInfo: PersonalFamilyInfo(
+        maritalStatus: _maritalStatus,
+        spouseName: _spouseName.text,
+        spousePhone: _spousePhone.text,
+        childrenCount: widget.initial.familyInfo.childrenCount,
+        emergencyContactName: _emergencyName.text,
+        emergencyContactRelation: _emergencyRelation,
+        emergencyContactPhone: _emergencyPhone.text,
+        familyNote: widget.initial.familyInfo.familyNote,
       ),
+      bankAccount: hasEmployee
+          ? PersonalBankAccount(bankName: _bankName, accountNumber: _bankNumber.text, accountHolder: _bankHolder.text)
+          : null,
     );
+    _lastSubmittedInput = input;
+    context.read<PersonalProfileBloc>().add(PersonalProfileSubmitted(input));
+  }
+
+  bool _reconciledMatchesDraft(PersonalProfile profile, UpdatePersonalProfileInput draft) {
+    final profileBirthKey = profile.birthDate == null ? '' : SchoolTime.dateKey(profile.birthDate!);
+    final basicMatches =
+        profile.fullName.trim() == draft.fullName.trim() &&
+        profile.phone.trim() == draft.phone.trim() &&
+        profile.email.trim() == draft.email.trim() &&
+        profile.gender.trim() == draft.gender.trim() &&
+        profileBirthKey == draft.birthDateKey.trim() &&
+        profile.address.trim() == draft.address.trim() &&
+        profile.hometown.trim() == draft.hometown.trim() &&
+        profile.familyInfo.maritalStatus.trim() == draft.familyInfo.maritalStatus.trim() &&
+        profile.familyInfo.spouseName.trim() == draft.familyInfo.spouseName.trim() &&
+        profile.familyInfo.spousePhone.trim() == draft.familyInfo.spousePhone.trim() &&
+        profile.familyInfo.emergencyContactName.trim() == draft.familyInfo.emergencyContactName.trim() &&
+        profile.familyInfo.emergencyContactRelation.trim() == draft.familyInfo.emergencyContactRelation.trim() &&
+        profile.familyInfo.emergencyContactPhone.trim() == draft.familyInfo.emergencyContactPhone.trim();
+    if (!basicMatches) return false;
+    final draftBank = draft.bankAccount;
+    if (draftBank == null) return true;
+    final profileBank = profile.employee?.bankAccount;
+    if (profileBank == null) return false;
+    return profileBank.bankName.trim() == draftBank.bankName.trim() &&
+        profileBank.accountNumber.trim() == draftBank.accountNumber.trim() &&
+        profileBank.accountHolder.trim() == draftBank.accountHolder.trim();
   }
 
   String _errorMessage(BuildContext context, Failure failure) {
@@ -245,7 +266,22 @@ class _PersonalProfileEditPageState extends State<PersonalProfileEditPage> {
         if (state.submitStatus == SubmitStatus.idle && state.profile != null) {
           final reconciled = state.profile!;
           _syncAuthProfile(reconciled);
-          _applyProfileToForm(reconciled);
+          final pendingDraft = _lastSubmittedInput;
+          _lastSubmittedInput = null;
+          if (pendingDraft != null && _reconciledMatchesDraft(reconciled, pendingDraft)) {
+            _applyProfileToForm(reconciled);
+            final nav = Navigator.of(context);
+            if (nav.canPop()) {
+              nav.pop(true);
+            } else {
+              showLucianPopupToast(context, message: l10n.personalProfileSaveSuccess);
+              GoRouter.maybeOf(context)?.go(AppPaths.personalProfile);
+            }
+            return;
+          }
+          if (!_dirty) {
+            _applyProfileToForm(reconciled);
+          }
         }
       },
       builder: (context, state) {

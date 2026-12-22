@@ -327,6 +327,7 @@ class _SalaryConfigsSheetBody extends StatelessWidget {
       builder: (context, state) {
         final bloc = context.read<AccountantExpensesBloc>();
         final revealed = state.salaryRevealed;
+        final canEdit = (state.periodInfo == null || state.periodInfo!.isOpen) && state.canMutate;
         return Padding(
           padding: EdgeInsets.fromLTRB(
             AppSpacing.lg,
@@ -352,12 +353,14 @@ class _SalaryConfigsSheetBody extends StatelessWidget {
                   for (final entry in state.salaryConfigs) ...[
                     AppCard(
                       padding: const EdgeInsets.all(AppSpacing.sm),
-                      onTap: () async {
-                        final input = await _showEditSingleSalaryConfig(context, entry: entry);
-                        if (input != null && context.mounted) {
-                          bloc.add(AccountantSalaryConfigUpdated(input));
-                        }
-                      },
+                      onTap: canEdit
+                          ? () async {
+                              final input = await _showEditSingleSalaryConfig(context, entry: entry);
+                              if (input != null && context.mounted) {
+                                bloc.add(AccountantSalaryConfigUpdated(input));
+                              }
+                            }
+                          : null,
                       child: AppCardHeader(
                         title: Text(
                           entry.fullName,
@@ -369,7 +372,9 @@ class _SalaryConfigsSheetBody extends StatelessWidget {
                           '${l10n.acctStandardWorkDaysField}: ${entry.standardWorkDays}',
                           style: theme.textTheme.bodySmall,
                         ),
-                        trailing: const Icon(Icons.edit_outlined, size: AppSizes.iconSm),
+                        trailing: canEdit
+                            ? const Icon(Icons.edit_outlined, size: AppSizes.iconSm)
+                            : const Icon(Icons.lock_outline_rounded, size: AppSizes.iconSm),
                       ),
                     ),
                     const SizedBox(height: AppSpacing.xs),
@@ -412,6 +417,7 @@ class _SingleSalaryConfigEditFormState extends State<_SingleSalaryConfigEditForm
     text: VndThousandsInputFormatter.formatDigits(widget.entry.lunchAllowance),
   );
   late final _daysCtrl = TextEditingController(text: '${widget.entry.standardWorkDays}');
+  String? _error;
 
   @override
   void dispose() {
@@ -469,22 +475,31 @@ class _SingleSalaryConfigEditFormState extends State<_SingleSalaryConfigEditForm
               controller: _daysCtrl,
               keyboardType: TextInputType.number,
             ),
+            if (_error != null) ...[const SizedBox(height: AppSpacing.xs), AppInlineErrorText(message: _error!)],
             const SizedBox(height: AppSpacing.md),
             AppButton(
               label: l10n.acctSaveSalaryConfigBtn,
               icon: Icons.save_outlined,
               onPressed: () {
-                final base = AccountingStatusHelpers.parseVnd(_baseCtrl.text) ?? 0;
-                final pos = AccountingStatusHelpers.parseVnd(_posCtrl.text) ?? 0;
-                final lunch = AccountingStatusHelpers.parseVnd(_lunchCtrl.text) ?? 0;
-                final days = int.tryParse(_daysCtrl.text.trim()) ?? 26;
+                final base = AccountingStatusHelpers.parseVnd(_baseCtrl.text);
+                final pos = AccountingStatusHelpers.parseVnd(_posCtrl.text);
+                final lunch = AccountingStatusHelpers.parseVnd(_lunchCtrl.text);
+                if ([base, pos, lunch].any((v) => v == null)) {
+                  setState(() => _error = l10n.acctErrAmountsNonNegative);
+                  return;
+                }
+                final days = int.tryParse(_daysCtrl.text.trim());
+                if (days == null || days < 1 || days > 31) {
+                  setState(() => _error = '${l10n.acctStandardWorkDaysField}: 1–31');
+                  return;
+                }
                 Navigator.of(context).pop(
                   UpdateSalaryConfigInput(
                     employeeId: entry.employeeId,
-                    baseSalary: base,
-                    positionAllowance: pos,
-                    lunchAllowance: lunch,
-                    standardWorkDays: days.clamp(1, 31),
+                    baseSalary: base!,
+                    positionAllowance: pos!,
+                    lunchAllowance: lunch!,
+                    standardWorkDays: days,
                   ),
                 );
               },

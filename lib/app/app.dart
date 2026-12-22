@@ -268,7 +268,7 @@ class _SchoolAppState extends State<SchoolApp> {
       _scaffoldMessengerKey.currentState?.clearSnackBars();
       // SECURITY (NEW-003 / AUD-12): Hủy tải APK & xóa pendingInstallRequest ở tầng native ngay khi kết thúc phiên.
       updateBloc?.add(const AppUpdateInstallCancelled());
-      if (hadActiveIdentity) {
+      if (hadActiveIdentity || state.signedOutReason != SignedOutReason.none) {
         pushBloc?.add(const PushNotificationSessionCleared());
       } else if (state.status == AuthStatus.unauthenticated) {
         pushBloc?.add(const PushNotificationSessionUpdated(null));

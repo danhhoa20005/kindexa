@@ -23,5 +23,5 @@ void registerAnnouncementsModule(GetIt sl) {
             : null,
       ),
     )
-    ..registerFactory(() => AnnouncementFormBloc(sl()));
+    ..registerFactory(() => AnnouncementFormBloc(sl(), getAnnouncements: sl()));
 }

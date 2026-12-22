@@ -33,25 +33,25 @@ String formatPickerVehicleLabel(String raw, [String? locale]) {
   return PreschoolEnums.vehicleTypeLabel(canonicalVi, locale);
 }
 
-/// Quy đổi mã lỗi cục bộ của phân hệ đón trả trẻ sang thông điệp bản địa hóa.
+/// Quy đổi mã lỗi cục bộ và mã nghiệp vụ backend của phân hệ đón trả trẻ sang thông điệp bản địa hóa.
 String pickupFailureMessage(AppLocalizations l10n, Failure failure) {
-  if (failure is ValidationFailure) {
-    return switch (failure.code) {
-      'PICKUP_PICKER_REQUIRED' => l10n.pickupsErrorPickerRequired,
-      'PICKUP_PAST_DATE' => l10n.pickupsErrorPastDate,
-      'PICKUP_INVALID_TIME' => l10n.pickupsErrorInvalidTime,
-      'PICKUP_NOTE_TOO_LONG' => l10n.pickupsErrorNoteTooLong,
-      'PICKUP_IDENTITY_REQUIRED' => l10n.pickupsErrorIdentityRequired,
-      'PICKUP_UNDO_REASON_REQUIRED' => l10n.pickupsErrorUndoReasonRequired,
-      'PICKUP_OTP_NAME_REQUIRED' => l10n.pickupsOtpErrorName,
-      'PICKUP_OTP_PHONE_INVALID' => l10n.pickupsOtpErrorPhone,
-      'PICKUP_OTP_ID_LAST4_INVALID' => l10n.pickupsOtpErrorIdLast4,
-      'PICKUP_OTP_CODE_INVALID' => l10n.pickupsOtpErrorCode,
-      'PICKUP_OTP_EXPIRED' => l10n.pickupsOtpExpired,
-      _ => failureMessage(l10n, failure),
-    };
-  }
-  return failureMessage(l10n, failure);
+  return switch (failure.code) {
+    'PICKUP_PICKER_REQUIRED' => l10n.pickupsErrorPickerRequired,
+    'PICKUP_PAST_DATE' => l10n.pickupsErrorPastDate,
+    'PICKUP_INVALID_TIME' => l10n.pickupsErrorInvalidTime,
+    'PICKUP_NOTE_TOO_LONG' => l10n.pickupsErrorNoteTooLong,
+    'PICKUP_IDENTITY_REQUIRED' => l10n.pickupsErrorIdentityRequired,
+    'PICKUP_UNDO_REASON_REQUIRED' => l10n.pickupsErrorUndoReasonRequired,
+    'PICKUP_OTP_NAME_REQUIRED' => l10n.pickupsOtpErrorName,
+    'PICKUP_OTP_PHONE_INVALID' => l10n.pickupsOtpErrorPhone,
+    'PICKUP_OTP_ID_LAST4_INVALID' => l10n.pickupsOtpErrorIdLast4,
+    'PICKUP_OTP_CODE_INVALID' => l10n.pickupsOtpErrorCode,
+    'PICKUP_OTP_EXPIRED' => l10n.pickupsOtpExpired,
+    'PICKERS_NOT_VERIFIED' => l10n.ptUpPickerErrNotVerified,
+    'PICKER_LIMIT_EXCEEDED' => l10n.ptUpPickerErrLimitExceeded,
+    'DUPLICATE_AUTHORIZED_PICKER' => l10n.ptUpPickerErrDuplicate,
+    _ => failureMessage(l10n, failure),
+  };
 }
 
 /// Thẻ hiển thị một lịch đón trẻ trên màn phụ huynh.

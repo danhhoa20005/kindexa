@@ -60,6 +60,8 @@ class _HrEmployeeFormSheetState extends State<_HrEmployeeFormSheet> {
   late String _status = widget.initial?.status ?? 'active';
   bool _releaseClassrooms = false;
   bool _dirty = false;
+  int _maskResetEpoch = 0;
+  late final AppLifecycleListener _lifecycle;
   String? _error;
 
   late final List<TextEditingController> _controllers = [
@@ -81,6 +83,17 @@ class _HrEmployeeFormSheetState extends State<_HrEmployeeFormSheet> {
     for (final c in _controllers) {
       c.addListener(_markDirty);
     }
+    _lifecycle = AppLifecycleListener(
+      onStateChange: (state) {
+        if (widget.initial != null &&
+            (state == AppLifecycleState.inactive ||
+                state == AppLifecycleState.hidden ||
+                state == AppLifecycleState.paused) &&
+            mounted) {
+          setState(() => _maskResetEpoch++);
+        }
+      },
+    );
   }
 
   void _markDirty() {
@@ -89,6 +102,7 @@ class _HrEmployeeFormSheetState extends State<_HrEmployeeFormSheet> {
 
   @override
   void dispose() {
+    _lifecycle.dispose();
     for (final c in _controllers) {
       c.removeListener(_markDirty);
       c.dispose();
@@ -257,29 +271,40 @@ class _HrEmployeeFormSheetState extends State<_HrEmployeeFormSheet> {
             const SizedBox(height: AppSpacing.xs),
             AppTextField(label: l10n.hrOpsEmail, controller: _emailCtrl, keyboardType: TextInputType.emailAddress),
             const SizedBox(height: AppSpacing.xs),
-            AppTextField(label: l10n.hrOpsEmpFormIdCardLabel, controller: _idCardCtrl),
+            AppTextField(
+              key: ValueKey('emp-idcard-$_maskResetEpoch'),
+              label: l10n.hrOpsEmpFormIdCardLabel,
+              controller: _idCardCtrl,
+              obscure: isEdit,
+            ),
             const SizedBox(height: AppSpacing.xs),
             AppTextField(
+              key: ValueKey('emp-salary-$_maskResetEpoch'),
               label: l10n.hrOpsEmpFormBaseSalaryLabel,
               controller: _salaryCtrl,
               keyboardType: TextInputType.number,
+              obscure: isEdit,
             ),
             const SizedBox(height: AppSpacing.xs),
             Row(
               children: [
                 Expanded(
                   child: AppTextField(
+                    key: ValueKey('emp-pos-allow-$_maskResetEpoch'),
                     label: l10n.hrOpsEmpFormPosAllowLabel,
                     controller: _posAllowCtrl,
                     keyboardType: TextInputType.number,
+                    obscure: isEdit,
                   ),
                 ),
                 const SizedBox(width: AppSpacing.xs),
                 Expanded(
                   child: AppTextField(
+                    key: ValueKey('emp-lunch-allow-$_maskResetEpoch'),
                     label: l10n.hrOpsLunchAllowance,
                     controller: _lunchAllowCtrl,
                     keyboardType: TextInputType.number,
+                    obscure: isEdit,
                   ),
                 ),
               ],
@@ -298,7 +323,12 @@ class _HrEmployeeFormSheetState extends State<_HrEmployeeFormSheet> {
               }),
             ),
             const SizedBox(height: AppSpacing.xs),
-            AppTextField(label: l10n.hrOpsEmpFormBankAccLabel, controller: _bankAccCtrl),
+            AppTextField(
+              key: ValueKey('emp-bank-acc-$_maskResetEpoch'),
+              label: l10n.hrOpsEmpFormBankAccLabel,
+              controller: _bankAccCtrl,
+              obscure: isEdit,
+            ),
             const SizedBox(height: AppSpacing.xs),
             AppTextField(label: l10n.commonNote, controller: _notesCtrl, maxLines: 2),
             if (_error != null) ...[const SizedBox(height: AppSpacing.xs), AppInlineErrorText(message: _error!)],

@@ -92,6 +92,7 @@ class PushNotificationBloc extends Bloc<PushNotificationEvent, PushNotificationS
     r'(?:://|^//|\.\.|%2e%2e|%2f%2f|^javascript:|^data:|/admin\b|/superadmin\b)',
     caseSensitive: false,
   );
+  static final RegExp _localChatThreadRoutePattern = RegExp(r'^/(?:parent|teacher)/messages/([^/?#]+)$');
 
   final SystemNotificationService _service;
   final PreferencesStorage _prefs;
@@ -206,8 +207,20 @@ class PushNotificationBloc extends Bloc<PushNotificationEvent, PushNotificationS
     String? resolvedRoute;
     var nextRefreshTick = state.badgeRefreshTick;
     if (tapGeneration == _deduplicator.generation) {
-      if (!_authResolved || (_session != null && _session!.isAuthenticated)) {
-        resolvedRoute = _sanitizeLocalPushRoute(localInitialRoute);
+      final safeInitialLocal = _sanitizeLocalPushRoute(localInitialRoute);
+      if (safeInitialLocal != null) {
+        if (!_authResolved) {
+          resolvedRoute = safeInitialLocal;
+        } else if (_session != null && _session!.isAuthenticated) {
+          resolvedRoute = await _authorizeLocalTapRoute(
+            rawRoute: safeInitialLocal,
+            session: _session!,
+            generation: tapGeneration,
+            deduplicator: _deduplicator,
+            verifyConversationAccess: _verifyConversationAccess,
+          );
+          if (emit.isDone) return;
+        }
       }
       final envelope = _parseUnseenInitialEnvelope(
         raw: remoteInitial,
@@ -411,10 +424,13 @@ class PushNotificationBloc extends Bloc<PushNotificationEvent, PushNotificationS
     _authResolved = true;
 
     if (next == null || !next.isAuthenticated) {
+      final nextGen = prev != null ? _deduplicator.advanceGeneration() : state.sessionGeneration;
+      _wasClearedSinceLastSession = true;
       _session = null;
       _deferredTapEnvelope = null;
       _deferredTapGeneration = -1;
       _invalidateActivePermissionRequests();
+      _service.activeConversationId = null;
       final hadSdkActivity =
           _registeredFid != null ||
           _activeRegisterGen >= 0 ||
@@ -423,9 +439,12 @@ class PushNotificationBloc extends Bloc<PushNotificationEvent, PushNotificationS
       if (hadSdkActivity) {
         _enqueueSdkTeardown(revokeBackendBinding: true);
       }
-      if (state.pendingRoute != null || state.requesting || hadSdkActivity) {
+      await _service.cancelAll();
+      if (emit.isDone) return;
+      if (prev != null || state.pendingRoute != null || state.requesting || hadSdkActivity) {
         emit(
           state.copyWith(
+            sessionGeneration: nextGen,
             sdkRegistrationStatus: PushSdkRegistrationStatus.idle,
             hasActiveRegistration: false,
             clearMaskedRegistrationTail: true,
@@ -496,6 +515,21 @@ class PushNotificationBloc extends Bloc<PushNotificationEvent, PushNotificationS
 
     String? deferredRoute;
     var nextRefreshTick = state.badgeRefreshTick;
+    if (!switchedActiveAccount && !reloginAfterClear && !clearPending && state.pendingRoute != null) {
+      final authorizedPending = await _authorizeLocalTapRoute(
+        rawRoute: state.pendingRoute!,
+        session: next,
+        generation: generation,
+        deduplicator: _deduplicator,
+        verifyConversationAccess: _verifyConversationAccess,
+      );
+      if (emit.isDone || generation != _deduplicator.generation) return;
+      if (authorizedPending == null) {
+        clearPending = true;
+      } else if (authorizedPending != state.pendingRoute) {
+        deferredRoute = authorizedPending;
+      }
+    }
     if (deferredToResolve != null) {
       deferredRoute = await _resolveAuthorizedTapPath(deferredToResolve, next, generation);
       if (emit.isDone || generation != _deduplicator.generation) return;
@@ -616,9 +650,24 @@ class PushNotificationBloc extends Bloc<PushNotificationEvent, PushNotificationS
       case PushRemoteTapReceived(:final message):
         await _handleRemoteTap(message, emit);
       case PushLocalRouteTapReceived(:final route):
-        if (_authResolved && (_session == null || !_session!.isAuthenticated)) return;
         final safe = _sanitizeLocalPushRoute(route);
-        if (safe != null) emit(state.copyWith(pendingRoute: safe));
+        if (safe == null) return;
+        final generation = _deduplicator.generation;
+        if (!_authResolved) {
+          emit(state.copyWith(pendingRoute: safe));
+          return;
+        }
+        final session = _session;
+        if (session == null || !session.isAuthenticated) return;
+        final authorized = await _authorizeLocalTapRoute(
+          rawRoute: safe,
+          session: session,
+          generation: generation,
+          deduplicator: _deduplicator,
+          verifyConversationAccess: _verifyConversationAccess,
+        );
+        if (emit.isDone || generation != _deduplicator.generation || authorized == null) return;
+        emit(state.copyWith(pendingRoute: authorized));
       case PushDevFidCopyRequested():
         final fid = _registeredFid;
         final writer = _copyDevFid;
@@ -908,6 +957,36 @@ String? _sanitizeLocalPushRoute(String? raw) {
     return null;
   }
   return cleaned;
+}
+
+Future<String?> _authorizeLocalTapRoute({
+  required String rawRoute,
+  required PushSessionContext session,
+  required int generation,
+  required PushEventDeduplicator deduplicator,
+  required PushConversationAccessVerifier? verifyConversationAccess,
+}) async {
+  final safe = _sanitizeLocalPushRoute(rawRoute);
+  if (safe == null) return null;
+  if (safe.contains('/messages')) {
+    if (!session.role.canUseChat || !session.isModuleEnabled(TenantModules.chat)) return null;
+    final match = PushNotificationBloc._localChatThreadRoutePattern.firstMatch(safe);
+    final convId = match?.group(1);
+    if (convId != null && convId.isNotEmpty && verifyConversationAccess != null) {
+      final access = await verifyConversationAccess(convId);
+      if (generation != deduplicator.generation) return null;
+      return switch (access) {
+        PushTargetAccessResult.allowed => safe,
+        PushTargetAccessResult.sessionInvalidated => null,
+        PushTargetAccessResult.forbiddenOrMissing => _chatListOrInboxFallbackPath(session),
+      };
+    }
+    return safe;
+  }
+  if (safe.endsWith('/notifications') && !session.isModuleEnabled(TenantModules.notifications)) {
+    return null;
+  }
+  return safe;
 }
 
 String? _chatListOrInboxFallbackPath(PushSessionContext session) {

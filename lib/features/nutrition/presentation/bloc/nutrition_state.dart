@@ -68,6 +68,9 @@ final class NutritionState extends Equatable {
 
   bool get hasUnknownWrite => submitStatus == SubmitStatus.failure && isUnknownWriteFailure(submitFailure);
 
+  bool get hasUnknownKitchenAction =>
+      kitchenActionStatus == SubmitStatus.failure && isUnknownWriteFailure(kitchenActionFailure);
+
   WeeklyMenu? get selectedMenu {
     if (menus.isEmpty) return null;
     for (final menu in menus) {

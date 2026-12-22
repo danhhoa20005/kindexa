@@ -75,6 +75,12 @@ class _FeeScheduleFormState extends State<_FeeScheduleForm> {
       setState(() => _error = l10n.acctErrFeesNonNegative);
       return;
     }
+    final additionalTotal = (widget.initial?.additionalItems ?? const []).fold<int>(0, (sum, i) => sum + i.amount);
+    final grossTotal = tuition! + meal! + bus! + extra! + additionalTotal;
+    if (discount! > grossTotal) {
+      setState(() => _error = l10n.acctErrDiscountExceedsRemaining);
+      return;
+    }
     if (SchoolTime.parseDateKey(_dueCtrl.text.trim()) == null) {
       setState(() => _error = l10n.acctErrDueDateFormatFull);
       return;
@@ -83,12 +89,12 @@ class _FeeScheduleFormState extends State<_FeeScheduleForm> {
       FeeScheduleInput(
         classroomId: _classroomId,
         period: widget.month.periodKey,
-        tuitionBase: tuition!,
-        mealFee: meal!,
-        busFee: bus!,
-        extraFee: extra!,
+        tuitionBase: tuition,
+        mealFee: meal,
+        busFee: bus,
+        extraFee: extra,
         additionalItems: widget.initial?.additionalItems ?? const [],
-        discount: discount!,
+        discount: discount,
         dueDateKey: _dueCtrl.text.trim(),
         note: _noteCtrl.text.trim(),
       ),

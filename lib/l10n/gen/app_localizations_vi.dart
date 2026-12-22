@@ -14182,6 +14182,15 @@ class AppLocalizationsVi extends AppLocalizations {
   String get ptUpPickerErrContactOrIdRequired => 'Nhập SĐT hoặc CCCD để đối chiếu.';
 
   @override
+  String get ptUpPickerErrNotVerified => 'Danh sách người đón ủy quyền chưa được nhà trường xác minh.';
+
+  @override
+  String get ptUpPickerErrLimitExceeded => 'Đã đạt giới hạn tối đa người đón ủy quyền cho học sinh.';
+
+  @override
+  String get ptUpPickerErrDuplicate => 'Người đón này đã tồn tại trong danh sách ủy quyền.';
+
+  @override
   String get ptUpAttKitchenShortcut => 'Suất ăn & Báo bếp';
 
   @override

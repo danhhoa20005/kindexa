@@ -13,12 +13,14 @@ sealed class HrPayrollCommsEvent extends Equatable {
 }
 
 final class HrPayrollCommsStarted extends HrPayrollCommsEvent {
-  const HrPayrollCommsStarted({this.month});
+  const HrPayrollCommsStarted({this.month, this.hrEnabled, this.timekeepingEnabled});
 
   final HrPayrollMonth? month;
+  final bool? hrEnabled;
+  final bool? timekeepingEnabled;
 
   @override
-  List<Object?> get props => [month];
+  List<Object?> get props => [month, hrEnabled, timekeepingEnabled];
 }
 
 final class HrPayrollCommsRefreshed extends HrPayrollCommsEvent {

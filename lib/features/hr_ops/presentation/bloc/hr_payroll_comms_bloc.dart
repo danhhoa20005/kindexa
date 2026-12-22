@@ -38,6 +38,8 @@ class HrPayrollCommsBloc extends Bloc<HrPayrollCommsEvent, HrPayrollCommsState> 
   }
 
   final HrOpsRepository _repo;
+  bool _hrModuleEnabled = true;
+  bool _timekeepingModuleEnabled = true;
   int _loadGen = 0;
   int _auditGen = 0;
   Cancellation? _loadCancel;
@@ -50,8 +52,11 @@ class HrPayrollCommsBloc extends Bloc<HrPayrollCommsEvent, HrPayrollCommsState> 
     return super.close();
   }
 
-  Future<void> _onStarted(HrPayrollCommsStarted e, Emitter<HrPayrollCommsState> emit) =>
-      _loadAll(emit, month: e.month ?? state.month, refreshing: false);
+  Future<void> _onStarted(HrPayrollCommsStarted e, Emitter<HrPayrollCommsState> emit) {
+    if (e.hrEnabled != null) _hrModuleEnabled = e.hrEnabled!;
+    if (e.timekeepingEnabled != null) _timekeepingModuleEnabled = e.timekeepingEnabled!;
+    return _loadAll(emit, month: e.month ?? state.month, refreshing: false);
+  }
 
   Future<void> _onRefreshed(HrPayrollCommsRefreshed e, Emitter<HrPayrollCommsState> emit) =>
       _loadAll(emit, month: state.month, refreshing: true);
@@ -119,36 +124,42 @@ class HrPayrollCommsBloc extends Bloc<HrPayrollCommsEvent, HrPayrollCommsState> 
       ),
     );
     final (timesheetRes, internalRes, optionsRes, auditRes) = await (
-      _repo.getMonthlyTimesheetReport(month: month.month, year: month.year, cancellation: c),
-      _repo.getInternalOverview(cancellation: c),
-      _repo.getAuditOptions(cancellation: c),
-      _repo.getAuditLogs(category: state.selectedAuditCategory, page: 1, cancellation: c),
+      _timekeepingModuleEnabled
+          ? _repo.getMonthlyTimesheetReport(month: month.month, year: month.year, cancellation: c)
+          : Future<Result<HrMonthlyTimesheetSummaryReport>?>.value(null),
+      _hrModuleEnabled ? _repo.getInternalOverview(cancellation: c) : Future<Result<HrInternalOverview>?>.value(null),
+      _hrModuleEnabled
+          ? _repo.getAuditOptions(cancellation: c)
+          : Future<Result<List<HrAuditCategoryOption>>?>.value(null),
+      _hrModuleEnabled
+          ? _repo.getAuditLogs(category: state.selectedAuditCategory, page: 1, cancellation: c)
+          : Future<Result<HrAuditPage>?>.value(null),
     ).wait;
     if (emit.isDone || c.isCancelled || gen != _loadGen) return;
 
-    if (timesheetRes is Err<HrMonthlyTimesheetSummaryReport> &&
-        internalRes is Err<HrInternalOverview> &&
-        auditRes is Err<HrAuditPage>) {
-      if (timesheetRes.failure is CancelledFailure) return;
-      emit(state.copyWith(status: LoadStatus.failure, failure: timesheetRes.failure));
+    final ranResults = [timesheetRes, internalRes, auditRes].whereType<Result<Object?>>().toList(growable: false);
+    if (ranResults.isNotEmpty && ranResults.every((r) => !r.isSuccess)) {
+      final firstFailure = ranResults.first.failureOrNull!;
+      if (firstFailure is CancelledFailure) return;
+      emit(state.copyWith(status: LoadStatus.failure, failure: firstFailure));
       return;
     }
 
     final partial = [
-      timesheetRes.failureOrNull,
-      internalRes.failureOrNull,
-      optionsRes.failureOrNull,
-      auditRes.failureOrNull,
+      timesheetRes?.failureOrNull,
+      internalRes?.failureOrNull,
+      optionsRes?.failureOrNull,
+      auditRes?.failureOrNull,
     ].where((f) => f != null && f is! CancelledFailure).firstOrNull;
 
-    final page = auditRes.valueOrNull;
+    final page = auditRes?.valueOrNull;
     emit(
       state.copyWith(
         status: LoadStatus.success,
-        monthlyTimesheetReport: timesheetRes.valueOrNull ?? (monthChanged ? null : state.monthlyTimesheetReport),
-        clearMonthlyTimesheetReport: timesheetRes.valueOrNull == null && monthChanged,
-        internalOverview: internalRes.valueOrNull ?? state.internalOverview,
-        auditOptions: optionsRes.valueOrNull ?? state.auditOptions,
+        monthlyTimesheetReport: timesheetRes?.valueOrNull ?? (monthChanged ? null : state.monthlyTimesheetReport),
+        clearMonthlyTimesheetReport: timesheetRes?.valueOrNull == null && monthChanged,
+        internalOverview: internalRes?.valueOrNull ?? state.internalOverview,
+        auditOptions: optionsRes?.valueOrNull ?? state.auditOptions,
         auditPage: page ?? state.auditPage,
         auditRows: page?.rows ?? state.auditRows,
         partialFailure: partial,

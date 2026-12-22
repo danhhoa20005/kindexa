@@ -216,6 +216,27 @@ def validate_signed_ipa_archive(
             if required_member not in names:
                 raise ValueError(f"Signed IPA '{ipa_path.name}' missing required bundle member '{required_member}'")
 
+        appex_dirs = sorted(
+            {
+                "/".join(n.split("/")[:4])
+                for n in names
+                if n.startswith(f"{app_prefix}/PlugIns/")
+                and len(n.split("/")) >= 5
+                and n.split("/")[3].endswith(".appex")
+            }
+        )
+        for appex_prefix in appex_dirs:
+            for ext_member in (
+                f"{appex_prefix}/Info.plist",
+                f"{appex_prefix}/PrivacyInfo.xcprivacy",
+                f"{appex_prefix}/embedded.mobileprovision",
+                f"{appex_prefix}/_CodeSignature/CodeResources",
+            ):
+                if ext_member not in names:
+                    raise ValueError(
+                        f"Signed IPA '{ipa_path.name}' embedded extension missing required member '{ext_member}'"
+                    )
+
         info_data = plistlib.loads(zf.read(info_member))
         got_bundle_id = str(info_data.get("CFBundleIdentifier", "")).strip()
         got_short_ver = str(info_data.get("CFBundleShortVersionString", "")).strip()
@@ -421,6 +442,22 @@ def run_self_test() -> int:
             zf.writestr("Payload/Runner.app/PrivacyInfo.xcprivacy", plistlib.dumps({"NSPrivacyTracking": False}))
             zf.writestr("Payload/Runner.app/embedded.mobileprovision", b"provision-profile")
             zf.writestr("Payload/Runner.app/_CodeSignature/CodeResources", b"signature")
+            zf.writestr(
+                "Payload/Runner.app/PlugIns/KindexaWidgetExtension.appex/Info.plist",
+                plistlib.dumps({"CFBundleIdentifier": f"{CANONICAL_BUNDLE_ID}.KindexaWidget"}),
+            )
+            zf.writestr(
+                "Payload/Runner.app/PlugIns/KindexaWidgetExtension.appex/PrivacyInfo.xcprivacy",
+                plistlib.dumps({"NSPrivacyTracking": False}),
+            )
+            zf.writestr(
+                "Payload/Runner.app/PlugIns/KindexaWidgetExtension.appex/embedded.mobileprovision",
+                b"widget-provision-profile",
+            )
+            zf.writestr(
+                "Payload/Runner.app/PlugIns/KindexaWidgetExtension.appex/_CodeSignature/CodeResources",
+                b"widget-signature",
+            )
 
         validate_signed_ipa_archive(
             valid_ipa,

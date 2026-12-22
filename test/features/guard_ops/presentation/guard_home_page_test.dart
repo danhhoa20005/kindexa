@@ -290,8 +290,8 @@ void main() {
     expect(find.text('Đang xử lý'), findsOneWidget);
     expect(find.text('Bàn giao quản lý'), findsOneWidget);
     expect(find.text('Đóng sự cố'), findsNothing);
-    // Bảo vệ chính thức trên Tab An ninh & Ca trực được kết thúc chế độ khẩn cấp (c729b285)
-    expect(find.text('Kết thúc chế độ khẩn cấp'), findsOneWidget);
+    // SECURITY (guardController.js:979): Chỉ admin/principal được kết thúc chế độ khẩn cấp (403 với guard).
+    expect(find.text('Kết thúc chế độ khẩn cấp'), findsNothing);
 
     await tester.scrollUntilVisible(
       find.text('Sự cố đã bàn giao cho Ban Giám hiệu xử lý — không thể chỉnh sửa.'),

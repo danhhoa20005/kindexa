@@ -11,38 +11,14 @@ import '../../../../core/widgets/app_dialogs.dart';
 import '../../../../core/widgets/app_inputs.dart';
 import '../../../../core/widgets/hn_segmented_tabs.dart';
 import '../../../../l10n/gen/app_localizations.dart';
+import '../../../auth/presentation/bloc/auth_bloc.dart';
 import '../bloc/principal_dashboard_bloc.dart';
+import '../bloc/principal_directive_draft_memory.dart';
 import '../bloc/principal_directives_history_bloc.dart';
 import 'internal_directive_compose_form.dart';
 import 'internal_directive_history_view.dart';
 
-/// Lưu nháp chỉ đạo/thông báo nội bộ trong RAM theo phiên (`S-25`) để không mất nội dung
-/// khi rớt mạng hoặc đóng mở lại bảng soạn thảo; tự xóa sạch khi gửi thành công hoặc đăng xuất.
-final class PrincipalDirectiveDraftMemory {
-  PrincipalDirectiveDraftMemory._();
-
-  static String title = '';
-  static String message = '';
-  static String location = '';
-  static String category = 'directive';
-  static String priority = 'high';
-  static Set<String>? selectedRoles;
-  static DateTime? meetingDate;
-  static TimeOfDay? meetingTime;
-  static String? requestId;
-
-  static void clear() {
-    title = '';
-    message = '';
-    location = '';
-    category = 'directive';
-    priority = 'high';
-    selectedRoles = null;
-    meetingDate = null;
-    meetingTime = null;
-    requestId = null;
-  }
-}
+export '../bloc/principal_directive_draft_memory.dart';
 
 /// Mở bottom sheet gửi Thông báo nội bộ / Chỉ đạo & xem lịch sử đã gửi kèm biên nhận đọc (`PR15`).
 Future<void> showInternalDirectiveSheet(
@@ -71,33 +47,56 @@ class _InternalDirectiveSheet extends StatefulWidget {
 }
 
 class _InternalDirectiveSheetState extends State<_InternalDirectiveSheet> {
-  late final TextEditingController _titleCtrl = TextEditingController(text: PrincipalDirectiveDraftMemory.title);
-  late final TextEditingController _messageCtrl = TextEditingController(text: PrincipalDirectiveDraftMemory.message);
-  late final TextEditingController _locationCtrl = TextEditingController(text: PrincipalDirectiveDraftMemory.location);
-  late final String _requestId =
-      widget.pinnedRequestId ?? (PrincipalDirectiveDraftMemory.requestId ??= generateIdempotencyKey());
+  static const Set<String> _defaultRoles = {'teacher', 'chef', 'accountant', 'hr', 'guard'};
+
+  late final int _draftGeneration;
+  late final TextEditingController _titleCtrl;
+  late final TextEditingController _messageCtrl;
+  late final TextEditingController _locationCtrl;
+  late final String _requestId;
 
   _DirectiveTab _tab = _DirectiveTab.compose;
   PrincipalDirectivesHistoryBloc? _ownedHistoryBloc;
-  late String _category = PrincipalDirectiveDraftMemory.category;
-  late String _priority = PrincipalDirectiveDraftMemory.priority;
-  late final Set<String> _selectedRoles = Set<String>.from(
-    PrincipalDirectiveDraftMemory.selectedRoles ?? const {'teacher', 'chef', 'accountant', 'hr', 'guard'},
-  );
-  late DateTime? _meetingDate = PrincipalDirectiveDraftMemory.meetingDate;
-  late TimeOfDay? _meetingTime = PrincipalDirectiveDraftMemory.meetingTime;
+  late String _category;
+  late String _priority;
+  late final Set<String> _selectedRoles;
+  late DateTime? _meetingDate;
+  late TimeOfDay? _meetingTime;
   String? _errorText;
   bool _awaitingSubmit = false;
+
+  (String, String)? _resolveSessionScope() {
+    try {
+      final session = context.read<AuthBloc>().state.session;
+      if (session != null) return (session.tenant.id, session.user.id);
+    } on ProviderNotFoundException {
+      // Fallback sang DI nếu sheet được mở ngoài phạm vi BlocProvider<AuthBloc>.
+    }
+    if (!sl.isRegistered<AuthBloc>()) return null;
+    final session = sl<AuthBloc>().state.session;
+    return session == null ? null : (session.tenant.id, session.user.id);
+  }
 
   @override
   void initState() {
     super.initState();
+    _draftGeneration = PrincipalDirectiveDraftMemory.bindToSession(_resolveSessionScope());
+    _titleCtrl = TextEditingController(text: PrincipalDirectiveDraftMemory.title);
+    _messageCtrl = TextEditingController(text: PrincipalDirectiveDraftMemory.message);
+    _locationCtrl = TextEditingController(text: PrincipalDirectiveDraftMemory.location);
+    _requestId = widget.pinnedRequestId ?? (PrincipalDirectiveDraftMemory.requestId ??= generateIdempotencyKey());
+    _category = PrincipalDirectiveDraftMemory.category;
+    _priority = PrincipalDirectiveDraftMemory.priority;
+    _selectedRoles = Set<String>.from(PrincipalDirectiveDraftMemory.selectedRoles ?? _defaultRoles);
+    _meetingDate = PrincipalDirectiveDraftMemory.meetingDate;
+    _meetingTime = PrincipalDirectiveDraftMemory.meetingTime;
     _titleCtrl.addListener(_syncDraft);
     _messageCtrl.addListener(_syncDraft);
     _locationCtrl.addListener(_syncDraft);
   }
 
   void _syncDraft() {
+    if (PrincipalDirectiveDraftMemory.generation != _draftGeneration) return;
     PrincipalDirectiveDraftMemory.title = _titleCtrl.text;
     PrincipalDirectiveDraftMemory.message = _messageCtrl.text;
     PrincipalDirectiveDraftMemory.location = _locationCtrl.text;

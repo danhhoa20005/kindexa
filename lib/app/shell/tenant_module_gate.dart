@@ -7,6 +7,7 @@ import '../../core/session/tenant_modules.dart';
 import '../../core/theme/app_tokens.dart';
 import '../../core/widgets/app_button.dart';
 import '../../core/widgets/app_states.dart';
+import '../../features/auth/domain/entities/auth_entities.dart';
 import '../../features/auth/presentation/bloc/auth_bloc.dart';
 import '../config/app_config.dart';
 import '../di/injector.dart';
@@ -93,17 +94,33 @@ class ModuleUnavailableView extends StatelessWidget {
 /// Khi bị SuperAdmin tắt, hiển thị `MODULE_DISABLED_BY_SUPERADMIN` và KHÔNG
 /// khởi tạo child (tránh gọi API 403 thừa), đồng thời giữ nguyên chỉ số tab.
 class TenantModuleGate extends StatelessWidget {
-  const TenantModuleGate({super.key, this.module, this.anyOf, required this.child, this.title})
-    : assert(module != null || anyOf != null, 'Either module or anyOf must be provided');
+  const TenantModuleGate({super.key, this.module, this.anyOf, this.anyOfForUser, required this.child, this.title})
+    : assert(
+        module != null || anyOf != null || anyOfForUser != null,
+        'Either module, anyOf, or anyOfForUser must be provided',
+      );
 
   final String? module;
   final List<String>? anyOf;
+  final List<String> Function(AuthUser? user)? anyOfForUser;
   final Widget child;
   final String? title;
 
   @override
   Widget build(BuildContext context) {
-    final enabled = anyOf != null ? isAnyTenantModuleEnabled(context, anyOf!) : isTenantModuleEnabled(context, module!);
+    List<String>? resolvedAnyOf = anyOf;
+    if (anyOfForUser != null) {
+      AuthUser? user;
+      try {
+        user = context.select<AuthBloc, AuthUser?>((b) => b.state.session?.user);
+      } on ProviderNotFoundException {
+        user = null;
+      }
+      resolvedAnyOf = anyOfForUser!(user);
+    }
+    final enabled = resolvedAnyOf != null
+        ? isAnyTenantModuleEnabled(context, resolvedAnyOf)
+        : isTenantModuleEnabled(context, module!);
     if (enabled) return child;
     return ModuleUnavailableView(title: title);
   }

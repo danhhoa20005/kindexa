@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../app/di/injector.dart';
+import '../../../../app/shell/tenant_module_gate.dart';
 import '../../../../core/bloc/load_status.dart';
 import '../../../../core/localization/l10n.dart';
+import '../../../../core/session/tenant_modules.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/async_content.dart';
@@ -22,8 +24,12 @@ class HrPayrollCommsPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final hrEnabled = isTenantModuleEnabled(context, TenantModules.hr);
+    final timekeepingEnabled = isTenantModuleEnabled(context, TenantModules.timekeeping);
     return BlocProvider(
-      create: (_) => sl<HrPayrollCommsBloc>()..add(const HrPayrollCommsStarted()),
+      create: (_) =>
+          sl<HrPayrollCommsBloc>()
+            ..add(HrPayrollCommsStarted(hrEnabled: hrEnabled, timekeepingEnabled: timekeepingEnabled)),
       child: const HrPayrollCommsView(),
     );
   }
@@ -83,6 +89,10 @@ class _PayrollCommsBody extends StatelessWidget {
     final bloc = context.read<HrPayrollCommsBloc>();
     final l10n = context.l10n;
     final gutter = AppSpacing.screenGutter(MediaQuery.sizeOf(context).width);
+    final hrEnabled = isTenantModuleEnabled(context, TenantModules.hr);
+    final activeSegment = !hrEnabled && state.segment != HrPayrollCommsSegment.payroll
+        ? HrPayrollCommsSegment.payroll
+        : state.segment;
 
     return Center(
       child: ConstrainedBox(
@@ -94,15 +104,16 @@ class _PayrollCommsBody extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               HnPageHeading(compact: true, title: l10n.hrOpsTimesheetTitle),
-              HnSegmentedTabs<HrPayrollCommsSegment>(
-                selected: state.segment,
-                onChanged: (seg) => bloc.add(HrPayrollCommsSegmentChanged(seg)),
-                options: [
-                  HnSegmentOption(value: HrPayrollCommsSegment.payroll, label: l10n.hrOpsTimesheetTab),
-                  HnSegmentOption(value: HrPayrollCommsSegment.internal, label: l10n.hrOpsSegInternal),
-                  HnSegmentOption(value: HrPayrollCommsSegment.audit, label: l10n.hrOpsSegAudit),
-                ],
-              ),
+              if (hrEnabled)
+                HnSegmentedTabs<HrPayrollCommsSegment>(
+                  selected: activeSegment,
+                  onChanged: (seg) => bloc.add(HrPayrollCommsSegmentChanged(seg)),
+                  options: [
+                    HnSegmentOption(value: HrPayrollCommsSegment.payroll, label: l10n.hrOpsTimesheetTab),
+                    HnSegmentOption(value: HrPayrollCommsSegment.internal, label: l10n.hrOpsSegInternal),
+                    HnSegmentOption(value: HrPayrollCommsSegment.audit, label: l10n.hrOpsSegAudit),
+                  ],
+                ),
               if (state.partialFailure != null) ...[
                 const SizedBox(height: AppSpacing.sm),
                 LucianInlineAlert(
@@ -120,11 +131,17 @@ class _PayrollCommsBody extends StatelessWidget {
               ],
               const SizedBox(height: AppSpacing.sm),
               LucianSectionSwitcher(
-                sectionKey: ValueKey<HrPayrollCommsSegment>(state.segment),
-                child: switch (state.segment) {
+                sectionKey: ValueKey<HrPayrollCommsSegment>(activeSegment),
+                child: switch (activeSegment) {
                   HrPayrollCommsSegment.payroll => HrPayrollTab(state: state),
-                  HrPayrollCommsSegment.internal => HrInternalCommsTab(state: state),
-                  HrPayrollCommsSegment.audit => HrAuditTab(state: state),
+                  HrPayrollCommsSegment.internal => TenantModuleGate(
+                    module: TenantModules.hr,
+                    child: HrInternalCommsTab(state: state),
+                  ),
+                  HrPayrollCommsSegment.audit => TenantModuleGate(
+                    module: TenantModules.hr,
+                    child: HrAuditTab(state: state),
+                  ),
                 },
               ),
             ],

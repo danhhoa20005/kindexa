@@ -7,6 +7,9 @@
 -keep class io.flutter.plugins.** { *; }
 -keep class com.it_nomads.fluttersecurestorage.** { *; }
 -keep class com.google.crypto.tink.** { *; }
+# Giữ các BroadcastReceiver AppWidgetProvider & store widget ngoài màn hình khi bật R8 minify
+-keep class vn.kindexa.app.Kindexa*WidgetProvider { *; }
+-keep class vn.kindexa.app.KindexaHomeWidgetStore { *; }
 -dontwarn com.google.crypto.tink.**
 -dontwarn javax.annotation.**
 # Flutter embedding tham chiếu tùy chọn tới Play Core deferred components (không dùng trong app này).

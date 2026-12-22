@@ -239,19 +239,10 @@ class _LeaveRequestFormState extends State<_LeaveRequestForm> {
     return failureMessage(l10n, failure);
   }
 
-  static bool _isUnknownWriteFailure(Failure? failure) => failure is TimeoutFailure || failure is NetworkFailure;
+  static bool _isUnknownWriteFailure(Failure? failure) => failure?.isUnknownWriteOutcome ?? false;
 
   void _reconcileUnknownWrite(BuildContext context) {
     context.read<LeaveRequestFormBloc>().add(const LeaveRequestFormUnknownWriteCleared());
-    final router = GoRouter.maybeOf(context);
-    if (router != null && router.canPop()) {
-      router.pop(false);
-      return;
-    }
-    if (Navigator.of(context).canPop()) {
-      Navigator.of(context).pop(false);
-      return;
-    }
     try {
       context.read<LeaveRequestListBloc>().add(const LeaveRequestListRefreshed());
     } on ProviderNotFoundException {

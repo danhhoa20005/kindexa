@@ -33,8 +33,15 @@ class TimesheetsPage extends StatelessWidget {
 }
 
 /// Nội dung bảng công tháng (tách riêng cho widget test).
-class TimesheetsView extends StatelessWidget {
+class TimesheetsView extends StatefulWidget {
   const TimesheetsView({super.key});
+
+  @override
+  State<TimesheetsView> createState() => _TimesheetsViewState();
+}
+
+class _TimesheetsViewState extends State<TimesheetsView> {
+  final Map<String, String> _disputeDrafts = {};
 
   @override
   Widget build(BuildContext context) {
@@ -51,6 +58,7 @@ class TimesheetsView extends StatelessWidget {
           listenWhen: (a, b) => a.respondStatus != b.respondStatus,
           listener: (context, state) {
             if (state.respondStatus == SubmitStatus.success) {
+              _disputeDrafts.clear();
               ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.timekeepingTimesheetResponded)));
             } else if (state.respondStatus == SubmitStatus.failure && state.respondFailure != null) {
               if (state.hasUnknownWrite) return;
@@ -111,7 +119,13 @@ class TimesheetsView extends StatelessWidget {
                       }
                       final sheet = state.items[cursor];
                       final busy = state.respondStatus == SubmitStatus.submitting && state.respondingId == sheet.id;
-                      return _TimesheetCard(sheet: sheet, busy: busy, locked: writeLocked);
+                      return _TimesheetCard(
+                        sheet: sheet,
+                        busy: busy,
+                        locked: writeLocked,
+                        initialDisputeDraft: _disputeDrafts[sheet.id],
+                        onSaveDisputeDraft: (draft) => _disputeDrafts[sheet.id] = draft,
+                      );
                     },
                   ),
                 ),
@@ -143,11 +157,19 @@ class TimesheetsView extends StatelessWidget {
 }
 
 class _TimesheetCard extends StatelessWidget {
-  const _TimesheetCard({required this.sheet, required this.busy, this.locked = false});
+  const _TimesheetCard({
+    required this.sheet,
+    required this.busy,
+    this.locked = false,
+    this.initialDisputeDraft,
+    this.onSaveDisputeDraft,
+  });
 
   final MonthlyTimesheet sheet;
   final bool busy;
   final bool locked;
+  final String? initialDisputeDraft;
+  final ValueChanged<String>? onSaveDisputeDraft;
 
   @override
   Widget build(BuildContext context) {
@@ -261,9 +283,11 @@ class _TimesheetCard extends StatelessWidget {
       context,
       title: l10n.timekeepingTimesheetDisputeTitle,
       label: l10n.timekeepingTimesheetDisputeLabel,
+      initialValue: initialDisputeDraft,
       maxLength: 1000,
     );
     if (reason == null || reason.isEmpty || !context.mounted) return;
+    onSaveDisputeDraft?.call(reason);
     final confirmed = await showAppConfirmDialog(
       context,
       title: l10n.timekeepingTimesheetDisputeConfirmTitle,

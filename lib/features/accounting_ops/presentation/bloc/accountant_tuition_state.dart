@@ -35,6 +35,8 @@ class AccountantTuitionState extends Equatable {
     this.writeRecoveryFailure,
     this.pendingPayment,
     this.pendingPaymentReadSucceeded = false,
+    this.pendingRefund,
+    this.pendingRefundReadSucceeded = false,
     this.restoredPendingMarker,
     this.restoredMarkerReadSucceeded = false,
     this.feedbackMessage,
@@ -80,6 +82,12 @@ class AccountantTuitionState extends Equatable {
   /// GET đúng hóa đơn đã thành công; chưa có nghĩa khoản thu đã ghi nhận.
   final bool pendingPaymentReadSucceeded;
 
+  /// Yêu cầu chi trả hoàn học phí bất biến đang chờ đối soát (`Idempotency-Key` ghim phiên).
+  final PayRefundInput? pendingRefund;
+
+  /// GET danh sách hoàn phí đã thành công và xác nhận yêu cầu vẫn ở trạng thái `approved` (chưa `paid`).
+  final bool pendingRefundReadSucceeded;
+
   /// Dấu vết không chứa PII khôi phục từ Keychain/Keystore sau khi tiến trình bị đóng (`KX-03`).
   final PendingWriteMarker? restoredPendingMarker;
   final bool restoredMarkerReadSucceeded;
@@ -88,6 +96,7 @@ class AccountantTuitionState extends Equatable {
       (submitStatus == SubmitStatus.idle || submitStatus == SubmitStatus.failure) &&
       writeRecoveryFailure == null &&
       pendingPayment == null &&
+      pendingRefund == null &&
       restoredPendingMarker == null;
   final String? feedbackMessage;
   final DateTime? lastUpdated;
@@ -155,9 +164,12 @@ class AccountantTuitionState extends Equatable {
     Failure? writeRecoveryFailure,
     RecordPaymentInput? pendingPayment,
     bool? pendingPaymentReadSucceeded,
+    PayRefundInput? pendingRefund,
+    bool? pendingRefundReadSucceeded,
     PendingWriteMarker? restoredPendingMarker,
     bool? restoredMarkerReadSucceeded,
     bool clearPendingPayment = false,
+    bool clearPendingRefund = false,
     bool clearRestoredPendingMarker = false,
     bool clearWriteRecoveryFailure = false,
     String? feedbackMessage,
@@ -197,6 +209,8 @@ class AccountantTuitionState extends Equatable {
       writeRecoveryFailure: clearWriteRecoveryFailure ? null : (writeRecoveryFailure ?? this.writeRecoveryFailure),
       pendingPayment: clearPendingPayment ? null : (pendingPayment ?? this.pendingPayment),
       pendingPaymentReadSucceeded: pendingPaymentReadSucceeded ?? this.pendingPaymentReadSucceeded,
+      pendingRefund: clearPendingRefund ? null : (pendingRefund ?? this.pendingRefund),
+      pendingRefundReadSucceeded: pendingRefundReadSucceeded ?? this.pendingRefundReadSucceeded,
       restoredPendingMarker: clearRestoredPendingMarker ? null : (restoredPendingMarker ?? this.restoredPendingMarker),
       restoredMarkerReadSucceeded: restoredMarkerReadSucceeded ?? this.restoredMarkerReadSucceeded,
       feedbackMessage: clearFeedback ? null : (feedbackMessage ?? this.feedbackMessage),
@@ -238,6 +252,8 @@ class AccountantTuitionState extends Equatable {
     writeRecoveryFailure,
     pendingPayment,
     pendingPaymentReadSucceeded,
+    pendingRefund,
+    pendingRefundReadSucceeded,
     restoredPendingMarker,
     restoredMarkerReadSucceeded,
     feedbackMessage,

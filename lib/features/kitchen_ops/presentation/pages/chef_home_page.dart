@@ -199,7 +199,7 @@ class _DailyBodyState extends State<_DailyBody> {
     final classes = state.servingPlan?.classBreakdown ?? const <ClassroomServingPlan>[];
     final filtered = _filteredClasses(classes);
     final rec = state.reconciliation;
-    final busy = state.submitStatus == SubmitStatus.submitting;
+    final busy = state.submitStatus == SubmitStatus.submitting || state.writeRecoveryFailure != null;
     final filterChips = [
       (_ChefServingFilter.all, l10n.kitchFilterAll),
       (_ChefServingFilter.missingAttendance, l10n.kitchFilterMissingAttendance),

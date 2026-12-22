@@ -186,18 +186,35 @@ extension _NutritionServingHandlers on NutritionBloc {
     final repo = _repository;
     final classroomId = state.classroomId;
     if (repo == null || !state.isTeacher || classroomId == null || classroomId.isEmpty) return;
+    _cancellationsCancellation?.cancel();
+    final cancel = _cancellationsCancellation = Cancellation();
     final generation = _generation;
     final todayKey = SchoolTime.todayKey(_clock());
-    final res = await repo.getMealCancellations(classroomId: classroomId, startDateKey: todayKey);
-    if (emit.isDone || isClosed || generation != _generation || state.classroomId != classroomId) return;
-    res.fold((_) {}, (list) => emit(state.copyWith(mealCancellations: list)));
+    final res = await repo.getMealCancellations(classroomId: classroomId, startDateKey: todayKey, cancellation: cancel);
+    if (emit.isDone ||
+        isClosed ||
+        cancel.isCancelled ||
+        generation != _generation ||
+        state.classroomId != classroomId) {
+      return;
+    }
+    res.fold(
+      (_) {},
+      (list) => emit(
+        state.copyWith(
+          mealCancellations: list,
+          kitchenActionStatus: state.hasUnknownKitchenAction ? SubmitStatus.idle : null,
+          clearKitchenActionFailure: state.hasUnknownKitchenAction,
+        ),
+      ),
+    );
   }
 
   Future<void> _onTeacherKitchenAction(NutritionTeacherKitchenActionEvent event, Emitter<NutritionState> emit) async {
     final repo = _repository;
     final classroomId = state.classroomId;
     if (repo == null || !state.isTeacher || classroomId == null || classroomId.isEmpty) return;
-    if (state.kitchenActionStatus == SubmitStatus.submitting) return;
+    if (state.kitchenActionStatus == SubmitStatus.submitting || state.hasUnknownKitchenAction) return;
 
     final generation = _generation;
     final todayKey = SchoolTime.todayKey(_clock());
@@ -331,10 +348,12 @@ extension _NutritionServingHandlers on NutritionBloc {
     required Failure? servingFailure,
     required String activeDateKey,
     Failure? preservedUnknownFailure,
+    Failure? preservedKitchenUnknown,
   }) {
     if (failure is CancelledFailure) return;
     if (isRefresh && hasContent) {
       final clearUnknown = state.hasUnknownWrite && preservedUnknownFailure == null;
+      final clearKitchenUnknown = state.hasUnknownKitchenAction && preservedKitchenUnknown == null;
       emit(
         state.copyWith(
           status: LoadStatus.success,
@@ -356,6 +375,8 @@ extension _NutritionServingHandlers on NutritionBloc {
           servingFailure: shouldFetchServing ? servingFailure : state.servingFailure,
           clearServingFailure: shouldFetchServing && servingFailure == null,
           servingDateKey: shouldFetchServing ? activeDateKey : state.servingDateKey,
+          kitchenActionStatus: clearKitchenUnknown ? SubmitStatus.idle : null,
+          clearKitchenActionFailure: clearKitchenUnknown,
           submitStatus: clearUnknown ? SubmitStatus.idle : null,
           clearSubmitFailure: clearUnknown,
         ),
@@ -379,6 +400,9 @@ extension _NutritionServingHandlers on NutritionBloc {
         dailySummaryFailure: dailySummaryFailure,
         servingFailure: servingFailure,
         servingDateKey: shouldFetchServing ? activeDateKey : null,
+        mealCancellations: state.classroomId == classroomId ? state.mealCancellations : const [],
+        kitchenActionStatus: preservedKitchenUnknown != null ? SubmitStatus.failure : SubmitStatus.idle,
+        kitchenActionFailure: preservedKitchenUnknown,
         submitStatus: preservedUnknownFailure != null ? SubmitStatus.failure : SubmitStatus.idle,
         submitFailure: preservedUnknownFailure,
         failure: failure,
@@ -406,6 +430,7 @@ extension _NutritionServingHandlers on NutritionBloc {
     required Failure? servingFailure,
     required String activeDateKey,
     Failure? preservedUnknownFailure,
+    Failure? preservedKitchenUnknown,
   }) {
     final filtered = _filterMenus(allMenus, classroomId: classroomId, isTeacher: isTeacher);
     if (filtered.isEmpty) {
@@ -427,6 +452,9 @@ extension _NutritionServingHandlers on NutritionBloc {
           dailySummaryFailure: dailySummaryFailure,
           servingFailure: servingFailure,
           servingDateKey: shouldFetchServing ? activeDateKey : null,
+          mealCancellations: sameScope ? state.mealCancellations : const [],
+          kitchenActionStatus: preservedKitchenUnknown != null ? SubmitStatus.failure : SubmitStatus.idle,
+          kitchenActionFailure: preservedKitchenUnknown,
           submitStatus: preservedUnknownFailure != null ? SubmitStatus.failure : SubmitStatus.idle,
           submitFailure: preservedUnknownFailure,
           lastUpdated: _clock(),
@@ -454,6 +482,9 @@ extension _NutritionServingHandlers on NutritionBloc {
         dailySummaryFailure: dailySummaryFailure,
         servingFailure: servingFailure,
         servingDateKey: shouldFetchServing ? activeDateKey : null,
+        mealCancellations: sameScope ? state.mealCancellations : const [],
+        kitchenActionStatus: preservedKitchenUnknown != null ? SubmitStatus.failure : SubmitStatus.idle,
+        kitchenActionFailure: preservedKitchenUnknown,
         submitStatus: preservedUnknownFailure != null ? SubmitStatus.failure : SubmitStatus.idle,
         submitFailure: preservedUnknownFailure,
         lastUpdated: _clock(),

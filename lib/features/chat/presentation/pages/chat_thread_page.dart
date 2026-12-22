@@ -7,6 +7,7 @@ import '../../../../app/di/injector.dart';
 import '../../../../app/shell/session_scope.dart';
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/bloc/load_status.dart';
+import '../../../../core/constants/preschool_enums.dart';
 import '../../../../core/formatting/formatters.dart';
 import '../../../../core/localization/l10n.dart';
 import '../../../../core/platform/system_notification_service.dart';
@@ -424,7 +425,17 @@ class _ChatThreadViewState extends State<ChatThreadView> {
                           const SizedBox(width: AppSpacing.xs),
                           Expanded(
                             child: Text(
-                              l10n.chatStudentAllergyContext(conv.studentAllergies.join(', ')),
+                              l10n.chatStudentAllergyContext(
+                                conv.studentAllergies
+                                    .map(
+                                      (a) => PreschoolEnums.allergenCsvLabel(
+                                        a,
+                                        Localizations.localeOf(context).languageCode,
+                                      ),
+                                    )
+                                    .where((s) => s.isNotEmpty)
+                                    .join(', '),
+                              ),
                               style: Theme.of(context).textTheme.labelMedium
                                   ?.copyWith(color: context.semantic.danger, fontWeight: FontWeight.w700),
                             ),

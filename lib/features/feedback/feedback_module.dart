@@ -14,5 +14,5 @@ void registerFeedbackModule(GetIt sl) {
     ..registerLazySingleton(() => GetFeedback(sl()))
     ..registerLazySingleton(() => SubmitFeedback(sl()))
     ..registerFactory(() => FeedbackListBloc(sl()))
-    ..registerFactory(() => FeedbackFormBloc(sl()));
+    ..registerFactory(() => FeedbackFormBloc(sl(), getFeedback: sl()));
 }

@@ -142,11 +142,6 @@ class GuardIncidentsHandoverView extends StatelessWidget {
                                 GuardEmergencyBanner(
                                   emergency: state.activeEmergency!,
                                   busy: state.isSubmitting || state.unknownOutcome,
-                                  onResolve: () => showGuardEmergencyResolveSheet(
-                                    context,
-                                    bloc: context.read<GuardSafetyBloc>(),
-                                    emergency: state.activeEmergency!,
-                                  ),
                                 )
                               else
                                 _EmergencyPanicCard(

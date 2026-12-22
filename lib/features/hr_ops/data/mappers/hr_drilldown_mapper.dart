@@ -1,4 +1,5 @@
 import '../../../../core/network/api_response.dart';
+import '../../../../core/utils/privacy_mask.dart';
 import '../../../../l10n/gen/pure_l10n.dart';
 import '../../domain/entities/hr_drilldown_entities.dart';
 import 'hr_staffing_mapper.dart';
@@ -38,11 +39,12 @@ abstract final class HrDrilldownMapper {
       for (final item in rawChanges) {
         if (item is Map<Object?, Object?>) {
           final map = Map<String, Object?>.from(item);
+          final fieldName = map.strOr('field');
           changes.add(
             HrAuditChangeField(
-              field: map.strOr('field'),
-              beforeValue: _formatAuditValue(map['before']),
-              afterValue: _formatAuditValue(map['after']),
+              field: fieldName,
+              beforeValue: _formatAuditFieldValue(fieldName, map['before']),
+              afterValue: _formatAuditFieldValue(fieldName, map['after']),
             ),
           );
         }
@@ -72,9 +74,41 @@ abstract final class HrDrilldownMapper {
     final out = <String, String>{};
     for (final entry in raw.entries) {
       if (entry.key == '_id' || entry.key == '__v') continue;
-      out[entry.key] = _formatAuditValue(entry.value);
+      out[entry.key] = _formatAuditFieldValue(entry.key, entry.value);
     }
     return out;
+  }
+
+  static String _formatAuditFieldValue(String fieldName, Object? value) {
+    if (value == null) return '—';
+    final key = fieldName.trim().toLowerCase();
+    if (value is! Map<Object?, Object?> && value is! List<Object?> && value is! bool) {
+      final rawText = '$value'.trim();
+      if (rawText.isEmpty) return '—';
+      if (key.contains('phone') || key.contains('mobile')) {
+        return PrivacyMask.phone(rawText, revealed: false);
+      }
+      if (key.contains('email')) {
+        return PrivacyMask.email(rawText, revealed: false);
+      }
+      if (key.contains('idcard') ||
+          key.contains('cccd') ||
+          key.contains('bankaccount') ||
+          key.contains('accountnumber') ||
+          key.contains('taxcode') ||
+          key.contains('insurancenumber') ||
+          key.contains('bhxh')) {
+        return PrivacyMask.code(rawText, revealed: false);
+      }
+      if (key.contains('salary') ||
+          key.contains('allowance') ||
+          key.contains('deduction') ||
+          key.contains('advancepayment')) {
+        final numeric = int.tryParse(rawText.replaceAll(RegExp(r'[^0-9-]'), ''));
+        return numeric != null ? PrivacyMask.money(numeric, revealed: false) : '***.***.*** ₫';
+      }
+    }
+    return _formatAuditValue(value);
   }
 
   static String _formatAuditValue(Object? value) {
@@ -85,7 +119,7 @@ abstract final class HrDrilldownMapper {
     }
     if (value is Map<Object?, Object?>) {
       if (value.isEmpty) return PureL10n.pHrAuditValueEmpty();
-      return value.entries.map((e) => '${e.key}: ${_formatAuditValue(e.value)}').join(' · ');
+      return value.entries.map((e) => '${e.key}: ${_formatAuditFieldValue('${e.key}', e.value)}').join(' · ');
     }
     final text = '$value'.trim();
     return text.isEmpty ? '—' : text;

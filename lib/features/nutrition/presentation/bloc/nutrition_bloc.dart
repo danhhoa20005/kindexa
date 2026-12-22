@@ -69,6 +69,7 @@ class NutritionBloc extends Bloc<NutritionEvent, NutritionState> {
   final DateTime Function() _clock;
   Cancellation? _activeCancellation;
   Cancellation? _servingCancellation;
+  Cancellation? _cancellationsCancellation;
   int _generation = 0;
 
   Future<void> _onLoad(NutritionRequested event, Emitter<NutritionState> emit) {
@@ -110,6 +111,7 @@ class NutritionBloc extends Bloc<NutritionEvent, NutritionState> {
   }) async {
     _activeCancellation?.cancel();
     _servingCancellation?.cancel();
+    _cancellationsCancellation?.cancel();
     final cancellation = _activeCancellation = Cancellation();
     final generation = ++_generation;
 
@@ -123,6 +125,9 @@ class NutritionBloc extends Bloc<NutritionEvent, NutritionState> {
     final todayKey = SchoolTime.todayKey(_clock());
     final activeDateKey = (isRefresh && sameScope && state.servingDateKey != null) ? state.servingDateKey! : todayKey;
     final pendingUnknownFailure = (sameScope && state.hasUnknownWrite) ? state.submitFailure : null;
+    final pendingUnknownKitchenFailure = (sameScope && state.hasUnknownKitchenAction)
+        ? state.kitchenActionFailure
+        : null;
 
     if (isRefresh && hasContent) {
       emit(
@@ -144,6 +149,8 @@ class NutritionBloc extends Bloc<NutritionEvent, NutritionState> {
           childAllergiesStatus: hasParentStudent ? LoadStatus.loading : LoadStatus.initial,
           servingStatus: shouldFetchServing ? LoadStatus.loading : LoadStatus.initial,
           servingDateKey: shouldFetchServing ? activeDateKey : null,
+          kitchenActionStatus: pendingUnknownKitchenFailure != null ? SubmitStatus.failure : SubmitStatus.idle,
+          kitchenActionFailure: pendingUnknownKitchenFailure,
           submitStatus: pendingUnknownFailure != null ? SubmitStatus.failure : SubmitStatus.idle,
           submitFailure: pendingUnknownFailure,
         ),
@@ -193,6 +200,7 @@ class NutritionBloc extends Bloc<NutritionEvent, NutritionState> {
 
     final resolvedUnknownWrite = shouldFetchServing && servingFailure == null && activeDateKey == todayKey;
     final preservedUnknownFailure = resolvedUnknownWrite ? null : pendingUnknownFailure;
+    final preservedKitchenUnknown = resolvedUnknownWrite ? null : pendingUnknownKitchenFailure;
 
     menusResult.fold(
       (failure) => _emitMenusFailure(
@@ -216,6 +224,7 @@ class NutritionBloc extends Bloc<NutritionEvent, NutritionState> {
         servingFailure: servingFailure,
         activeDateKey: activeDateKey,
         preservedUnknownFailure: preservedUnknownFailure,
+        preservedKitchenUnknown: preservedKitchenUnknown,
       ),
       (allMenus) => _emitMenusSuccess(
         emit: emit,
@@ -237,6 +246,7 @@ class NutritionBloc extends Bloc<NutritionEvent, NutritionState> {
         servingFailure: servingFailure,
         activeDateKey: activeDateKey,
         preservedUnknownFailure: preservedUnknownFailure,
+        preservedKitchenUnknown: preservedKitchenUnknown,
       ),
     );
     if (isTeacher && trimmedClassId != null && trimmedClassId.isNotEmpty && _repository != null && !isClosed) {
@@ -248,6 +258,7 @@ class NutritionBloc extends Bloc<NutritionEvent, NutritionState> {
   Future<void> close() {
     _activeCancellation?.cancel();
     _servingCancellation?.cancel();
+    _cancellationsCancellation?.cancel();
     return super.close();
   }
 }

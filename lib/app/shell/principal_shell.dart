@@ -38,7 +38,10 @@ StatefulShellRoute principalShellRoute() {
       _branch(AppPaths.principalHome, const PrincipalHomePage()),
       _branch(
         AppPaths.principalApprovals,
-        const TenantModuleGate(anyOf: RoleNavRegistry.principalApprovalsModules, child: PrincipalApprovalsPage()),
+        TenantModuleGate(
+          anyOfForUser: (u) => RoleNavRegistry.approvalsModulesFor(user: u),
+          child: const PrincipalApprovalsPage(),
+        ),
       ),
       _branch(
         AppPaths.principalOperations,

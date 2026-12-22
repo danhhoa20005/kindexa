@@ -14261,6 +14261,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ptUpPickerErrContactOrIdRequired => 'Enter phone or ID card to verify.';
 
   @override
+  String get ptUpPickerErrNotVerified => 'Authorized pickers have not been verified by the school yet.';
+
+  @override
+  String get ptUpPickerErrLimitExceeded => 'Reached the maximum number of authorized pickers for this child.';
+
+  @override
+  String get ptUpPickerErrDuplicate => 'This picker already exists in the authorized list.';
+
+  @override
   String get ptUpAttKitchenShortcut => 'Meals & kitchen';
 
   @override

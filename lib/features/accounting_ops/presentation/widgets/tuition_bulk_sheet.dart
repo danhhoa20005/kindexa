@@ -102,17 +102,18 @@ class _BulkTuitionFormState extends State<_BulkTuitionForm> {
     final extra = AccountingStatusHelpers.parseVnd(_extraCtrl.text);
     final discount = AccountingStatusHelpers.parseVnd(_discountCtrl.text);
     if ([tuition, meal, bus, extra, discount].any((v) => v == null)) return null;
+    if (discount! > tuition! + meal! + bus! + extra!) return null;
     if (!_applyToAll && (_classroomId == null || _classroomId!.isEmpty)) return null;
     if (SchoolTime.parseDateKey(_dueDateCtrl.text.trim()) == null) return null;
     return BulkTuitionInput(
       classroomId: _applyToAll ? null : _classroomId,
       applyToAll: _applyToAll,
       period: widget.month.periodKey,
-      tuitionBase: tuition!,
-      mealFee: meal!,
-      busFee: bus!,
-      extraFee: extra!,
-      discount: discount!,
+      tuitionBase: tuition,
+      mealFee: meal,
+      busFee: bus,
+      extraFee: extra,
+      discount: discount,
       dueDateKey: _dueDateCtrl.text.trim(),
       note: _noteCtrl.text.trim(),
       deductPriorMeal: _deductPriorMeal,
@@ -135,6 +136,10 @@ class _BulkTuitionFormState extends State<_BulkTuitionForm> {
     final discount = AccountingStatusHelpers.parseVnd(_discountCtrl.text);
     if ([tuition, meal, bus, extra, discount].any((v) => v == null)) {
       setState(() => _error = l10n.acctErrAmountsNonNegative);
+      return null;
+    }
+    if (discount! > tuition! + meal! + bus! + extra!) {
+      setState(() => _error = l10n.acctErrDiscountExceedsRemaining);
       return null;
     }
     if (!_applyToAll && (_classroomId == null || _classroomId!.isEmpty)) {

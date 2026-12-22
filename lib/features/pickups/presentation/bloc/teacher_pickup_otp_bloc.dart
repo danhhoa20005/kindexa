@@ -38,6 +38,7 @@ class TeacherPickupOtpBloc extends Bloc<TeacherPickupOtpEvent, TeacherPickupOtpS
     on<TeacherPickupOtpVerified>(_onVerifyOtp, transformer: droppable());
     on<TeacherPickupOtpCountdownExpired>(_onCountdownExpired);
     on<TeacherPickupOtpReset>(_onReset);
+    on<TeacherPickupOtpUnknownCleared>(_onUnknownCleared);
     on<TeacherPickupOtpChallengeRestored>(_onChallengeRestored);
   }
 
@@ -166,6 +167,11 @@ class TeacherPickupOtpBloc extends Bloc<TeacherPickupOtpEvent, TeacherPickupOtpS
         unknownOutcome: false,
       ),
     );
+  }
+
+  void _onUnknownCleared(TeacherPickupOtpUnknownCleared event, Emitter<TeacherPickupOtpState> emit) {
+    if (state.isBusy || !state.unknownOutcome || state.challenge != null) return;
+    emit(state.copyWith(requestStatus: SubmitStatus.idle, clearActionFailure: true, unknownOutcome: false));
   }
 
   void _onCountdownExpired(TeacherPickupOtpCountdownExpired event, Emitter<TeacherPickupOtpState> emit) {
